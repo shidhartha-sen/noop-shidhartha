@@ -22,9 +22,18 @@ public enum NoopVisualStyle {
     public static let secondaryText = Color(light: "#555861", dark: "#C3C4CA")
     public static let tertiaryText = Color(light: "#7D808A", dark: "#7D7F88")
 
-    public static let mint = Color(light: "#149A78", dark: "#69DDB8")
-    public static let mintDeep = Color(light: "#0D765C", dark: "#13A982")
-    public static let mintGlow = Color(light: "#38C99E", dark: "#54E6BD")
+    // The "mint" accent world keeps its name (stored preference value) but resolves to the Effort blue
+    // since the 2026-11-28 UI refresh retired the teal.
+    public static let mint = Color(light: "#2A78C8", dark: "#4090E0")
+    public static let mintDeep = Color(light: "#1E5B96", dark: "#2A6FB0")
+    public static let mintGlow = Color(light: "#5AA0E0", dark: "#74B6F0")
+
+    // 2026-11-28 UI refresh (reference metric card): one flat neutral charcoal card in dark, white in
+    // light, with a faint edge in both themes so the card stays distinct from the canvas (#232323 sits
+    // ~1.07:1 against the dark canvas). `pillFill` lifts the range pill's capsule off any card.
+    public static let cardFlat = Color(light: "#FFFFFF", dark: "#232323")
+    public static let cardEdge = Color(light: "#0000001A", dark: "#FFFFFF14")
+    public static let pillFill = Color(light: "#0000000F", dark: "#FFFFFF1A")
 
     public static let cardRadius: CGFloat = 22
     public static let compactRadius: CGFloat = 16
@@ -35,16 +44,13 @@ public enum NoopVisualStyle {
     public static let sectionGap: CGFloat = 26
 }
 
-/// Shared card/panel treatment: a solid surface on iOS, gradient and soft elevation elsewhere.
-/// `tint` is intentionally faint so metric identity never turns the whole card into a coloured tile.
+/// Shared card/panel treatment: one flat `cardFlat` surface on every platform (2026-11-28).
+/// `tint` is accepted for source compatibility; `elevated` adds a shadow for floating surfaces.
 public struct NoopPanelSurface: View {
     public var tint: Color?
     public var cornerRadius: CGFloat
     public var elevated: Bool
     public var surfaceOpacity: Double
-    #if !os(iOS)
-    @Environment(\.colorScheme) private var scheme
-    #endif
 
     public init(
         tint: Color? = nil,
@@ -59,56 +65,16 @@ public struct NoopPanelSurface: View {
     }
 
     public var body: some View {
+        // 2026-11-28 UI refresh (reference metric card): every panel is ONE flat `cardFlat` fill on every
+        // platform — no gradient ramp, no tint wash. `tint` stays in the API so no caller changes. An
+        // `elevated` surface (a floating chart tooltip over a card of the same fill) keeps a shadow so it
+        // still reads as above what it covers.
         let shape = RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
-        #if os(iOS)
-        // Scrolling stacks contain many panels. Layered translucent gradients and blurred shadows
-        // multiply their compositing work, so iOS uses one theme-aware fill and a thin tinted rim.
-        // This changes decorative depth only; card geometry and the design-system colors stay the same.
         shape
-            .fill(NoopVisualStyle.surface)
-            .overlay(shape.strokeBorder(
-                tint?.opacity(0.14) ?? NoopVisualStyle.borderHighlight.opacity(elevated ? 0.9 : 0.65),
-                lineWidth: 0.8
-            ))
+            .fill(NoopVisualStyle.cardFlat)
+            .overlay(shape.strokeBorder(NoopVisualStyle.cardEdge, lineWidth: 0.8))
+            .shadow(color: .black.opacity(elevated ? 0.34 : 0), radius: elevated ? 14 : 0, x: 0, y: elevated ? 6 : 0)
             .opacity(surfaceOpacity)
-        #else
-        shape
-            .fill(
-                LinearGradient(
-                    colors: [NoopVisualStyle.surfaceTop, NoopVisualStyle.surfaceBottom],
-                    startPoint: .top,
-                    endPoint: .bottom
-                )
-            )
-            .overlay {
-                if let tint {
-                    shape.fill(
-                        LinearGradient(
-                            colors: [tint.opacity(0.055), tint.opacity(0.012), .clear],
-                            startPoint: .topLeading,
-                            endPoint: .bottomTrailing
-                        )
-                    )
-                }
-            }
-            .overlay(
-                shape.strokeBorder(
-                    LinearGradient(
-                        colors: [NoopVisualStyle.borderHighlight.opacity(0.72), NoopVisualStyle.border.opacity(0.52)],
-                        startPoint: .top,
-                        endPoint: .bottom
-                    ),
-                    lineWidth: 0.8
-                )
-            )
-            .shadow(
-                color: scheme == .dark ? .black.opacity(elevated ? 0.34 : 0.18) : .black.opacity(0.10),
-                radius: elevated ? 18 : 9,
-                x: 0,
-                y: elevated ? 10 : 5
-            )
-            .opacity(surfaceOpacity)
-        #endif
     }
 }
 

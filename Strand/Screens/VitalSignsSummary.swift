@@ -52,6 +52,31 @@ struct BodyVitalReading: Identifiable {
         }
     }
 
+    /// The reference card's range pill (2026-11-28): a re-presentation of the banding this reading already
+    /// carries, never a new judgement. Raw SpO₂ is an uncalibrated ADC and never claims a range (#93).
+    /// Twin of Android `vitalPillStatus`.
+    var pillStatus: RangeStatus? {
+        guard key != "spo2raw" else { return nil }
+        switch banding.band {
+        // #1118: an unverified reading never wears a green check its own caveat contradicts.
+        case .inRange:    return caveat == nil ? .within : .elevated
+        case .outOfRange: return .elevated
+        case .noData:     return nil
+        }
+    }
+
+    /// SF Symbol per vital key for the reference card's label row. Twin of Android `vitalIcon`.
+    var symbol: String? {
+        switch key {
+        case "resp":            return "lungs"
+        case "spo2", "spo2raw": return "drop"
+        case "rhr":             return "heart"
+        case "hrv":             return "waveform.path.ecg"
+        case "skin":            return "thermometer.medium"
+        default:                return nil
+        }
+    }
+
     /// The tile caption: "<day> · <source> · <state>". Falls back to a metric-specific "no value"
     /// line when nothing resolved, so an empty tile still says why instead of a bare dash.
     var stateCaption: String {

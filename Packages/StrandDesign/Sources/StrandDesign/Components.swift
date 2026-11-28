@@ -11,12 +11,12 @@ public enum NoopMetrics {
     public static let gap: CGFloat = NoopVisualStyle.itemGap
     public static let sectionGap: CGFloat = NoopVisualStyle.sectionGap
     public static let screenPadding: CGFloat = NoopVisualStyle.pagePadding
-    public static let tileHeight: CGFloat = 96   // Design Reset: tighter metric tile
+    public static let tileHeight: CGFloat = 132  // grown for the 1.3× value numeral (2026-11-28)
     // Key Metrics grid: one fixed height every tile snaps to, so a sparkline-and-caption tile and a
     // plain value tile read the same. maxHeight: .infinity can't equalise them inside a LazyVGrid (the
     // grid only offers a cell its content height, so there's nothing for the shorter tile to grow into),
     // so we pin a single height that clears the tallest layout (value + inline sparkline + caption).
-    public static let keyMetricTileHeight: CGFloat = 122
+    public static let keyMetricTileHeight: CGFloat = 150  // +28 for the 1.3× value numeral (2026-11-28)
     public static let chartHeight: CGFloat = 220
     /// Minimum macOS detail-sheet footprint for a scrollable editor/history surface.
     public static let detailSheetMinWidth: CGFloat = 520
@@ -201,6 +201,13 @@ public struct StatTile<Accessory: View>: View {
     var deltaColor: Color = StrandPalette.textTertiary
     var sparkline: [Double]? = nil
     var sparkColor: Color = StrandPalette.accent
+    /// 2026-11-28 reference metric card. All optional; nil draws nothing extra.
+    /// `icon`: an SF Symbol before the label, tinted with `accent` so the tile keeps its colour identity
+    /// now that the value is white. `unit`: small and grey after the value. `status`: the range pill —
+    /// pass it only when the screen already holds the range and whether the value is inside it.
+    var icon: String? = nil
+    var unit: String? = nil
+    var status: (text: String, status: RangeStatus)? = nil
     /// An optional trailing accessory laid out INLINE in the header row beside the label (e.g. a small
     /// ⓘ that opens a scoring guide). Inline placement — not a corner overlay — so it can never sit on
     /// top of the value, sparkline or trend chip on a narrow tile (#495). Defaults to nothing.
@@ -210,9 +217,11 @@ public struct StatTile<Accessory: View>: View {
                 accent: Color = StrandPalette.textPrimary, delta: String? = nil,
                 deltaColor: Color = StrandPalette.textTertiary,
                 sparkline: [Double]? = nil, sparkColor: Color = StrandPalette.accent,
+                icon: String? = nil, unit: String? = nil, status: (text: String, status: RangeStatus)? = nil,
                 @ViewBuilder accessory: @escaping () -> Accessory) {
         self.label = label; self.value = value; self.caption = caption; self.accent = accent
         self.delta = delta; self.deltaColor = deltaColor; self.sparkline = sparkline; self.sparkColor = sparkColor
+        self.icon = icon; self.unit = unit; self.status = status
         self.accessory = accessory
     }
 
@@ -224,16 +233,29 @@ public struct StatTile<Accessory: View>: View {
                 // Header row: the metric label, and (right-aligned) the optional accessory laid out in
                 // flow so it reserves its own space rather than floating over the value below (#495).
                 HStack(alignment: .top, spacing: 4) {
+                    if let icon {
+                        Image(systemName: icon)
+                            .font(.system(size: 11, weight: .semibold))
+                            .foregroundStyle(accent == StrandPalette.textPrimary ? StrandPalette.textTertiary : accent)
+                    }
                     Text(label).strandOverline()
                     Spacer(minLength: 0)
                     accessory()
                 }
                 Spacer(minLength: 4)
                 HStack(alignment: .firstTextBaseline, spacing: 6) {
-                    Text(value).font(StrandFont.number(26)).foregroundStyle(accent).lineLimit(1).minimumScaleFactor(0.6)
+                    // The value keeps its caller's accent (it carries state on many tiles). 0.45 keeps the
+                    // pre-refresh absolute floor so the larger numeral shrinks rather than truncating.
+                    Text(value).font(StrandFont.number(34)).foregroundStyle(accent).lineLimit(1).minimumScaleFactor(0.45)
+                    if let unit {
+                        Text(unit).font(StrandFont.subhead).foregroundStyle(StrandPalette.textTertiary).lineLimit(1)
+                    }
                     Spacer(minLength: 0)
                     // Trend chip — the delta as a tinted pill with a direction arrow.
                     if let delta { TrendChip(text: delta, color: deltaColor) }
+                }
+                if let status {
+                    RangeStatusPill(text: status.text, status: status.status).padding(.top, 6)
                 }
                 // Sparkline isn't available on watchOS (it relies on chart-hover helpers); the watch
                 // doesn't use StatTile, but guard the reference so the file still compiles there.
@@ -269,9 +291,11 @@ public extension StatTile where Accessory == EmptyView {
     init(label: LocalizedStringKey, value: String, caption: String? = nil,
          accent: Color = StrandPalette.textPrimary, delta: String? = nil,
          deltaColor: Color = StrandPalette.textTertiary,
-         sparkline: [Double]? = nil, sparkColor: Color = StrandPalette.accent) {
+         sparkline: [Double]? = nil, sparkColor: Color = StrandPalette.accent,
+         icon: String? = nil, unit: String? = nil, status: (text: String, status: RangeStatus)? = nil) {
         self.init(label: label, value: value, caption: caption, accent: accent, delta: delta,
                   deltaColor: deltaColor, sparkline: sparkline, sparkColor: sparkColor,
+                  icon: icon, unit: unit, status: status,
                   accessory: { EmptyView() })
     }
 }
@@ -437,8 +461,32 @@ public struct SegmentedPillControl<T: Hashable>: View {
         self.isEnabled = isEnabled
         self.label = label
     }
+    /// 2026-11-28 UI refresh: the platform's own segmented control whenever every segment is enabled.
+    /// A native segmented `Picker` cannot dim and lock a single segment, so a control with any disabled
+    /// segment (#943) keeps the custom track below, as does a long option set at large Dynamic Type
+    /// (it needs the track's horizontal-scroll fallback) and the watch (no segmented style there).
     @ViewBuilder
     public var body: some View {
+        #if os(watchOS)
+        customBody   // SegmentedPickerStyle is unavailable on watchOS
+        #else
+        if items.allSatisfy(isEnabled) && !(adaptsToAvailableWidth && dynamicTypeSize > .large) {
+            Picker("", selection: $selection) {
+                ForEach(Array(items.enumerated()), id: \.offset) { _, item in
+                    Text(label(item)).tag(item)
+                }
+            }
+            .pickerStyle(.segmented)
+            .labelsHidden()
+            .frame(maxWidth: (fillsAvailableWidth || adaptsToAvailableWidth) ? .infinity : nil)
+        } else {
+            customBody
+        }
+        #endif
+    }
+
+    @ViewBuilder
+    private var customBody: some View {
         if fillsAvailableWidth {
             track(equalWidth: true)
         } else if adaptsToAvailableWidth {

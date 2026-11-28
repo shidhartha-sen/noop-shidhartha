@@ -50,6 +50,11 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AutoGraph
 import androidx.compose.material3.Icon
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.material3.Text
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.TextButton
@@ -143,38 +148,15 @@ fun Modifier.frostedCardSurface(
             else Modifier
         )
         .drawBehind {
+            // 2026-11-28 UI refresh (reference metric card): ONE flat charcoal fill for every card, tinted
+            // or not — no accent wash, no bevel. `tint`/`washStrength` stay in the signature so no caller
+            // changes. The edge is transparent in dark and a faint line on light paper (cardEdge token).
             val radiusPx = cornerRadius.toPx()
             val corner = androidx.compose.ui.geometry.CornerRadius(radiusPx, radiusPx)
-            val fill = Palette.surfaceRaised.copy(alpha = Palette.surfaceRaised.alpha * op)
-            val border = Palette.hairline.copy(alpha = Palette.hairline.alpha * op)
-
-            if (tint == null) {
-                // NEUTRAL card (iOS FrostedCardSurface tint == nil): a FLAT raised surface — no vertical
-                // bevel gradient, no accent wash, and a PLAIN hairline border (no accent bias).
-                drawRoundRect(color = fill, cornerRadius = corner)
-                drawRoundRect(color = border, cornerRadius = corner, style = Stroke(width = 1.dp.toPx()))
-            } else {
-                // TINTED card (iOS parity, 2026-06-23 "synthesis has the old blue style"): a FLAT raised
-                // surface — the SAME WHOOP grey as the neutral card, NO navy bevel gradient — carrying only
-                // a whisper of the domain tint as a diagonal hue wash so it stays in the grey family.
-                // 1) Flat raised fill — identical to the neutral card.
-                drawRoundRect(color = fill, cornerRadius = corner)
-                // 2) Faint diagonal accent hue wash over the flat fill (matches iOS FrostedCardSurface ~0.05).
-                drawRoundRect(
-                    brush = Brush.linearGradient(
-                        colorStops = arrayOf(
-                            0.0f to tint.copy(alpha = 0.05f * washStrength * op),
-                            0.5f to tint.copy(alpha = 0.015f * washStrength * op),
-                            1.0f to Color.Transparent,
-                        ),
-                        start = Offset(0f, 0f),
-                        end = Offset(size.width, size.height),
-                    ),
-                    cornerRadius = corner,
-                )
-                // 3) Plain 1px hairline (no accent bias) — matches the neutral card.
-                drawRoundRect(color = border, cornerRadius = corner, style = Stroke(width = 1.dp.toPx()))
-            }
+            val fill = Palette.cardFlat.copy(alpha = Palette.cardFlat.alpha * op)
+            val edge = Palette.cardEdge.copy(alpha = Palette.cardEdge.alpha * op)
+            drawRoundRect(color = fill, cornerRadius = corner)
+            if (edge.alpha > 0f) drawRoundRect(color = edge, cornerRadius = corner, style = Stroke(width = 1.dp.toPx()))
         }
 }
 
@@ -566,12 +548,26 @@ fun StatTile(
     // The stress marker tiles clipped their reading AND their chip this way. The workouts feed went
     // full width, the stress tiles shortened the chip; both then wanted the natural-width path.
     compactDelta: Boolean = false,
+    // 2026-11-28 reference metric card. All optional; the defaults draw nothing extra.
+    // [icon]: a Material line icon before the label, tinted with [accent] so the tile keeps its colour
+    // identity now that the value itself is white. [unit]: drawn small and grey after the value.
+    // [statusText] + [status]: the range pill — pass both, and only when the screen already holds the
+    // range and whether the value is inside it. [sparkline]: only a series the screen already has.
+    icon: ImageVector? = null,
+    unit: String? = null,
+    statusText: String? = null,
+    status: RangeStatus? = null,
+    sparkline: List<Double>? = null,
 ) {
-    // Each tile borrows its accent as a faint card wash, so a metric reads as part of its
-    // colour world while staying legible on the deep blue-black. Falls back to the accent.
     NoopCard(modifier = modifier.height(Metrics.tileHeight), padding = 14.dp, tint = tint ?: accent) {
         Column {
-            Overline(label)
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                if (icon != null) {
+                    Icon(icon, contentDescription = null, tint = if (accent == Palette.textPrimary) Palette.textTertiary else accent,
+                        modifier = Modifier.size(14.dp))
+                }
+                Overline(label)
+            }
             Spacer(Modifier.weight(1f))
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -580,12 +576,23 @@ fun StatTile(
                 // Value takes priority width and SHRINKS to fit (down to 0.6×) rather than
                 // truncating to "1…", matching the Swift tile's minimumScaleFactor (#319/#332).
                 // The chip keeps its intrinsic size at the end.
-                AutoSizeValue(
-                    value,
-                    style = NoopType.number(26f),
-                    color = accent,
-                    modifier = Modifier.weight(1f),
-                )
+                Row(modifier = Modifier.weight(1f), verticalAlignment = Alignment.Bottom) {
+                    // The value keeps its caller's accent (it carries state on many tiles); 0.45× floor keeps
+                    // the pre-refresh absolute minimum so the larger numeral shrinks rather than ellipsizes.
+                    AutoSizeValue(
+                        value,
+                        style = NoopType.number(34f),
+                        color = accent,
+                        minScale = 0.45f,
+                        modifier = Modifier.weight(1f, fill = false),
+                    )
+                    if (unit != null) {
+                        Text(
+                            unit, style = NoopType.subhead, color = Palette.textTertiary, maxLines = 1,
+                            modifier = Modifier.padding(start = 3.dp, bottom = 6.dp),
+                        )
+                    }
+                }
                 if (delta != null) {
                     Spacer(Modifier.width(8.dp))
                     // In compact mode the chip shares the row's remaining space (fill = false, so it
@@ -597,6 +604,12 @@ fun StatTile(
                         modifier = if (compactDelta) Modifier.weight(1f, fill = false) else Modifier,
                     )
                 }
+            }
+            if (statusText != null && status != null) {
+                RangeStatusPill(statusText, status, modifier = Modifier.padding(top = 6.dp))
+            }
+            if (sparkline != null && sparkline.size > 1) {
+                Sparkline(sparkline, modifier = Modifier.fillMaxWidth().height(22.dp).padding(top = 4.dp), color = accent)
             }
             if (caption != null) {
                 Text(
@@ -651,6 +664,14 @@ fun <T> SegmentedPillControl(
     enabled: (T) -> Boolean = { true },
     accessibilityLabel: String? = null,
 ) {
+    // 2026-11-28 UI refresh: Material's own segmented buttons whenever every segment is enabled (twin of
+    // the Swift native segmented Picker). A control with a disabled segment (#943) keeps the custom track
+    // below, matching iOS, where the native control cannot lock one segment either; so does a long
+    // option set at a large font scale, which needs the custom track's horizontal-scroll fallback.
+    if (items.all(enabled) && !(adaptsToAvailableWidth && LocalDensity.current.fontScale > 1f)) {
+        NativeSegmentedControl(items, selection, label, onSelect, modifier, adaptsToAvailableWidth, accessibilityLabel)
+        return
+    }
     val outerShape = RoundedCornerShape(50)
     val scrollsForLargeText = adaptsToAvailableWidth && LocalDensity.current.fontScale > 1f
     val usesEqualWidth = adaptsToAvailableWidth && !scrollsForLargeText
@@ -716,6 +737,43 @@ fun <T> SegmentedPillControl(
                         else -> Palette.textTertiary
                     },
                 )
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun <T> NativeSegmentedControl(
+    items: List<T>,
+    selection: T,
+    label: (T) -> String,
+    onSelect: (T) -> Unit,
+    modifier: Modifier,
+    fillWidth: Boolean,
+    accessibilityLabel: String?,
+) {
+    SingleChoiceSegmentedButtonRow(
+        modifier = modifier
+            .then(if (accessibilityLabel != null) Modifier.semantics { contentDescription = accessibilityLabel } else Modifier)
+            .then(if (fillWidth) Modifier.fillMaxWidth() else Modifier),
+    ) {
+        items.forEachIndexed { index, item ->
+            SegmentedButton(
+                selected = item == selection,
+                onClick = { onSelect(item) },
+                shape = SegmentedButtonDefaults.itemShape(index = index, count = items.size),
+                colors = SegmentedButtonDefaults.colors(
+                    activeContainerColor = Palette.accent,
+                    activeContentColor = Color.White,
+                    activeBorderColor = Palette.accent,
+                    inactiveContainerColor = Palette.surfaceInset,
+                    inactiveContentColor = Palette.textSecondary,
+                    inactiveBorderColor = Palette.hairline,
+                ),
+                icon = {},
+            ) {
+                Text(label(item), style = NoopType.captionNumber, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
     }

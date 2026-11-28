@@ -1402,35 +1402,42 @@ private struct VitalsSection: View {
 
 // MARK: - Liquid vital tile (vessel gauge + count-up value + banding caption + spark trail)
 
-/// One headline vital sign rendered in the liquid finish: a metric-tinted `LiquidVessel` gauge (filled
-/// to the vital's physiological fraction), the value counting up beside it, the banded state caption, and
-/// the same sparkline trail the classic StatTile drew. A frosted `NoopCard` tinted to the metric's accent,
-/// matching Today's Key-Metrics tiles. Presentation-only: value, banding and source are unchanged — this
-/// just gives each vital a real liquid gauge instead of a flat tile.
+/// One headline vital sign as the reference metric card (2026-11-28): icon + label, the value counting up
+/// with its unit beside it, the sparkline trail, and the banded state caption as a range pill.
+/// Presentation-only: value, banding and source are unchanged.
 private struct LiquidVitalTile: View {
     let reading: BodyVitalReading
 
     var body: some View {
+        // 2026-11-28 reference metric card: grey icon + label, a large white value with a small grey unit,
+        // and the caption carried as a range pill (check / warning from the reading's own banding). The
+        // liquid vessel is retired from the tile; the metric colour now tints only the sparkline. With no
+        // banded value the caption stays a plain footnote, so an empty tile still says why.
         NoopCard(padding: 14, tint: reading.accent) {
             VStack(alignment: .leading, spacing: 0) {
-                Text("\(reading.label)").strandOverline()
+                HStack(spacing: 5) {
+                    if let symbol = reading.symbol {
+                        Image(systemName: symbol)
+                            .font(.system(size: 11, weight: .semibold))
+                            .foregroundStyle(StrandPalette.textTertiary)
+                    }
+                    Text("\(reading.label)").strandOverline()
+                }
                 Spacer(minLength: 8)
-                HStack(alignment: .center, spacing: 10) {
-                    // The signature liquid gauge — static (posed) so a grid of them doesn't each run a live
-                    // 30fps Canvas. nil fraction (no value) reads as an empty vessel, no fabricated fill.
-                    LiquidVessel(value: vesselFraction, tint: reading.metricColor, animated: false)
-                        .frame(width: 34, height: 34)
+                HStack(alignment: .firstTextBaseline, spacing: 3) {
                     if let value = reading.value {
-                        // The value counts up on appear (snaps under Reduce Motion), formatted exactly as
-                        // the classic tile did (the reading's own formatter + unit), so it's byte-identical.
+                        // Counts up on appear (snaps under Reduce Motion), using the reading's own formatter;
+                        // the unit sits beside it small and grey instead of inside the number.
                         CountUpText(value: value,
-                                    format: { "\(reading.format($0)) \(reading.unit)" },
-                                    font: StrandFont.number(24),
-                                    color: reading.accent)
+                                    format: { reading.format($0) },
+                                    font: StrandFont.number(34),
+                                    color: StrandPalette.textPrimary)
                             .lineLimit(1)
-                            .minimumScaleFactor(0.6)
+                            .minimumScaleFactor(0.45)
+                        Text(reading.unit)
+                            .font(StrandFont.subhead).foregroundStyle(StrandPalette.textTertiary).lineLimit(1)
                     } else {
-                        Text("—").font(StrandFont.number(24)).foregroundStyle(reading.accent)
+                        Text("—").font(StrandFont.number(34)).foregroundStyle(StrandPalette.textTertiary)
                     }
                     Spacer(minLength: 0)
                 }
@@ -1441,35 +1448,18 @@ private struct LiquidVitalTile: View {
                         .accessibilityHidden(true)
                 }
                 #endif
-                Text(reading.stateCaption)
-                    .font(StrandFont.footnote).foregroundStyle(StrandPalette.textTertiary).lineLimit(1)
-                    .padding(.top, 4)
+                if let pill = reading.pillStatus {
+                    RangeStatusPill(text: reading.stateCaption, status: pill).padding(.top, 6)
+                } else {
+                    Text(reading.stateCaption)
+                        .font(StrandFont.footnote).foregroundStyle(StrandPalette.textTertiary).lineLimit(1)
+                        .padding(.top, 4)
+                }
             }
         }
         .frame(minHeight: NoopMetrics.tileHeight, maxHeight: .infinity)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(reading.accessibilityText)
-    }
-
-    /// The vessel's fill (0…1): the vital's value mapped onto its physiological span, matching Today's
-    /// per-metric `fracOver` denominators (HRV/120, RHR/100, respiratory/24, SpO₂ across 90…100, absolute
-    /// skin temp across 33…38 °C). nil when there's no value, so the gauge reads empty rather than faked.
-    private var vesselFraction: Double? {
-        guard let v = reading.value else { return nil }
-        func over(_ span: Double) -> Double { max(0.02, min(1, v / span)) }
-        func across(_ lo: Double, _ hi: Double) -> Double { max(0.02, min(1, (v - lo) / (hi - lo))) }
-        switch reading.key {
-        case "hrv":        return over(120)
-        case "rhr":        return over(100)
-        case "resp_rate":  return over(24)
-        case "spo2":       return across(90, 100)
-        case "spo2raw":    return across(0, 65535)   // raw PPG ADC mean over the u16 sensor span (#93)
-        case "skin_temp":
-            // Absolute skin temp (>= 20 °C) maps across a plausible wrist band; a small ±deviation
-            // maps around a half-full centre so a normal night reads mid-gauge, not empty.
-            return VitalBands.isAbsoluteSkinTemp(v) ? across(33, 38) : max(0.02, min(1, 0.5 + v / 4))
-        default:           return across(0, max(1, v * 1.5))
-        }
     }
 }
 
