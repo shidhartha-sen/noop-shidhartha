@@ -3014,6 +3014,23 @@ private fun ScoreHeroRow(
     // exists. Mirrors the iOS live-Effort gauge. (#402)
     // #1001: the shared rule, so this ring and the Key Metrics tile / chart badge cannot disagree.
     val strain = StrainScorer.effectiveEffort(live = liveTodayStrain, stored = day?.strain)
+    // 2026-11-28 reference look: while the three hero numbers roll, ONE haptic stream plays from this row
+    // (not one per gauge): light ticks, then a firmer landing tap. Keyed on the stored scores, not the live
+    // Effort, so a live strain tick during a workout does not buzz the phone. Silent under Reduce Motion
+    // or when the row has nothing to roll. Twin of the iOS `rollHaptics` modifier on the hero row.
+    val haptics = LocalHapticFeedback.current
+    val reduceMotion = rememberReduceMotion()
+    LaunchedEffect(recovery, restScore, day?.strain) {
+        if (reduceMotion || (recovery == null && restScore == null && day?.strain == null)) return@LaunchedEffect
+        var elapsed = 0
+        for (t in RollHaptics.tickTimesMs(RollHaptics.ROLL_DURATION_MS)) {
+            delay((t - elapsed).toLong())
+            elapsed = t
+            haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+        }
+        delay((RollHaptics.ROLL_DURATION_MS - elapsed).toLong())
+        haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+    }
     // Effort honours the 0–100 / WHOOP-0–21 toggle (#313). The stored strain is on NOOP's 0–100 Effort
     // axis; render it on the user's selected scale so the arc and centre number match the app's Effort.
     val effortOutOf = if (effortScale == EffortScale.WHOOP) 21.0 else 100.0

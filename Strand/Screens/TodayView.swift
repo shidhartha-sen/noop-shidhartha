@@ -3231,6 +3231,8 @@ struct TodayView: View {
         .onPreferenceChange(HeroRingRowWidthKey.self) { w in
             if w > 1 && abs(w - heroRingRowWidth) > 0.5 { heroRingRowWidth = w }
         }
+        // 2026-11-28 reference look: one haptic stream while the hero numbers roll (stored scores only).
+        .rollHaptics(trigger: "\(score ?? -1)|\(d?.strain ?? -1)", enabled: score != nil || d?.strain != nil)
     }
 
     /// The localized natural-case display word for a score domain (Charge / Effort / Rest / Stress). The

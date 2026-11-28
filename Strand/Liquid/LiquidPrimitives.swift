@@ -619,3 +619,52 @@ struct LiquidScoreGauge: View {
         withAnimation(.easeOut(duration: 0.9)) { shown = v }
     }
 }
+
+// MARK: - Rolling-number haptics (2026-11-28 reference look)
+
+/// Plays ONE haptic stream while a row of hero numbers rolls: light selection ticks on the
+/// `RollHaptics` schedule, then a firmer landing tap when the roll ends. Applied to the hero ROW (not each
+/// gauge) so three rolling numbers never triple-buzz. Fires on appear and when `trigger` changes; silent
+/// under Reduce Motion, when `enabled` is false, and below iOS 17 / macOS 14 (no `sensoryFeedback`).
+/// Twin of the Android `ScoreHeroRow` haptic LaunchedEffect.
+private struct RollHapticsModifier<Trigger: Equatable>: ViewModifier {
+    let trigger: Trigger
+    let enabled: Bool
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var ticks = 0
+    @State private var landings = 0
+    @State private var run: Task<Void, Never>?
+
+    func body(content: Content) -> some View {
+        content
+            .liquidSelectionHaptic(trigger: ticks)
+            .liquidMediumHaptic(trigger: landings)
+            .onAppear { play() }
+            .onChangeCompat(of: trigger) { _ in play() }
+            .onDisappear { run?.cancel() }
+    }
+
+    private func play() {
+        run?.cancel()
+        guard enabled, !reduceMotion else { return }
+        run = Task { @MainActor in
+            var elapsed = 0
+            for t in RollHaptics.tickTimesMs(durationMs: RollHaptics.rollDurationMs) {
+                try? await Task.sleep(nanoseconds: UInt64(t - elapsed) * 1_000_000)
+                if Task.isCancelled { return }
+                elapsed = t
+                ticks &+= 1
+            }
+            try? await Task.sleep(nanoseconds: UInt64(RollHaptics.rollDurationMs - elapsed) * 1_000_000)
+            if Task.isCancelled { return }
+            landings &+= 1
+        }
+    }
+}
+
+extension View {
+    /// Haptic ticks while hero numbers roll, then a landing tap. See `RollHapticsModifier`.
+    func rollHaptics(trigger: some Equatable, enabled: Bool) -> some View {
+        modifier(RollHapticsModifier(trigger: trigger, enabled: enabled))
+    }
+}
