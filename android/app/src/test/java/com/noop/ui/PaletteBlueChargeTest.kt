@@ -45,6 +45,14 @@ class PaletteBlueChargeTest {
         assertEquals(Color(0xFF2A78C8), LightTokens.accent)
     }
 
+    @Test fun cardIsFlatCharcoal() {
+        assertEquals(Color(0xFF232323), DarkTokens.cardFlat)
+        assertEquals(Color(0xFFFFFFFF), LightTokens.cardFlat)
+        // Dark cards carry no edge (reference card); light keeps a faint one so white reads on paper.
+        assertEquals(Color(0x00000000), DarkTokens.cardEdge)
+        assertEquals(Color(0x1A000000), LightTokens.cardEdge)
+    }
+
     @Test fun noTealLeftInDefaultTokens() {
         for (tokens in listOf(DarkTokens, LightTokens)) {
             val all = tokens.toString()

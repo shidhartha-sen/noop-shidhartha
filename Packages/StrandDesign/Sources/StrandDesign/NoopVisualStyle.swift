@@ -28,6 +28,11 @@ public enum NoopVisualStyle {
     public static let mintDeep = Color(light: "#1E5B96", dark: "#2A6FB0")
     public static let mintGlow = Color(light: "#5AA0E0", dark: "#74B6F0")
 
+    // 2026-11-28 UI refresh (reference metric card): one flat neutral charcoal card in dark, white in
+    // light; the edge is invisible in dark and a faint line on light so the card reads off the canvas.
+    public static let cardFlat = Color(light: "#FFFFFF", dark: "#232323")
+    public static let cardEdge = Color(light: "#0000001A", dark: "#00000000")
+
     public static let cardRadius: CGFloat = 22
     public static let compactRadius: CGFloat = 16
     public static let pillRadius: CGFloat = 999
@@ -37,16 +42,13 @@ public enum NoopVisualStyle {
     public static let sectionGap: CGFloat = 26
 }
 
-/// Shared card/panel treatment: a solid surface on iOS, gradient and soft elevation elsewhere.
-/// `tint` is intentionally faint so metric identity never turns the whole card into a coloured tile.
+/// Shared card/panel treatment: one flat `cardFlat` surface on every platform (2026-11-28).
+/// `tint` and `elevated` are accepted for source compatibility and no longer change the surface.
 public struct NoopPanelSurface: View {
     public var tint: Color?
     public var cornerRadius: CGFloat
     public var elevated: Bool
     public var surfaceOpacity: Double
-    #if !os(iOS)
-    @Environment(\.colorScheme) private var scheme
-    #endif
 
     public init(
         tint: Color? = nil,
@@ -61,56 +63,14 @@ public struct NoopPanelSurface: View {
     }
 
     public var body: some View {
+        // 2026-11-28 UI refresh (reference metric card): every panel is ONE flat `cardFlat` fill on every
+        // platform — no gradient ramp, no tint wash, no shadow. `tint` and `elevated` stay in the API so
+        // no caller changes. The edge token is clear in dark and a faint line in light.
         let shape = RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
-        #if os(iOS)
-        // Scrolling stacks contain many panels. Layered translucent gradients and blurred shadows
-        // multiply their compositing work, so iOS uses one theme-aware fill and a thin tinted rim.
-        // This changes decorative depth only; card geometry and the design-system colors stay the same.
         shape
-            .fill(NoopVisualStyle.surface)
-            .overlay(shape.strokeBorder(
-                tint?.opacity(0.14) ?? NoopVisualStyle.borderHighlight.opacity(elevated ? 0.9 : 0.65),
-                lineWidth: 0.8
-            ))
+            .fill(NoopVisualStyle.cardFlat)
+            .overlay(shape.strokeBorder(NoopVisualStyle.cardEdge, lineWidth: 0.8))
             .opacity(surfaceOpacity)
-        #else
-        shape
-            .fill(
-                LinearGradient(
-                    colors: [NoopVisualStyle.surfaceTop, NoopVisualStyle.surfaceBottom],
-                    startPoint: .top,
-                    endPoint: .bottom
-                )
-            )
-            .overlay {
-                if let tint {
-                    shape.fill(
-                        LinearGradient(
-                            colors: [tint.opacity(0.055), tint.opacity(0.012), .clear],
-                            startPoint: .topLeading,
-                            endPoint: .bottomTrailing
-                        )
-                    )
-                }
-            }
-            .overlay(
-                shape.strokeBorder(
-                    LinearGradient(
-                        colors: [NoopVisualStyle.borderHighlight.opacity(0.72), NoopVisualStyle.border.opacity(0.52)],
-                        startPoint: .top,
-                        endPoint: .bottom
-                    ),
-                    lineWidth: 0.8
-                )
-            )
-            .shadow(
-                color: scheme == .dark ? .black.opacity(elevated ? 0.34 : 0.18) : .black.opacity(0.10),
-                radius: elevated ? 18 : 9,
-                x: 0,
-                y: elevated ? 10 : 5
-            )
-            .opacity(surfaceOpacity)
-        #endif
     }
 }
 

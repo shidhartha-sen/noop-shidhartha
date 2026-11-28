@@ -89,6 +89,7 @@ public enum StrandPalette {
     // Background is a near-black navy (NOT pure black); cards float just above it.
     public static let surfaceBase    = NoopVisualStyle.canvas
     public static let surfaceRaised  = NoopVisualStyle.surface
+    public static let cardFlat       = NoopVisualStyle.cardFlat
     public static let surfaceOverlay = NoopVisualStyle.surfaceTop
     public static let surfaceInset   = NoopVisualStyle.inset
     public static let hairline       = NoopVisualStyle.border

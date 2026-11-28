@@ -143,38 +143,15 @@ fun Modifier.frostedCardSurface(
             else Modifier
         )
         .drawBehind {
+            // 2026-11-28 UI refresh (reference metric card): ONE flat charcoal fill for every card, tinted
+            // or not — no accent wash, no bevel. `tint`/`washStrength` stay in the signature so no caller
+            // changes. The edge is transparent in dark and a faint line on light paper (cardEdge token).
             val radiusPx = cornerRadius.toPx()
             val corner = androidx.compose.ui.geometry.CornerRadius(radiusPx, radiusPx)
-            val fill = Palette.surfaceRaised.copy(alpha = Palette.surfaceRaised.alpha * op)
-            val border = Palette.hairline.copy(alpha = Palette.hairline.alpha * op)
-
-            if (tint == null) {
-                // NEUTRAL card (iOS FrostedCardSurface tint == nil): a FLAT raised surface — no vertical
-                // bevel gradient, no accent wash, and a PLAIN hairline border (no accent bias).
-                drawRoundRect(color = fill, cornerRadius = corner)
-                drawRoundRect(color = border, cornerRadius = corner, style = Stroke(width = 1.dp.toPx()))
-            } else {
-                // TINTED card (iOS parity, 2026-06-23 "synthesis has the old blue style"): a FLAT raised
-                // surface — the SAME WHOOP grey as the neutral card, NO navy bevel gradient — carrying only
-                // a whisper of the domain tint as a diagonal hue wash so it stays in the grey family.
-                // 1) Flat raised fill — identical to the neutral card.
-                drawRoundRect(color = fill, cornerRadius = corner)
-                // 2) Faint diagonal accent hue wash over the flat fill (matches iOS FrostedCardSurface ~0.05).
-                drawRoundRect(
-                    brush = Brush.linearGradient(
-                        colorStops = arrayOf(
-                            0.0f to tint.copy(alpha = 0.05f * washStrength * op),
-                            0.5f to tint.copy(alpha = 0.015f * washStrength * op),
-                            1.0f to Color.Transparent,
-                        ),
-                        start = Offset(0f, 0f),
-                        end = Offset(size.width, size.height),
-                    ),
-                    cornerRadius = corner,
-                )
-                // 3) Plain 1px hairline (no accent bias) — matches the neutral card.
-                drawRoundRect(color = border, cornerRadius = corner, style = Stroke(width = 1.dp.toPx()))
-            }
+            val fill = Palette.cardFlat.copy(alpha = Palette.cardFlat.alpha * op)
+            val edge = Palette.cardEdge.copy(alpha = Palette.cardEdge.alpha * op)
+            drawRoundRect(color = fill, cornerRadius = corner)
+            if (edge.alpha > 0f) drawRoundRect(color = edge, cornerRadius = corner, style = Stroke(width = 1.dp.toPx()))
         }
 }
 

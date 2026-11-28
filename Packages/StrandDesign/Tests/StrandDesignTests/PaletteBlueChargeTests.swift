@@ -37,6 +37,10 @@ final class PaletteBlueChargeTests: XCTestCase {
         assertSame(NoopVisualStyle.mint, StrandPalette.effortColor)
     }
 
+    func testCardIsFlatCharcoal() {
+        assertSame(StrandPalette.cardFlat, Color(light: "#FFFFFF", dark: "#232323"))
+    }
+
     func testClassicKeepsItsOwnGreen() {
         StrandPalette.chartStyle = .classic
         defer { StrandPalette.chartStyle = .titanium }

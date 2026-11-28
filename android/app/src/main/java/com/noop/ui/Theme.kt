@@ -72,6 +72,8 @@ object Palette {
     // the flip-able text* tokens now (readable on either fill).
     val heroFill get() = active.heroFill
     val heroBorder get() = active.heroBorder
+    val cardFlat get() = active.cardFlat
+    val cardEdge get() = active.cardEdge
     // Light-on-dark text for a GENUINELY-always-dark surface (twin of StrandPalette.onDarkSecondary). The
     // theme-aware hero no longer uses this; kept for any always-dark chrome.
     val onDarkSecondary = Color(0xFFC8CFD8)
