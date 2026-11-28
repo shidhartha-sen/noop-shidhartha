@@ -459,8 +459,27 @@ public struct SegmentedPillControl<T: Hashable>: View {
         self.isEnabled = isEnabled
         self.label = label
     }
+    /// 2026-11-28 UI refresh: the platform's own segmented control whenever every segment is enabled.
+    /// A native segmented `Picker` cannot dim and lock a single segment, so a control with any disabled
+    /// segment (#943) keeps the custom track below.
     @ViewBuilder
     public var body: some View {
+        if items.allSatisfy(isEnabled) {
+            Picker("", selection: $selection) {
+                ForEach(Array(items.enumerated()), id: \.offset) { _, item in
+                    Text(label(item)).tag(item)
+                }
+            }
+            .pickerStyle(.segmented)
+            .labelsHidden()
+            .frame(maxWidth: (fillsAvailableWidth || adaptsToAvailableWidth) ? .infinity : nil)
+        } else {
+            customBody
+        }
+    }
+
+    @ViewBuilder
+    private var customBody: some View {
         if fillsAvailableWidth {
             track(equalWidth: true)
         } else if adaptsToAvailableWidth {

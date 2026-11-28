@@ -50,6 +50,10 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AutoGraph
 import androidx.compose.material3.Icon
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.material3.Text
 import androidx.compose.material3.AlertDialog
@@ -657,6 +661,13 @@ fun <T> SegmentedPillControl(
     enabled: (T) -> Boolean = { true },
     accessibilityLabel: String? = null,
 ) {
+    // 2026-11-28 UI refresh: Material's own segmented buttons whenever every segment is enabled (twin of
+    // the Swift native segmented Picker). A control with a disabled segment (#943) keeps the custom track
+    // below, matching iOS, where the native control cannot lock one segment either.
+    if (items.all(enabled)) {
+        NativeSegmentedControl(items, selection, label, onSelect, modifier, adaptsToAvailableWidth, accessibilityLabel)
+        return
+    }
     val outerShape = RoundedCornerShape(50)
     val scrollsForLargeText = adaptsToAvailableWidth && LocalDensity.current.fontScale > 1f
     val usesEqualWidth = adaptsToAvailableWidth && !scrollsForLargeText
@@ -722,6 +733,43 @@ fun <T> SegmentedPillControl(
                         else -> Palette.textTertiary
                     },
                 )
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun <T> NativeSegmentedControl(
+    items: List<T>,
+    selection: T,
+    label: (T) -> String,
+    onSelect: (T) -> Unit,
+    modifier: Modifier,
+    fillWidth: Boolean,
+    accessibilityLabel: String?,
+) {
+    SingleChoiceSegmentedButtonRow(
+        modifier = modifier
+            .then(if (accessibilityLabel != null) Modifier.semantics { contentDescription = accessibilityLabel } else Modifier)
+            .then(if (fillWidth) Modifier.fillMaxWidth() else Modifier),
+    ) {
+        items.forEachIndexed { index, item ->
+            SegmentedButton(
+                selected = item == selection,
+                onClick = { onSelect(item) },
+                shape = SegmentedButtonDefaults.itemShape(index = index, count = items.size),
+                colors = SegmentedButtonDefaults.colors(
+                    activeContainerColor = Palette.accent,
+                    activeContentColor = Color.White,
+                    activeBorderColor = Palette.accent,
+                    inactiveContainerColor = Palette.surfaceInset,
+                    inactiveContentColor = Palette.textSecondary,
+                    inactiveBorderColor = Palette.hairline,
+                ),
+                icon = {},
+            ) {
+                Text(label(item), style = NoopType.captionNumber, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
     }
