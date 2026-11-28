@@ -50,6 +50,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AutoGraph
 import androidx.compose.material3.Icon
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.material3.Text
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.TextButton
@@ -543,12 +544,26 @@ fun StatTile(
     // The stress marker tiles clipped their reading AND their chip this way. The workouts feed went
     // full width, the stress tiles shortened the chip; both then wanted the natural-width path.
     compactDelta: Boolean = false,
+    // 2026-11-28 reference metric card. All optional; the defaults draw nothing extra.
+    // [icon]: a Material line icon before the label, tinted with [accent] so the tile keeps its colour
+    // identity now that the value itself is white. [unit]: drawn small and grey after the value.
+    // [statusText] + [status]: the range pill — pass both, and only when the screen already holds the
+    // range and whether the value is inside it. [sparkline]: only a series the screen already has.
+    icon: ImageVector? = null,
+    unit: String? = null,
+    statusText: String? = null,
+    status: RangeStatus? = null,
+    sparkline: List<Double>? = null,
 ) {
-    // Each tile borrows its accent as a faint card wash, so a metric reads as part of its
-    // colour world while staying legible on the deep blue-black. Falls back to the accent.
     NoopCard(modifier = modifier.height(Metrics.tileHeight), padding = 14.dp, tint = tint ?: accent) {
         Column {
-            Overline(label)
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                if (icon != null) {
+                    Icon(icon, contentDescription = null, tint = if (accent == Palette.textPrimary) Palette.textTertiary else accent,
+                        modifier = Modifier.size(14.dp))
+                }
+                Overline(label)
+            }
             Spacer(Modifier.weight(1f))
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -557,12 +572,20 @@ fun StatTile(
                 // Value takes priority width and SHRINKS to fit (down to 0.6×) rather than
                 // truncating to "1…", matching the Swift tile's minimumScaleFactor (#319/#332).
                 // The chip keeps its intrinsic size at the end.
-                AutoSizeValue(
-                    value,
-                    style = NoopType.number(34f),
-                    color = accent,
-                    modifier = Modifier.weight(1f),
-                )
+                Row(modifier = Modifier.weight(1f), verticalAlignment = Alignment.Bottom) {
+                    AutoSizeValue(
+                        value,
+                        style = NoopType.number(34f),
+                        color = Palette.textPrimary,
+                        modifier = Modifier.weight(1f, fill = false),
+                    )
+                    if (unit != null) {
+                        Text(
+                            unit, style = NoopType.subhead, color = Palette.textTertiary, maxLines = 1,
+                            modifier = Modifier.padding(start = 3.dp, bottom = 6.dp),
+                        )
+                    }
+                }
                 if (delta != null) {
                     Spacer(Modifier.width(8.dp))
                     // In compact mode the chip shares the row's remaining space (fill = false, so it
@@ -574,6 +597,12 @@ fun StatTile(
                         modifier = if (compactDelta) Modifier.weight(1f, fill = false) else Modifier,
                     )
                 }
+            }
+            if (statusText != null && status != null) {
+                RangeStatusPill(statusText, status, modifier = Modifier.padding(top = 6.dp))
+            }
+            if (sparkline != null && sparkline.size > 1) {
+                Sparkline(sparkline, modifier = Modifier.fillMaxWidth().height(22.dp).padding(top = 4.dp), color = accent)
             }
             if (caption != null) {
                 Text(

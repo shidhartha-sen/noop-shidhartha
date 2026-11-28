@@ -201,6 +201,13 @@ public struct StatTile<Accessory: View>: View {
     var deltaColor: Color = StrandPalette.textTertiary
     var sparkline: [Double]? = nil
     var sparkColor: Color = StrandPalette.accent
+    /// 2026-11-28 reference metric card. All optional; nil draws nothing extra.
+    /// `icon`: an SF Symbol before the label, tinted with `accent` so the tile keeps its colour identity
+    /// now that the value is white. `unit`: small and grey after the value. `status`: the range pill —
+    /// pass it only when the screen already holds the range and whether the value is inside it.
+    var icon: String? = nil
+    var unit: String? = nil
+    var status: (text: String, status: RangeStatus)? = nil
     /// An optional trailing accessory laid out INLINE in the header row beside the label (e.g. a small
     /// ⓘ that opens a scoring guide). Inline placement — not a corner overlay — so it can never sit on
     /// top of the value, sparkline or trend chip on a narrow tile (#495). Defaults to nothing.
@@ -210,9 +217,11 @@ public struct StatTile<Accessory: View>: View {
                 accent: Color = StrandPalette.textPrimary, delta: String? = nil,
                 deltaColor: Color = StrandPalette.textTertiary,
                 sparkline: [Double]? = nil, sparkColor: Color = StrandPalette.accent,
+                icon: String? = nil, unit: String? = nil, status: (text: String, status: RangeStatus)? = nil,
                 @ViewBuilder accessory: @escaping () -> Accessory) {
         self.label = label; self.value = value; self.caption = caption; self.accent = accent
         self.delta = delta; self.deltaColor = deltaColor; self.sparkline = sparkline; self.sparkColor = sparkColor
+        self.icon = icon; self.unit = unit; self.status = status
         self.accessory = accessory
     }
 
@@ -224,16 +233,27 @@ public struct StatTile<Accessory: View>: View {
                 // Header row: the metric label, and (right-aligned) the optional accessory laid out in
                 // flow so it reserves its own space rather than floating over the value below (#495).
                 HStack(alignment: .top, spacing: 4) {
+                    if let icon {
+                        Image(systemName: icon)
+                            .font(.system(size: 11, weight: .semibold))
+                            .foregroundStyle(accent == StrandPalette.textPrimary ? StrandPalette.textTertiary : accent)
+                    }
                     Text(label).strandOverline()
                     Spacer(minLength: 0)
                     accessory()
                 }
                 Spacer(minLength: 4)
                 HStack(alignment: .firstTextBaseline, spacing: 6) {
-                    Text(value).font(StrandFont.number(34)).foregroundStyle(accent).lineLimit(1).minimumScaleFactor(0.6)
+                    Text(value).font(StrandFont.number(34)).foregroundStyle(StrandPalette.textPrimary).lineLimit(1).minimumScaleFactor(0.6)
+                    if let unit {
+                        Text(unit).font(StrandFont.subhead).foregroundStyle(StrandPalette.textTertiary).lineLimit(1)
+                    }
                     Spacer(minLength: 0)
                     // Trend chip — the delta as a tinted pill with a direction arrow.
                     if let delta { TrendChip(text: delta, color: deltaColor) }
+                }
+                if let status {
+                    RangeStatusPill(text: status.text, status: status.status).padding(.top, 6)
                 }
                 // Sparkline isn't available on watchOS (it relies on chart-hover helpers); the watch
                 // doesn't use StatTile, but guard the reference so the file still compiles there.
@@ -269,9 +289,11 @@ public extension StatTile where Accessory == EmptyView {
     init(label: LocalizedStringKey, value: String, caption: String? = nil,
          accent: Color = StrandPalette.textPrimary, delta: String? = nil,
          deltaColor: Color = StrandPalette.textTertiary,
-         sparkline: [Double]? = nil, sparkColor: Color = StrandPalette.accent) {
+         sparkline: [Double]? = nil, sparkColor: Color = StrandPalette.accent,
+         icon: String? = nil, unit: String? = nil, status: (text: String, status: RangeStatus)? = nil) {
         self.init(label: label, value: value, caption: caption, accent: accent, delta: delta,
                   deltaColor: deltaColor, sparkline: sparkline, sparkColor: sparkColor,
+                  icon: icon, unit: unit, status: status,
                   accessory: { EmptyView() })
     }
 }

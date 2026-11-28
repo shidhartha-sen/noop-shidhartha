@@ -23,6 +23,11 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Air
+import androidx.compose.material.icons.rounded.FavoriteBorder
+import androidx.compose.material.icons.rounded.MonitorHeart
+import androidx.compose.material.icons.rounded.Thermostat
+import androidx.compose.material.icons.rounded.WaterDrop
 import androidx.compose.material.icons.automirrored.filled.CompareArrows
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.automirrored.filled.MenuBook
@@ -1673,6 +1678,27 @@ private fun VitalsSection(
 
 // MARK: - Vital model
 
+/**
+ * The reference card's range pill for a vital (2026-11-28): a re-presentation of the banding the vital
+ * already carries, never a new judgement. Raw SpO₂ is an uncalibrated ADC and never claims a range (#93).
+ */
+internal fun vitalPillStatus(key: String, banding: VitalBands.Result): RangeStatus? = when {
+    key == "spo2raw" -> null
+    banding.band == VitalBands.Band.IN_RANGE -> RangeStatus.Within
+    banding.band == VitalBands.Band.OUT_OF_RANGE -> RangeStatus.Elevated
+    else -> null
+}
+
+/** Material line icon per vital key for the reference card's label row. Twin of Swift `vitalSymbol`. */
+private fun vitalIcon(key: String): ImageVector? = when (key) {
+    "resp" -> Icons.Rounded.Air
+    "spo2", "spo2raw" -> Icons.Rounded.WaterDrop
+    "rhr" -> Icons.Rounded.FavoriteBorder
+    "hrv" -> Icons.Rounded.MonitorHeart
+    "skin" -> Icons.Rounded.Thermostat
+    else -> null
+}
+
 @Composable
 private fun VitalTile(
     vital: Vital,
@@ -1681,19 +1707,39 @@ private fun VitalTile(
     caption: String = vital.stateCaption,
     accent: Color = vital.accent,
 ) {
-    // The tile borrows its accent as a faint card wash, so each vital reads as part of its colour
-    // world while staying legible on the deep blue-black — matching Today's StatTile.
+    // 2026-11-28 reference metric card: grey icon + label, a large white value with a small grey unit,
+    // and the caption carried as a range pill (check / warning from the vital's own banding). The
+    // accent now tints only the icon and the sparkline. When there is no banded value the caption stays
+    // a plain footnote, so an empty tile still says why.
+    val pill = vitalPillStatus(vital.key, vital.banding)
     NoopCard(modifier = modifier.height(Metrics.tileHeight), padding = Metrics.space14, tint = accent) {
         Column {
-            Overline(vital.label)
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                vitalIcon(vital.key)?.let {
+                    Icon(it, contentDescription = null, tint = Palette.textTertiary, modifier = Modifier.size(14.dp))
+                }
+                Overline(vital.label)
+            }
             Spacer(Modifier.weight(1f))
-            Text(
-                text = value,
-                style = NoopType.tileValueLarge,
-                color = accent,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
+            // Split "15.4 rpm" into number + unit only when the tile is showing the vital's own formatted
+            // value; any other caller-supplied string renders whole.
+            val number = vital.value?.let(vital.format)
+            Row(verticalAlignment = Alignment.Bottom) {
+                Text(
+                    text = if (number != null && value == vital.formattedValue) number else value,
+                    style = NoopType.tileValueLarge,
+                    color = if (vital.value == null) Palette.textTertiary else Palette.textPrimary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f, fill = false),
+                )
+                if (number != null && value == vital.formattedValue) {
+                    Text(
+                        vital.unit, style = NoopType.subhead, color = Palette.textTertiary, maxLines = 1,
+                        modifier = Modifier.padding(start = 3.dp, bottom = 6.dp),
+                    )
+                }
+            }
             // A metric-tinted sparkline trail with a glowing "now" end-cap, mirroring Today's tiles.
             // Hidden below two points so a sparse vital shows the caption with no flat trail.
             if (vital.sparkline.size > 1) {
@@ -1706,14 +1752,18 @@ private fun VitalTile(
                         .padding(top = Metrics.space4),
                 )
             }
-            Text(
-                text = caption,
-                style = NoopType.footnote,
-                color = Palette.textTertiary,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.padding(top = Metrics.space2),
-            )
+            if (pill != null) {
+                RangeStatusPill(caption, pill, modifier = Modifier.padding(top = Metrics.space4))
+            } else {
+                Text(
+                    text = caption,
+                    style = NoopType.footnote,
+                    color = Palette.textTertiary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.padding(top = Metrics.space2),
+                )
+            }
         }
     }
 }
