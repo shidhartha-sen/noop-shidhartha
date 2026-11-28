@@ -86,7 +86,7 @@ public extension Color {
 public enum StrandPalette {
 
     // MARK: Surfaces — deep navy canvas, tinted frosted cards
-    // Background is pure black in dark (2026-11-28 UI refresh); cards float just above it.
+    // Background is the reference look's charcoal in dark (2026-11-28); lit glass cards float above it.
     public static let surfaceBase    = NoopVisualStyle.canvas
     public static let surfaceRaised  = NoopVisualStyle.surface
     public static let cardFlat       = NoopVisualStyle.cardFlat
@@ -316,8 +316,8 @@ public enum StrandPalette {
 
     // MARK: Scenic background (NEW) — detail-screen hero gradient + starfield.
     /// Radial canvas: lit center → deep edge. Used by `ScenicHeroBackground` (warm-lit on light).
-    public static let scenicCenter     = Color(light: "#FBF6EA", dark: "#000000")
-    public static let scenicEdge       = Color(light: "#EDE6D6", dark: "#000000")
+    public static let scenicCenter     = Color(light: "#FBF6EA", dark: "#1F2023")
+    public static let scenicEdge       = Color(light: "#EDE6D6", dark: "#1F2023")
     /// Star tint for the scenic starfield (very faint on light; the hero suppresses stars there).
     public static let scenicStar       = Color(light: "#D8CDB6", dark: "#C8CFD8")
 

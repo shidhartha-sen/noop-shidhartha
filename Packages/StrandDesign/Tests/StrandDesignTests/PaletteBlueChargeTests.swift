@@ -37,14 +37,17 @@ final class PaletteBlueChargeTests: XCTestCase {
         assertSame(NoopVisualStyle.mint, StrandPalette.effortColor)
     }
 
-    func testCardIsFlatCharcoal() {
-        assertSame(StrandPalette.cardFlat, Color(light: "#FFFFFF", dark: "#232323"))
+    func testCardIsLitGlass() {
+        assertSame(StrandPalette.cardFlat, Color(light: "#FFFFFF", dark: "#33353C"))
+        assertSame(NoopVisualStyle.cardTop, Color(light: "#FFFFFF", dark: "#373940"))
+        assertSame(NoopVisualStyle.cardBottom, Color(light: "#FFFFFF", dark: "#303238"))
+        assertSame(NoopVisualStyle.inset, Color(light: "#E8E9ED", dark: "#2E3037"))
         assertSame(NoopVisualStyle.cardEdge, Color(light: "#0000001A", dark: "#FFFFFF14"))
         assertSame(NoopVisualStyle.pillFill, Color(light: "#0000000F", dark: "#FFFFFF1A"))
     }
 
-    func testDarkCanvasIsBlack() {
-        assertSame(NoopVisualStyle.canvas, Color(light: "#F3F4F6", dark: "#000000"))
+    func testDarkCanvasIsCharcoal() {
+        assertSame(NoopVisualStyle.canvas, Color(light: "#F3F4F6", dark: "#1F2023"))
         assertSame(StrandPalette.surfaceBase, NoopVisualStyle.canvas)
     }
 
