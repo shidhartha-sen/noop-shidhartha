@@ -53,7 +53,7 @@ class GaugeNumeralStyleTest {
         )
         assertTrue(
             "the size stays the iOS-matched ratio, not a preference",
-            body.contains("(diameter.value * 0.27f).coerceIn(20f, 30f)"),
+            body.contains("(diameter.value * 0.27f).coerceIn(20f, 36f)"),
         )
         // CODE only. This passed by luck: the comment above the call site happens not to spell
         // "GaugeNumeralStyle", and would have failed the assertion if it did. The same shape bit

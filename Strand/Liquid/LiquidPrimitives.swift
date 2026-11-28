@@ -560,7 +560,8 @@ struct CountUpNumber: View, Animatable {
 /// The liquid score gauge used on Today (`HeroScoreCell`): a `LiquidVessel` fill with a count-up centre
 /// read-out. Callers supply diameter/tint/scale; optional caption sits under the number (Sleep: "of 100").
 struct LiquidScoreGauge: View {
-    /// Matches `HeroScoreCell.vesselDiameter` — the Home hero trio size.
+    /// The reference diameter the centre numeral's 26pt size is defined against (the original Home hero
+    /// size). It stays 96 while `HeroScoreCell.vesselDiameter` grew, so the numeral scales up with the gauge.
     private static let homeHeroDiameter: CGFloat = 96
 
     let score: Double?

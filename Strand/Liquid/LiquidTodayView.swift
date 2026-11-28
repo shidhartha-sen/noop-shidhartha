@@ -722,7 +722,8 @@ struct LiquidTodayView: View {
                 .overlay(alignment: .top) {
                     if let sourceLabel = heroSourceLabel {
                         SourceBadge("\(sourceLabel)", tint: StrandPalette.textSecondary)
-                            // Match the badge's trailing edge to the Rest vessel and centre it on the card border.
+                            // Match the badge's trailing edge to the Rest vessel; it sits in the row's top inset
+                            // above the gauge (the hero floats on the canvas, so there is no card border to straddle).
                             .fixedSize()
                             .frame(width: HeroScoreCell.vesselDiameter, alignment: .trailing)
                             .offset(y: -(NoopMetrics.space4 + NoopMetrics.sourceBadgeHeight / 2))
@@ -731,9 +732,12 @@ struct LiquidTodayView: View {
                     }
                 }
         }
-        .padding(.vertical, NoopMetrics.space4)
+        // 2026-11-28 reference look: the three gauges float directly on the canvas (no card). The top inset
+        // holds the Rest source badge (offset above) fully inside the row, so it never overlaps the section
+        // above now that there is no card edge for it to straddle.
+        .padding(.top, NoopMetrics.space4 + NoopMetrics.sourceBadgeHeight)
+        .padding(.bottom, NoopMetrics.space4)
         .padding(.horizontal, NoopMetrics.space3)
-        .background(NoopPanelSurface(cornerRadius: 26, elevated: true, surfaceOpacity: cardOpacity))
     }
 
     // MARK: - Heart rate
@@ -2227,7 +2231,8 @@ private struct LiquidWordmark: View {
 /// COUNTS UP to the value when data lands; tapping the gauge itself splashes (the number is
 /// hit-transparent so the tap reaches the vessel). The label row taps through to the scoring guide.
 private struct HeroScoreCell: View {
-    static let vesselDiameter: CGFloat = 96
+    // 2026-11-28 reference look: the floating gauges grew from 96 to 118 (about 23%).
+    static let vesselDiameter: CGFloat = 118
 
     let label: String
     let score: Double?            // on whatever scale the caller passes (nil = no data yet)
@@ -2290,9 +2295,10 @@ private struct HeroScoreCell: View {
                 HStack(spacing: 3) {
                     // #74: one line, shrink-to-fit rather than wrap under large Dynamic Type (mirrors the
                     // score number above) so CHARGE/EFFORT/REST never grow the hero card to two lines.
-                    Text(label.uppercased()).font(StrandFont.overline).tracking(1.6)
+                    // Reference look: the label reads as a grey title under the bigger gauge, not an overline.
+                    Text(label).font(StrandFont.headline)
                         .lineLimit(1).minimumScaleFactor(0.7)
-                    Image(systemName: "chevron.right").font(.system(size: 9, weight: .semibold)).opacity(0.6)
+                    Image(systemName: "chevron.right").font(.system(size: 11, weight: .semibold)).opacity(0.6)
                 }
                 // Theme-aware hero label (#1160): normal text token — readable on Dark and Light
                 // panel surfaces alike (was onDark* when the hero fill was pinned dark).
