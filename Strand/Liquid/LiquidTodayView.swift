@@ -1478,24 +1478,38 @@ struct LiquidTodayView: View {
     private func ktile(_ label: String, icon: String, _ value: String, _ unit: String, _ tint: Color, _ frac: Double?,
                        key: String? = nil, detailMetric: MetricDescriptor? = nil, caption: String? = nil) -> some View {
         let displayValue = Self.tileDisplayValue(value, unit: unit)
+        // The destination is resolved first so the tile can show the arrow only when it actually opens
+        // something (the reference card's trailing arrow is a promise; an inert tile makes none).
+        let destination = detailMetric ?? key.flatMap { key in MetricCatalog.all.first(where: { $0.key == key }) }
+        let hasValue = value != Self.noValueDash
+        // 2026-11-28 reference look: icon + grey title-case label, a trailing arrow when tappable, and a
+        // large value that turns tertiary grey when there is no reading. Twin of Android LiquidKeyTile.
         let tile = VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 6) {
                 Image(systemName: icon)
-                    .font(.system(size: 11, weight: .semibold))
-                    .foregroundStyle(tint.opacity(0.72))
-                    .frame(width: 14)
-                Text(label.uppercased())
-                    .font(StrandFont.overlineScaled(10))
-                    .tracking(1.0)
-                    .foregroundStyle(StrandPalette.textTertiary)
+                    .font(.system(size: 15, weight: .semibold))
+                    .foregroundStyle(tint.opacity(0.85))
+                    .frame(width: 18)
+                Text(label)
+                    .font(StrandFont.subhead.weight(.semibold))
+                    .foregroundStyle(StrandPalette.textSecondary)
                     .lineLimit(1)
                     .minimumScaleFactor(0.82)
+                Spacer(minLength: 0)
+                if destination != nil {
+                    Image(systemName: "arrow.right")
+                        .font(.system(size: 13, weight: .semibold))
+                        .foregroundStyle(StrandPalette.textTertiary)
+                        .accessibilityHidden(true)
+                }
             }
             Text(verbatim: displayValue)
-                .font(StrandFont.number(24))
-                .foregroundStyle(StrandPalette.textPrimary)
+                .font(StrandFont.number(34))
+                .foregroundStyle(hasValue ? StrandPalette.textPrimary : StrandPalette.textTertiary)
                 .lineLimit(1)
-                .minimumScaleFactor(0.75)
+                .minimumScaleFactor(0.6)
+                .contentTransition(.numericText())
+                .animation(.easeOut(duration: 0.9), value: displayValue)
             // Optional sub-value caveat (queue 11a): only ever set for an unvalidated candidate fallback
             // (e.g. the SpO₂ strap estimate), so every other `ktile` call site — no `caption` argument —
             // renders byte-identical to before this parameter existed.
@@ -1533,9 +1547,7 @@ struct LiquidTodayView: View {
         // #430 parity: tap -> the metric's trend detail (the same Explore dossier its MetricRow pushes,
         // closure-based NavigationLink per #38). A metric with no catalog entry stays inert.
         return Group {
-            if let metric = detailMetric ?? key.flatMap({ key in
-                MetricCatalog.all.first(where: { $0.key == key })
-            }) {
+            if let metric = destination {
                 NavigationLink { MetricDetailView(metric: metric) } label: { tile }
                     .buttonStyle(.plain)
             } else {
