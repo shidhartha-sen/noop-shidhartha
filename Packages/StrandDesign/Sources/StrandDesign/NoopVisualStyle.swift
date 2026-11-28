@@ -8,7 +8,8 @@ import SwiftUI
 
 public enum NoopVisualStyle {
     // Neutral, low-chroma surfaces sampled from the supplied dark-mode reference.
-    public static let canvas = Color(light: "#F3F4F6", dark: "#1D1E23")
+    // Dark canvas is pure black (2026-11-28 UI refresh) so the charcoal cards float on it.
+    public static let canvas = Color(light: "#F3F4F6", dark: "#000000")
     public static let surface = Color(light: "#FFFFFF", dark: "#2A2C34")
     public static let surfaceTop = Color(light: "#FFFFFF", dark: "#30323B")
     public static let surfaceBottom = Color(light: "#F4F5F7", dark: "#282A31")
@@ -30,7 +31,7 @@ public enum NoopVisualStyle {
 
     // 2026-11-28 UI refresh (reference metric card): one flat neutral charcoal card in dark, white in
     // light, with a faint edge in both themes so the card stays distinct from the canvas (#232323 sits
-    // ~1.07:1 against the dark canvas). `pillFill` lifts the range pill's capsule off any card.
+    // ~1.3:1 against the black dark canvas). `pillFill` lifts the range pill's capsule off any card.
     public static let cardFlat = Color(light: "#FFFFFF", dark: "#232323")
     public static let cardEdge = Color(light: "#0000001A", dark: "#FFFFFF14")
     public static let pillFill = Color(light: "#0000000F", dark: "#FFFFFF1A")

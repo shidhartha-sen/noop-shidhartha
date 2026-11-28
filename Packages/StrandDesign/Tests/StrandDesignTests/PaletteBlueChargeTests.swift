@@ -43,6 +43,11 @@ final class PaletteBlueChargeTests: XCTestCase {
         assertSame(NoopVisualStyle.pillFill, Color(light: "#0000000F", dark: "#FFFFFF1A"))
     }
 
+    func testDarkCanvasIsBlack() {
+        assertSame(NoopVisualStyle.canvas, Color(light: "#F3F4F6", dark: "#000000"))
+        assertSame(StrandPalette.surfaceBase, NoopVisualStyle.canvas)
+    }
+
     func testClassicKeepsItsOwnGreen() {
         StrandPalette.chartStyle = .classic
         defer { StrandPalette.chartStyle = .titanium }
