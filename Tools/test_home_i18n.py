@@ -252,7 +252,8 @@ class HomeLocalizationTest(unittest.TestCase):
 
     def test_android_home_score_labels_and_empty_states_fit_localized_copy(self) -> None:
         source = (ROOT / "android/app/src/main/java/com/noop/ui/TodayScreen.kt").read_text(encoding="utf-8")
-        self.assertIn("text = domainLabel.uppercase()", source)
+        # 2026-11-28 reference look: the hero label is title case (no .uppercase()), still auto-sized.
+        self.assertIn("text = domainLabel,", source)
         self.assertIn(".padding(horizontal = Metrics.space16)", source)
         self.assertIn("minScale = 0.7f", source)
         self.assertIn("private fun RingNoData(diameter: Dp)", source)
