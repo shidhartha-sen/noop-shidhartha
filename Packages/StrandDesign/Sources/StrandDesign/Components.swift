@@ -244,7 +244,9 @@ public struct StatTile<Accessory: View>: View {
                 }
                 Spacer(minLength: 4)
                 HStack(alignment: .firstTextBaseline, spacing: 6) {
-                    Text(value).font(StrandFont.number(34)).foregroundStyle(StrandPalette.textPrimary).lineLimit(1).minimumScaleFactor(0.6)
+                    // The value keeps its caller's accent (it carries state on many tiles). 0.45 keeps the
+                    // pre-refresh absolute floor so the larger numeral shrinks rather than truncating.
+                    Text(value).font(StrandFont.number(34)).foregroundStyle(accent).lineLimit(1).minimumScaleFactor(0.45)
                     if let unit {
                         Text(unit).font(StrandFont.subhead).foregroundStyle(StrandPalette.textTertiary).lineLimit(1)
                     }
@@ -461,10 +463,14 @@ public struct SegmentedPillControl<T: Hashable>: View {
     }
     /// 2026-11-28 UI refresh: the platform's own segmented control whenever every segment is enabled.
     /// A native segmented `Picker` cannot dim and lock a single segment, so a control with any disabled
-    /// segment (#943) keeps the custom track below.
+    /// segment (#943) keeps the custom track below, as does a long option set at large Dynamic Type
+    /// (it needs the track's horizontal-scroll fallback) and the watch (no segmented style there).
     @ViewBuilder
     public var body: some View {
-        if items.allSatisfy(isEnabled) {
+        #if os(watchOS)
+        customBody   // SegmentedPickerStyle is unavailable on watchOS
+        #else
+        if items.allSatisfy(isEnabled) && !(adaptsToAvailableWidth && dynamicTypeSize > .large) {
             Picker("", selection: $selection) {
                 ForEach(Array(items.enumerated()), id: \.offset) { _, item in
                     Text(label(item)).tag(item)
@@ -476,6 +482,7 @@ public struct SegmentedPillControl<T: Hashable>: View {
         } else {
             customBody
         }
+        #endif
     }
 
     @ViewBuilder

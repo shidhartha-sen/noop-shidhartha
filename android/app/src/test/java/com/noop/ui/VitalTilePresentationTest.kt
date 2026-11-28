@@ -15,18 +15,23 @@ class VitalTilePresentationTest {
     private fun r(band: VitalBands.Band) = VitalBands.Result(band, VitalBands.Basis.PERSONAL, 20)
 
     @Test fun inRangeIsWithin() {
-        assertEquals(RangeStatus.Within, vitalPillStatus("hrv", r(VitalBands.Band.IN_RANGE)))
+        assertEquals(RangeStatus.Within, vitalPillStatus("hrv", r(VitalBands.Band.IN_RANGE), caveat = null))
     }
 
     @Test fun outOfRangeIsElevated() {
-        assertEquals(RangeStatus.Elevated, vitalPillStatus("rhr", r(VitalBands.Band.OUT_OF_RANGE)))
+        assertEquals(RangeStatus.Elevated, vitalPillStatus("rhr", r(VitalBands.Band.OUT_OF_RANGE), caveat = null))
     }
 
     @Test fun noDataHasNoPill() {
-        assertNull(vitalPillStatus("hrv", r(VitalBands.Band.NO_DATA)))
+        assertNull(vitalPillStatus("hrv", r(VitalBands.Band.NO_DATA), caveat = null))
     }
 
     @Test fun rawSpo2NeverClaimsARange() {
-        assertNull(vitalPillStatus("spo2raw", r(VitalBands.Band.IN_RANGE)))
+        assertNull(vitalPillStatus("spo2raw", r(VitalBands.Band.IN_RANGE), caveat = null))
+    }
+
+    /** #1118: an unverified reading must not wear a green check the caveat contradicts. */
+    @Test fun caveatedInRangeIsAWarning() {
+        assertEquals(RangeStatus.Elevated, vitalPillStatus("hrv", r(VitalBands.Band.IN_RANGE), caveat = "unverified"))
     }
 }

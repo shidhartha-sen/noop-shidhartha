@@ -100,6 +100,9 @@ data class PaletteTokens(
     // tint wash, no edge) and white on paper in light, where a faint edge keeps it off the canvas.
     val cardFlat: Color,
     val cardEdge: Color,
+    // The range pill's capsule: a translucent lift over whatever card it sits on (surfaceInset is
+    // near-identical to cardFlat in dark, so the capsule vanished).
+    val pillFill: Color,
 )
 
 // WHOOP-reset dark palette (gold killed 2026-06-22). Values match StrandPalette.swift's DARK
@@ -131,7 +134,7 @@ val DarkTokens = PaletteTokens(
     titaniumTop = Color(0xFFF1F3F5), titaniumMid = Color(0xFFC9CFD4), titaniumLow = Color(0xFF969DA4), titaniumDeep = Color(0xFF6B737B),
     tipCore = Color(0xFFFFFFFF),
     heroFill = Color(0xCC0D0E14), heroBorder = Color(0x1CFFFFFF),
-    cardFlat = Color(0xFF232323), cardEdge = Color(0x00000000),
+    cardFlat = Color(0xFF232323), cardEdge = Color(0x14FFFFFF), pillFill = Color(0x1AFFFFFF),
 )
 
 val LightTokens = PaletteTokens(
@@ -162,7 +165,7 @@ val LightTokens = PaletteTokens(
     // Frosted WHITE hero in light mode (#1160), subtle dark edge. (Hero text uses the flip-able text*
     // tokens now, so no separate label token is needed.)
     heroFill = Color(0xD9FFFFFF), heroBorder = Color(0x1A000000),
-    cardFlat = Color(0xFFFFFFFF), cardEdge = Color(0x1A000000),
+    cardFlat = Color(0xFFFFFFFF), cardEdge = Color(0x1A000000), pillFill = Color(0x0F000000),
 )
 
 // MARK: - Chart style (data-viz colour mode) + the Classic throwback ramps

@@ -58,7 +58,8 @@ struct BodyVitalReading: Identifiable {
     var pillStatus: RangeStatus? {
         guard key != "spo2raw" else { return nil }
         switch banding.band {
-        case .inRange:    return .within
+        // #1118: an unverified reading never wears a green check its own caveat contradicts.
+        case .inRange:    return caveat == nil ? .within : .elevated
         case .outOfRange: return .elevated
         case .noData:     return nil
         }

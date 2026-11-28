@@ -35,7 +35,7 @@ fun rangeStatusIconTint(status: RangeStatus): Color =
 fun RangeStatusPill(text: String, status: RangeStatus, modifier: Modifier = Modifier) {
     Row(
         modifier = modifier
-            .background(Palette.surfaceInset, RoundedCornerShape(50))
+            .background(Palette.pillFill, RoundedCornerShape(50))
             .padding(horizontal = 9.dp, vertical = 4.dp)
             .semantics(mergeDescendants = true) { contentDescription = text },
         horizontalArrangement = Arrangement.spacedBy(5.dp),

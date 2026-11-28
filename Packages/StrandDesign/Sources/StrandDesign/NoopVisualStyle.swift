@@ -29,9 +29,11 @@ public enum NoopVisualStyle {
     public static let mintGlow = Color(light: "#5AA0E0", dark: "#74B6F0")
 
     // 2026-11-28 UI refresh (reference metric card): one flat neutral charcoal card in dark, white in
-    // light; the edge is invisible in dark and a faint line on light so the card reads off the canvas.
+    // light, with a faint edge in both themes so the card stays distinct from the canvas (#232323 sits
+    // ~1.07:1 against the dark canvas). `pillFill` lifts the range pill's capsule off any card.
     public static let cardFlat = Color(light: "#FFFFFF", dark: "#232323")
-    public static let cardEdge = Color(light: "#0000001A", dark: "#00000000")
+    public static let cardEdge = Color(light: "#0000001A", dark: "#FFFFFF14")
+    public static let pillFill = Color(light: "#0000000F", dark: "#FFFFFF1A")
 
     public static let cardRadius: CGFloat = 22
     public static let compactRadius: CGFloat = 16
@@ -43,7 +45,7 @@ public enum NoopVisualStyle {
 }
 
 /// Shared card/panel treatment: one flat `cardFlat` surface on every platform (2026-11-28).
-/// `tint` and `elevated` are accepted for source compatibility and no longer change the surface.
+/// `tint` is accepted for source compatibility; `elevated` adds a shadow for floating surfaces.
 public struct NoopPanelSurface: View {
     public var tint: Color?
     public var cornerRadius: CGFloat
@@ -64,12 +66,14 @@ public struct NoopPanelSurface: View {
 
     public var body: some View {
         // 2026-11-28 UI refresh (reference metric card): every panel is ONE flat `cardFlat` fill on every
-        // platform — no gradient ramp, no tint wash, no shadow. `tint` and `elevated` stay in the API so
-        // no caller changes. The edge token is clear in dark and a faint line in light.
+        // platform — no gradient ramp, no tint wash. `tint` stays in the API so no caller changes. An
+        // `elevated` surface (a floating chart tooltip over a card of the same fill) keeps a shadow so it
+        // still reads as above what it covers.
         let shape = RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
         shape
             .fill(NoopVisualStyle.cardFlat)
             .overlay(shape.strokeBorder(NoopVisualStyle.cardEdge, lineWidth: 0.8))
+            .shadow(color: .black.opacity(elevated ? 0.34 : 0), radius: elevated ? 14 : 0, x: 0, y: elevated ? 6 : 0)
             .opacity(surfaceOpacity)
     }
 }

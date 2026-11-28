@@ -577,10 +577,13 @@ fun StatTile(
                 // truncating to "1…", matching the Swift tile's minimumScaleFactor (#319/#332).
                 // The chip keeps its intrinsic size at the end.
                 Row(modifier = Modifier.weight(1f), verticalAlignment = Alignment.Bottom) {
+                    // The value keeps its caller's accent (it carries state on many tiles); 0.45× floor keeps
+                    // the pre-refresh absolute minimum so the larger numeral shrinks rather than ellipsizes.
                     AutoSizeValue(
                         value,
                         style = NoopType.number(34f),
-                        color = Palette.textPrimary,
+                        color = accent,
+                        minScale = 0.45f,
                         modifier = Modifier.weight(1f, fill = false),
                     )
                     if (unit != null) {
@@ -663,8 +666,9 @@ fun <T> SegmentedPillControl(
 ) {
     // 2026-11-28 UI refresh: Material's own segmented buttons whenever every segment is enabled (twin of
     // the Swift native segmented Picker). A control with a disabled segment (#943) keeps the custom track
-    // below, matching iOS, where the native control cannot lock one segment either.
-    if (items.all(enabled)) {
+    // below, matching iOS, where the native control cannot lock one segment either; so does a long
+    // option set at a large font scale, which needs the custom track's horizontal-scroll fallback.
+    if (items.all(enabled) && !(adaptsToAvailableWidth && LocalDensity.current.fontScale > 1f)) {
         NativeSegmentedControl(items, selection, label, onSelect, modifier, adaptsToAvailableWidth, accessibilityLabel)
         return
     }

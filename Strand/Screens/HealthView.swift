@@ -1433,7 +1433,7 @@ private struct LiquidVitalTile: View {
                                     font: StrandFont.number(34),
                                     color: StrandPalette.textPrimary)
                             .lineLimit(1)
-                            .minimumScaleFactor(0.6)
+                            .minimumScaleFactor(0.45)
                         Text(reading.unit)
                             .font(StrandFont.subhead).foregroundStyle(StrandPalette.textTertiary).lineLimit(1)
                     } else {

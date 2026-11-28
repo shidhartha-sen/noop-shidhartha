@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -1682,8 +1683,10 @@ private fun VitalsSection(
  * The reference card's range pill for a vital (2026-11-28): a re-presentation of the banding the vital
  * already carries, never a new judgement. Raw SpO₂ is an uncalibrated ADC and never claims a range (#93).
  */
-internal fun vitalPillStatus(key: String, banding: VitalBands.Result): RangeStatus? = when {
+internal fun vitalPillStatus(key: String, banding: VitalBands.Result, caveat: String?): RangeStatus? = when {
     key == "spo2raw" -> null
+    // #1118: an unverified reading never wears a green check its own caveat contradicts.
+    banding.band == VitalBands.Band.IN_RANGE && caveat != null -> RangeStatus.Elevated
     banding.band == VitalBands.Band.IN_RANGE -> RangeStatus.Within
     banding.band == VitalBands.Band.OUT_OF_RANGE -> RangeStatus.Elevated
     else -> null
@@ -1711,8 +1714,9 @@ private fun VitalTile(
     // and the caption carried as a range pill (check / warning from the vital's own banding). The
     // accent now tints only the icon and the sparkline. When there is no banded value the caption stays
     // a plain footnote, so an empty tile still says why.
-    val pill = vitalPillStatus(vital.key, vital.banding)
-    NoopCard(modifier = modifier.height(Metrics.tileHeight), padding = Metrics.space14, tint = accent) {
+    val pill = vitalPillStatus(vital.key, vital.banding, vital.caveat)
+    // heightIn, not height: the pill and sparkline must grow the tile at larger font scales, not clip.
+    NoopCard(modifier = modifier.heightIn(min = Metrics.tileHeight), padding = Metrics.space14, tint = accent) {
         Column {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 vitalIcon(vital.key)?.let {
@@ -1725,12 +1729,12 @@ private fun VitalTile(
             // value; any other caller-supplied string renders whole.
             val number = vital.value?.let(vital.format)
             Row(verticalAlignment = Alignment.Bottom) {
-                Text(
+                // Shrinks to fit (0.45× floor keeps the pre-refresh absolute minimum) instead of ellipsizing.
+                AutoSizeValue(
                     text = if (number != null && value == vital.formattedValue) number else value,
                     style = NoopType.tileValueLarge,
                     color = if (vital.value == null) Palette.textTertiary else Palette.textPrimary,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
+                    minScale = 0.45f,
                     modifier = Modifier.weight(1f, fill = false),
                 )
                 if (number != null && value == vital.formattedValue) {

@@ -33,7 +33,7 @@ public struct RangeStatusPill: View {
                 .lineLimit(1)
         }
         .padding(.horizontal, 9).padding(.vertical, 4)
-        .background(Capsule(style: .continuous).fill(StrandPalette.surfaceInset))
+        .background(Capsule(style: .continuous).fill(NoopVisualStyle.pillFill))
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(text)
     }

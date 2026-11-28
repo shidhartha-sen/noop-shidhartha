@@ -15,4 +15,9 @@ final class VitalTilePresentationTests: XCTestCase {
     func testOutOfRangeIsElevated() { XCTAssertEqual(reading("rhr", .outOfRange).pillStatus, .elevated) }
     func testNoDataHasNoPill() { XCTAssertNil(reading("hrv", .noData).pillStatus) }
     func testRawSpo2NeverClaimsARange() { XCTAssertNil(reading("spo2raw", .inRange).pillStatus) }
+    func testCaveatedInRangeIsAWarning() {
+        var r = reading("hrv", .inRange)
+        r.caveat = "unverified"
+        XCTAssertEqual(r.pillStatus, .elevated)
+    }
 }

@@ -48,9 +48,16 @@ class PaletteBlueChargeTest {
     @Test fun cardIsFlatCharcoal() {
         assertEquals(Color(0xFF232323), DarkTokens.cardFlat)
         assertEquals(Color(0xFFFFFFFF), LightTokens.cardFlat)
-        // Dark cards carry no edge (reference card); light keeps a faint one so white reads on paper.
-        assertEquals(Color(0x00000000), DarkTokens.cardEdge)
+        // A faint edge in both themes: the charcoal card must stay distinct from the dark canvas
+        // (review finding: #232323 on the Apple canvas is ~1.07:1) and white must read on paper.
+        assertEquals(Color(0x14FFFFFF), DarkTokens.cardEdge)
         assertEquals(Color(0x1A000000), LightTokens.cardEdge)
+    }
+
+    @Test fun pillFillIsVisibleOnTheCard() {
+        // The range pill's capsule must differ from the card it sits on (surfaceInset ≈ card in dark).
+        assertEquals(Color(0x1AFFFFFF), DarkTokens.pillFill)
+        assertEquals(Color(0x0F000000), LightTokens.pillFill)
     }
 
     @Test fun noTealLeftInDefaultTokens() {
