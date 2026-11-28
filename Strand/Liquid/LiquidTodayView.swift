@@ -738,6 +738,10 @@ struct LiquidTodayView: View {
         .padding(.top, NoopMetrics.space4 + NoopMetrics.sourceBadgeHeight)
         .padding(.bottom, NoopMetrics.space4)
         .padding(.horizontal, NoopMetrics.space3)
+        // One haptic stream while the three numbers roll. Keyed on the STORED scores (not the live Effort)
+        // so a live strain update mid-workout never buzzes. Twin of Android ScoreHeroRow's LaunchedEffect.
+        .rollHaptics(trigger: "\(chargeDisplay.pct ?? -1)|\(displayDay?.strain ?? -1)|\(restScore ?? -1)",
+                     enabled: dataLoaded && (chargeDisplay.pct != nil || displayDay?.strain != nil || restScore != nil))
     }
 
     // MARK: - Heart rate
