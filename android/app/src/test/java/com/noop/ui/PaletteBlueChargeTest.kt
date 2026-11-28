@@ -54,6 +54,12 @@ class PaletteBlueChargeTest {
         assertEquals(Color(0x1A000000), LightTokens.cardEdge)
     }
 
+    @Test fun darkCanvasIsBlack() {
+        assertEquals(Color(0xFF000000), DarkTokens.surfaceBase)
+        assertEquals(Color(0xFF000000), DarkTokens.scenicCenter)
+        assertEquals(Color(0xFF000000), DarkTokens.scenicEdge)
+    }
+
     @Test fun pillFillIsVisibleOnTheCard() {
         // The range pill's capsule must differ from the card it sits on (surfaceInset ≈ card in dark).
         assertEquals(Color(0x1AFFFFFF), DarkTokens.pillFill)
