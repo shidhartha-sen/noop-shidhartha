@@ -148,14 +148,32 @@ fun Modifier.frostedCardSurface(
             else Modifier
         )
         .drawBehind {
-            // 2026-11-28 UI refresh (reference metric card): ONE flat charcoal fill for every card, tinted
-            // or not — no accent wash, no bevel. `tint`/`washStrength` stay in the signature so no caller
-            // changes. The edge is transparent in dark and a faint line on light paper (cardEdge token).
+            // 2026-11-28 reference look: a lit glass card. A vertical ramp cardTop -> cardFlat (22%) ->
+            // cardBottom, a 1dp inner top highlight, and the cardEdge line. `tint`/`washStrength` stay in the
+            // signature so no caller changes. Light theme tokens make the ramp a flat white card.
             val radiusPx = cornerRadius.toPx()
             val corner = androidx.compose.ui.geometry.CornerRadius(radiusPx, radiusPx)
-            val fill = Palette.cardFlat.copy(alpha = Palette.cardFlat.alpha * op)
-            val edge = Palette.cardEdge.copy(alpha = Palette.cardEdge.alpha * op)
-            drawRoundRect(color = fill, cornerRadius = corner)
+            fun Color.op() = copy(alpha = alpha * op)
+            val ramp = androidx.compose.ui.graphics.Brush.verticalGradient(
+                0f to Palette.cardTop.op(),
+                0.22f to Palette.cardFlat.op(),
+                1f to Palette.cardBottom.op(),
+            )
+            val edge = Palette.cardEdge.op()
+            val highlight = Palette.cardHighlight.op()
+            drawRoundRect(brush = ramp, cornerRadius = corner)
+            if (highlight.alpha > 0f) {
+                val stroke = 1.dp.toPx()
+                drawRoundRect(
+                    brush = androidx.compose.ui.graphics.Brush.verticalGradient(
+                        0f to highlight, (3f * radiusPx / size.height).coerceIn(0.05f, 0.5f) to Color.Transparent,
+                    ),
+                    topLeft = androidx.compose.ui.geometry.Offset(stroke / 2, stroke / 2),
+                    size = androidx.compose.ui.geometry.Size(size.width - stroke, size.height - stroke),
+                    cornerRadius = androidx.compose.ui.geometry.CornerRadius(radiusPx - stroke / 2, radiusPx - stroke / 2),
+                    style = Stroke(width = stroke),
+                )
+            }
             if (edge.alpha > 0f) drawRoundRect(color = edge, cornerRadius = corner, style = Stroke(width = 1.dp.toPx()))
         }
 }
