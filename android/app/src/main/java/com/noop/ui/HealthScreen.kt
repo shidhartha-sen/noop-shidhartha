@@ -1689,7 +1689,7 @@ internal fun vitalPillStatus(key: String, banding: VitalBands.Result): RangeStat
     else -> null
 }
 
-/** Material line icon per vital key for the reference card's label row. Twin of Swift `vitalSymbol`. */
+/** Material line icon per vital key for the reference card's label row. Twin of Swift `BodyVitalReading.symbol`. */
 private fun vitalIcon(key: String): ImageVector? = when (key) {
     "resp" -> Icons.Rounded.Air
     "spo2", "spo2raw" -> Icons.Rounded.WaterDrop
