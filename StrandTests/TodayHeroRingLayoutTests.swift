@@ -12,23 +12,23 @@ final class TodayHeroRingLayoutTests: XCTestCase {
 
     func testNarrowPhoneWidth_clampsToMinimumDiameter() {
         // A cramped width must floor at 82 so two-plus rings never crush together.
-        XCTAssertEqual(TodayView.heroRingDiameter(rowWidth: 240), 82, accuracy: 0.01)
-        XCTAssertEqual(TodayView.heroRingDiameter(rowWidth: 100), 82, accuracy: 0.01)
+        XCTAssertEqual(TodayView.heroRingDiameter(rowWidth: 240), 100, accuracy: 0.01)
+        XCTAssertEqual(TodayView.heroRingDiameter(rowWidth: 100), 100, accuracy: 0.01)
     }
 
     func testWideTabletWidth_clampsToMaximumDiameter() {
         // A wide iPad/landscape width must cap at 98 so the rings don't bloat the hero.
-        XCTAssertEqual(TodayView.heroRingDiameter(rowWidth: 900), 98, accuracy: 0.01)
-        XCTAssertEqual(TodayView.heroRingDiameter(rowWidth: 1200), 98, accuracy: 0.01)
+        XCTAssertEqual(TodayView.heroRingDiameter(rowWidth: 900), 122, accuracy: 0.01)
+        XCTAssertEqual(TodayView.heroRingDiameter(rowWidth: 1200), 122, accuracy: 0.01)
     }
 
     func testTypicalPhoneWidth_scalesWithinBounds() {
         // A standard ~345pt phone content width lands inside the clamp, scaling smoothly (not pinned to an
         // edge) so the rings track the device width.
         let d = TodayView.heroRingDiameter(rowWidth: 345)
-        XCTAssertGreaterThanOrEqual(d, 82)
-        XCTAssertLessThanOrEqual(d, 98)
-        XCTAssertEqual(d, (345 - 56) / 3.4, accuracy: 0.01)
+        XCTAssertGreaterThanOrEqual(d, 100)
+        XCTAssertLessThanOrEqual(d, 122)
+        XCTAssertEqual(d, (345 - 44) / 2.9, accuracy: 0.01)
     }
 
     func testDiameterIsMonotonicInWidth() {

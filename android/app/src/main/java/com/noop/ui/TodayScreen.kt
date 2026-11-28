@@ -33,6 +33,7 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.ArrowForward
 import androidx.compose.material.icons.automirrored.filled.DirectionsRun
 import androidx.compose.material.icons.automirrored.filled.DirectionsWalk
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
@@ -1693,18 +1694,11 @@ fun TodayScreen(
                             modifier = Modifier.fillMaxWidth(),
                             verticalArrangement = Arrangement.spacedBy(12.dp),
                         ) {
-                            // The liquid hero CARD: a translucent near-black that floats over the day-of-sky
-                            // so the rings + white count-up numbers stay crisp. A rounded 26 corner + a
-                            // faint white hairline give it the frosted-glass edge of the iOS liquid heroCard
-                            // (heroFill = rgba(13,14,20,.80), stroke white@0.11).
+                            // 2026-11-28 reference look: the three gauges float directly on the canvas, with
+                            // no card behind them (twin of the iOS liquid heroCard losing its panel).
                             Box(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .background(
-                                        Palette.heroFill.copy(alpha = Palette.heroFill.alpha * CardAppearance.opacity),
-                                        RoundedCornerShape(LIQUID_HERO_RADIUS),
-                                    )
-                                    .border(1.dp, Palette.heroBorder.copy(alpha = Palette.heroBorder.alpha * CardAppearance.opacity), RoundedCornerShape(LIQUID_HERO_RADIUS))
                                     .staggeredAppear(stagger),
                             ) {
                                 ScoreHeroRow(
@@ -3021,6 +3015,23 @@ private fun ScoreHeroRow(
     // exists. Mirrors the iOS live-Effort gauge. (#402)
     // #1001: the shared rule, so this ring and the Key Metrics tile / chart badge cannot disagree.
     val strain = StrainScorer.effectiveEffort(live = liveTodayStrain, stored = day?.strain)
+    // 2026-11-28 reference look: while the three hero numbers roll, ONE haptic stream plays from this row
+    // (not one per gauge): light ticks, then a firmer landing tap. Keyed on the stored scores, not the live
+    // Effort, so a live strain tick during a workout does not buzz the phone. Silent under Reduce Motion
+    // or when the row has nothing to roll. Twin of the iOS `rollHaptics` modifier on the hero row.
+    val haptics = LocalHapticFeedback.current
+    val reduceMotion = rememberReduceMotion()
+    LaunchedEffect(recovery, restScore, day?.strain) {
+        if (reduceMotion || (recovery == null && restScore == null && day?.strain == null)) return@LaunchedEffect
+        var elapsed = 0
+        for (t in RollHaptics.tickTimesMs(RollHaptics.ROLL_DURATION_MS)) {
+            delay((t - elapsed).toLong())
+            elapsed = t
+            haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+        }
+        delay((RollHaptics.ROLL_DURATION_MS - elapsed).toLong())
+        haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+    }
     // Effort honours the 0–100 / WHOOP-0–21 toggle (#313). The stored strain is on NOOP's 0–100 Effort
     // axis; render it on the user's selected scale so the arc and centre number match the app's Effort.
     val effortOutOf = if (effortScale == EffortScale.WHOOP) 21.0 else 100.0
@@ -3061,7 +3072,8 @@ private fun ScoreHeroRow(
             // The 90.dp floor can exceed `col` once the hero is under ~298.dp wide — a small phone, a
             // split-screen pane, a foldable's cover display. Unbounded, that overflowed the column; bounded,
             // the ring simply shrinks with its column instead of spilling out of it.
-            val ring = ((maxWidth - ringGap * 2) / 3.1f).coerceIn(90.dp, 112.dp).coerceAtMost(col)
+            // 2026-11-28 reference look: the floating gauges grew about 22% (was / 3.1f in [90, 112]).
+            val ring = ((maxWidth - ringGap * 2) / 2.7f).coerceIn(110.dp, 136.dp).coerceAtMost(col)
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(ringGap, Alignment.CenterHorizontally),
@@ -3292,9 +3304,11 @@ private fun HeroRingColumn(
             // Keep the word centred on the ring independently of the trailing chevron. Giving the label
             // the complete fixed score-column width prevents longer translations (for example ERHOLUNG)
             // from pushing the third column right or being clipped at the screen edge.
+            // 2026-11-28 reference look: a grey title-case headline under the bigger gauge, not an overline
+            // (twin of the iOS HeroScoreCell label).
             AutoSizeValue(
-                text = domainLabel.uppercase(),
-                style = NoopType.overline,
+                text = domainLabel,
+                style = NoopType.headline,
                 color = Palette.textSecondary,
                 modifier = Modifier
                     .fillMaxWidth()
@@ -3406,7 +3420,7 @@ private fun HeroScoreVessel(
         if (showsValue) {
             // Count-up number over the vessel — white, tabular, a soft shadow for legibility, hit-transparent
             // so the tap reaches the vessel (splash). Size ≈ diameter × 0.27 (iOS 96→26 ratio), capped.
-            val numberSp = (diameter.value * 0.27f).coerceIn(20f, 30f)
+            val numberSp = (diameter.value * 0.27f).coerceIn(20f, 36f)
             CountUpText(
                 value = value,
                 format = format,
@@ -6336,25 +6350,35 @@ private fun LiquidKeyTile(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(4.dp),
         ) {
+            // 2026-11-28 reference look: icon + grey title-case label, and a trailing arrow only when the
+            // tile opens something. Twin of the iOS ktile.
             Icon(
                 icon,
                 contentDescription = null,
-                tint = data.tint.copy(alpha = 0.72f),
-                modifier = Modifier.size(12.dp),
+                tint = data.tint.copy(alpha = 0.85f),
+                modifier = Modifier.size(16.dp),
             )
             Text(
-                data.label.uppercase(),
-                style = NoopType.overline.copy(fontSize = 9.sp, letterSpacing = 1.2.sp),
-                color = Palette.textTertiary,
+                data.label,
+                style = NoopType.body.copy(fontWeight = FontWeight.SemiBold),
+                color = Palette.textSecondary,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f),
             )
+            if (onClick != null) {
+                Icon(
+                    Icons.AutoMirrored.Rounded.ArrowForward,
+                    contentDescription = null,
+                    tint = Palette.textTertiary,
+                    modifier = Modifier.size(16.dp),
+                )
+            }
         }
         Row(verticalAlignment = Alignment.Bottom) {
             Text(
                 displayValue,
-                style = NoopType.number(17f),
+                style = NoopType.number(34f),
                 color = if (hasValue) Palette.textPrimary else Palette.textTertiary,
                 maxLines = 1,
             )

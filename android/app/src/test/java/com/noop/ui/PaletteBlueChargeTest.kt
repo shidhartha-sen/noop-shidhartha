@@ -45,13 +45,30 @@ class PaletteBlueChargeTest {
         assertEquals(Color(0xFF2A78C8), LightTokens.accent)
     }
 
-    @Test fun cardIsFlatCharcoal() {
-        assertEquals(Color(0xFF232323), DarkTokens.cardFlat)
+    @Test fun cardFlatAndEdge() {
+        assertEquals(Color(0xFF33353C), DarkTokens.cardFlat)
         assertEquals(Color(0xFFFFFFFF), LightTokens.cardFlat)
         // A faint edge in both themes: the charcoal card must stay distinct from the dark canvas
         // (review finding: #232323 on the Apple canvas is ~1.07:1) and white must read on paper.
         assertEquals(Color(0x14FFFFFF), DarkTokens.cardEdge)
         assertEquals(Color(0x1A000000), LightTokens.cardEdge)
+    }
+
+    /** The reference look (2026-11-28): a charcoal canvas the lit glass cards sit on, not pure black. */
+    @Test fun darkCanvasIsCharcoal() {
+        assertEquals(Color(0xFF1F2023), DarkTokens.surfaceBase)
+        assertEquals(Color(0xFF1F2023), DarkTokens.scenicCenter)
+        assertEquals(Color(0xFF1F2023), DarkTokens.scenicEdge)
+    }
+
+    @Test fun cardIsLitGlass() {
+        assertEquals(Color(0xFF33353C), DarkTokens.cardFlat)
+        assertEquals(Color(0xFF373940), DarkTokens.cardTop)
+        assertEquals(Color(0xFF303238), DarkTokens.cardBottom)
+        assertEquals(Color(0x17FFFFFF), DarkTokens.cardHighlight)
+        assertEquals(Color(0xFF2E3037), DarkTokens.surfaceInset)
+        assertEquals(LightTokens.cardFlat, LightTokens.cardTop)
+        assertEquals(LightTokens.cardFlat, LightTokens.cardBottom)
     }
 
     @Test fun pillFillIsVisibleOnTheCard() {

@@ -103,14 +103,19 @@ data class PaletteTokens(
     // The range pill's capsule: a translucent lift over whatever card it sits on (surfaceInset is
     // near-identical to cardFlat in dark, so the capsule vanished).
     val pillFill: Color,
+    // The reference look's lit glass card (2026-11-28): a vertical ramp cardTop -> cardFlat -> cardBottom
+    // with a 1dp inner top highlight. Light theme keeps a flat white card (all three equal, no highlight).
+    val cardTop: Color,
+    val cardBottom: Color,
+    val cardHighlight: Color,
 )
 
 // WHOOP-reset dark palette (gold killed 2026-06-22). Values match StrandPalette.swift's DARK
-// Titanium column byte-for-byte: blue-grey canvas, blue recovery ramp and blue Charge (2026-11-28),
+// Titanium column byte-for-byte: charcoal canvas, blue recovery ramp and blue Charge (2026-11-28),
 // blue Effort, slate Rest, amber Stress. NO gold anywhere — accent/gold tokens point to WHOOP blue.
 val DarkTokens = PaletteTokens(
-    surfaceBase = Color(0xFF121518), surfaceRaised = Color(0xFF25292C), surfaceOverlay = Color(0xFF1C1F26),
-    surfaceInset = Color(0xFF1F2229), hairline = Color(0xFF21304A), hairlineStrong = Color(0xFF2E3C57),
+    surfaceBase = Color(0xFF1F2023), surfaceRaised = Color(0xFF25292C), surfaceOverlay = Color(0xFF1C1F26),
+    surfaceInset = Color(0xFF2E3037), hairline = Color(0xFF21304A), hairlineStrong = Color(0xFF2E3C57),
     textPrimary = Color(0xFFF4F6F8), textSecondary = Color(0xFFC8CFD8), textTertiary = Color(0xFF8A94A4),
     glowAmbient = Color(0xFF3A2D0A),
     // Brand accent: the "mint" accent world now resolves to the Effort blue (2026-11-28 UI refresh — teal
@@ -127,14 +132,15 @@ val DarkTokens = PaletteTokens(
     effortColor = Color(0xFF4090E0), effortDeep = Color(0xFF2A6FB0), effortBright = Color(0xFF74B6F0), effortGlow = Color(0xFF4090E0),
     restColor = Color(0xFF83A0B8), restDeep = Color(0xFF2F6FCB), restBright = Color(0xFF6FA8E8), restGlow = Color(0xFF4A90E2),
     stressColor = Color(0xFFF0A020), stressDeep = Color(0xFF4A90E2), stressBright = Color(0xFFE0662F), stressGlow = Color(0xFFF0A020),
-    scenicCenter = Color(0xFF1C2128), scenicEdge = Color(0xFF121518), scenicStar = Color(0xFFC8CFD8),
+    scenicCenter = Color(0xFF1F2023), scenicEdge = Color(0xFF1F2023), scenicStar = Color(0xFFC8CFD8),
     cardFillTop = Color(0xFF15243C), cardFillBottom = Color(0xFF0B1424),
     gold = Color(0xFF60A0E0), goldLight = Color(0xFF9FC8F0), goldDeep = Color(0xFF3A78C8),
     goldDeepText = Color(0xFFFFFFFF), signalYellow = Color(0xFFFFD63D),
     titaniumTop = Color(0xFFF1F3F5), titaniumMid = Color(0xFFC9CFD4), titaniumLow = Color(0xFF969DA4), titaniumDeep = Color(0xFF6B737B),
     tipCore = Color(0xFFFFFFFF),
     heroFill = Color(0xCC0D0E14), heroBorder = Color(0x1CFFFFFF),
-    cardFlat = Color(0xFF232323), cardEdge = Color(0x14FFFFFF), pillFill = Color(0x1AFFFFFF),
+    cardFlat = Color(0xFF33353C), cardEdge = Color(0x14FFFFFF), pillFill = Color(0x1AFFFFFF),
+    cardTop = Color(0xFF373940), cardBottom = Color(0xFF303238), cardHighlight = Color(0x17FFFFFF),
 )
 
 val LightTokens = PaletteTokens(
@@ -166,6 +172,7 @@ val LightTokens = PaletteTokens(
     // tokens now, so no separate label token is needed.)
     heroFill = Color(0xD9FFFFFF), heroBorder = Color(0x1A000000),
     cardFlat = Color(0xFFFFFFFF), cardEdge = Color(0x1A000000), pillFill = Color(0x0F000000),
+    cardTop = Color(0xFFFFFFFF), cardBottom = Color(0xFFFFFFFF), cardHighlight = Color(0x00FFFFFF),
 )
 
 // MARK: - Chart style (data-viz colour mode) + the Classic throwback ramps

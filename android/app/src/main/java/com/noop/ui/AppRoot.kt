@@ -1164,14 +1164,21 @@ private fun GlassBottomBar(
             // low drop shadow reads as floating without a glow.
             // The glass alpha is the user's transparency step; 0.80 was the shipped constant and remains
             // the default (step 6), so an untouched install is unchanged.
-            color = Palette.surfaceRaised.copy(alpha = BottomBarStyleStore.barAlpha),
-            tonalElevation = 2.dp,
+            // 2026-11-28 reference look: the bar is the lit glass card's top tone (charcoal in dark, white in
+            // light), untinted by Material's tonal elevation so it matches the cards it floats over.
+            color = Palette.cardTop.copy(alpha = BottomBarStyleStore.barAlpha),
+            tonalElevation = 0.dp,
             shadowElevation = 4.dp,
             modifier = Modifier
                 .fillMaxWidth()
                 // Cap the width so the pill stays a centred floating island on tablets, not a full-bleed bar.
                 .widthIn(max = 480.dp)
-                .border(0.5.dp, Palette.hairline.copy(alpha = 0.6f), barShape),
+                // Dark: the cards' soft lit edge; light keeps the hairline rim (its highlight token is clear).
+                .border(
+                    if (Palette.isLight) 0.5.dp else 1.dp,
+                    if (Palette.isLight) Palette.hairline.copy(alpha = 0.6f) else Palette.cardHighlight,
+                    barShape,
+                ),
         ) {
             Row(
                 modifier = Modifier
