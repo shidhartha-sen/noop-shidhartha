@@ -3167,13 +3167,14 @@ struct TodayView: View {
     /// floats cleanly on the scenic field (no per-ring card); a tappable label + chevron sits beneath
     /// each and opens that score's section in the scoring guide. Rings are sized off the available
     /// width so the trio never crushes on a narrow phone nor bloats on iPad.
-    /// #762: the hero ring diameter for a given row width. Clamped to [82, 98] so the trio never crushes on
+    /// #762: the hero ring diameter for a given row width. Clamped to [100, 122] so the trio never crushes on
     /// a narrow phone nor bloats on iPad; the linear middle term divides the usable width (less the two 22pt
     /// gaps and a small margin) across the three columns. Pure + static so the clamp can be unit-tested
     /// without a live view, and so the value feeding the SELF-SIZING row (no fixed 150pt clip) is the same
     /// one the test asserts. Mirror on Android if the hero ever moves to a measured-width sizing there.
     static func heroRingDiameter(rowWidth: CGFloat) -> CGFloat {
-        min(98, max(82, (rowWidth - 56) / 3.4))
+        // 2026-11-28 reference look: the floating gauges grew about 23% (clamp was [82, 98], (w - 56) / 3.4).
+        min(122, max(100, (rowWidth - 44) / 2.9))
     }
 
     @ViewBuilder
