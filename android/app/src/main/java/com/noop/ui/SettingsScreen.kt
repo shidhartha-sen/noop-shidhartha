@@ -4249,7 +4249,7 @@ private fun AccentCustomPicker(hex: String, onHexChange: (String) -> Unit) {
     // Seed HSV from the current hex once (the picker only mounts while Custom is selected).
     val seed = remember(Unit) {
         FloatArray(3).also {
-            val c = AccentColor.parseHex(hex, Color(0xFF149A78))
+            val c = AccentColor.parseHex(hex, Color(0xFF2A78C8))
             android.graphics.Color.RGBToHSV(
                 (c.red * 255).roundToInt(), (c.green * 255).roundToInt(), (c.blue * 255).roundToInt(), it,
             )
