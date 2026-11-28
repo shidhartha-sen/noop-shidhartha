@@ -40,14 +40,14 @@ public enum StrandFont {
         roundedSystem(size, weight: weight).monospacedDigit()
     }
 
-    /// Title1 28 / Bold. Scales with Dynamic Type.
-    public static let title1 = Font.system(.title, design: .rounded, weight: .bold)
+    /// Title1 34 / Bold (stepped up from .title, 2026-11-28 UI refresh). Scales with Dynamic Type.
+    public static let title1 = Font.system(.largeTitle, design: .rounded, weight: .bold)
 
-    /// Title2 22 / Semibold. Scales with Dynamic Type.
-    public static let title2 = Font.system(.title2, design: .rounded, weight: .semibold)
+    /// Title2 28 / Semibold (stepped up from .title2). Scales with Dynamic Type.
+    public static let title2 = Font.system(.title, design: .rounded, weight: .semibold)
 
-    /// Headline 17 / Semibold. Scales with Dynamic Type.
-    public static let headline = Font.system(.headline, design: .rounded, weight: .semibold)
+    /// Headline 20 / Semibold (stepped up from .headline). Scales with Dynamic Type.
+    public static let headline = Font.system(.title3, design: .rounded, weight: .semibold)
 
     /// Body 15 / Regular. Scales with Dynamic Type.
     public static let body = Font.system(.body, design: .rounded, weight: .regular)
@@ -95,10 +95,14 @@ public enum StrandFont {
 
     // MARK: Numeric variants (tabular digits)
 
+    /// Every `number(_:)` renders at this multiple of its requested size (2026-11-28 UI refresh: key
+    /// numbers read larger app-wide without touching ~100 call sites). Mirrors Android NoopType.NUMBER_SCALE.
+    public static let numberScale: CGFloat = 1.3
+
     /// A numeric style at an arbitrary size/weight, for live values — Helvetica
     /// Neue, tabular digits. This is the tile/value numeral.
     public static func number(_ size: CGFloat, weight: Font.Weight = .semibold) -> Font {
-        roundedSystem(size, weight: weight).monospacedDigit()
+        roundedSystem(size * numberScale, weight: weight).monospacedDigit()
     }
 
     /// Helvetica-Neue body number — for inline live values that should align. Scales with Dynamic

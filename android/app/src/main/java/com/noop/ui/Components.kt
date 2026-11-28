@@ -582,7 +582,7 @@ fun StatTile(
                 // The chip keeps its intrinsic size at the end.
                 AutoSizeValue(
                     value,
-                    style = NoopType.number(26f),
+                    style = NoopType.number(34f),
                     color = accent,
                     modifier = Modifier.weight(1f),
                 )
