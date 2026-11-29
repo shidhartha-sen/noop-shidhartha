@@ -404,6 +404,8 @@ fun LineChart(
     // nothing either: `yForValue` returns null rather than clamping a rule to an edge it does not sit on.
     baselineValue: Double? = null,
 ) {
+    // Shared data-change transition: a new range, metric or day eases in (ChartTransition.kt).
+    @Suppress("NAME_SHADOWING") val modifier = modifier.chartDataTransition(values.firstOrNull())
     val cleanValues = remember(values) { values.filter { it.isFinite() } }
     // Timestamps filtered by the SAME finiteness cut as cleanValues so indices stay aligned;
     // dropped entirely on a length mismatch rather than mislabelling times.
@@ -676,6 +678,8 @@ fun MultiLineChart(
     series: List<LineSeries>,
     modifier: Modifier,
 ) {
+    // Shared data-change transition: a new range, metric or day eases in (ChartTransition.kt).
+    @Suppress("NAME_SHADOWING") val modifier = modifier.chartDataTransition(series.map { it.values.firstOrNull() })
     val cleanSeries = remember(series) {
         series.map { it.copy(values = it.values.filter { value -> value.isFinite() }) }
             .filter { it.values.size >= 2 }
@@ -824,6 +828,8 @@ fun BarChart(
     showValueLabels: Boolean = false,
     largeSelectionReadout: Boolean = false,
 ) {
+    // Shared data-change transition: a new range, metric or day eases in (ChartTransition.kt).
+    @Suppress("NAME_SHADOWING") val modifier = modifier.chartDataTransition(values.firstOrNull())
     val cleanValues = remember(values) { values.map { if (it.isFinite() && it > 0.0) it else 0.0 } }
     // The cleaned list flattens a non-finite value to 0.0 so it draws nothing, which is right for the
     // GEOMETRY and wrong for the read-out: a caller passing NaN for "no reading that day" would have its
@@ -1338,6 +1344,8 @@ fun TimelineChart(
     // The matching labels render OUTSIDE this plot-height composable by the host. Empty = no gridlines.
     timeTicks: List<Pair<Long, String>> = emptyList(),
 ) {
+    // Shared data-change transition: a new range, metric or day eases in (ChartTransition.kt).
+    @Suppress("NAME_SHADOWING") val modifier = modifier.chartDataTransition(bounds.first)
     val span = (windowEnd - windowStart).coerceAtLeast(1L)
     val vis = remember(points, windowStart, windowEnd) {
         points.filter { it.ts in windowStart..windowEnd && it.value.isFinite() }

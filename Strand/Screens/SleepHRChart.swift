@@ -27,6 +27,11 @@ struct SleepHRChart: View {
     @State private var hoverX: CGFloat? = nil
 
     var body: some View {
+        chartBody.chartDataTransition(night.onsetDate)
+    }
+
+    /// The chart itself; `body` adds the shared data-change transition (`chartDataTransition`).
+    @ViewBuilder private var chartBody: some View {
         let nightStartTs = night.onsetDate.timeIntervalSince1970
         let buckets = nightHR.filter {
             let rel = TimeInterval($0.ts) - nightStartTs

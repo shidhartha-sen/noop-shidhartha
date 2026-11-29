@@ -843,6 +843,8 @@ private fun OverlaySection(
  */
 @Composable
 private fun OverlayChart(series: List<CompareSeries>, modifier: Modifier) {
+    // Shared data-change transition: a new range, metric or day eases in (ChartTransition.kt).
+    @Suppress("NAME_SHADOWING") val modifier = modifier.chartDataTransition(series.map { it.id to it.rows.firstOrNull() })
     // PERF (#scroll-jank — drawing-bound): the old draw lambda re-parsed every day string (dayOrdinal)
     // and re-normalised every value on EVERY frame, then rebuilt each series' Path. Precompute the
     // expensive, size-INDEPENDENT part once per `series` change: the parsed (ordinal, normalized) pairs

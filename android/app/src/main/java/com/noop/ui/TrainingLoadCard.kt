@@ -96,6 +96,8 @@ fun TrainingLoadCard(days: List<DailyMetric>, modifier: Modifier = Modifier) {
 
 @Composable
 private fun TwoLineChart(points: List<TrainingLoadEngine.Point>, modifier: Modifier) {
+    // Shared data-change transition: a new range, metric or day eases in (ChartTransition.kt).
+    @Suppress("NAME_SHADOWING") val modifier = modifier.chartDataTransition(points.firstOrNull())
     val ctl = Palette.gold
     val atl = Palette.metricAmber
     // Shared y-scale over BOTH series so the gap between the lines is a faithful TSB.

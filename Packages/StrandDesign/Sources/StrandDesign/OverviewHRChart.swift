@@ -425,6 +425,11 @@ public struct OverviewHRChart: View {
     }
 
     public var body: some View {
+        chartBody.chartDataTransition(ChartSignature.day(of: points, valueRange: valueRange))
+    }
+
+    /// The chart itself; `body` adds the shared data-change transition (`chartDataTransition`).
+    @ViewBuilder private var chartBody: some View {
         Chart { marks }
         .chartXScale(domain: xDomain)
         .chartYScale(domain: valueRange)

@@ -56,6 +56,11 @@ struct TrainingLoadChart: View {
     }()
 
     var body: some View {
+        chartBody.chartDataTransition("\(rows.count)|\(rows.first?.date.timeIntervalSince1970 ?? 0)|\(rows.last?.date.timeIntervalSince1970 ?? 0)|\(rows.last?.ctl ?? 0)")
+    }
+
+    /// The chart itself; `body` adds the shared data-change transition (`chartDataTransition`).
+    @ViewBuilder private var chartBody: some View {
         // Floor at 1 (matching the Android `fold(1.0)` twin): an all-rest window of zero loads would
         // otherwise make the y-domain `0...0`, which Swift Charts renders as a degenerate/empty scale.
         let maxY = max(rows.map { max($0.ctl, $0.atl) }.max() ?? 1, 1)
