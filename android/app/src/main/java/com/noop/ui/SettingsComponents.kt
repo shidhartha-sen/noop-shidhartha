@@ -17,7 +17,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material3.Icon
-import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -98,6 +97,12 @@ internal fun SettingsDisclosureGroup(
 // MARK: - Section card (ports SettingsView's private SettingsSection)
 
 /**
+ * How much larger Settings text renders than the rest of the app, multiplied onto the wearer's own font
+ * scale. About one Dynamic Type step, the same bump the iOS Settings screen takes.
+ */
+internal const val SETTINGS_TEXT_SCALE = 1.12f
+
+/**
  * A grouped settings card: a "Settings" overline + icon + title header, an explanatory blurb, then
  * content. A faint brand-green wash anchors the card to NOOP's neutral chrome (mirrors macOS).
  */
@@ -108,9 +113,9 @@ internal fun SettingsCard(
     blurb: String,
     content: @Composable () -> Unit,
 ) {
-    NoopCard(padding = 20.dp, tint = Palette.accent) {
-        Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+    NoopCard(padding = Metrics.space24, tint = Palette.accent) {
+        Column(verticalArrangement = Arrangement.spacedBy(Metrics.screenRowSpacing)) {
+            Column(verticalArrangement = Arrangement.spacedBy(Metrics.space4)) {
                 Overline("Settings")
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
@@ -145,11 +150,11 @@ internal fun SettingsToggleRow(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        Column(modifier = Modifier.weight(1f)) {
+        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Metrics.space4)) {
             Text(title, style = NoopType.subhead, color = Palette.textPrimary)
             Text(detail, style = NoopType.footnote, color = Palette.textTertiary)
         }
-        Switch(
+        HapticSwitch(
             checked = checked,
             onCheckedChange = onCheckedChange,
             colors = SwitchDefaults.colors(
@@ -181,8 +186,8 @@ internal fun SettingsFormRow(label: String, control: @Composable () -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .heightIn(min = 44.dp)
-            .padding(vertical = 4.dp),
+            .heightIn(min = 52.dp)
+            .padding(vertical = Metrics.space6),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(16.dp),
     ) {
@@ -203,7 +208,7 @@ internal fun SettingsRowDivider() {
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(vertical = 4.dp)
+            .padding(vertical = Metrics.space8)
             .height(1.dp)
             .background(Palette.hairline),
     )
