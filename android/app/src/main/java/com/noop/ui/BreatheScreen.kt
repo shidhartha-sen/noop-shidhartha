@@ -39,7 +39,6 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -801,7 +800,7 @@ private fun AudioCueToggle(checked: Boolean, onChange: (Boolean) -> Unit) {
                 style = NoopType.caption, color = Palette.textTertiary, maxLines = 1,
             )
         }
-        Switch(
+        HapticSwitch(
             checked = checked,
             onCheckedChange = onChange,
             colors = SwitchDefaults.colors(

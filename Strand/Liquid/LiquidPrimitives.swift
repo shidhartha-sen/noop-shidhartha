@@ -511,6 +511,16 @@ extension View {
         }
     }
 
+    /// A light tap the moment a press lands (`pressed` turns true), never on release. Guarded for the
+    /// macOS 13 target; macOS has no haptics, so it is a no-op there.
+    @ViewBuilder func liquidPressHaptic(pressed: Bool) -> some View {
+        if #available(iOS 17.0, macOS 14.0, *) {
+            self.sensoryFeedback(.impact(weight: .light), trigger: pressed) { _, isPressed in isPressed }
+        } else {
+            self
+        }
+    }
+
     /// A firmer medium impact (e.g. the pull-to-refresh release), guarded for the macOS 13 target.
     @ViewBuilder func liquidMediumHaptic(trigger: some Equatable) -> some View {
         if #available(iOS 17.0, macOS 14.0, *) {
@@ -523,12 +533,14 @@ extension View {
 
 /// The "this card was pressed" response for any tappable liquid card — a small settle inward plus a
 /// touch of dimming. Cheap (a transform), so it's free on static cards and makes every tap feel physical.
+/// A light haptic tap lands with the press.
 struct LiquidPressStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .scaleEffect(configuration.isPressed ? 0.975 : 1)
             .opacity(configuration.isPressed ? 0.86 : 1)
             .animation(.easeOut(duration: 0.16), value: configuration.isPressed)
+            .liquidPressHaptic(pressed: configuration.isPressed)
     }
 }
 

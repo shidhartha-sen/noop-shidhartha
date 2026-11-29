@@ -159,7 +159,7 @@ private fun CoachConsentCard(vm: CoachViewModel) {
                     style = NoopType.footnote, color = Palette.textTertiary,
                 )
             }
-            androidx.compose.material3.Switch(
+            HapticSwitch(
                 checked = consent,
                 onCheckedChange = { vm.setConsent(context, it) },
             )
@@ -192,7 +192,7 @@ private fun MorningBriefCard(vm: CoachViewModel) {
                         style = NoopType.footnote, color = Palette.textTertiary,
                     )
                 }
-                androidx.compose.material3.Switch(
+                HapticSwitch(
                     checked = enabled,
                     onCheckedChange = { vm.setBriefEnabled(context, it) },
                 )

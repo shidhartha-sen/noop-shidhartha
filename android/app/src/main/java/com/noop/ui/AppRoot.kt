@@ -1,5 +1,7 @@
 package com.noop.ui
 
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import android.content.Context
 import androidx.annotation.StringRes
 import androidx.compose.animation.core.CubicBezierEasing
@@ -1240,13 +1242,18 @@ private fun BarSlot(
     onClick: () -> Unit,
 ) {
     val tint = if (active) Palette.accent else Palette.textSecondary
+    // A selection tick when the tab actually changes; re-tapping the current tab stays silent.
+    val haptic = LocalHapticFeedback.current
     Column(
         modifier = modifier
             .clip(RoundedCornerShape(14.dp))
             .clickable(
                 interactionSource = remember { MutableInteractionSource() },
                 indication = null,
-                onClick = onClick,
+                onClick = {
+                    if (!active) haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                    onClick()
+                },
             )
             .padding(vertical = 3.dp * BottomBarStyleStore.scale)
             .semantics { contentDescription = label },

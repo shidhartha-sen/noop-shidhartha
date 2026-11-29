@@ -280,10 +280,16 @@ fun LiquidThread(
  * While pressed the content settles to 0.975 scale + 0.86 alpha over a 160ms easeOut; on release it springs
  * back. Cheap (a `graphicsLayer` scale/alpha), so it's free on otherwise-static cards. Mirrors the iOS
  * `LiquidPressStyle` ButtonStyle. Honours Reduce Motion (snaps to the pressed/idle state with no easing).
+ * A light haptic tick fires as the press lands.
  */
 fun Modifier.liquidPress(interactionSource: InteractionSource): Modifier = composed {
     val reduced = rememberReduceMotion()
     val pressed by interactionSource.collectIsPressedAsState()
+    // A light tick as the card settles in, so every tappable card answers the finger as well as the eye.
+    val pressView = LocalView.current
+    LaunchedEffect(pressed) {
+        if (pressed) pressView.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
+    }
     val scale by animateFloatAsState(
         targetValue = if (pressed) 0.975f else 1f,
         animationSpec = if (reduced) tween(0) else tween(durationMillis = 160, easing = Motion.easeOut),

@@ -36,7 +36,6 @@ import androidx.compose.material.icons.filled.SettingsInputAntenna
 import androidx.compose.material.icons.filled.Watch
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
-import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -539,7 +538,7 @@ fun DataSourcesScreen(vm: AppViewModel) {
                             color = Palette.textTertiary,
                         )
                     }
-                    Switch(
+                    HapticSwitch(
                         checked = hcAutoSync,
                         onCheckedChange = { on ->
                             vm.setHcAutoSync(on)
@@ -597,7 +596,7 @@ fun DataSourcesScreen(vm: AppViewModel) {
                             color = Palette.textTertiary,
                         )
                     }
-                    Switch(
+                    HapticSwitch(
                         checked = hcWriteback,
                         onCheckedChange = { on ->
                             vm.setHcWriteback(on)
@@ -843,7 +842,7 @@ fun DataSourcesScreen(vm: AppViewModel) {
                         color = Palette.textTertiary,
                     )
                 }
-                Switch(
+                HapticSwitch(
                     checked = hrBroadcast,
                     onCheckedChange = { on ->
                         // Turning ON requests BLUETOOTH_ADVERTISE first (the VM flips on once granted);
@@ -927,7 +926,7 @@ fun DataSourcesScreen(vm: AppViewModel) {
                         color = Palette.textTertiary,
                     )
                 }
-                Switch(
+                HapticSwitch(
                     checked = strapHrBroadcast,
                     onCheckedChange = { enabled ->
                         strapHrBroadcast = enabled

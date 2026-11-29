@@ -8,7 +8,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.BatteryStd
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
-import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -67,7 +66,7 @@ fun PowerSavingScreen(vm: AppViewModel) {
                     color = Palette.textTertiary,
                 )
             }
-            Switch(
+            HapticSwitch(
                 checked = powerSaving,
                 onCheckedChange = {
                     powerSaving = it
@@ -124,7 +123,7 @@ fun PowerSavingScreen(vm: AppViewModel) {
                         color = Palette.textTertiary,
                     )
                 }
-                Switch(
+                HapticSwitch(
                     checked = pauseHrvOnPowerSave,
                     onCheckedChange = {
                         pauseHrvOnPowerSave = it
@@ -154,7 +153,7 @@ fun PowerSavingScreen(vm: AppViewModel) {
                         color = Palette.textTertiary,
                     )
                 }
-                Switch(
+                HapticSwitch(
                     checked = lowRefresh,
                     onCheckedChange = {
                         lowRefresh = it

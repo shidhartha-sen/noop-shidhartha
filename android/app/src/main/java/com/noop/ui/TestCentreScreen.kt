@@ -24,7 +24,6 @@ import androidx.compose.material.icons.filled.Upload
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -513,7 +512,7 @@ private fun DeveloperToggleRow(
             Text(title, style = NoopType.subhead, color = Palette.textPrimary)
             Text(detail, style = NoopType.caption, color = Palette.textSecondary)
         }
-        Switch(checked = checked, onCheckedChange = onCheckedChange)
+        HapticSwitch(checked = checked, onCheckedChange = onCheckedChange)
     }
 }
 
@@ -643,7 +642,7 @@ private fun TestModeRow(
                     color = Palette.textSecondary,
                 )
             }
-            Switch(
+            HapticSwitch(
                 checked = on,
                 onCheckedChange = { on = it; onToggle(it) },
                 colors = settingsSwitchColors(),
@@ -883,7 +882,7 @@ private fun DiagnosticToolsCard(vm: AppViewModel) {
                         color = Palette.textTertiary,
                     )
                 }
-                Switch(
+                HapticSwitch(
                     checked = debugLogging,
                     onCheckedChange = { debugLogging = it; vm.setDebugLogging(it) },
                     colors = settingsSwitchColors(),
@@ -1025,7 +1024,7 @@ private fun ExportCard(vm: AppViewModel, onReport: () -> Unit) {
                         style = NoopType.footnote, color = Palette.textTertiary,
                     )
                 }
-                Switch(
+                HapticSwitch(
                     checked = enabled,
                     onCheckedChange = {
                         enabled = it
@@ -1243,7 +1242,7 @@ private fun ToggleRowTC(
             horizontalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             Text(title, style = NoopType.subhead, color = Palette.textPrimary, modifier = Modifier.weight(1f))
-            Switch(
+            HapticSwitch(
                 checked = checked,
                 onCheckedChange = onCheckedChange,
                 colors = settingsSwitchColors(),

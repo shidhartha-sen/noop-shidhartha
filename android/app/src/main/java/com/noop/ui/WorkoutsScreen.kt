@@ -87,7 +87,6 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.Switch
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.runtime.Composable
@@ -1564,7 +1563,7 @@ internal fun WorkoutDetailSheet(vm: AppViewModel, row: WorkoutRow, onDismiss: ()
                     Overline("Heart rate", modifier = Modifier.weight(1f))
                     Text(uiString(R.string.l10n_workouts_screen_hr_zones_293d7175), style = NoopType.footnote, color = Palette.textSecondary)
                     Spacer(Modifier.width(Metrics.space8))
-                    Switch(checked = zoneColorsEnabled, onCheckedChange = { zoneColorsEnabled = it })
+                    HapticSwitch(checked = zoneColorsEnabled, onCheckedChange = { zoneColorsEnabled = it })
                 }
                 val lo = hrValues.minOrNull()?.roundToInt() ?: 0
                 val hi = hrValues.maxOrNull()?.roundToInt() ?: 0
