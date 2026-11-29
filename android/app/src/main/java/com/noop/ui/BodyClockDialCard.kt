@@ -12,6 +12,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.material3.Text
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Bedtime
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.material.icons.filled.WbSunny
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -76,6 +78,11 @@ fun BodyClockDialCard(
     // Resolved outside the Canvas: rememberVectorPainter is a composable and cannot be called in a
     // DrawScope.
     val bedPainter = rememberVectorPainter(Icons.Filled.Bedtime)
+    val wakePainter = rememberVectorPainter(Icons.Filled.WbSunny)
+    // 2026-11-29: the numerals follow the system 12/24-hour setting ("06" or "6 AM").
+    val context = LocalContext.current
+    val uses24Hour = android.text.format.DateFormat.is24HourFormat(context)
+    val amPm = remember { java.text.DateFormatSymbols.getInstance(java.util.Locale.getDefault()).amPmStrings }
     val dialLabel = uiString(R.string.l10n_body_clock_dial_card_body_clock_dial_03cdbc31)
 
     NoopCard(tint = hue) {
@@ -111,7 +118,8 @@ fun BodyClockDialCard(
             Canvas(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(200.dp)
+                    // 2026-11-29: 260dp (was 200). The bands are fractions of the rim, so they keep their spacing.
+                    .height(260.dp)
                     .semantics { contentDescription = dialLabel },
             ) {
                 val side = min(size.width, size.height)
@@ -171,7 +179,7 @@ fun BodyClockDialCard(
                 while (label < 24.0) {
                     val a = Math.toRadians(hourAngleDegrees(label))
                     drawContext.canvas.nativeCanvas.drawText(
-                        String.format("%02d", label.toInt()),
+                        bodyClockHourLabel(label.toInt(), uses24Hour, amPm[0], amPm[1]),
                         centre.x + (cos(a) * labelRadius).toFloat(),
                         centre.y + (sin(a) * labelRadius).toFloat() + 3.5.dp.toPx(),
                         labelPaint,
@@ -229,7 +237,7 @@ fun BodyClockDialCard(
                 // anything — it turns "somewhere in this band" into "it started here". Sits on the arc
                 // it marks, so it moves with the night rather than needing its own placement rule.
                 val onset = Math.toRadians(hourAngleDegrees(actualBedHour))
-                val glyph = 12.dp.toPx()
+                val glyph = 12.dp.toPx() * scale
                 translate(
                     // INSIDE the night arc, not on it: centred on the arc the bed covered the very
                     // onset it exists to mark (#2350).
@@ -237,6 +245,18 @@ fun BodyClockDialCard(
                     top = centre.y + (sin(onset) * glyphRadius).toFloat() - glyph / 2f,
                 ) {
                     with(bedPainter) {
+                        draw(Size(glyph, glyph), colorFilter = ColorFilter.tint(hue))
+                    }
+                }
+
+                // A sun at WAKE, the bed's partner at the other end of the night arc, so the arc reads
+                // "asleep here, awake here" with no legend lookup. Same band and size as the bed.
+                val wake = Math.toRadians(hourAngleDegrees(actualWakeHour))
+                translate(
+                    left = centre.x + (cos(wake) * glyphRadius).toFloat() - glyph / 2f,
+                    top = centre.y + (sin(wake) * glyphRadius).toFloat() - glyph / 2f,
+                ) {
+                    with(wakePainter) {
                         draw(Size(glyph, glyph), colorFilter = ColorFilter.tint(hue))
                     }
                 }
@@ -294,6 +314,16 @@ internal fun localClockHour(ts: Long): Double {
     val c = java.util.Calendar.getInstance()
     c.timeInMillis = ts * 1000L
     return c.get(java.util.Calendar.HOUR_OF_DAY) + c.get(java.util.Calendar.MINUTE) / 60.0
+}
+
+/**
+ * One dial numeral in the wearer's clock format: "06" on a 24-hour clock, "6 AM" on a 12-hour one
+ * (midnight and noon read "12"). Twin of the Swift `bodyClockHourLabel`.
+ */
+internal fun bodyClockHourLabel(hour: Int, uses24Hour: Boolean, am: String, pm: String): String {
+    if (uses24Hour) return String.format(java.util.Locale.ROOT, "%02d", hour)
+    val h12 = if (hour % 12 == 0) 12 else hour % 12
+    return "$h12 ${if (hour < 12) am else pm}"
 }
 
 /** Midnight at the top, clocking round to the right. Compose's zero angle is at 3 o'clock, hence the −90. */
