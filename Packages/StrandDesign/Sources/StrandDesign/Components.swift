@@ -644,6 +644,7 @@ public extension View {
 // Three house button styles for primary actions, secondary chrome and ghost/gold
 // CTAs. Drop in via `.buttonStyle(.noopPrimary)` etc. on any `Button`. All read off
 // the new gold tokens so they match Apple ⇄ Android. Pressed = subtle dim + scale.
+// 2026-11-29: subhead labels and 8pt vertical padding, matching the smaller NoopButton.
 
 /// Primary call-to-action: gold-gradient fill, dark gold-deep ink (700), rounded 13.
 public struct NoopPrimaryButtonStyle: ButtonStyle {
@@ -651,9 +652,9 @@ public struct NoopPrimaryButtonStyle: ButtonStyle {
     public func makeBody(configuration: Configuration) -> some View {
         let pressed = configuration.isPressed
         return configuration.label
-            .font(StrandFont.body.weight(.bold))
+            .font(StrandFont.subhead.weight(.bold))
             .foregroundStyle(StrandPalette.goldDeepText)
-            .padding(.vertical, 11).padding(.horizontal, 18)
+            .padding(.vertical, NoopMetrics.space2).padding(.horizontal, NoopMetrics.space4)
             .frame(maxWidth: .infinity)
             .background(
                 RoundedRectangle(cornerRadius: 13, style: .continuous)
@@ -676,9 +677,9 @@ public struct NoopSecondaryButtonStyle: ButtonStyle {
         let pressed = configuration.isPressed
         let shape = RoundedRectangle(cornerRadius: 13, style: .continuous)
         return configuration.label
-            .font(StrandFont.body.weight(.semibold))
+            .font(StrandFont.subhead.weight(.semibold))
             .foregroundStyle(StrandPalette.textPrimary)
-            .padding(.vertical, 11).padding(.horizontal, 18)
+            .padding(.vertical, NoopMetrics.space2).padding(.horizontal, NoopMetrics.space4)
             .frame(maxWidth: .infinity)
             .background(shape.fill(StrandPalette.surfaceInset))
             .overlay(shape.strokeBorder(StrandPalette.hairline, lineWidth: 1))
@@ -696,9 +697,9 @@ public struct NoopGhostButtonStyle: ButtonStyle {
         let pressed = configuration.isPressed
         let shape = RoundedRectangle(cornerRadius: 13, style: .continuous)
         return configuration.label
-            .font(StrandFont.body.weight(.semibold))
+            .font(StrandFont.subhead.weight(.semibold))
             .foregroundStyle(StrandPalette.gold)
-            .padding(.vertical, 11).padding(.horizontal, 18)
+            .padding(.vertical, NoopMetrics.space2).padding(.horizontal, NoopMetrics.space4)
             .frame(maxWidth: .infinity)
             .background(shape.fill(StrandPalette.gold.opacity(pressed ? 0.10 : 0)))
             .overlay(shape.strokeBorder(StrandPalette.gold.opacity(0.3), lineWidth: 1))
