@@ -371,7 +371,9 @@ struct LiquidTodayView: View {
                             if chargeLegacyRRGap { ChargeLegacyRRGapNote() }
                         case .liveSession: if liveSessionsBeta { liveSessionStartRow }
                         case .synthesis: synthesisSection
-                        case .keyMetrics: keyMetricsSection
+                        case .keyMetrics:
+                            keyMetricsSection
+                            stressMonitorSection
                         case .workouts: lastWorkoutsSection
                         case .heartRate: heartRateSection
                         case .recoveryVitals: recoveryVitalsSection
@@ -807,13 +809,31 @@ struct LiquidTodayView: View {
 
     // MARK: - Added cards (#today-hosted-cards)
 
+    /// 2026-11-29: the stress monitor, a fixed part of Home under the metric tiles. It is the same hosted
+    /// "Stress through the day" card (the Stress tab's own `DaytimeLoadLine`), so the two cannot drift.
+    /// Today only, since the curve is today's. Taps through to the Stress screen.
+    @ViewBuilder
+    private var stressMonitorSection: some View {
+        if selectedDayOffset == 0 {
+            ForEach(HostedCard.todayFixed) { card in
+                if let route = card.route {
+                    NavigationLink(value: route) { hostedCard(for: card) }
+                        .buttonStyle(LiquidPressStyle())
+                } else {
+                    hostedCard(for: card)
+                }
+            }
+        }
+    }
+
     /// The Trends/Sleep cards the user hosted in Today, in their arranged order. Data-driven off the SAME
     /// @AppStorage the Customise editor writes, so add / remove / reorder reflects live. Each hosted card
     /// is the SAME view its home tab renders (a mirror, not a copy) and carries its own header, so this
     /// section adds no header of its own. Renders nothing until the user hosts a card.
     @ViewBuilder
     private var hostedCardsSection: some View {
-        let cards = HostedCardPrefs.decodeEnabled(hostedCardsRaw)
+        // A card Home already shows as a fixed section is not drawn a second time.
+        let cards = HostedCardPrefs.decodeEnabled(hostedCardsRaw).filter { !HostedCard.todayFixed.contains($0) }
         if !cards.isEmpty {
             VStack(spacing: NoopMetrics.sectionGap) {
                 ForEach(cards) { card in
@@ -1903,18 +1923,14 @@ struct LiquidTodayView: View {
             hostedSleepModel = nil
         }
 
-        // #2040: and today's stress, on the same "only when hosted" rule.
-        if HostedCardPrefs.decodeEnabled(hostedCardsRaw).contains(.stressToday) {
-            let result = await StressDayCurve.today(
-                repo: repo,
-                personalBaseline: PuffinExperiment.stressPersonalBaselineEnabled
-            )?.result
-            hostedStressHours = result?.timeline ?? []
-            hostedStressActivityMaskedHours = result?.activityMaskedHours ?? 0
-        } else {
-            hostedStressHours = []
-            hostedStressActivityMaskedHours = 0
-        }
+        // #2040: and today's stress. Always loaded since 2026-11-29, because the stress monitor is now a
+        // fixed Home section rather than an opt-in hosted card.
+        let stressResult = await StressDayCurve.today(
+            repo: repo,
+            personalBaseline: PuffinExperiment.stressPersonalBaselineEnabled
+        )?.result
+        hostedStressHours = stressResult?.timeline ?? []
+        hostedStressActivityMaskedHours = stressResult?.activityMaskedHours ?? 0
 
         // First load done — bring the hero gauges + sky to life now the launch churn has settled.
         if !dataLoaded { withAnimation(.easeIn(duration: 0.4)) { dataLoaded = true } }

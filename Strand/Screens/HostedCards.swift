@@ -156,6 +156,14 @@ enum HostedCard: String, CaseIterable, Identifiable {
 
     /// Canonical order used to list the not-yet-hosted remainder in the editor (mirrors `allCases`).
     static let canonicalOrder: [HostedCard] = allCases
+
+    /// Cards Home always shows as a fixed section, whatever the Customise selection says (2026-11-29: the
+    /// stress monitor, under the metric tiles). They are left out of the Added cards section and the
+    /// Customise list so they are never drawn twice. Twin of the Android `TODAY_FIXED_HOSTED_CARDS`.
+    static let todayFixed: [HostedCard] = [.stressToday]
+
+    /// The cards the Customise editor offers: every card except the ones Home already always shows.
+    static let customizable: [HostedCard] = canonicalOrder.filter { !todayFixed.contains($0) }
 }
 
 /// Display-only persistence for the Today-hosted card selection. Holds an ORDERED list of the enabled
