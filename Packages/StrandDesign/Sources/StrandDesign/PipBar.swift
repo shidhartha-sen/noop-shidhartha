@@ -1,17 +1,14 @@
 import SwiftUI
 
-// MARK: - PipBar (the NOOP segmented count-up bar)
+// MARK: - PipBar (the NOOP count-up progress bar)
 //
-// A horizontal row of N equal rounded segments ("pips") separated by small uniform gaps. Segments
-// from the left up to the value's fraction are filled with the tint; the rest stay the track colour.
-// The last filled segment is a touch brighter (the lead edge). This is the NOOP signature for showing
-// a 0…max value — a flat, crisp, WHOOP-grade alternative to a smooth progress bar.
+// 2026-11-29: a continuous progress bar. A rounded track with a single rounded fill from the left up to
+// the value's fraction (it replaced the segmented "pip" look app-wide; the name and API are unchanged so
+// every call site keeps working).
 //
-// COUNT-UP: on first appear AND on every value change, the fill cascades segment-by-segment from 0 up
-// to the value in a quick eased sweep (~0.5–0.7s). The whole effect is driven by a SINGLE animated
-// fraction on a spring — each segment derives its own fill from that one value over a short per-segment
-// ramp, so the pips appear to light up in sequence with NO per-segment timers (cheap to animate).
-// Quiet motion → the fraction is set instantly and the bar renders static at its final frame.
+// COUNT-UP: on first appear AND on every value change, the fill sweeps from 0 up to the value in a quick
+// eased motion (~0.6s), driven by ONE animated fraction. Quiet motion → the fraction is set instantly and
+// the bar renders static at its final frame.
 //
 // HARD constraints honoured: NO GLOW (flat fills only), TOKENS only (surfaceInset track, tint fill),
 // crisp high-contrast, PUBLIC stable API, self-contained in this file.
@@ -57,10 +54,10 @@ public struct PipBar: View {
     private var poseStill: Bool { motion.poseStill(reduceMotion) }
 
     /// The single animated driver: a 0…1 fraction that the whole bar derives from. One eased sweep moves
-    /// it 0 → target so segments light in sequence; quiet motion snaps it to the target.
+    /// it 0 → target; quiet motion snaps it to the target.
     @State private var animatedFraction: Double = 0
 
-    /// The count-up curve: a quick eased cascade (~0.6s total) so the pips light left→right. Suppressed to
+    /// The count-up curve: a quick eased sweep (~0.6s total) left→right. Suppressed to
     /// `nil` under the shared quiet-motion gate so the bar renders static.
     /// Self-contained here (no edit to StrandMotion); mirrors `StrandMotion.drawIn(reduced:)`'s pattern.
     private var countUp: Animation? {
@@ -75,83 +72,29 @@ public struct PipBar: View {
         return min(max((value - lo) / (hi - lo), 0), 1)
     }
 
-    /// Effective segment count (always ≥ 1 so we never divide by zero or draw nothing).
-    private var pipCount: Int { max(1, segments) }
-
     public var body: some View {
-        // Gap scales with height so the bar reads consistently at any size; pips stay rounded (rx ~2.5).
-        let gap: CGFloat = max(2, height * 0.28)
-        let corner: CGFloat = 2.5
-
-        // Precompute the three constant colours ONCE per body eval rather than re-deriving them inside
-        // every one of the (default 24) segment closures: the inset track, the plain tint, and the
-        // brightened lead-edge tint (which itself runs an interpolate → Color(hex:) allocation). Combined
-        // with the Palette memoization this removes the per-segment colour allocations across the bar.
-        let track = StrandPalette.surfaceInset
-        let leadBase = brighten(tint)
-
-        HStack(spacing: gap) {
-            ForEach(0..<pipCount, id: \.self) { index in
-                RoundedRectangle(cornerRadius: corner, style: .continuous)
-                    .fill(fillStyle(for: index, track: track, leadBase: leadBase))
+        // 2026-11-29: a continuous progress bar, not segmented pips. A rounded track with one rounded fill
+        // that sweeps from 0 to the value. `segments` is kept for API stability and no longer drawn.
+        let shape = Capsule(style: .continuous)
+        GeometryReader { geo in
+            ZStack(alignment: .leading) {
+                shape.fill(StrandPalette.surfaceInset)
+                shape.fill(tint)
+                    .frame(width: animatedFraction > 0 ? max(height, geo.size.width * animatedFraction) : 0)
             }
         }
         .frame(height: height)
+        .clipShape(shape)
         .onAppear {
-            // Count-up on first appear (or snap when quiet motion is on).
+            // Sweep in on first appear (or snap when quiet motion is on).
             withAnimation(countUp) { animatedFraction = targetFraction }
         }
         .onChangeCompat(of: value) { _ in
-            // Re-run the cascade whenever the value changes.
+            // Re-run the sweep whenever the value changes.
             withAnimation(countUp) { animatedFraction = targetFraction }
         }
         .accessibilityElement(children: .ignore)
         .accessibilityValue(Text(axValue))
-    }
-
-    /// The fill for a single segment, derived from the one animated fraction.
-    ///
-    /// Each pip owns the sub-range `[index/N, (index+1)/N]`. As `animatedFraction` sweeps up it crosses
-    /// these edges left→right, so segments fill in sequence. Within a pip the fill ramps over its own
-    /// span (so the *leading* pip fades in smoothly rather than snapping), then we add a small brightness
-    /// lift to whichever pip currently holds the lead edge — the "last filled segment is a touch brighter".
-    private func fillStyle(for index: Int, track: Color, leadBase: Color) -> Color {
-        let n = Double(pipCount)
-        let segStart = Double(index) / n
-        let segEnd = Double(index + 1) / n
-        let f = animatedFraction
-
-        // How much of THIS segment is covered by the current fraction (0…1 across the segment span).
-        let local: Double
-        if f >= segEnd {
-            local = 1
-        } else if f <= segStart {
-            local = 0
-        } else {
-            local = (f - segStart) / (segEnd - segStart) // span is 1/n, always > 0
-        }
-
-        // Track colour for unlit pips: surfaceInset is the canonical well; fall back to a faint hairline
-        // feel by mixing toward the track for partially-lit pips so the cascade edge reads cleanly.
-        if local <= 0 { return track }
-
-        // Lit pips use the tint; the segment holding the live lead edge (target fraction sits inside it)
-        // is nudged a touch brighter for a crisp leading highlight. Flat — no glow. (`leadBase` is the
-        // brightened tint, precomputed once in `body`.)
-        let isLeadEdge = targetFraction > segStart && targetFraction <= segEnd
-        let base = isLeadEdge ? leadBase : tint
-
-        // Partially-covered pip (the moving front of the cascade): blend track → fill by coverage so the
-        // sweep edge is smooth, not stepped. Fully covered pips are the solid fill.
-        return local >= 1 ? base : StrandPalette.interpolate(track, base, local)
-    }
-
-    /// Pure white, built once (not a fresh `Color(hex:)` per `brighten` call).
-    private static let white = Color(hex: "#FFFFFF")
-
-    /// A small, glow-free brightness lift for the lead-edge segment — blend the tint toward white.
-    private func brighten(_ color: Color) -> Color {
-        StrandPalette.interpolate(color, Self.white, 0.22)
     }
 
     private var axValue: String {
