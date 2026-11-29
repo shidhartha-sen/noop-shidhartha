@@ -1696,9 +1696,11 @@ fun TodayScreen(
                         ) {
                             // 2026-11-28 reference look: the three gauges float directly on the canvas, with
                             // no card behind them (twin of the iOS liquid heroCard losing its panel).
+                            // 2026-11-29: lifted 4dp closer to the title, the same nudge as iOS.
                             Box(
                                 modifier = Modifier
                                     .fillMaxWidth()
+                                    .offset(y = -Metrics.space4)
                                     .staggeredAppear(stagger),
                             ) {
                                 ScoreHeroRow(
