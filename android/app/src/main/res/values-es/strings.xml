@@ -390,8 +390,8 @@
     <string name="l10n_insights_screen_not_enough_overlap_between_your_journal_0ebdd7a2">No hay suficiente solapamiento entre las respuestas de su diario y %1$s to measure an effect yet. Keep logging. Effects need days both with and without each behaviour.</string>
     <string name="l10n_insights_screen_not_enough_overlapping_history_to_correlate_a552dbd4">Aún no hay suficiente historial solapado para correlacionar tus métricas.</string>
     <string name="l10n_insights_screen_pick_one_behaviour_you_log_one_bd34090e">Escoge un comportamiento que registras, un resultado y una ventana corta. NOOP compares the days you log the behaviour against your behaviour-free days before the start.</string>
-    <string name="l10n_insights_screen_ranked_lag_aware_which_of_your_e0e91b39">Clasificado y con retardo en cuenta: qué hábitos realmente mueven tu Carga, más tu respuesta personal a la dosis de alcohol y cafeína.</string>
-    <string name="l10n_insights_screen_rest_baseline_b3ac52a5">Línea base de Descanso</string>
+    <string name="l10n_insights_screen_ranked_lag_aware_which_of_your_e0e91b39">Clasificado y con retardo en cuenta: qué hábitos realmente mueven tu Recuperación, más tu respuesta personal a la dosis de alcohol y cafeína.</string>
+    <string name="l10n_insights_screen_rest_baseline_b3ac52a5">Línea base de Sueño</string>
     <string name="l10n_insights_screen_run_a_clean_personal_test_4da69781">Haz una prueba personal limpia</string>
     <string name="l10n_insights_screen_sessions_e11e37a9">Sesiones</string>
     <string name="l10n_insights_screen_skip_3da47453">Skip</string>
@@ -406,14 +406,14 @@
     <string name="l10n_intelligence_screen_0_unitformatter_effortscalemax_effortscale_scale_b5c43f56">0 - Escala %1$s</string>
     <string name="l10n_intelligence_screen_band_ec8a8993">± %1$s</string>
     <string name="l10n_intelligence_screen_by_day_2e5d14ca">Por día</string>
-    <string name="l10n_intelligence_screen_charge_weighs_your_heart_rate_variability_026745e6">La carga pesa su variabilidad de la frecuencia cardíaca contra su base personal (~55%%), resting heart rate (~20%%), rest quality (~15%%), respiration (~5%%) and skin-temperature deviation (~5%%). Effort is a 0 - %1$s cardiovascular load from time spent in each heart-rate zone. Rest is staged from movement and heart rate. The full on-device recompute from the strap\'s raw streams is a later port; the scores below are read from each day\'s cached metrics.</string>
+    <string name="l10n_intelligence_screen_charge_weighs_your_heart_rate_variability_026745e6">La recuperación pesa su variabilidad de la frecuencia cardíaca contra su base personal (~55%%), resting heart rate (~20%%), rest quality (~15%%), respiration (~5%%) and skin-temperature deviation (~5%%). Esfuerzo is a 0 - %1$s cardiovascular load from time spent in each heart-rate zone. Sueño is staged from movement and heart rate. The full on-device recompute from the strap\'s raw streams is a later port; the scores below are read from each day\'s cached metrics.</string>
     <string name="l10n_intelligence_screen_effort_8c974bc6">Esfuerzo</string>
-    <string name="l10n_intelligence_screen_estimate_from_today_s_effort_your_667d7560">Estimación del esfuerzo de hoy, su sueño típico y su %1$s-noche recovery baseline - not a measurement. Your real Charge is scored from tomorrow\'s HRV when you wake.</string>
+    <string name="l10n_intelligence_screen_estimate_from_today_s_effort_your_667d7560">Estimación del esfuerzo de hoy, su sueño típico y su %1$s-noche recovery baseline - not a measurement. Your real Recuperación is scored from tomorrow\'s HRV when you wake.</string>
     <string name="l10n_intelligence_screen_how_this_works_b895a8c3">Cómo funciona esto</string>
     <string name="l10n_intelligence_screen_intelligence_c698f940">Inteligencia</string>
     <string name="l10n_intelligence_screen_no_scored_days_in_this_window_03f1165b">No hay días con puntuación en esta ventana. Amplía el rango o importa más historial.</string>
-    <string name="l10n_intelligence_screen_no_scored_days_yet_sync_your_cdd47684">Todavía no hay días marcados. Sincronice su correa para recoger corrientes crudas. El esfuerzo y el descanso son scored once a day\'s data is in. Charge needs about four nights of sleep to learn your baseline (you\'ll see \"Calibrating\" until then), and keeps sharpening over your first couple of weeks. On a WHOOP 5 or MG the strap banks little history, so that night count can climb slowly or sit at 0 of 4 until you have worn it across a few nights. That\'s its sync limit, not a fault. Import your WHOOP export to skip the wait.</string>
-    <string name="l10n_intelligence_screen_you_ll_likely_wake_around_charge_ed3abe2e">Es probable que despierte alrededor de %1$s ± %2$s Charge si duerme cerca %3$s tonight.</string>
+    <string name="l10n_intelligence_screen_no_scored_days_yet_sync_your_cdd47684">Todavía no hay días marcados. Sincronice su correa para recoger corrientes crudas. El esfuerzo y el sueño son scored once a day\'s data is in. Recuperación needs about four nights of sleep to learn your baseline (you\'ll see \"Calibrating\" until then), and keeps sharpening over your first couple of weeks. On a WHOOP 5 or MG the strap banks little history, so that night count can climb slowly or sit at 0 of 4 until you have worn it across a few nights. That\'s its sync limit, not a fault. Import your WHOOP export to skip the wait.</string>
+    <string name="l10n_intelligence_screen_you_ll_likely_wake_around_charge_ed3abe2e">Es probable que despierte alrededor de %1$s ± %2$s Recuperación si duerme cerca %3$s tonight.</string>
     <string name="l10n_intervals_screen_bond_your_strap_on_the_live_d799cbc2">Vincula tu pulsera en la pantalla En vivo para sentir las transiciones sin usar las manos.</string>
     <string name="l10n_intervals_screen_interval_timer_1d703deb">Temporizador de intervalos</string>
     <string name="l10n_intervals_screen_pause_to_change_work_rest_or_f54f9cc5">Pausa para cambiar de trabajo, descanso o rondas.</string>
@@ -449,7 +449,7 @@
     <string name="l10n_lab_book_screen_markername_signal_title_e9c07909">%1$s ↔ %2$s</string>
     <string name="l10n_lab_book_screen_n_readings_line_up_but_there_27bfb506">Las lecturas %1$s se alinean, pero no hay suficiente variación para calcular una relación.</string>
     <string name="l10n_lab_book_screen_n_readings_used_strengthword_r_directionword_298baf9e">%1$s lecturas utilizadas · %2$s %3$s asociación. Estos son tus propios datos. sitting side by side. It\'s not a medical finding, and it shows association, not cause.</string>
-    <string name="l10n_lab_book_screen_pick_a_wearable_signal_resting_hr_8d8b01a2">Escoge una señal usable (resting HR, HRV, sueño, carga, peso...) para alinearla contra esto marker. NOOP averages the signal over the %1$s before each reading.</string>
+    <string name="l10n_lab_book_screen_pick_a_wearable_signal_resting_hr_8d8b01a2">Escoge una señal usable (resting HR, HRV, sueño, recuperación, peso...) para alinearla contra esto marker. NOOP averages the signal over the %1$s before each reading.</string>
     <string name="l10n_lab_book_screen_r_signedr_r_fb21be90">r = %1$s</string>
     <string name="l10n_lab_book_screen_read_the_full_lab_book_note_3a250750">Leer la nota completa del Lab Book</string>
     <string name="l10n_lab_book_screen_read_the_full_note_3fd0e4d1">Leer la nota completa</string>
@@ -601,13 +601,13 @@
     <string name="l10n_rhythm_screen_rhythm_c715bb28">Ritmo</string>
     <string name="l10n_rhythm_screen_short_axis_66a0b7bf">Eje corto</string>
     <string name="l10n_rhythm_screen_the_numbers_7b3cbf64">Los números</string>
-    <string name="l10n_scoring_guide_screen_charge_effort_rest_f396a530">Carga · Esfuerzo · Descanso</string>
+    <string name="l10n_scoring_guide_screen_charge_effort_rest_f396a530">Recuperación · Esfuerzo · Sueño</string>
     <string name="l10n_scoring_guide_screen_close_bbfa773e">Cerrar</string>
     <string name="l10n_scoring_guide_screen_every_score_carries_a_small_honesty_e5b722eb">Cada puntuación lleva una pequeña etiqueta de honestidad. Calibrar significa que NOOP todavía está</string>
     <string name="l10n_scoring_guide_screen_got_it_5b8027fa">Entendido</string>
     <string name="l10n_scoring_guide_screen_how_sure_is_noop_solid_building_c21d86d7">¿Qué tan seguro está NOOP?  ·  Sólido · Construyendo · Calibrando</string>
     <string name="l10n_scoring_guide_screen_how_your_scores_work_21a0e2be">Cómo funcionan tus puntuaciones</string>
-    <string name="l10n_scoring_guide_screen_noop_gives_you_three_daily_scores_36244209">NOOP le da tres puntuaciones diarias (Capítulo, Effort y Descanso), cada una en un 0-100</string>
+    <string name="l10n_scoring_guide_screen_noop_gives_you_three_daily_scores_36244209">NOOP le da tres puntuaciones diarias (Capítulo, Esfuerzo y Sueño), cada una en un 0-100</string>
     <string name="l10n_scoring_guide_screen_scorecardhighlight_4af6985c">puntuaciónCardHighlight</string>
     <string name="l10n_scoring_guide_screen_these_are_independent_approximations_from_a_301457ed">Son aproximaciones independientes de una pulsera de consumo, construidas sobre ciencia abierta: no son consejo médico ni las puntuaciones oficiales de WHOOP.</string>
     <string name="l10n_scoring_guide_screen_vs_whoop_9a8126a7">VS WHOOP</string>
@@ -761,8 +761,8 @@
     <string name="l10n_test_centre_screen_hrv_readiness_experimental_word_a471930e">HRV preparedness (experimental): %1$s</string>
     <string name="l10n_test_centre_screen_hrv_readiness_plews_altini_bce6578f">HRV preparedness (Plews/Altini)</string>
     <string name="l10n_test_centre_screen_recalibrate_aaa989ea">Recalibrar</string>
-    <string name="l10n_test_centre_screen_recalibrate_charge_baseline_52a05a26">Recalibrar la línea base de Carga</string>
-    <string name="l10n_test_centre_screen_recalibrate_your_charge_baseline_018e3846">¿Recalibrar tu línea base de Carga?</string>
+    <string name="l10n_test_centre_screen_recalibrate_charge_baseline_52a05a26">Recalibrar la línea base de Recuperación</string>
+    <string name="l10n_test_centre_screen_recalibrate_your_charge_baseline_018e3846">¿Recalibrar tu línea base de Recuperación?</string>
     <string name="l10n_test_centre_screen_report_a_bug_with_my_log_5101ee49">Reportar un error con mi registro</string>
     <string name="l10n_test_centre_screen_report_ee45c303">Informe</string>
     <string name="l10n_test_centre_screen_review_before_sharing_d7050383">Revisa antes de compartir</string>
@@ -771,7 +771,7 @@
     <string name="l10n_test_centre_screen_test_centre_37b36828">Centro de pruebas</string>
     <string name="l10n_test_centre_screen_test_modes_e21f1d3c">Modos de prueba</string>
     <string name="l10n_test_centre_screen_this_is_exactly_what_your_report_77278bdd">Esto es exactamente lo que su informe contiene. Nada deja este teléfono hasta que toque Compartir.</string>
-    <string name="l10n_test_centre_screen_this_restarts_the_roughly_4_night_33cce377">Esto reinicia el período de unas 4 noches de construcción de la Carga y tu línea base de VFC. Tu historial se conserva.</string>
+    <string name="l10n_test_centre_screen_this_restarts_the_roughly_4_night_33cce377">Esto reinicia el período de unas 4 noches de construcción de la Recuperación y tu línea base de VFC. Tu historial se conserva.</string>
     <string name="l10n_time_of_day_background_atmospherephase_5ce21300">atmósferaPhase</string>
     <string name="l10n_today_screen_arrange_today_6b699147">Arregla hoy</string>
     <string name="l10n_today_screen_calibrating_37c2c9bd">Calibrando</string>
@@ -784,8 +784,8 @@
     <string name="l10n_today_screen_done_e9b450d1">Listo</string>
     <string name="l10n_today_screen_driver_label_driver_valuetext_driver_baselinetext_067bc963">%1$s, %2$s, %3$s,</string>
     <string name="l10n_today_screen_hold_a_section_and_drag_it_1d6e2441">Sostenga una sección y arrástrela para reordenar — aquí, o directamente en las tarjetas de hoy.</string>
-    <string name="l10n_today_screen_how_charge_is_calculated_142d5e8e">Cómo se calcula Carga</string>
-    <string name="l10n_today_screen_how_charge_is_calculated_the_method_3ea7548b">Cómo se calcula la Carga. El método detrás de la puntuación.</string>
+    <string name="l10n_today_screen_how_charge_is_calculated_142d5e8e">Cómo se calcula Recuperación</string>
+    <string name="l10n_today_screen_how_charge_is_calculated_the_method_3ea7548b">Cómo se calcula la Recuperación. El método detrás de la puntuación.</string>
     <string name="l10n_today_screen_label_readout_3f166607">%1$s %2$s</string>
     <string name="l10n_today_screen_label_value_b781d590">%1$s %2$s</string>
     <string name="l10n_today_screen_move_item_card_title_down_abd8549a">Mover %1$s abajo</string>
@@ -799,14 +799,14 @@
     <string name="l10n_today_screen_readiness_word_749b3330">Lectura: %1$s</string>
     <string name="l10n_today_screen_reset_44c57abd">Restablecer</string>
     <string name="l10n_today_screen_return_to_workout_30dc5509">Volver al entrenamiento</string>
-    <string name="l10n_today_screen_see_how_charge_effort_and_rest_80243197">Mira cómo se calculan la Carga, el Esfuerzo y el Descanso, y en qué se diferencian de WHOOP.</string>
+    <string name="l10n_today_screen_see_how_charge_effort_and_rest_80243197">Mira cómo se calculan la Recuperación, el Esfuerzo y el Sueño, y en qué se diferencian de WHOOP.</string>
     <string name="l10n_today_screen_see_how_it_works_f7b38f07">Ver cómo funciona</string>
     <string name="l10n_today_screen_show_item_card_title_7844540d">Mostrar %1$s</string>
     <string name="l10n_today_screen_signed_pts_5ea85678">%1$s pts</string>
     <string name="l10n_today_screen_state_title_state_detail_f5380609">%1$s. %2$s</string>
     <string name="l10n_today_screen_the_method_behind_the_score_not_5bc68508">El método detrás de la puntuación, no los valores de hoy.</string>
     <string name="l10n_today_screen_title_beta_detail_6b39ae21">%1$s, beta. %2$s</string>
-    <string name="l10n_today_screen_what_shaped_your_charge_9f53a2b3">Qué determinó tu Carga</string>
+    <string name="l10n_today_screen_what_shaped_your_charge_9f53a2b3">Qué determinó tu Recuperación</string>
     <string name="l10n_today_screen_wordmark_dx_d428284f">wordmark-dx</string>
     <string name="l10n_today_screen_wordmark_rot_21de874b">wordmark-rot</string>
     <string name="l10n_today_screen_wordmark_sx_68fa7b60">wordmark-sx</string>
@@ -890,7 +890,7 @@
     <string name="l10n_workouts_screen_the_average_above_was_edited_the_0a7881f0">El promedio de arriba fue editado. El gráfico, las zonas y el Esfuerzo se mantienen de la sesión registrada.</string>
     <string name="l10n_workouts_screen_these_sessions_have_no_sport_label_53993414">Estas sesiones aún no tienen etiqueta deportiva. Escoge uno para la sesión fusionada.</string>
     <string name="l10n_workouts_screen_this_session_s_contribution_to_the_fe40ab3d">La contribución de esta sesión al Esfuerzo del día, tal como se capturó durante el entrenamiento.</string>
-    <string name="l10n_workouts_screen_this_session_s_effort_onedecimal_shown_74eed8be">Esta sesión es Effort, %1$s sobre el %2$s scale.</string>
+    <string name="l10n_workouts_screen_this_session_s_effort_onedecimal_shown_74eed8be">Esta sesión es Esfuerzo, %1$s sobre el %2$s scale.</string>
     <string name="l10n_workouts_screen_total_calories_0a49da20">Calorías totales</string>
     <string name="l10n_workouts_screen_total_distance_e8260e11">Distancia total</string>
     <string name="l10n_workouts_screen_total_time_8ce2e6c3">Tiempo total</string>
@@ -914,7 +914,7 @@
     <string name="l10n_app_changelog_a_big_bug_fix_sweep_with_65335764">Un gran error-fix barrido, con el Centro de Pruebas para respaldarlo</string>
     <string name="l10n_app_changelog_a_big_one_smarter_sleep_naps_8d7745c6">Una grande: sueño más inteligente, siestas, más dispositivos, y una carga de correcciones</string>
     <string name="l10n_app_changelog_a_bolder_today_screen_4efe8215">Una pantalla de hoy más audaz</string>
-    <string name="l10n_app_changelog_a_calmer_today_your_charge_explained_e4174303">Un más tranquilo Hoy, su Carga explicó, y nueva ciencia HRV bajo la capucha</string>
+    <string name="l10n_app_changelog_a_calmer_today_your_charge_explained_e4174303">Un más tranquilo Hoy, su Recuperación explicó, y nueva ciencia HRV bajo la capucha</string>
     <string name="l10n_app_changelog_a_cleaner_home_refreshed_design_a_8c91c06b">Un hogar limpio - diseño refrescado, una nueva bandeja de entrada, su foto</string>
     <string name="l10n_app_changelog_a_fresh_look_new_gold_on_6f379935">Una mirada fresca - nuevo icono de oro en lana</string>
     <string name="l10n_app_changelog_a_quick_fix_9cd2b7de">Una solución rápida</string>
@@ -939,9 +939,9 @@
     <string name="l10n_app_changelog_android_the_widget_now_actually_updates_dc770011">Android: el widget ahora realmente actualiza</string>
     <string name="l10n_app_changelog_android_today_clearer_empty_states_39ad5d2c">Android Today: estados vacíos más claros</string>
     <string name="l10n_app_changelog_android_whoop_4_on_newer_firmware_383314db">Android: WHOOP 4 en firmware más reciente ahora registra datos</string>
-    <string name="l10n_app_changelog_apple_health_export_sleep_nights_recovered_1fc04ee2">Apple Health export, noches de sueño recuperadas y Effort importado</string>
+    <string name="l10n_app_changelog_apple_health_export_sleep_nights_recovered_1fc04ee2">Apple Health export, noches de sueño recuperadas y Esfuerzo importado</string>
     <string name="l10n_app_changelog_auto_sync_health_connect_android_698f0129">Auto-sync Health Connect (Android)</string>
-    <string name="l10n_app_changelog_background_gps_sleep_time_editing_log_7baa5d7a">GPS de fondo, edición del sueño, cabeza de tronco y una baldosa de descanso más afilada</string>
+    <string name="l10n_app_changelog_background_gps_sleep_time_editing_log_7baa5d7a">GPS de fondo, edición del sueño, cabeza de tronco y una baldosa de sueño más afilada</string>
     <string name="l10n_app_changelog_backup_controls_and_a_lighter_app_a08f0fe4">Controles de respaldo y una aplicación más ligera</string>
     <string name="l10n_app_changelog_backup_restore_fixed_plus_appearance_controls_d0b9c0fe">Reparación de respaldo fijo, más controles de apariencia</string>
     <string name="l10n_app_changelog_backup_restore_the_wrong_day_fix_ecbfd90d">Copia de seguridad &amp;amp; Restaurar, la solución del día equivocado, y un centro de pruebas más inteligente</string>
@@ -956,10 +956,10 @@
     <string name="l10n_app_changelog_browse_past_nights_smarter_coach_workout_9fc9bfd2">Noches, entrenador más inteligente, tiempos de entrenamiento, batería &amp;amp; más</string>
     <string name="l10n_app_changelog_browse_the_last_few_days_interactive_a13e7b2a">Examine los últimos días, gráficos interactivos, y una pantalla de signos vitales (Android)</string>
     <string name="l10n_app_changelog_bug_fix_sweep_steps_sleep_export_50c60c51">Barrido de fibra de fallo: pasos, exportación de sueño y una solución de reconexión de ahorro de batería</string>
-    <string name="l10n_app_changelog_bug_fixes_effort_the_widget_s_6b807b50">Corrección de errores: Effort, el día del widget, y Oura volver a conectar</string>
+    <string name="l10n_app_changelog_bug_fixes_effort_the_widget_s_6b807b50">Corrección de errores: Esfuerzo, el día del widget, y Oura volver a conectar</string>
     <string name="l10n_app_changelog_buzz_whoop_4_in_the_smart_4d17676a">Buzz WHOOP 4 en el Alarma inteligente</string>
-    <string name="l10n_app_changelog_charge_effort_rest_noop_s_own_8c323656">Carga, Esfuerzo &amp; Descanso - Las propias puntuaciones de NOOP, de 100</string>
-    <string name="l10n_app_changelog_charge_shows_calibrating_instead_of_no_51a000e9">La carga muestra "Calibración" en lugar de "No datos" para nuevas correas</string>
+    <string name="l10n_app_changelog_charge_effort_rest_noop_s_own_8c323656">Recuperación, Esfuerzo &amp; Sueño - Las propias puntuaciones de NOOP, de 100</string>
+    <string name="l10n_app_changelog_charge_shows_calibrating_instead_of_no_51a000e9">La recuperación muestra "Calibración" en lugar de "No datos" para nuevas correas</string>
     <string name="l10n_app_changelog_check_for_updates_736b9062">Buscar actualizaciones</string>
     <string name="l10n_app_changelog_classic_chart_colours_a_throwback_toggle_e8150db5">Colores de gráfico clásico - un retroceso</string>
     <string name="l10n_app_changelog_cleaner_live_status_better_sync_diagnostics_00ad8d26">Limpiador Estado de vida + mejor diagnóstico de sincronización</string>
@@ -985,8 +985,8 @@
     <string name="l10n_app_changelog_design_polish_cross_platform_parity_caa8e2c4">Diseño pulido &amp;quot; paridad multiplataforma</string>
     <string name="l10n_app_changelog_dynamic_island_toggle_now_actually_turns_df387ee6">Dinero Isla ahora en realidad apagado</string>
     <string name="l10n_app_changelog_editable_naps_a_richer_trends_report_471c1a69">Naps editables, un informe de Trends más rico, y una mejor exportación de depuración</string>
-    <string name="l10n_app_changelog_effort_explains_a_calm_day_zero_08bd9936">Effort explica un día de calma cero - y puntua en el 5.0/MG</string>
-    <string name="l10n_app_changelog_effort_scale_fix_for_imported_data_aad0344d">Effort scale fix for imported data</string>
+    <string name="l10n_app_changelog_effort_explains_a_calm_day_zero_08bd9936">Esfuerzo explica un día de calma cero - y puntua en el 5.0/MG</string>
+    <string name="l10n_app_changelog_effort_scale_fix_for_imported_data_aad0344d">Esfuerzo scale fix for imported data</string>
     <string name="l10n_app_changelog_estimated_steps_for_your_whoop_4_e961cade">Pasos estimados para su WHOOP 4.0</string>
     <string name="l10n_app_changelog_everything_a_whole_new_look_hydration_0f648fc3">Todo: un aspecto completamente nuevo, hidratación, detección automática de ejercicios y sueño más inteligente</string>
     <string name="l10n_app_changelog_everything_stays_on_your_device_575125e9">Todo se queda en tu dispositivo</string>
@@ -1052,7 +1052,7 @@
     <string name="l10n_app_changelog_more_realistic_calories_import_chart_fixes_d3d56a9e">Calificaciones más realistas + importación &amp;amp; gráficos fija</string>
     <string name="l10n_app_changelog_more_reliable_bluetooth_on_newer_android_c7e641dc">Bluetooth más confiable en nuevos teléfonos Android</string>
     <string name="l10n_app_changelog_more_tab_icons_stop_flickering_colour_3de3de9f">Los iconos más-tab dejan de parpadear el color</string>
-    <string name="l10n_app_changelog_new_a_guide_to_how_your_7afbd7f4">Nuevo: una guía de cómo funcionan tus puntuaciones Charge, Effort y Rest</string>
+    <string name="l10n_app_changelog_new_a_guide_to_how_your_7afbd7f4">Nuevo: una guía de cómo funcionan tus puntuaciones Recuperación, Esfuerzo y Sueño</string>
     <string name="l10n_app_changelog_new_first_run_onboarding_mac_android_243bc0ad">Nuevo a bordo (Mac + Android)</string>
     <string name="l10n_app_changelog_new_use_an_apple_watch_with_4c2c29a6">Nuevo: utilizar un Apple Watch con NOOP</string>
     <string name="l10n_app_changelog_new_week_in_review_a_live_c1457e40">Nuevo: Semana en revisión, una consola de cuerpo en vivo, gráficos más frescos y más</string>
@@ -1123,18 +1123,18 @@
     <string name="l10n_app_changelog_sync_visibility_a_sharper_stress_timeline_37e1e6d6">Sincronización + una línea de tiempo más nítida</string>
     <string name="l10n_app_changelog_the_archived_sleep_recovery_now_reaches_cf4bb3ef">La recuperación de silencio archivado ahora llega a Android también</string>
     <string name="l10n_app_changelog_the_everything_update_5e08d257">La actualización de todo</string>
-    <string name="l10n_app_changelog_the_new_look_everywhere_plus_sleep_5793dddf">El nuevo look en todas partes - más sueño, Effort &amp; Bluetooth fija</string>
+    <string name="l10n_app_changelog_the_new_look_everywhere_plus_sleep_5793dddf">El nuevo look en todas partes - más sueño, Esfuerzo &amp; Bluetooth fija</string>
     <string name="l10n_app_changelog_the_new_today_screen_comes_to_69dfab3d">La nueva pantalla de hoy viene a Android</string>
     <string name="l10n_app_changelog_the_smoothness_release_faster_everywhere_plus_baf8a7fc">La liberación de suavidad: más rápido en todas partes, más una solución de memoria del sueño</string>
     <string name="l10n_app_changelog_the_test_centre_help_us_fix_af39aa17">The Test Centre: help us fix Your specific problem</string>
     <string name="l10n_app_changelog_tidier_today_gauges_5d1fe894">Medidores Tidier Today</string>
     <string name="l10n_app_changelog_tidier_today_hero_strap_renaming_smarter_34493c9c">Tidier Hoy héroe, renombramiento de correa, revista más inteligente</string>
-    <string name="l10n_app_changelog_tidier_workout_names_correct_rest_duration_135cf67f">Tidier nombres de entrenamiento, correcto Duración del descanso</string>
+    <string name="l10n_app_changelog_tidier_workout_names_correct_rest_duration_135cf67f">Tidier nombres de entrenamiento, correcto Duración del sueño</string>
     <string name="l10n_app_changelog_tidy_your_journal_remove_and_hide_aa1c0b94">Tidy su diario - quitar y ocultar preguntas</string>
     <string name="l10n_app_changelog_times_follow_your_12_24_hour_9c552783">Los tiempos siguen su configuración de 12-/24 horas</string>
     <string name="l10n_app_changelog_today_header_date_fix_west_of_e5e7422d">Hoy se fija la fecha del encabezado (oeste de UTS)</string>
     <string name="l10n_app_changelog_today_reflects_today_not_stale_imports_1a341a21">Hoy día refleja hoy (no importaciones fijas)</string>
-    <string name="l10n_app_changelog_today_s_effort_goes_live_plus_5f810b61">Effort de hoy va en vivo - más sueño &amp;amp; alarma honestidad</string>
+    <string name="l10n_app_changelog_today_s_effort_goes_live_plus_5f810b61">Esfuerzo de hoy va en vivo - más sueño &amp;amp; alarma honestidad</string>
     <string name="l10n_app_changelog_today_s_effort_no_longer_drops_f49a3428">El esfuerzo de hoy ya no cae a cero</string>
     <string name="l10n_app_changelog_today_tiles_no_longer_cut_their_3c167cc1">Hoy las fichas ya no cortan su valor a "10..."</string>
     <string name="l10n_app_changelog_today_tiles_no_longer_truncate_their_2959ce81">Hoy en día las fichas ya no trunquen su valor (Android)</string>
@@ -1222,7 +1222,7 @@
     <string name="l10n_health_screen_refresh_fitness_age_now_85fc516f">Refresh Fitness Edad ahora</string>
     <string name="l10n_health_screen_resp_rate_1c48dbd8">Frec. resp.</string>
     <string name="l10n_health_screen_respiratory_rate_3fbb532f">Frecuencia respiratoria</string>
-    <string name="l10n_health_screen_rest_b79e5f48">Descanso</string>
+    <string name="l10n_health_screen_rest_b79e5f48">Sueño</string>
     <string name="l10n_health_screen_resting_heart_rate_9700f4d8">Frecuencia cardíaca en reposo</string>
     <string name="l10n_health_screen_skin_temp_a4affc5a">Temp. de piel</string>
     <string name="l10n_health_screen_skin_temperature_f59127f6">Temperatura de la piel</string>
@@ -1241,12 +1241,12 @@
     <string name="l10n_hrv_snapshot_screen_a_60_second_snapshot_of_your_35f03f7c">Una instantánea de 60 segundos de su ritmo a calor (R-R) intervalos de la correa, limpiado (range and ectopic-beat filtering) before computing RMSSD the same way your overnight HRV is computed.</string>
     <string name="l10n_hrv_snapshot_screen_close_hrv_reading_a29a99a1">Cerrar lectura de VFC</string>
     <string name="l10n_hrv_snapshot_screen_hrv_reading_a2cf71f3">Lectura de VFC</string>
-    <string name="l10n_insights_screen_charge_d4e1aee4">Carga</string>
+    <string name="l10n_insights_screen_charge_d4e1aee4">Recuperación</string>
     <string name="l10n_insights_screen_insights_b4510362">Análisis</string>
     <string name="l10n_insights_screen_insights_read_your_journal_and_outcomes_6ec8aaf9">Insights lee su diario y resultados</string>
     <string name="l10n_insights_screen_pre_filled_from_last_night_tap_ce81097c">Prellenado de anoche. Pulsa para confirmar o cambiar.</string>
     <string name="l10n_insights_screen_reading_your_journal_and_outcomes_4a59af69">Leyendo tu diario y tus resultados…</string>
-    <string name="l10n_insights_screen_rest_b79e5f48">Descanso</string>
+    <string name="l10n_insights_screen_rest_b79e5f48">Sueño</string>
     <string name="l10n_insights_screen_rhr_04edf9b3">RHR</string>
     <string name="l10n_journal_log_journal_57d7f743">Diario</string>
     <string name="l10n_journal_reminder_log_today_s_journal_cb33be3e">Registra el diario de hoy</string>
@@ -1309,8 +1309,8 @@
     <string name="l10n_settings_screen_cancel_77dfd213">Cancelar</string>
     <string name="l10n_settings_screen_restore_3cbe6d6b">Restaurar</string>
     <string name="l10n_settings_screen_card_transparency_c5c7b4f3">Transparencia de las tarjetas</string>
-    <string name="l10n_settings_screen_charge_d4e1aee4">Carga</string>
-    <string name="l10n_settings_screen_charge_effort_and_rest_and_how_d2c423a4">Carga, esfuerzo y descanso, y cómo difieren de WHOOP</string>
+    <string name="l10n_settings_screen_charge_d4e1aee4">Recuperación</string>
+    <string name="l10n_settings_screen_charge_effort_and_rest_and_how_d2c423a4">Recuperación, esfuerzo y sueño, y cómo difieren de WHOOP</string>
     <string name="l10n_settings_screen_chart_colours_525f4a37">Colores de los gráficos</string>
     <string name="l10n_settings_screen_check_for_updates_736b9062">Buscar actualizaciones</string>
     <string name="l10n_settings_screen_checking_820d6004">Comprobando…</string>
@@ -1371,8 +1371,8 @@
     <string name="l10n_settings_screen_project_home_source_994627c1">Página del proyecto y código fuente</string>
     <string name="l10n_settings_screen_questions_feedback_bugs_support_email_ed10662a">Preguntas, comentarios, errores: %1$s</string>
     <string name="l10n_settings_screen_recalibrate_aaa989ea">Recalibrar</string>
-    <string name="l10n_settings_screen_recalibrate_charge_baseline_52a05a26">Recalibrar la línea base de Carga</string>
-    <string name="l10n_settings_screen_recalibrate_your_charge_baseline_018e3846">¿Recalibrar tu línea base de Carga?</string>
+    <string name="l10n_settings_screen_recalibrate_charge_baseline_52a05a26">Recalibrar la línea base de Recuperación</string>
+    <string name="l10n_settings_screen_recalibrate_your_charge_baseline_018e3846">¿Recalibrar tu línea base de Recuperación?</string>
     <string name="l10n_settings_screen_recent_changes_and_what_to_expect_3ceb660b">Cambios recientes y qué esperar</string>
     <string name="l10n_settings_screen_record_5_mg_raw_capture_9354fe89">Grabación en bruto 5/MG</string>
     <string name="l10n_settings_screen_record_5_mg_raw_capture_research_1d966bbf">Registro 5/MG de captura en bruto (Investigación)</string>
@@ -1380,7 +1380,7 @@
     <string name="l10n_settings_screen_remove_photo_c8f5eda8">Eliminar foto</string>
     <string name="l10n_settings_screen_rename_d3f4cb89">Renombrar</string>
     <string name="l10n_settings_screen_rename_your_strap_s_bluetooth_name_6032668b">Renombra el nombre Bluetooth de tu correa, útil para una banda de segunda mano. La correa reboots to apply, then reconnects with the new name.</string>
-    <string name="l10n_settings_screen_restarts_the_roughly_4_night_build_84f9f8d0">Reinicia desde esta noche la acumulación de unas 4 noches para la Carga y tu línea base de VFC. Úsalo si una mala primera semana desajustó tu línea base. Tu historial se conserva.</string>
+    <string name="l10n_settings_screen_restarts_the_roughly_4_night_build_84f9f8d0">Reinicia desde esta noche la acumulación de unas 4 noches para la Recuperación y tu línea base de VFC. Úsalo si una mala primera semana desajustó tu línea base. Tu historial se conserva.</string>
     <string name="l10n_settings_screen_reviews_each_scored_wake_block_for_537924ea">Reseña cada bloque de vela puntuado para evidencia real de levantarse (cadencia caminante, un change in body position) instead of just a heart-rate rise. A wake block with no locomotion and a stable posture -- a hot night, a brief turn-over -- is folded back into light sleep; a real get-up is left alone. Self-checks how much motion detail your strap actually recorded and stays off on a night that\'s too sparse to trust (older WHOOP 4.0 firmware, mainly). Off by default; takes effect on the next nights staged.</string>
     <string name="l10n_settings_screen_rhythm_experimental_12d357da">Rhythm (experimental)</string>
     <string name="l10n_settings_screen_runs_the_continuous_hrv_stream_only_3fed47c5">Ejecuta el flujo continuo de HRV sólo durante su ventana de horas tranquilas (22:00–07:00 por defecto), agitando aproximadamente el costo de la batería. Las lecturas de estrés diurno serán escasas. Note: continuous background HRV capture (including daytime naps) is paused outside this window. For on-demand daytime HRV readings (including naps), use the \"Take an HRV reading\" button on the Live screen.</string>
@@ -1409,7 +1409,7 @@
     <string name="l10n_settings_screen_test_centre_37b36828">Centro de pruebas</string>
     <string name="l10n_settings_screen_theme_a797e309">Tema</string>
     <string name="l10n_settings_screen_this_is_a_plain_unencrypted_archive_b0dfe63d">Es un archivo sencillo y sin cifrar: cualquiera que consiga el archivo puede abrirlo con cualquier herramienta zip. Guárdelo en un lugar de confianza.</string>
-    <string name="l10n_settings_screen_this_restarts_the_roughly_4_night_c610a93d">Esto reinicia el período de unas 4 noches de construcción de la Carga y tu línea base de VFC. Tu historial se conserva. Úsalo si una mala primera semana, como usarla estando enfermo, desvió tu línea base.</string>
+    <string name="l10n_settings_screen_this_restarts_the_roughly_4_night_c610a93d">Esto reinicia el período de unas 4 noches de construcción de la Recuperación y tu línea base de VFC. Tu historial se conserva. Úsalo si una mala primera semana, como usarla estando enfermo, desvió tu línea base.</string>
     <string name="l10n_settings_screen_trend_charts_19085c81">Gráficos de tendencias</string>
     <string name="l10n_settings_screen_try_history_sync_without_pairing_experimental_54c31ea2">Probar la sincronización del historial sin vinculación (experimental)</string>
     <string name="l10n_settings_screen_try_history_sync_without_pairing_33ae8594">Probar la sincronización del historial sin vinculación</string>
@@ -1505,7 +1505,7 @@
     <string name="l10n_today_screen_daytitle_humandate_tap_to_pick_a_7e12ce96">%1$s, %2$s. Toca para elegir un día, gira para cambiar el día.</string>
     <string name="l10n_today_screen_detailed_tiles_0801721b">Azulejos detallados</string>
     <string name="l10n_today_screen_dismiss_to_updates_2c7915b8">Descartar a Novedades</string>
-    <string name="l10n_today_screen_each_line_is_how_many_points_dec2c062">Cada línea es cuántos puntos que la señal movió Charge contra sentarse en su</string>
+    <string name="l10n_today_screen_each_line_is_how_many_points_dec2c062">Cada línea es cuántos puntos que la señal movió Recuperación contra sentarse en su</string>
     <string name="l10n_today_screen_edit_5301648d">Editar</string>
     <string name="l10n_today_screen_edit_key_metrics_f95e61a4">Editar métricas clave</string>
     <string name="l10n_today_screen_heart_rate_variability_a137586d">Variabilidad de la frecuencia cardíaca</string>
@@ -1535,7 +1535,7 @@
     <string name="l10n_today_screen_sync_chip_experimental_desc_3de06a70">Conectado; la sincronización del historial es experimental en esta pulsera.</string>
     <string name="l10n_today_screen_recovery_roundtoint_charge_92fbaa5e">%1$s%%</string>
     <string name="l10n_today_screen_respiratory_1cd8c175">Respiración</string>
-    <string name="l10n_today_screen_rest_b79e5f48">Descanso</string>
+    <string name="l10n_today_screen_rest_b79e5f48">Sueño</string>
     <string name="l10n_today_screen_rest_hr_04005617">FC reposo</string>
     <string name="l10n_today_screen_resting_heart_rate_348928d6">Frecuencia cardíaca en reposo</string>
     <string name="l10n_today_screen_resting_hr_26677094">FC en reposo</string>
@@ -1554,7 +1554,7 @@
     <string name="l10n_today_screen_vismin_5d665ceb">%1$s</string>
     <string name="l10n_today_screen_weight_69c0b815">Peso</string>
     <string name="l10n_trends_explore_screen_blood_oxygen_a8ad9ff5">Oxígeno en sangre</string>
-    <string name="l10n_trends_explore_screen_charge_d4e1aee4">Carga</string>
+    <string name="l10n_trends_explore_screen_charge_d4e1aee4">Recuperación</string>
     <string name="l10n_trends_explore_screen_effort_8c974bc6">Esfuerzo</string>
     <string name="l10n_trends_explore_screen_respiratory_rate_3fbb532f">Frecuencia respiratoria</string>
     <string name="l10n_trends_explore_screen_resting_hr_26677094">FC en reposo</string>
@@ -1567,7 +1567,7 @@
     <string name="l10n_weekly_digest_card_digest_dayswithdata_7_days_182e6a18">%1$s/7 días</string>
     <string name="l10n_weekly_digest_card_digest_dayswithdata_of_7_days_had_8068f0ee">%1$s de 7 días tenía datos esta semana</string>
     <string name="l10n_weekly_digest_card_informational_only_not_medical_advice_593feb77">Solo informativo, no es consejo médico.</string>
-    <string name="l10n_weekly_digest_card_sleep_steadiness_rest_varied_fmt1_sd_44997f21">Estabilidad del sueño: Descanso variado ±%1$s pts noche a noche.</string>
+    <string name="l10n_weekly_digest_card_sleep_steadiness_rest_varied_fmt1_sd_44997f21">Estabilidad del sueño: Sueño variado ±%1$s pts noche a noche.</string>
     <string name="l10n_wheel_picker_accessibility_tap_to_choose_1314c4ed">%1$s. Toca para elegir.</string>
     <string name="l10n_workouts_screen_minutes_total_100_roundtoint_5bb7c6d8">%1$s%%</string>
     <!-- #453 manually migrated complex Kotlin templates. -->
@@ -1580,9 +1580,9 @@
 
     <!-- #453 base-catalog locale completion -->
     <string name="app_name">NOOP</string>
-    <string name="widget_description">Hoy \'s Descanso, carga y esfuerzo, con frecuencia cardíaca viva y batería de correa a un vistazo.</string>
+    <string name="widget_description">Hoy \'s Sueño, recuperación y esfuerzo, con frecuencia cardíaca viva y batería de correa a un vistazo.</string>
     <string name="widget_compact_name">NOOP Compacto</string>
-    <string name="widget_compact_description">Resto compacto, carga y effort widget, con frecuencia cardíaca viva y batería de correa.</string>
+    <string name="widget_compact_description">Resto compacto, recuperación y effort widget, con frecuencia cardíaca viva y batería de correa.</string>
     <string name="widget_error">El widget NOOP no pudo dibujar — se recuperará en la siguiente actualización.</string>
     <string name="nav_today">Hoy</string>
     <string name="nav_intelligence">Inteligencia</string>
@@ -1671,9 +1671,9 @@
         <item quantity="one">%1$d día</item>
         <item quantity="other">%1$d días</item>
     </plurals>
-    <string name="trends_charge">Carga</string>
+    <string name="trends_charge">Recuperación</string>
     <string name="trends_effort">Esfuerzo</string>
-    <string name="trends_rest">Descanso</string>
+    <string name="trends_rest">Sueño</string>
     <string name="trends_hrv_full">Variabilidad de la frecuencia cardíaca</string>
     <string name="trends_resting_hr_full">Frecuencia cardíaca en reposo</string>
     <string name="trends_no_readings_this_week">Sin lecturas esta semana</string>
@@ -1684,7 +1684,7 @@
     <string name="trends_next_week">Próxima semana</string>
     <string name="trends_daily_signals">Señales diarias</string>
     <string name="trends_week_in_review">Resumen de la semana</string>
-    <string name="trends_charge_effort_rest">Carga · Esfuerzo · Descanso</string>
+    <string name="trends_charge_effort_rest">Recuperación · Esfuerzo · Sueño</string>
     <string name="trends_calendar">Calendario</string>
     <string name="trends_avg">Prom</string>
     <string name="trends_peak">Pico</string>
@@ -1693,7 +1693,7 @@
     <string name="trends_mean">Media</string>
     <string name="trends_min">Mín</string>
     <string name="trends_max">Máx</string>
-    <string name="trends_calendar_footnote">Cada barra es una puntuación de carga de un día, baja a alta. El calentador calendario de 53 semanas es parte de la aplicación de escritorio.</string>
+    <string name="trends_calendar_footnote">Cada barra es una puntuación de recuperación de un día, baja a alta. El calentador calendario de 53 semanas es parte de la aplicación de escritorio.</string>
     <string name="trends_not_enough_data">No hay suficientes datos para esta ventana.</string>
     <string name="trends_empty_title">Tendencias necesitan historia para dibujar</string>
     <string name="trends_empty_body">Las tendencias necesitan historial para dibujarse. Importa tu exportación de WHOOP en Fuentes de datos para ver semanas, meses y años al instante.</string>
@@ -1754,9 +1754,9 @@
     <string name="timeline_metric_motion">Movimiento</string>
     <string name="timeline_metric_band_sleep_state">Estado de sueño de la pulsera</string>
     <string name="timeline_metric_movement">Movimiento</string>
-    <string name="explore_category_charge">Carga</string>
+    <string name="explore_category_charge">Recuperación</string>
     <string name="explore_category_effort">Esfuerzo</string>
-    <string name="explore_category_rest">Descanso</string>
+    <string name="explore_category_rest">Sueño</string>
     <string name="explore_category_health">Salud</string>
     <string name="explore_category_heart">Corazón</string>
     <string name="explore_category_nutrition">Nutrición</string>
@@ -1888,7 +1888,7 @@
     <string name="l10n_settings_screen_r22disable_confirm_cancel">Solo dejar de enviar</string>
     <string name="l10n_settings_screen_r22_accepted_all">✓ La pulsera aceptó las %1$d marcas R22</string>
     <string name="l10n_settings_screen_r22_accepted_partial">La pulsera aceptó %1$d/%2$d marcas R22…</string>
-    <string name="l10n_app_changelog_water_and_caffeine_from_apple_health_5123b6b0">Agua y cafeína desde Apple Health, una puntuación de Effort más precisa y una corrección del pulso en reposo de Oura</string>
+    <string name="l10n_app_changelog_water_and_caffeine_from_apple_health_5123b6b0">Agua y cafeína desde Apple Health, una puntuación de Esfuerzo más precisa y una corrección del pulso en reposo de Oura</string>
     <!-- Textos de la configuración inicial. -->
     <string name="onboarding_cta_begin">Empezar</string>
     <string name="onboarding_cta_continue">Continuar</string>
@@ -2188,7 +2188,7 @@
     <!-- /breath protocol catalog -->
     <string name="l10n_breathe_screen_calm_me_a1b2c3d4">Cálmame</string>
     <!-- Inicio/Hoy -->
-    <string name="today_section_hero">Carga / Esfuerzo / Descanso</string>
+    <string name="today_section_hero">Recuperación / Esfuerzo / Sueño</string>
     <string name="today_section_live_session">Iniciar sesión</string>
     <string name="today_section_synthesis">Resumen</string>
     <string name="today_section_key_metrics">Métricas clave</string>
@@ -2237,7 +2237,7 @@
     <string name="today_strap_battery_percent">Batería de la pulsera: %1$d por ciento</string>
     <string name="today_ring_battery_percent">Batería del anillo: %1$d por ciento</string>
     <string name="today_score_solid">SÓLIDO</string>
-    <string name="today_charge_carried">Carga · %1$s</string>
+    <string name="today_charge_carried">Recuperación · %1$s</string>
     <string name="today_recovery_carried">Recuperación · %1$s</string>
     <string name="sleep_carried_metric_caption">Heredado · %1$s</string>
     <string name="today_show_fewer_metrics">Mostrar menos</string>
@@ -2250,7 +2250,7 @@
     <string name="today_hr_zoomed_hint">Ampliado · arrastra para desplazarte</string>
     <string name="today_not_connected">Sin conexión</string>
     <string name="today_should_you_push">¿Deberías exigirte hoy?</string>
-    <string name="today_training_read_explanation">Una valoración de entrenamiento, independiente de tu puntuación de Carga.</string>
+    <string name="today_training_read_explanation">Una valoración de entrenamiento, independiente de tu puntuación de Recuperación.</string>
     <string name="today_auto_workout_prompt_today">Parece que entrenaste entre las %1$s y las %2$s (FC media %3$d, %4$d min). ¿Guardarlo?</string>
     <string name="today_auto_workout_prompt_yesterday">Parece que entrenaste ayer entre las %1$s y las %2$s (FC media %3$d, %4$d min). ¿Guardarlo?</string>
     <string name="today_auto_workout_prompt_date">Parece que entrenaste el %1$s entre las %2$s y las %3$s (FC media %4$d, %5$d min). ¿Guardarlo?</string>
@@ -2282,9 +2282,9 @@
     <string name="today_card_hydration_subtitle">Líquido de hoy</string>
     <string name="today_card_coupled">Vista combinada</string>
     <string name="today_card_coupled_subtitle">Recuperación, esfuerzo y sueño de un vistazo</string>
-    <string name="today_metric_charge">Carga</string>
+    <string name="today_metric_charge">Recuperación</string>
     <string name="today_metric_effort">Esfuerzo</string>
-    <string name="today_metric_rest">Descanso</string>
+    <string name="today_metric_rest">Sueño</string>
     <string name="today_metric_hrv">HRV</string>
     <string name="today_metric_resting_hr">FC en reposo</string>
     <string name="today_metric_blood_oxygen">Oxígeno en sangre</string>
@@ -2327,7 +2327,7 @@
     <string name="today_action_expand_full_read">Abrir la lectura completa</string>
     <string name="today_action_full_readiness">Ver toda tu disposición</string>
     <string name="today_action_hide_sources">Ocultar fuentes de datos</string>
-    <string name="today_action_how_charge">Cómo se calcula la carga</string>
+    <string name="today_action_how_charge">Cómo se calcula la recuperación</string>
     <string name="today_action_reset_hr_zoom">Restablecer zoom de frecuencia cardíaca</string>
     <string name="today_action_see_what_shaped">Ver qué influyó en %1$s</string>
     <string name="today_action_open_detail">Abrir el detalle de %1$s</string>
@@ -2349,15 +2349,15 @@
     <string name="today_steps_estimated_detail">estim. · %1$s</string>
     <string name="today_steps_estimated_short">estim.</string>
     <string name="today_steps_manual_coefficient">k manual=%1$s</string>
-    <string name="today_synthesis_charge_low">La carga es baja.</string>
-    <string name="today_synthesis_charge_low_sleep_consistent">La carga es baja y el sueño fue constante.</string>
-    <string name="today_synthesis_charge_low_sleep_short">La carga es baja y faltó sueño.</string>
-    <string name="today_synthesis_charge_steady">La carga es estable.</string>
-    <string name="today_synthesis_charge_steady_sleep_consistent">La carga es estable y el sueño fue constante.</string>
-    <string name="today_synthesis_charge_steady_sleep_short">La carga es estable, pero faltó sueño.</string>
-    <string name="today_synthesis_charge_strong">La carga es alta.</string>
-    <string name="today_synthesis_charge_strong_sleep_consistent">La carga es alta y el sueño fue constante.</string>
-    <string name="today_synthesis_charge_strong_sleep_short">La carga es alta, pero faltó sueño.</string>
+    <string name="today_synthesis_charge_low">La recuperación es baja.</string>
+    <string name="today_synthesis_charge_low_sleep_consistent">La recuperación es baja y el sueño fue constante.</string>
+    <string name="today_synthesis_charge_low_sleep_short">La recuperación es baja y faltó sueño.</string>
+    <string name="today_synthesis_charge_steady">La recuperación es estable.</string>
+    <string name="today_synthesis_charge_steady_sleep_consistent">La recuperación es estable y el sueño fue constante.</string>
+    <string name="today_synthesis_charge_steady_sleep_short">La recuperación es estable, pero faltó sueño.</string>
+    <string name="today_synthesis_charge_strong">La recuperación es alta.</string>
+    <string name="today_synthesis_charge_strong_sleep_consistent">La recuperación es alta y el sueño fue constante.</string>
+    <string name="today_synthesis_charge_strong_sleep_short">La recuperación es alta, pero faltó sueño.</string>
     <string name="today_synthesis_depleted">Agotado</string>
     <string name="today_synthesis_low">Bajo</string>
     <string name="today_synthesis_no_metrics">Aún no hay métricas. Importa tu exportación de WHOOP o lleva la pulsera.</string>
@@ -2368,7 +2368,7 @@
     <string name="today_unit_ms">ms</string>
     <string name="today_unit_rpm">resp./min</string>
     <string name="today_vs_your_baseline">frente a tu referencia</string>
-    <string name="today_what_drove_charge">Qué influyó en la carga</string>
+    <string name="today_what_drove_charge">Qué influyó en la recuperación</string>
     <string name="today_what_shaped_it">Qué influyó</string>
     <string name="today_workouts_14_days">14 días</string>
     <string name="today_workouts_activity">Actividad</string>
@@ -2390,9 +2390,9 @@
     <string name="today_day_today">Hoy</string>
     <string name="today_day_yesterday">Ayer</string>
     <string name="today_update_building_baseline_title">Creando tu referencia</string>
-    <string name="today_update_building_baseline_message">La carga, el esfuerzo y el descanso se personalizan tras varias noches de uso.</string>
+    <string name="today_update_building_baseline_message">La recuperación, el esfuerzo y el sueño se personalizan tras varias noches de uso.</string>
     <string name="today_update_scores_building_title">En directo. Tus puntuaciones se están creando.</string>
-    <string name="today_update_scores_building_message">La carga, el esfuerzo y el descanso se crearán durante las próximas noches.</string>
+    <string name="today_update_scores_building_message">La recuperación, el esfuerzo y el sueño se crearán durante las próximas noches.</string>
     <string name="today_pending_scores_body">La frecuencia cardíaca en directo ya funciona desde la pulsera. La recuperación, el esfuerzo y el sueño se crean durante las próximas noches y mejoran al aprender tu referencia. Para obtener todo tu historial, importa tu exportación de WHOOP en Fuentes de datos; se completará en aproximadamente un minuto.</string>
     <string name="today_live_session_running">Sesión en curso</string>
     <string name="today_live_session_ended">Sesión finalizada</string>
@@ -2403,7 +2403,7 @@
     <string name="today_beta">BETA</string>
     <string name="today_sleep_source_last_night">%1$s · anoche</string>
     <string name="today_dashboard_editor_description">Elige las tarjetas que aparecen en Hoy. Las tarjetas sin valor muestran un guion.</string>
-    <string name="today_charge_driver_guidance">Cada línea muestra cuántos puntos movió esa señal la carga frente a tu referencia calculada en el dispositivo. Es una aproximación, no un consejo médico.</string>
+    <string name="today_charge_driver_guidance">Cada línea muestra cuántos puntos movió esa señal la recuperación frente a tu referencia calculada en el dispositivo. Es una aproximación, no un consejo médico.</string>
     <string name="today_confidence_solid">SÓLIDA</string>
     <string name="today_confidence_building">EN PROGRESO</string>
     <string name="today_confidence_calibrating">CALIBRANDO</string>
@@ -2411,7 +2411,7 @@
     <string name="today_hr_average_since_midnight">Media de 5 minutos | desde medianoche</string>
     <string name="today_hr_a11y_24_hour">Frecuencia cardíaca de 24 horas</string>
     <string name="today_hr_a11y_sleep_band">franja de sueño %1$s</string>
-    <string name="today_hr_a11y_charge_at_wake">Carga al despertar: %1$d por ciento</string>
+    <string name="today_hr_a11y_charge_at_wake">Recuperación al despertar: %1$d por ciento</string>
     <string name="today_hr_a11y_effort_now">Esfuerzo actual: %1$s</string>
     <string name="today_a11y_separator">,</string>
     <string name="today_steps_activity_still">Quieto</string>
@@ -2474,8 +2474,8 @@
     <string name="today_driver_slightly_below_supporting">ligeramente por debajo de la referencia, favorece la recuperación</string>
     <string name="today_driver_slightly_above_limiting">ligeramente por encima de la referencia, limita la recuperación</string>
     <string name="today_driver_slightly_below_limiting">ligeramente por debajo de la referencia, limita la recuperación</string>
-    <string name="today_driver_above_too_small">por encima de la referencia, diferencia demasiado pequeña para cambiar Charge</string>
-    <string name="today_driver_below_too_small">por debajo de la referencia, diferencia demasiado pequeña para cambiar Charge</string>
+    <string name="today_driver_above_too_small">por encima de la referencia, diferencia demasiado pequeña para cambiar Recuperación</string>
+    <string name="today_driver_below_too_small">por debajo de la referencia, diferencia demasiado pequeña para cambiar Recuperación</string>
     <string name="today_driver_at_baseline">en la referencia</string>
     <string name="today_driver_hrv_saturation">por debajo de la referencia, limita la recuperación; la baja FC en reposo sugiere que podría ser saturación parasimpática y no fatiga</string>
     <string name="today_driver_strong_night">una noche buena, favorece la recuperación</string>
@@ -2487,15 +2487,15 @@
     <string name="today_driver_a11y">%1$s, %2$s, %3$s, %4$s puntos, %5$s</string>
     <string name="scoring_guide_daily_scores">Tus puntuaciones diarias</string>
     <string name="scoring_guide_three_scores">Las tres puntuaciones</string>
-    <string name="scoring_guide_intro_body">NOOP ofrece tres puntuaciones diarias: Carga, Esfuerzo y Descanso, de 0 a 100. Se calculan en tu dispositivo a partir de las señales de la pulsera y ciencia deportiva publicada. Son estimaciones independientes, no las puntuaciones privadas de WHOOP; por eso pueden evolucionar de forma similar sin coincidir.</string>
-    <string name="scoring_guide_charge_headline">Carga: ¿qué tan recuperado estás?</string>
-    <string name="scoring_guide_charge_body">La Carga se basa principalmente en tu VFC frente a la línea base personal, además de la frecuencia cardíaca en reposo, el Descanso de anoche, la respiración y la temperatura de la piel. Una VFC más alta implica más Carga. NOOP necesita varias noches para aprender tu línea base; mientras tanto muestra «Calibrando».</string>
+    <string name="scoring_guide_intro_body">NOOP ofrece tres puntuaciones diarias: Recuperación, Esfuerzo y Sueño, de 0 a 100. Se calculan en tu dispositivo a partir de las señales de la pulsera y ciencia deportiva publicada. Son estimaciones independientes, no las puntuaciones privadas de WHOOP; por eso pueden evolucionar de forma similar sin coincidir.</string>
+    <string name="scoring_guide_charge_headline">Recuperación: ¿qué tan recuperado estás?</string>
+    <string name="scoring_guide_charge_body">La Recuperación se basa principalmente en tu VFC frente a la línea base personal, además de la frecuencia cardíaca en reposo, el Sueño de anoche, la respiración y la temperatura de la piel. Una VFC más alta implica más Recuperación. NOOP necesita varias noches para aprender tu línea base; mientras tanto muestra «Calibrando».</string>
     <string name="scoring_guide_charge_vs_whoop">La idea es similar al Recovery % de WHOOP, pero nuestra ponderación y línea base son independientes y están documentadas.</string>
     <string name="scoring_guide_effort_headline">Esfuerzo: ¿cuánto trabajó tu corazón?</string>
     <string name="scoring_guide_effort_body">El Esfuerzo mide la carga cardiovascular. Convierte la frecuencia cardíaca en impulso de entrenamiento mediante zonas de reserva, dando más peso a las zonas intensas, y la sitúa en una escala logarítmica de 0 a 100. Los pasos y la energía activa cuentan en actividades largas con poco cardio.</string>
     <string name="scoring_guide_effort_vs_whoop">La idea es similar al Day Strain de WHOOP (0–21), reescalado a 0–100. Un 100 sigue siendo tan excepcional como un 21,0.</string>
-    <string name="scoring_guide_rest_headline">Descanso: ¿qué tan reparador fue tu sueño?</string>
-    <string name="scoring_guide_rest_body">El Descanso combina duración frente a tu necesidad, eficiencia, sueño profundo y REM reparador, y regularidad de las horas de dormir y despertar.</string>
+    <string name="scoring_guide_rest_headline">Sueño: ¿qué tan reparador fue tu sueño?</string>
+    <string name="scoring_guide_rest_body">El Sueño combina duración frente a tu necesidad, eficiencia, sueño profundo y REM reparador, y regularidad de las horas de dormir y despertar.</string>
     <string name="scoring_guide_rest_vs_whoop">La idea es similar al Sleep Performance % de WHOOP, pero nuestro cálculo es independiente.</string>
     <string name="scoring_guide_solid">Sólido</string>
     <string name="scoring_guide_building">En desarrollo</string>
@@ -2610,7 +2610,7 @@
     <string name="workout_delete_message">Esto detiene la grabación y descarta permanentemente el entrenamiento.</string>
     <string name="l10n_settings_screen_effort_exponential_scale">Esfuerzo: escala de intensidad exponencial</string>
     <string name="l10n_settings_screen_effort_exponential_scale_desc">Puntúa el Esfuerzo con una curva de intensidad exponencial (TRIMP de Banister) en lugar de las zonas de frecuencia cardíaca predeterminadas (Edwards). La opción predeterminada no cuenta nada por debajo de la mitad de tu reserva de frecuencia cardíaca, así que una hora de pesas —donde las series duras se compensan con los descansos— puede puntuar casi cero. La curva exponencial no tiene umbral y pondera mucho más los esfuerzos cortos e intensos. Vuelve a puntuar tu historial y ambas escalas alcanzan el mismo máximo. Desactivado por defecto.</string>
-    <string name="l10n_app_changelog_an_effort_scale_you_choose_a_a7c2478d">Una escala de Effort a tu elección, un anillo que puede dormir y muchos menos recálculos en vano</string>
+    <string name="l10n_app_changelog_an_effort_scale_you_choose_a_a7c2478d">Una escala de Esfuerzo a tu elección, un anillo que puede dormir y muchos menos recálculos en vano</string>
     <string name="l10n_health_screen_this_vital_needs_at_least_two_0e41b8b0">Esta constante necesita al menos dos lecturas históricas antes de que NOOP pueda representarla.</string>
     <string name="l10n_health_screen_the_blood_oxygen_estimate_is_turned_4c403ab2">La estimación de oxígeno en sangre está desactivada</string>
     <string name="l10n_health_screen_your_strap_reports_a_blood_oxygen_349fe34a">Tu pulsera ofrece una estimación de oxígeno en sangre, pero no está verificada y viene desactivada. Actívala en Ajustes, o importa una exportación de WHOOP en Fuentes de datos para el valor calibrado.</string>
@@ -2789,7 +2789,7 @@
     <string name="widget_stress_name">NOOP Estrés</string>
     <string name="hosted_card_stress_title">Estrés a lo largo del día</string>
     <string name="widget_stress_description">El estrés de hoy como una curva hora a hora.</string>
-    <string name="l10n_today_screen_see_the_charge_trend_9dcbcff7">Ver la tendencia de Carga</string>
+    <string name="l10n_today_screen_see_the_charge_trend_9dcbcff7">Ver la tendencia de Recuperación</string>
     <string name="l10n_today_screen_every_day_s_score_over_time_a00ea7c7">La puntuación de cada día, a lo largo del tiempo.</string>
     <string name="l10n_app_changelog_a_coach_that_keeps_the_thread_2ee52e0c">Un coach que mantiene el hilo, tu frecuencia cardíaca en la pantalla de inicio y gráficos que afirman menos</string>
     <string name="charge_legacy_rr_gap_title">Los latidos anteriores no se pueden puntuar</string>

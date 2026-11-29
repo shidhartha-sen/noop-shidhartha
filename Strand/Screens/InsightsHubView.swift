@@ -275,7 +275,7 @@ private struct DoseResponseCardView: View {
 
                 // The prior-shrunk curve (dose on x, modelled outcome Δ on y).
                 DoseCurveChart(points: r.curve, accent: domain.color,
-                               unitLabel: card.unitLabel, outcomeName: card.outcomeName)
+                               unitLabel: card.unitLabel, outcomeName: scoreDisplayName(card.outcomeName))
                     .frame(height: 132)
                     .accessibilityLabel(curveAccessibilityLabel(r))
 
@@ -283,7 +283,7 @@ private struct DoseResponseCardView: View {
                     honestyBanner(String(localized: "Based mostly on typical patterns, not yet yours. Log a few more \(card.unitLabel.lowercased()) days and this becomes yours."),
                         tone: .neutral)
                 } else if r.contradictsPrior {
-                    honestyBanner(String(localized: "In your data so far, this doesn\u{2019}t move your \(card.outcomeName) the way it typically does."), tone: .positive)
+                    honestyBanner(String(localized: "In your data so far, this doesn\u{2019}t move your \(scoreDisplayName(card.outcomeName)) the way it typically does."), tone: .positive)
                 }
 
                 if card.timingProxy {
@@ -349,7 +349,7 @@ private struct DoseResponseCardView: View {
                          value: signed(r.perUnit, suffix: card.outcomeSuffix),
                          caption: r.priorDominated ? String(localized: "typical") : String(localized: "your data"),
                          accent: r.perUnit < 0 ? StrandPalette.statusCritical : StrandPalette.statusPositive)
-                StatTile(label: "Tomorrow\u{2019}s \(card.outcomeName)",
+                StatTile(label: "Tomorrow\u{2019}s \(scoreDisplayName(card.outcomeName))",
                          value: projected.map { "\(Int($0.rounded()))\(card.outcomeSuffix)" } ?? "—",
                          caption: projected != nil ? String(localized: "projected · \(stepLabel)") : String(localized: "needs a recent day"),
                          accent: domain.color)
@@ -361,14 +361,14 @@ private struct DoseResponseCardView: View {
     /// lower/higher or basis fragments.
     private func forecastSentence(delta: Double, projected: Double?, stepLabel: String) -> String {
         if previewDose <= 1 {
-            return String(localized: "No extra tonight. Your \(card.outcomeName.lowercased()) forecast stays where it is.")
+            return String(localized: "No extra tonight. Your \(scoreDisplayName(card.outcomeName).lowercased()) forecast stays where it is.")
         }
         let magText = "\(Int(abs(delta).rounded()))\(card.outcomeSuffix)"
         let lower = delta <= 0
         if card.response.priorDominated {
             return lower
-                ? String(localized: "A \(stepLabel) tonight tends to line up with about \(magText) lower on tomorrow\u{2019}s \(card.outcomeName.lowercased()) for you, based on typical patterns.")
-                : String(localized: "A \(stepLabel) tonight tends to line up with about \(magText) higher on tomorrow\u{2019}s \(card.outcomeName.lowercased()) for you, based on typical patterns.")
+                ? String(localized: "A \(stepLabel) tonight tends to line up with about \(magText) lower on tomorrow\u{2019}s \(scoreDisplayName(card.outcomeName).lowercased()) for you, based on typical patterns.")
+                : String(localized: "A \(stepLabel) tonight tends to line up with about \(magText) higher on tomorrow\u{2019}s \(scoreDisplayName(card.outcomeName).lowercased()) for you, based on typical patterns.")
         }
         return lower
             ? String(localized: "A \(stepLabel) tonight tends to line up with about \(magText) lower on tomorrow\u{2019}s \(card.outcomeName.lowercased()) for you, based on \(card.response.nUser) of your \(card.unitLabel.lowercased()) days.")
@@ -767,3 +767,15 @@ private func hubPreviewRepo() -> Repository {
         .preferredColorScheme(.dark)
 }
 #endif
+
+/// The on-screen name for a dose-response outcome. The priors key their rows on the engine names
+/// ("Charge", "Rest"), so those stay as data; the screen shows the current score names instead.
+/// Twin of the Android `scoreDisplayName`.
+func scoreDisplayName(_ engineName: String) -> String {
+    switch engineName {
+    case "Charge": return String(localized: "Recovery")
+    case "Effort": return String(localized: "Strain")
+    case "Rest":   return String(localized: "Sleep")
+    default:       return engineName
+    }
+}

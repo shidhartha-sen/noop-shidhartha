@@ -657,7 +657,7 @@ struct TrendsView: View {
         // with a hint that a tap opens the detail.
         NavigationLink(value: TabRoute.metric("recovery")) { card }
             .buttonStyle(LiquidPressStyle())
-            .accessibilityHint(Text(String(localized: "Opens the full Charge metric.")))
+            .accessibilityHint(Text(String(localized: "Opens the full Recovery metric.")))
     }
 
     // MARK: Small multiples — HRV / Resting HR / Day Strain

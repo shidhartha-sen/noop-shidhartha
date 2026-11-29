@@ -3807,7 +3807,7 @@ struct TodayView: View {
         let at = sleepToday.map { Date(timeIntervalSince1970: TimeInterval($0.endTs)) }
             ?? hrPoints.first?.date
         guard let date = at else { return nil }
-        return .init(date: date, label: String(localized: "\(Int(rec.rounded()))% Charge"),
+        return .init(date: date, label: String(localized: "\(Int(rec.rounded()))% Recovery"),
                      color: StrandPalette.recoveryColor(rec), alignment: .leading)
     }
 

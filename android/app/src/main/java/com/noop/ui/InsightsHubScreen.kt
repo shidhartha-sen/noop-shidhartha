@@ -147,7 +147,7 @@ private fun MoversSection(
         // Header then the outcome selector on its own row below it — on a ~360dp phone the pill
         // control can't share a row with the weighted header without compressing (matches macOS).
         SectionHeader(
-            "What moves your ${outcome.outcomeName.lowercase(Locale.US)}",
+            "What moves your ${scoreDisplayName(outcome.outcomeName).lowercase(Locale.US)}",
             overline = "Ranked · your data",
         )
         SegmentedPillControl(
@@ -160,7 +160,7 @@ private fun MoversSection(
         if (ranked.isEmpty()) {
             NoopCard {
                 Text(
-                    uiString(R.string.l10n_insights_hub_screen_not_enough_overlap_between_your_journal_0ebdd7a2, outcome.outcomeName.lowercase(Locale.US)),
+                    uiString(R.string.l10n_insights_hub_screen_not_enough_overlap_between_your_journal_0ebdd7a2, scoreDisplayName(outcome.outcomeName).lowercase(Locale.US)),
                     style = NoopType.subhead,
                     color = Palette.textTertiary,
                 )
@@ -317,7 +317,7 @@ private fun DoseResponseCard(card: DoseCardData) {
                 )
             } else if (r.contradictsPrior) {
                 HonestyBanner(
-                    "In your data so far, this doesn’t move your ${card.outcomeName} the way it typically does.",
+                    "In your data so far, this doesn’t move your ${scoreDisplayName(card.outcomeName)} the way it typically does.",
                     accent = Palette.statusPositive,
                 )
             }
@@ -377,7 +377,7 @@ private fun DamageForecast(
             )
             StatTile(
                 modifier = Modifier.weight(1f),
-                label = uiString(R.string.l10n_insights_hub_screen_tomorrow_s_card_outcomename_ad70b7f9, card.outcomeName),
+                label = uiString(R.string.l10n_insights_hub_screen_tomorrow_s_card_outcomename_ad70b7f9, scoreDisplayName(card.outcomeName)),
                 value = projected?.let { "${it.roundToInt()}${card.outcomeSuffix}" } ?: "—",
                 caption = if (projected != null) "projected · $stepLabel" else "needs a recent day",
                 accent = domain.color,
@@ -475,6 +475,17 @@ private fun DoseCurveChart(points: List<DoseCurvePoint>, accent: Color, modifier
 
 // MARK: - Outcome
 
+/**
+ * The on-screen name for an outcome. `outcomeName` stays the internal key the dose-response priors and
+ * the effect ranker match on ("Charge", "Rest"); the screen shows the current score names instead.
+ */
+internal fun scoreDisplayName(outcomeName: String): String = when (outcomeName) {
+    "Charge" -> "Recovery"
+    "Effort" -> "Strain"
+    "Rest" -> "Sleep"
+    else -> outcomeName
+}
+
 internal enum class InsightsOutcome(
     val label: String,
     val outcomeName: String,
@@ -484,9 +495,9 @@ internal enum class InsightsOutcome(
     val pick: (DailyMetric) -> Double?,
     val format: (Double) -> String,
 ) {
-    Recovery("Charge", "Charge", "recovery", true, DomainTheme.Charge, { it.recovery }, { "${it.roundToInt()}%" }),
+    Recovery("Recovery", "Charge", "recovery", true, DomainTheme.Charge, { it.recovery }, { "${it.roundToInt()}%" }),
     Hrv("HRV", "HRV", "hrv", true, DomainTheme.Rest, { it.avgHrv }, { "${it.roundToInt()} ms" }),
-    Sleep("Rest", "Rest", "sleep_performance", true, DomainTheme.Rest, { it.efficiency }, { "${it.roundToInt()}%" }),
+    Sleep("Sleep", "Rest", "sleep_performance", true, DomainTheme.Rest, { it.efficiency }, { "${it.roundToInt()}%" }),
     Rhr("RHR", "Resting HR", "rhr", false, DomainTheme.Stress, { it.restingHr?.toDouble() }, { "${it.roundToInt()} bpm" }),
 }
 
