@@ -1504,7 +1504,7 @@ struct LiquidTodayView: View {
                 }
             }
             Text(verbatim: displayValue)
-                .font(StrandFont.number(34))
+                .font(StrandFont.number(28))
                 .foregroundStyle(hasValue ? StrandPalette.textPrimary : StrandPalette.textTertiary)
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)

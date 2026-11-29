@@ -6360,7 +6360,7 @@ private fun LiquidKeyTile(
             )
             Text(
                 data.label,
-                style = NoopType.body.copy(fontWeight = FontWeight.SemiBold),
+                style = NoopType.subhead.copy(fontWeight = FontWeight.SemiBold),
                 color = Palette.textSecondary,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -6378,7 +6378,7 @@ private fun LiquidKeyTile(
         Row(verticalAlignment = Alignment.Bottom) {
             Text(
                 displayValue,
-                style = NoopType.number(34f),
+                style = NoopType.number(28f),
                 color = if (hasValue) Palette.textPrimary else Palette.textTertiary,
                 maxLines = 1,
             )
