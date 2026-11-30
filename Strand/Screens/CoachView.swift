@@ -771,6 +771,7 @@ struct CoachView: View {
                     .multilineTextAlignment(.center)
                 Spacer(minLength: NoopMetrics.space6)
                 privacyFootnote
+                    .multilineTextAlignment(.center)
                     .padding(.bottom, NoopMetrics.space2)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -889,12 +890,11 @@ struct CoachView: View {
             send(action.prompt)
         } label: {
             HStack(spacing: NoopMetrics.space3) {
+                // The symbol on its own, larger, with no tile behind it.
                 Image(systemName: action.icon)
-                    .font(.system(size: 18, weight: .semibold))
+                    .font(.system(size: 26, weight: .medium))
                     .foregroundStyle(action.tint)
-                    .frame(width: 44, height: 44)
-                    .background(action.tint.opacity(0.16),
-                                in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                    .frame(width: 32, height: 32)
                 VStack(alignment: .leading, spacing: 2) {
                     action.title
                         .font(StrandFont.rounded(16, weight: .semibold))
@@ -1099,26 +1099,21 @@ struct CoachView: View {
     #endif
 
     private var privacyFootnote: some View {
-        Label {
-            Group {
-                switch coach.provider {
-                case .custom:
-                    Text("Coach talks only to the server URL you set. Point it at a local model (Ollama, LM Studio, llama.cpp) to keep everything on your own machine. Nothing is sent until you ask.")
-                case .chatGPT:
-                    Text("This is the only feature that leaves \(Platform.deviceNounPhrase). It sends a summary of your metrics to OpenAI on your ChatGPT plan, with store set to off. Nothing is sent until you ask.")
-                default:
-                    Text("This is the only feature that leaves \(Platform.deviceNounPhrase). It sends a summary of your metrics to \(coach.provider.displayName) using your own key. Nothing is sent until you ask.")
-                }
+        Group {
+            switch coach.provider {
+            case .custom:
+                Text("Coach talks only to the server URL you set. Point it at a local model (Ollama, LM Studio, llama.cpp) to keep everything on your own machine. Nothing is sent until you ask.")
+            case .chatGPT:
+                Text("This is the only feature that leaves \(Platform.deviceNounPhrase). It sends a summary of your metrics to OpenAI on your ChatGPT plan, with store set to off. Nothing is sent until you ask.")
+            default:
+                Text("This is the only feature that leaves \(Platform.deviceNounPhrase). It sends a summary of your metrics to \(coach.provider.displayName) using your own key. Nothing is sent until you ask.")
             }
-                .font(StrandFont.footnote)
-                .foregroundStyle(StrandPalette.textTertiary)
-                .fixedSize(horizontal: false, vertical: true)
-        } icon: {
-            Image(systemName: "lock.shield")
-                .foregroundStyle(StrandPalette.textTertiary)
         }
-        .accessibilityElement(children: .combine)
+        .font(StrandFont.footnote)
+        .foregroundStyle(StrandPalette.textTertiary)
+        .fixedSize(horizontal: false, vertical: true)
     }
+
 
     // MARK: - Sign in with ChatGPT
 
