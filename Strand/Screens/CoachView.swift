@@ -734,9 +734,8 @@ struct CoachView: View {
                 .frame(height: 48)
                 .nativeLiquidGlassPanel(Capsule())
                 Button {
-                    StrandHaptic.light.play()
                     coach.newConversation()
-                    closeDrawer()
+                    closeDrawer()   // plays the tap
                 } label: {
                     Image(systemName: "square.and.pencil")
                         .font(.system(size: 18, weight: .semibold))
@@ -824,9 +823,8 @@ struct CoachView: View {
         let updated = Date(timeIntervalSince1970: TimeInterval(chat.updatedAt))
         let isCurrent = chat.id == coach.conversationId
         return Button {
-            StrandHaptic.light.play()
             Task { await coach.openConversation(chat.id) }
-            closeDrawer()
+            closeDrawer()   // plays the tap
         } label: {
             VStack(alignment: .leading, spacing: 3) {
                 Text(verbatim: conversationTitle(chat))
