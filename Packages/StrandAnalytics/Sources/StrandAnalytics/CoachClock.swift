@@ -16,9 +16,9 @@ import Foundation
 /// Builds the coach's "current time" context line. Byte-twin of Android `com.noop.analytics.CoachClock`.
 public enum CoachClock {
 
-    /// `Current time: Monday, 30 November 2026, 13:24 (America/Chicago, UTC-06:00).` plus one sentence
-    /// telling the model to use it. `offsetSeconds` is the zone's offset from UTC AT that instant
-    /// (daylight saving included), so the local time is `epochSeconds + offsetSeconds`.
+    /// `Current date and time: Monday, 30 November 2026, 13:24 (America/Chicago, UTC-06:00).`
+    /// `offsetSeconds` is the zone's offset from UTC AT that instant (daylight saving included), so the
+    /// local time is `epochSeconds + offsetSeconds`.
     public static func nowLine(epochSeconds: Int, zoneId: String, offsetSeconds: Int) -> String {
         let weekdays = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]
         let months = ["January", "February", "March", "April", "May", "June", "July",
@@ -32,8 +32,24 @@ public enum CoachClock {
         let weekday = weekdays[((days + 4) % 7 + 7) % 7]   // 1970-01-01 was a Thursday
         let time = pad2(secondOfDay / 3600) + ":" + pad2((secondOfDay % 3600) / 60)
         let zone = zoneId.isEmpty ? "" : zoneId + ", "
-        return "Current time: \(weekday), \(d) \(months[m - 1]) \(y), \(time) (\(zone)\(utcOffset(offsetSeconds))). "
-            + "Use this for today, tonight, last night and how long ago things happened."
+        return "Current date and time: \(weekday), \(d) \(months[m - 1]) \(y), \(time) (\(zone)\(utcOffset(offsetSeconds)))."
+    }
+
+    /// The system instructions for one request: the coach's own instructions, then the per-reply context
+    /// (the device's current time, then the data summary or the no-consent note). This is how the coach
+    /// tells the model what time it is and what the wearer's data says, the way chat apps put the current
+    /// date in their system prompt: the user's messages are never edited to carry it. Plain
+    /// concatenation, no trimming (the two platforms trim different character sets).
+    public static func systemPrompt(base: String, clockLine: String, context: String) -> String {
+        // The note that heads the per-reply context. It is what stops the model "correcting" itself:
+        // the history is sent exactly as it happened, while this section is rebuilt for every reply,
+        // so the time and the figures in it legitimately differ from what earlier replies said.
+        let preamble = "## Context for this reply\n"
+            + "This section is refreshed every time the user sends a message. Earlier messages in the "
+            + "conversation were written at their own times, with the data available then, so differences "
+            + "from earlier replies are expected: do not point them out, apologise for them or correct them. "
+            + "Mention the date or time only when the user's question depends on it."
+        return base + "\n\n" + preamble + "\n\n" + clockLine + "\n\n" + context
     }
 
     /// `UTC+05:30`, `UTC-06:00`, `UTC+00:00`.

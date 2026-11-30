@@ -15,9 +15,8 @@ package com.noop.analytics
 /** Builds the coach's "current time" context line. Byte-twin of Swift `CoachClock`. */
 object CoachClock {
 
-    /** `Current time: Monday, 30 November 2026, 13:24 (America/Chicago, UTC-06:00).` plus one sentence
-     *  telling the model to use it. [offsetSeconds] is the zone's offset from UTC AT that instant.
-     *  Swift twin: `CoachClock.nowLine`. */
+    /** `Current date and time: Monday, 30 November 2026, 13:24 (America/Chicago, UTC-06:00).`
+     *  [offsetSeconds] is the zone's offset from UTC AT that instant. Swift twin: `CoachClock.nowLine`. */
     fun nowLine(epochSeconds: Long, zoneId: String, offsetSeconds: Int): String {
         val weekdays = listOf("Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday")
         val months = listOf(
@@ -31,8 +30,21 @@ object CoachClock {
         val weekday = weekdays[Math.floorMod(days + 4, 7L).toInt()]   // 1970-01-01 was a Thursday
         val time = pad2(secondOfDay / 3600) + ":" + pad2((secondOfDay % 3600) / 60)
         val zone = if (zoneId.isEmpty()) "" else "$zoneId, "
-        return "Current time: $weekday, $d ${months[m - 1]} $y, $time ($zone${utcOffset(offsetSeconds)}). " +
-            "Use this for today, tonight, last night and how long ago things happened."
+        return "Current date and time: $weekday, $d ${months[m - 1]} $y, $time ($zone${utcOffset(offsetSeconds)})."
+    }
+
+    /** The system instructions for one request: the coach's own instructions, then the per-reply context
+     *  (current time, then the data summary or the no-consent note). The user's messages are never edited
+     *  to carry it. Plain concatenation, no trimming. Swift twin: `CoachClock.systemPrompt`. */
+    fun systemPrompt(base: String, clockLine: String, context: String): String {
+        // The note that heads the per-reply context: the history is sent as it happened while this
+        // section is rebuilt per reply, so the model must not "correct" its earlier replies.
+        val preamble = "## Context for this reply\n" +
+            "This section is refreshed every time the user sends a message. Earlier messages in the " +
+            "conversation were written at their own times, with the data available then, so differences " +
+            "from earlier replies are expected: do not point them out, apologise for them or correct them. " +
+            "Mention the date or time only when the user's question depends on it."
+        return base + "\n\n" + preamble + "\n\n" + clockLine + "\n\n" + context
     }
 
     /** `UTC+05:30`, `UTC-06:00`, `UTC+00:00`. Swift twin: `CoachClock.utcOffset`. */

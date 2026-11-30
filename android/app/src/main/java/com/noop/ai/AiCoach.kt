@@ -113,7 +113,7 @@ class AiCoach(
         require(history.last().role == "user") { "The last message must be your question." }
 
         // Include the user's data ONLY with explicit consent; otherwise a note, never their numbers.
-        val groundedFull = if (consent) {
+        val context = if (consent) {
             // Merged read, NOT raw days(): a live-strap user's scores live under "my-whoop-noop"
             // and a raw read misses them, the coach then claimed it had no data. (#124)
             val days = runCatching { repo.daysMerged(activeStrapId()) }.getOrDefault(emptyList())
@@ -131,26 +131,29 @@ class AiCoach(
             // failing the send. Matches where Swift appends it in `buildFullContext`.
             val workouts = runCatching { recentWorkoutsBlock(ctx) }.getOrNull()
             val full = buildString {
-                // The current time rides every request, consent or not: it is the device's clock, not
-                // the wearer's data, and without it "last night" and "tonight" are guesses.
-                append(clockLine()).append("\n\n")
                 append(buildContext(days))
                 if (!workouts.isNullOrBlank()) append("\n\n").append(workouts)
                 if (!stress.isNullOrBlank()) append("\n\n").append(stress)
                 if (!signals.isNullOrBlank()) append("\n\n").append(signals)
             }
-            injectContext(history, full)
+            full
         } else {
-            injectContext(history, clockLine() + "\n\n" + NO_CONSENT_NOTE)
+            NO_CONSENT_NOTE
         }
+        // The conversation goes out exactly as it was written; nothing is spliced into the wearer's turns.
+        val groundedFull = history
 
-        // Resolve the system prompt fresh (user override or the built-in default) so an edit in the
-        // Coach settings takes effect on this very send.
-        val systemPrompt = resolveSystemPrompt(ctx)
+        // The system instructions for this request: the coach's own (user override or the built-in
+        // default, resolved fresh so an edit takes effect on this very send), then the per-reply context:
+        // the device's current time and the data summary (or no-consent note). Putting these in the system
+        // instructions, the way chat apps carry the current date, means a changed time or a fresh score
+        // never looks to the model like a contradiction with its own earlier replies. Swift twin:
+        // `AICoachEngine.requestSystemPrompt`.
+        val systemPrompt = CoachClock.systemPrompt(resolveSystemPrompt(ctx), clockLine(), context)
 
         // Slide a window over a long conversation so the history can't crowd out the reply on a
-        // small local context window (e.g. Ollama's 2048-token default). The first user turn carries
-        // the data context, so it is always kept; the middle is dropped, the recent tail retained.
+        // small local context window (e.g. Ollama's 2048-token default). The opening question is always
+        // kept; the middle is dropped, the recent tail retained.
         // K13: summarize the dropped middle so the model retains context continuity (best-effort).
         val grounded = trimmedHistory(groundedFull, MAX_HISTORY_TURNS)
         val groundedWithSummary = injectDroppedSummary(grounded, groundedFull)
@@ -211,7 +214,7 @@ class AiCoach(
         require(history.isNotEmpty()) { "Ask a question first." }
         require(history.last().role == "user") { "The last message must be your question." }
 
-        val groundedFull = if (consent) {
+        val context = if (consent) {
             val days = runCatching { repo.daysMerged(activeStrapId()) }.getOrDefault(emptyList())
             val stress = runCatching { stressLineToday() }.getOrNull()
             val signals = if (includeSignals) runCatching { buildSignalsContext() }.getOrNull() else null
@@ -220,20 +223,18 @@ class AiCoach(
             // failing the send. Matches where Swift appends it in `buildFullContext`.
             val workouts = runCatching { recentWorkoutsBlock(ctx) }.getOrNull()
             val full = buildString {
-                // The current time rides every request, consent or not: it is the device's clock, not
-                // the wearer's data, and without it "last night" and "tonight" are guesses.
-                append(clockLine()).append("\n\n")
                 append(buildContext(days))
                 if (!workouts.isNullOrBlank()) append("\n\n").append(workouts)
                 if (!stress.isNullOrBlank()) append("\n\n").append(stress)
                 if (!signals.isNullOrBlank()) append("\n\n").append(signals)
             }
-            injectContext(history, full)
+            full
         } else {
-            injectContext(history, clockLine() + "\n\n" + NO_CONSENT_NOTE)
+            NO_CONSENT_NOTE
         }
-
-        val systemPrompt = resolveSystemPrompt(ctx)
+        val groundedFull = history
+        // See `chat`: the time and the data context travel in the system instructions.
+        val systemPrompt = CoachClock.systemPrompt(resolveSystemPrompt(ctx), clockLine(), context)
         val grounded = trimmedHistory(groundedFull, MAX_HISTORY_TURNS)
         val groundedWithSummary = injectDroppedSummary(grounded, groundedFull)
 
@@ -683,20 +684,6 @@ class AiCoach(
         }
         return all.groupBy { it.markerKey }.values.map { rows -> rows.maxByOrNull { it.takenAt }!! }
             .sortedBy { it.markerKey }
-    }
-
-    /**
-     * Prepend [context] to the first user message so the model is grounded in real numbers.
-     * Returns a copy of [history]; the original list is not mutated.
-     */
-    private fun injectContext(history: List<ChatMsg>, context: String): List<ChatMsg> {
-        val firstUserIdx = history.indexOfFirst { it.role == "user" }
-        if (firstUserIdx < 0) return history
-        return history.mapIndexed { i, m ->
-            if (i == firstUserIdx) {
-                m.copy(text = "$context\n\n---\n\nMy question: ${m.text}")
-            } else m
-        }
     }
 
     // ---------------------------------------------------------------------------------------

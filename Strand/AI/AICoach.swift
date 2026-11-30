@@ -899,13 +899,14 @@ final class AICoachEngine: ObservableObject {
         // full running history so follow-ups stay coherent; the context only needs to ride the
         // earliest user message.
         // Include the user's data ONLY with explicit consent; otherwise send a note instead of numbers.
-        // The current time rides every request, consent or not: it is the device's clock, not the
-        // wearer's data, and without it "last night" and "tonight" are guesses.
-        let context = dataConsent ? await buildFullContext() : Self.clockLine() + "\n\n" + noConsentNote
+        // The data summary (or, without consent, a note instead of numbers). It travels in the SYSTEM
+        // instructions for this request, beside the current time, never inside the wearer's messages:
+        // see `requestSystemPrompt`.
+        let context = dataConsent ? await buildFullContext() : noConsentNote
         // K13: if the conversation overflows the sliding window, summarize the dropped middle so
         // the model retains context continuity. Best-effort; failure degrades to the old gap.
         await summarizeDroppedMiddleIfNeeded(key: key)
-        var wire = wireMessages(context: context)
+        var wire = wireMessages()
 
         // K11: If a chart image is pending and the provider is Gemini, attach it to the last
         // user turn as inline_data. Non-Gemini providers can't accept images, so the image is
@@ -922,7 +923,7 @@ final class AICoachEngine: ObservableObject {
         var accumulated = ""
 
         do {
-            try await streamProvider(key: key, messages: wire, inlineImage: imageBase64) { delta in
+            try await streamProvider(key: key, messages: wire, context: context, inlineImage: imageBase64) { delta in
                 accumulated += delta
                 // Replace the last message's text with the accumulated stream so far.
                 if let lastIdx = self.messages.indices.last,
@@ -984,8 +985,7 @@ final class AICoachEngine: ObservableObject {
         errorText = nil
 
         let context = await buildFullContext()
-        let wire: [(role: ChatMessage.Role, content: String)] =
-            [(.user, context + "\n\n---\n\n" + Self.briefInstruction)]
+        let wire: [(role: ChatMessage.Role, content: String)] = [(.user, Self.briefInstruction)]
 
         let prefix = "Today's brief\n\n"
         let placeholder = ChatMessage(role: .assistant, text: prefix)
@@ -993,7 +993,7 @@ final class AICoachEngine: ObservableObject {
         var accumulated = ""
 
         do {
-            try await streamProvider(key: key, messages: wire) { delta in
+            try await streamProvider(key: key, messages: wire, context: context) { delta in
                 accumulated += delta
                 if let lastIdx = self.messages.indices.last,
                    self.messages[lastIdx].role == .assistant {
@@ -1065,9 +1065,8 @@ final class AICoachEngine: ObservableObject {
         guard CoachBriefScheduler.coachMasterEnabled else { return nil }
         guard isConfigured, dataConsent, let key = await credential(silent: true) else { return nil }
         let context = await buildFullContext()
-        let wire: [(role: ChatMessage.Role, content: String)] =
-            [(.user, context + "\n\n---\n\n" + Self.briefInstruction)]
-        guard let reply = try? await callProvider(key: key, messages: wire) else { return nil }
+        let wire: [(role: ChatMessage.Role, content: String)] = [(.user, Self.briefInstruction)]
+        guard let reply = try? await callProvider(key: key, messages: wire, context: context) else { return nil }
         let clean = reply.trimmingCharacters(in: .whitespacesAndNewlines)
         return clean.isEmpty ? nil : clean
     }
@@ -1075,7 +1074,7 @@ final class AICoachEngine: ObservableObject {
     /// Full data context = the metrics summary + recent workouts (+ an OPT-IN on-device-signals summary
     /// when the second consent is on). Used when the user has granted data access.
     func buildFullContext() async -> String {
-        var ctx = Self.clockLine() + "\n\n" + buildContext()
+        var ctx = buildContext()
         ctx += "\n\n" + (await recentWorkoutsBlock())
         // Derived stress: a single Baevsky Stress Index summary line over today's R-R, computed the same
         // way StressView does. Gated here under `dataConsent` (the caller only reaches buildFullContext()
@@ -1171,15 +1170,29 @@ final class AICoachEngine: ObservableObject {
     }
 
     /// Dispatch to the user's chosen provider client.
+    /// `context` nil sends the coach's instructions alone (the history summariser needs no data or clock).
     private func callProvider(key: String,
-                              messages: [(role: ChatMessage.Role, content: String)]) async throws -> String {
+                              messages: [(role: ChatMessage.Role, content: String)],
+                              context: String? = nil) async throws -> String {
         try await provider.client.send(
             key: key,
             model: model,
-            systemPrompt: systemPrompt,
+            systemPrompt: requestSystemPrompt(context: context),
             messages: messages,
             session: session
         )
+    }
+
+    /// The system instructions for one request. With a `context`, the coach's instructions are followed
+    /// by the per-reply context: the device's current time and the data summary (or no-consent note),
+    /// built fresh for this request. This is how the model learns the time and the data, the way chat
+    /// apps put the current date in their system prompt. The conversation itself is sent exactly as it
+    /// happened: nothing is spliced into the wearer's messages, so a changed time or a fresh score never
+    /// looks to the model like a contradiction with its own earlier replies. Kotlin twin: the
+    /// `CoachClock.systemPrompt` call in `AiCoach.chat` / `chatStream`.
+    private func requestSystemPrompt(context: String?) -> String {
+        guard let context else { return systemPrompt }
+        return CoachClock.systemPrompt(base: systemPrompt, clockLine: Self.clockLine(), context: context)
     }
 
     /// K1: Dispatch to the user's chosen provider client's streaming method. The default
@@ -1188,12 +1201,13 @@ final class AICoachEngine: ObservableObject {
     /// `streamWithImage` instead (Gemini overrides it; others ignore the image).
     private func streamProvider(key: String,
                                 messages: [(role: ChatMessage.Role, content: String)],
+                                context: String? = nil,
                                 inlineImage: String? = nil,
                                 onDelta: (String) -> Void) async throws {
         try await provider.client.streamWithImage(
             key: key,
             model: model,
-            systemPrompt: systemPrompt,
+            systemPrompt: requestSystemPrompt(context: context),
             messages: messages,
             inlineImage: inlineImage,
             session: session,
@@ -1201,7 +1215,7 @@ final class AICoachEngine: ObservableObject {
         )
     }
 
-    /// Sliding window over the chat: the FIRST user turn (it carries the metrics context) plus the most
+    /// Sliding window over the chat: the FIRST user turn (the opening question) plus the most
     /// recent `maxHistoryMessages`, dropping the middle. Sending the whole growing history crowds out the
     /// reply on small-context local servers (Ollama defaults to a 2048-token window, the Custom
     /// provider's main use case) and balloons token cost/latency on cloud providers. (parity with Android)
@@ -1297,19 +1311,10 @@ final class AICoachEngine: ObservableObject {
         }
     }
 
-    /// The chat as `(role, content)` pairs, with the metrics context prepended to the first user turn.
-    private func wireMessages(context: String) -> [(role: ChatMessage.Role, content: String)] {
-        var out: [(role: ChatMessage.Role, content: String)] = []
-        var contextInjected = false
-        for m in windowedMessages() {
-            if m.role == .user && !contextInjected {
-                contextInjected = true
-                out.append((.user, context + "\n\n---\n\nQuestion: " + m.text))
-            } else {
-                out.append((m.role, m.text))
-            }
-        }
-        return out
+    /// The chat as `(role, content)` pairs, exactly as it was written. The data context and the clock
+    /// go in the system instructions (`requestSystemPrompt`), never into these turns.
+    private func wireMessages() -> [(role: ChatMessage.Role, content: String)] {
+        windowedMessages().map { ($0.role, $0.text) }
     }
 
     // MARK: - Context builder
