@@ -1673,7 +1673,7 @@ fun TodayScreen(
                 TodaySection.JOURNAL ->
                     selectedDayOffset == 0 && journalReminderOn
                 TodaySection.ADDED_CARDS ->
-                    selectedDayOffset == 0 && enabledHostedCards.isNotEmpty()
+                    selectedDayOffset == 0 && enabledHostedCards.any { it !in TODAY_FIXED_HOSTED_CARDS }
                 else -> true
             }
             if (!sectionVisible) return@forEach
@@ -1696,9 +1696,11 @@ fun TodayScreen(
                         ) {
                             // 2026-11-28 reference look: the three gauges float directly on the canvas, with
                             // no card behind them (twin of the iOS liquid heroCard losing its panel).
+                            // 2026-11-29: lifted 4dp closer to the title, the same nudge as iOS.
                             Box(
                                 modifier = Modifier
                                     .fillMaxWidth()
+                                    .offset(y = -Metrics.space4)
                                     .staggeredAppear(stagger),
                             ) {
                                 ScoreHeroRow(
@@ -1845,6 +1847,21 @@ fun TodayScreen(
                                     onOpenStepsCalibration = onOpenStepsCalibration,
                                 )
                             }
+                            // 2026-11-29: the stress monitor is a fixed part of Home, right under the metric
+                            // tiles. It is the Stress tab's own "through the day" card, hosted through the same
+                            // section the Customise cards use, so it loads and draws exactly as it does there.
+                            if (selectedDayOffset == 0) {
+                                Spacer(Modifier.height(Metrics.sectionGap - 12.dp))
+                                HostedCardsSection(
+                                    effortScale = effortScale,
+                                    onOpenStress = onOpenStress,
+                                    onOpenSleep = onOpenSleep,
+                                    onOpenMetric = onOpenMetric,
+                                    cards = TODAY_FIXED_HOSTED_CARDS,
+                                    days = days,
+                                    viewModel = viewModel,
+                                )
+                            }
                         }
                         // #991: TodayWorkoutsSection emits header + card as two siblings; spaced Column.
                         TodaySection.WORKOUTS -> Column(
@@ -1927,7 +1944,8 @@ fun TodayScreen(
                             onOpenStress = onOpenStress,
                             onOpenSleep = onOpenSleep,
                             onOpenMetric = onOpenMetric,
-                            cards = enabledHostedCards,
+                            // A card Home already shows as a fixed section is not drawn a second time.
+                            cards = enabledHostedCards.filterNot { it in TODAY_FIXED_HOSTED_CARDS },
                             days = days,
                             viewModel = viewModel,
                         )
@@ -5023,10 +5041,11 @@ private fun HostedCardsEditorDialog(
     onDismiss: () -> Unit,
     onSave: (List<HostedCard>) -> Unit,
 ) {
-    val shown = remember { mutableStateListOf<HostedCard>().apply { addAll(initial) } }
+    val shown = remember { mutableStateListOf<HostedCard>().apply { addAll(initial.filterNot { it in TODAY_FIXED_HOSTED_CARDS }) } }
     val hidden = remember {
         mutableStateListOf<HostedCard>().apply {
-            addAll(HostedCard.canonicalOrder.filter { it !in initial })
+            // Cards Home always shows are not offered: adding one would change nothing on screen.
+            addAll(HostedCard.canonicalOrder.filter { it !in initial && it !in TODAY_FIXED_HOSTED_CARDS })
         }
     }
 
@@ -5081,6 +5100,13 @@ private fun HostedCardsEditorDialog(
         }
     }
 }
+
+/**
+ * Hosted cards that Home always shows as a fixed section, whatever the Customise selection says. The
+ * stress monitor sits under the metric tiles; it is filtered out of the Added cards section and the
+ * Customise list so it is never drawn twice. Twin of the iOS `HostedCard.todayFixed`.
+ */
+internal val TODAY_FIXED_HOSTED_CARDS: List<HostedCard> = listOf(HostedCard.STRESS_TODAY)
 
 // #today-layout (hold-to-drag): LazyColumn key prefix for the reorderable section items, so the drag can
 // tell a section item from the pinned rows around it.
@@ -6360,7 +6386,7 @@ private fun LiquidKeyTile(
             )
             Text(
                 data.label,
-                style = NoopType.body.copy(fontWeight = FontWeight.SemiBold),
+                style = NoopType.subhead.copy(fontWeight = FontWeight.SemiBold),
                 color = Palette.textSecondary,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -6378,7 +6404,7 @@ private fun LiquidKeyTile(
         Row(verticalAlignment = Alignment.Bottom) {
             Text(
                 displayValue,
-                style = NoopType.number(34f),
+                style = NoopType.number(28f),
                 color = if (hasValue) Palette.textPrimary else Palette.textTertiary,
                 maxLines = 1,
             )

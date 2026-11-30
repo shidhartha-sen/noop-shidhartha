@@ -306,6 +306,11 @@ public struct TrendChart: View {
     }
 
     public var body: some View {
+        chartBody.chartDataTransition(ChartSignature.of(points))
+    }
+
+    /// The chart itself; `body` adds the shared data-change transition (`chartDataTransition`).
+    @ViewBuilder private var chartBody: some View {
         // Resolve against current data so the marker and readout never refer to a removed date.
         let currentSelection = selectedPoint.flatMap { selected in points.first { $0.date == selected.date } }
         // All marks share these styles. Resolve them once per chart update instead of rebuilding

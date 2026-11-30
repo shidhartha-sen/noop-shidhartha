@@ -96,8 +96,9 @@ struct TodayCustomizationSheet: View {
             allItems: DashboardCard.canonicalOrder
         )
         let hosted = EditableLayoutDraft(
-            visible: HostedCardPrefs.decodeEnabled(hostedCardsRaw.wrappedValue),
-            allItems: HostedCard.canonicalOrder
+            visible: HostedCardPrefs.decodeEnabled(hostedCardsRaw.wrappedValue)
+                .filter { !HostedCard.todayFixed.contains($0) },
+            allItems: HostedCard.customizable
         )
 
         initialSectionDraft = sections
@@ -215,7 +216,7 @@ struct TodayCustomizationSheet: View {
         case .addedCards:
             hostedDraft = EditableLayoutDraft(
                 visible: HostedCard.defaultSelection,
-                allItems: HostedCard.canonicalOrder
+                allItems: HostedCard.customizable
             )
         }
     }

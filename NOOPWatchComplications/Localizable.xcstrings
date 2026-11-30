@@ -198,61 +198,61 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ladung"
+            "value": "Erholung"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Charge"
+            "value": "Recovery"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Carga"
+            "value": "Recuperación"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Charge"
+            "value": "Récupération"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Carica"
+            "value": "Recupero"
           }
         },
         "pt-PT": {
           "stringUnit": {
             "state": "translated",
-            "value": "Carga"
+            "value": "Recuperação"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Заряд"
+            "value": "Восстановление"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "能量"
+            "value": "恢复"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "能量"
+            "value": "恢復"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Energia"
+            "value": "Regeneracja"
           }
         }
       }
@@ -262,13 +262,13 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ladung %lld von 100"
+            "value": "Erholung %lld von 100"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Charge %lld out of 100"
+            "value": "Recovery %lld out of 100"
           }
         },
         "pt-PT": {
@@ -280,13 +280,13 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Заряд %lld из 100"
+            "value": "Восстановление %lld из 100"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Carga %1$lld de 100"
+            "value": "Recuperación %1$lld de 100"
           }
         },
         "fr": {
@@ -298,25 +298,25 @@
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Carica %lld su 100"
+            "value": "Recupero %lld su 100"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Energia %lld na 100"
+            "value": "Regeneracja %lld na 100"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "能量 %lld，满分 100"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "恢复 %lld，满分 100"
           }
         },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "能量 %lld，滿分 100"
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "恢復 %lld，滿分 100"
           }
         }
       }
@@ -326,13 +326,13 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ladung %lld · %lld bpm%@"
+            "value": "Erholung %lld · %lld bpm%@"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Charge %lld · %lld bpm%@"
+            "value": "Recovery %lld · %lld bpm%@"
           }
         },
         "pt-PT": {
@@ -344,13 +344,13 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Заряд %lld · %lld уд/мин%@"
+            "value": "Восстановление %lld · %lld уд/мин%@"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Carga %1$lld · %2$lld bpm%3$@"
+            "value": "Recuperación %1$lld · %2$lld bpm%3$@"
           }
         },
         "fr": {
@@ -362,25 +362,25 @@
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Carica %lld · %lld bpm%@"
+            "value": "Recupero %lld · %lld bpm%@"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Energia %lld · %lld bpm%@"
+            "value": "Regeneracja %lld · %lld bpm%@"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "能量 %lld · %lld bpm%@"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "恢复 %lld · %lld bpm%@"
           }
         },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "能量 %lld · %lld bpm%@"
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "恢復 %lld · %lld bpm%@"
           }
         }
       }
@@ -390,13 +390,13 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ladung %lld%@"
+            "value": "Erholung %lld%@"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Charge %lld%@"
+            "value": "Recovery %lld%@"
           }
         },
         "pt-PT": {
@@ -408,13 +408,13 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Заряд %lld%@"
+            "value": "Восстановление %lld%@"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Carga %1$lld%2$@"
+            "value": "Recuperación %1$lld%2$@"
           }
         },
         "fr": {
@@ -426,25 +426,25 @@
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Carica %lld%@"
+            "value": "Recupero %lld%@"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Energia %lld%@"
+            "value": "Regeneracja %lld%@"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "能量 %lld%@"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "恢复 %lld%@"
           }
         },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "能量 %lld%@"
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "恢復 %lld%@"
           }
         }
       }
@@ -454,31 +454,31 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ladung wird kalibriert"
+            "value": "Erholung wird kalibriert"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Charge calibrating"
+            "value": "Recovery calibrating"
           }
         },
         "pt-PT": {
           "stringUnit": {
             "state": "translated",
-            "value": "Calibração de carga"
+            "value": "Calibração de recuperação"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Заряд калибруется"
+            "value": "Восстановление калибруется"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Calibración de carga"
+            "value": "Calibración de recuperación"
           }
         },
         "fr": {
@@ -490,25 +490,25 @@
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Carica in calibrazione"
+            "value": "Recupero in calibrazione"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kalibracja Energia"
+            "value": "Kalibracja Regeneracja"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "能量校准中"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "恢复校准中"
           }
         },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "能量校準中"
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "恢復校準中"
           }
         }
       }
@@ -518,61 +518,61 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ladung wird kalibriert, mehr Daten nötig"
+            "value": "Erholung wird kalibriert, mehr Daten nötig"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Charge calibrating, needs more data"
+            "value": "Recovery calibrating, needs more data"
           }
         },
         "pt-PT": {
           "stringUnit": {
             "state": "translated",
-            "value": "Calibração de carga, necessita de mais dados"
+            "value": "Calibração de recuperação, necessita de mais dados"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Заряд калибруется, нужно больше данных"
+            "value": "Восстановление калибруется, нужно больше данных"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Calibración de carga, necesita más datos"
+            "value": "Calibración de recuperación, necesita más datos"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Étalonnage de charge, besoin de plus de données"
+            "value": "Étalonnage de récupération, besoin de plus de données"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Carica in calibrazione, servono più dati"
+            "value": "Recupero in calibrazione, servono più dati"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kalibracja Energia, wymaga więcej danych"
+            "value": "Kalibracja Regeneracja, wymaga więcej danych"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "能量校准中，需要更多数据"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "恢复校准中，需要更多数据"
           }
         },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "能量校準中，需要更多資料"
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "恢復校準中，需要更多資料"
           }
         }
       }
@@ -582,61 +582,61 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ladung veraltet, zuletzt synchronisiert %@. Öffne NOOP auf dem iPhone."
+            "value": "Erholung veraltet, zuletzt synchronisiert %@. Öffne NOOP auf dem iPhone."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Charge out of date, last synced %@. Open NOOP on iPhone."
+            "value": "Recovery out of date, last synced %@. Open NOOP on iPhone."
           }
         },
         "pt-PT": {
           "stringUnit": {
             "state": "translated",
-            "value": "Carga desatualizada, última sincronização %@. Abra o NOOP no iPhone."
+            "value": "Recuperação desatualizada, última sincronização %@. Abra o NOOP no iPhone."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Заряд устарел, последняя синхронизация %@. Откройте NOOP на iPhone."
+            "value": "Восстановление устарел, последняя синхронизация %@. Откройте NOOP на iPhone."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Carga fuera de la fecha, última sincronizada %1$@. Abrir NOOP en iPhone."
+            "value": "Recuperación fuera de la fecha, última sincronizada %1$@. Abrir NOOP en iPhone."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Charge hors date, dernière synchronisation %1$@. Ouvrez NOOP sur iPhone."
+            "value": "Récupération hors date, dernière synchronisation %1$@. Ouvrez NOOP sur iPhone."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Carica non aggiornata, ultima sincronizzazione %@. Apri NOOP su iPhone."
+            "value": "Recupero non aggiornata, ultima sincronizzazione %@. Apri NOOP su iPhone."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Energia nieaktualny, ostatnia synchronizacja %@. Otwórz NOOP na iPhonie."
+            "value": "Regeneracja nieaktualny, ostatnia synchronizacja %@. Otwórz NOOP na iPhonie."
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "能量数据已过期，上次同步 %@。请在 iPhone 上打开 NOOP。"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "恢复数据已过期，上次同步 %@。请在 iPhone 上打开 NOOP。"
           }
         },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "能量資料已過期，上次同步 %@。請在 iPhone 上開啟 NOOP。"
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "恢復資料已過期，上次同步 %@。請在 iPhone 上開啟 NOOP。"
           }
         }
       }
@@ -646,61 +646,61 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ladung veraltet · %@"
+            "value": "Erholung veraltet · %@"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Charge stale · %@"
+            "value": "Recovery stale · %@"
           }
         },
         "pt-PT": {
           "stringUnit": {
             "state": "translated",
-            "value": "Carga obsoleta · %@"
+            "value": "Recuperação obsoleta · %@"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Заряд устарел · %@"
+            "value": "Восстановление устарел · %@"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Estabilización de carga · %1$@"
+            "value": "Estabilización de recuperación · %1$@"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Intervalle de charge · %1$@"
+            "value": "Intervalle de récupération · %1$@"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Carica datata · %@"
+            "value": "Recupero datata · %@"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Energia nieaktualne · %@"
+            "value": "Regeneracja nieaktualne · %@"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "能量已过期 · %@"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "恢复已过期 · %@"
           }
         },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "能量已過期 · %@"
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "恢復已過期 · %@"
           }
         }
       }
@@ -710,31 +710,31 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ladung nicht verfügbar"
+            "value": "Erholung nicht verfügbar"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Charge unavailable"
+            "value": "Recovery unavailable"
           }
         },
         "pt-PT": {
           "stringUnit": {
             "state": "translated",
-            "value": "Carga indisponível"
+            "value": "Recuperação indisponível"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Заряд недоступен"
+            "value": "Восстановление недоступен"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Carga no disponible"
+            "value": "Recuperación no disponible"
           }
         },
         "fr": {
@@ -746,25 +746,25 @@
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Carica non disponibile"
+            "value": "Recupero non disponibile"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Energia niedostępny"
+            "value": "Regeneracja niedostępny"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "能量不可用"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "恢复不可用"
           }
         },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "能量不可用"
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "恢復不可用"
           }
         }
       }
@@ -774,13 +774,13 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ladung · %@"
+            "value": "Erholung · %@"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Charge · %@"
+            "value": "Recovery · %@"
           }
         },
         "pt-PT": {
@@ -792,43 +792,43 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Заряд · %@"
+            "value": "Восстановление · %@"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Carga · %1$@"
+            "value": "Recuperación · %1$@"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Charge · %1$@"
+            "value": "Récupération · %1$@"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Carica · %@"
+            "value": "Recupero · %@"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Energia · %@"
+            "value": "Regeneracja · %@"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "能量 · %@"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "恢复 · %@"
           }
         },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "能量 · %@"
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "恢復 · %@"
           }
         }
       }
@@ -838,13 +838,13 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ladung · cal"
+            "value": "Erholung · cal"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Charge · cal"
+            "value": "Recovery · cal"
           }
         },
         "pt-PT": {
@@ -856,43 +856,43 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Заряд · кал"
+            "value": "Восстановление · кал"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Carga · cal"
+            "value": "Recuperación · cal"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Charge"
+            "value": "Récupération"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Carica · cal"
+            "value": "Recupero · cal"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Energia · kal"
+            "value": "Regeneracja · kal"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "能量 · 校准"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "恢复 · 校准"
           }
         },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "能量 · 校準"
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "恢復 · 校準"
           }
         }
       }
@@ -902,13 +902,13 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ladung –"
+            "value": "Erholung –"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Charge –"
+            "value": "Recovery –"
           }
         },
         "pt-PT": {
@@ -920,13 +920,13 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Заряд –"
+            "value": "Восстановление –"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Carga –"
+            "value": "Recuperación –"
           }
         },
         "fr": {
@@ -938,25 +938,25 @@
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Carica –"
+            "value": "Recupero –"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Energia –"
+            "value": "Regeneracja –"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "能量 –"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "恢复 –"
           }
         },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "能量 –"
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "恢復 –"
           }
         }
       }
@@ -966,13 +966,13 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Anstrengung"
+            "value": "Belastung"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Effort"
+            "value": "Strain"
           }
         },
         "es": {
@@ -990,7 +990,7 @@
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sforzo"
+            "value": "Carico"
           }
         },
         "pt-PT": {
@@ -1002,25 +1002,25 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Усилие"
+            "value": "Нагрузка"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "消耗"
+            "value": "强度"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "消耗"
+            "value": "強度"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Wysiłek"
+            "value": "Obciążenie"
           }
         }
       }
@@ -1030,61 +1030,61 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "NOOP Ladung"
+            "value": "NOOP Erholung"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "NOOP Charge"
+            "value": "NOOP Recovery"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Carga de NOOP"
+            "value": "Recuperación de NOOP"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Carica NOOP"
+            "value": "Recupero NOOP"
           }
         },
         "pt-PT": {
           "stringUnit": {
             "state": "translated",
-            "value": "Carga NOOP"
+            "value": "Recuperação NOOP"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "NOOP Заряд"
+            "value": "NOOP Восстановление"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "NOOP 能量"
+            "value": "NOOP 恢复"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "NOOP 能量"
+            "value": "NOOP 恢復"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Charge NOOP"
+            "value": "Récupération NOOP"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "NOOP Energia"
+            "value": "NOOP Regeneracja"
           }
         }
       }
@@ -1478,61 +1478,61 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ruhe"
+            "value": "Schlaf"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Rest"
+            "value": "Sleep"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Descanso"
+            "value": "Sueño"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Repos"
+            "value": "Sommeil"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Riposo"
+            "value": "Sonno"
           }
         },
         "pt-PT": {
           "stringUnit": {
             "state": "translated",
-            "value": "Descanso"
+            "value": "Sono"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Отдых"
+            "value": "Сон"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "休息"
+            "value": "睡眠"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "休息"
+            "value": "睡眠"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Odpoczynek"
+            "value": "Sen"
           }
         }
       }
@@ -1542,61 +1542,61 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Deine Ladung (Erholung) auf dem Zifferblatt, mit Anstrengung und Ruhe in der rechteckigen Karte."
+            "value": "Deine Erholung (Erholung) auf dem Zifferblatt, mit Belastung und Schlaf in der rechteckigen Karte."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Your Charge (recovery) on the watch face, with Effort and Rest in the rectangular card."
+            "value": "Your Recovery on the watch face, with Strain and Sleep in the rectangular card."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tu Carga (recuperación) en la esfera del reloj, con Esfuerzo y Descanso en la tarjeta rectangular."
+            "value": "Tu Recuperación (recuperación) en la esfera del reloj, con Esfuerzo y Sueño en la tarjeta rectangular."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "La tua Carica (recupero) sul quadrante, con Sforzo e Riposo nella scheda rettangolare."
+            "value": "Il tuo recupero (recupero) sul quadrante, con Carico e Sonno nella scheda rettangolare."
           }
         },
         "pt-PT": {
           "stringUnit": {
             "state": "translated",
-            "value": "A tua Carga (recuperação) no mostrador do relógio, com Esforço e Descanso no cartão rectangular."
+            "value": "A tua Recuperação (recuperação) no mostrador do relógio, com Esforço e Sono no cartão rectangular."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ваш заряд (восстановление) на циферблате, с показателями «Усилие» и «Отдых» в прямоугольной карточке."
+            "value": "Ваше восстановление (восстановление) на циферблате, с показателями «Нагрузка» и «Сон» в прямоугольной карточке."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "表盘上显示你的能量（恢复），矩形卡片中显示消耗和休息。"
+            "value": "表盘上显示你的恢复（恢复），矩形卡片中显示强度和睡眠。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "錶面上顯示你的能量（恢復），矩形卡片中則是消耗與休息。"
+            "value": "錶面上顯示你的恢復（恢復），矩形卡片中則是強度與睡眠。"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Votre charge (récupération) sur le cadran, avec l'effort et le repos dans la carte rectangulaire."
+            "value": "Votre récupération (récupération) sur le cadran, avec l'effort et le sommeil dans la carte rectangulaire."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Twoje Energia (odzyskiwanie) na tarczy zegarka, z Wysiłek i Odpoczynek na prostokątnej karcie."
+            "value": "Twoje Regeneracja (odzyskiwanie) na tarczy zegarka, z Obciążenie i Sen na prostokątnej karcie."
           }
         }
       }

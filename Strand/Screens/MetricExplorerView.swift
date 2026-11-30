@@ -422,6 +422,18 @@ func vitalReadingRows(readings: [VitalReading], unit: String, strapDeviceId: Str
     }
 }
 
+/// How many of the newest readings the Readings table shows before the wearer asks for the rest.
+/// Each vital carries one reading per day, so this is the last five days. Twin of the Android
+/// `COLLAPSED_READING_COUNT`.
+let collapsedReadingCount = 5
+
+/// The rows the Readings table draws: the newest `collapsedReadingCount` while collapsed, every row once
+/// expanded. Only the drawing is trimmed; the data behind the chart and the "N readings" caption is the
+/// full window either way. Twin of the Android `visibleReadingRows`.
+func visibleReadingRows(_ rows: [VitalReadingRow], expanded: Bool) -> [VitalReadingRow] {
+    expanded ? rows : Array(rows.prefix(collapsedReadingCount))
+}
+
 /// Include the weekday so recovery readings can be matched to training days. UTC-fixed and localized;
 /// Today/Yesterday remain visible beside the date. Swift twin of Android's `vitalReadingDateLabel`.
 func vitalReadingDateLabel(_ day: String, now: Date = Date(), locale: Locale = AppLanguage.activeLocale) -> String {
@@ -771,6 +783,8 @@ struct MetricDetailView: View {
     /// alongside `series` and used ONLY for the readings-table provenance column, so the plotted line
     /// (which rides `series`/`exploreSeries`) is never changed by adding source labels.
     @State private var sourceByDay: [String: String] = [:]
+    /// Whether the Readings table shows every row or only the newest few (`collapsedReadingCount`).
+    @State private var readingsExpanded = false
     /// Every OTHER catalog series, loaded once for the correlation scan.
     ///
     /// Filled by a SECOND load phase, after the screen is already on screen — see `load()`. Nothing above
@@ -1683,9 +1697,35 @@ struct MetricDetailView: View {
         let rows = vitalReadingRows(readings: readings, unit: "",
                                     strapDeviceId: repo.deviceId, format: fmt)
         if !rows.isEmpty {
+            // 2026-11-29: only the newest five days draw until the wearer asks for the rest, so a long
+            // range no longer lays out hundreds of rows on open. Expanding draws the rows already loaded.
+            let shown = visibleReadingRows(rows, expanded: readingsExpanded)
             NoopCard {
                 VStack(alignment: .leading, spacing: NoopMetrics.gap) {
-                    Text("Readings").strandOverline()
+                    HStack {
+                        Text("Readings").strandOverline()
+                        Spacer(minLength: NoopMetrics.space2)
+                        if rows.count > collapsedReadingCount {
+                            Button {
+                                withAnimation(.easeInOut(duration: 0.25)) { readingsExpanded.toggle() }
+                            } label: {
+                                HStack(spacing: NoopMetrics.space1) {
+                                    if readingsExpanded {
+                                        Text("Show less")
+                                    } else {
+                                        Text("Show all (\(rows.count))")
+                                    }
+                                    Image(systemName: readingsExpanded ? "chevron.up" : "chevron.down")
+                                        .font(.system(size: 11, weight: .semibold))
+                                        .accessibilityHidden(true)
+                                }
+                                .font(StrandFont.footnote.weight(.semibold))
+                                .foregroundStyle(StrandPalette.accent)
+                                .contentShape(Rectangle())
+                            }
+                            .buttonStyle(LiquidPressStyle())
+                        }
+                    }
                     // Slim column header naming the three columns — SAME frames as the data rows below so
                     // each label sits over its column. Android twin (VitalReadingsTable) mirrors this.
                     HStack(spacing: 12) {
@@ -1698,7 +1738,7 @@ struct MetricDetailView: View {
                     .font(StrandFont.footnote)
                     .foregroundStyle(StrandPalette.textSecondary)
                     VStack(spacing: 0) {
-                        ForEach(Array(rows.enumerated()), id: \.offset) { idx, row in
+                        ForEach(Array(shown.enumerated()), id: \.offset) { idx, row in
                             HStack(spacing: 12) {
                                 Text(row.time)
                                     .font(StrandFont.subhead)
@@ -1715,7 +1755,7 @@ struct MetricDetailView: View {
                             .padding(.vertical, 8)
                             .accessibilityElement(children: .combine)
                             .accessibilityLabel("\(row.time), \(row.value), \(row.source)")
-                            if idx < rows.count - 1 {
+                            if idx < shown.count - 1 {
                                 Divider().overlay(StrandPalette.hairline)
                             }
                         }

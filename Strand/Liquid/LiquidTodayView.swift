@@ -371,7 +371,9 @@ struct LiquidTodayView: View {
                             if chargeLegacyRRGap { ChargeLegacyRRGapNote() }
                         case .liveSession: if liveSessionsBeta { liveSessionStartRow }
                         case .synthesis: synthesisSection
-                        case .keyMetrics: keyMetricsSection
+                        case .keyMetrics:
+                            keyMetricsSection
+                            stressMonitorSection
                         case .workouts: lastWorkoutsSection
                         case .heartRate: heartRateSection
                         case .recoveryVitals: recoveryVitalsSection
@@ -726,7 +728,7 @@ struct LiquidTodayView: View {
                             // above the gauge (the hero floats on the canvas, so there is no card border to straddle).
                             .fixedSize()
                             .frame(width: HeroScoreCell.vesselDiameter, alignment: .trailing)
-                            .offset(y: -(NoopMetrics.space4 + NoopMetrics.sourceBadgeHeight / 2))
+                            .offset(y: -(NoopMetrics.space3 + NoopMetrics.sourceBadgeHeight / 2))
                             .allowsHitTesting(false)
                             .accessibilityLabel(Text("Source: \(sourceLabel)"))
                     }
@@ -734,8 +736,9 @@ struct LiquidTodayView: View {
         }
         // 2026-11-28 reference look: the three gauges float directly on the canvas (no card). The top inset
         // holds the Rest source badge (offset above) fully inside the row, so it never overlaps the section
-        // above now that there is no card edge for it to straddle.
-        .padding(.top, NoopMetrics.space4 + NoopMetrics.sourceBadgeHeight)
+        // above now that there is no card edge for it to straddle. 2026-11-29: space3 rather than space4,
+        // lifting the gauges 4pt closer to the title.
+        .padding(.top, NoopMetrics.space3 + NoopMetrics.sourceBadgeHeight)
         .padding(.bottom, NoopMetrics.space4)
         .padding(.horizontal, NoopMetrics.space3)
         // One haptic stream while the three numbers roll. Keyed on the STORED scores (not the live Effort)
@@ -807,13 +810,31 @@ struct LiquidTodayView: View {
 
     // MARK: - Added cards (#today-hosted-cards)
 
+    /// 2026-11-29: the stress monitor, a fixed part of Home under the metric tiles. It is the same hosted
+    /// "Stress through the day" card (the Stress tab's own `DaytimeLoadLine`), so the two cannot drift.
+    /// Today only, since the curve is today's. Taps through to the Stress screen.
+    @ViewBuilder
+    private var stressMonitorSection: some View {
+        if selectedDayOffset == 0 {
+            ForEach(HostedCard.todayFixed) { card in
+                if let route = card.route {
+                    NavigationLink(value: route) { hostedCard(for: card) }
+                        .buttonStyle(LiquidPressStyle())
+                } else {
+                    hostedCard(for: card)
+                }
+            }
+        }
+    }
+
     /// The Trends/Sleep cards the user hosted in Today, in their arranged order. Data-driven off the SAME
     /// @AppStorage the Customise editor writes, so add / remove / reorder reflects live. Each hosted card
     /// is the SAME view its home tab renders (a mirror, not a copy) and carries its own header, so this
     /// section adds no header of its own. Renders nothing until the user hosts a card.
     @ViewBuilder
     private var hostedCardsSection: some View {
-        let cards = HostedCardPrefs.decodeEnabled(hostedCardsRaw)
+        // A card Home already shows as a fixed section is not drawn a second time.
+        let cards = HostedCardPrefs.decodeEnabled(hostedCardsRaw).filter { !HostedCard.todayFixed.contains($0) }
         if !cards.isEmpty {
             VStack(spacing: NoopMetrics.sectionGap) {
                 ForEach(cards) { card in
@@ -1504,7 +1525,7 @@ struct LiquidTodayView: View {
                 }
             }
             Text(verbatim: displayValue)
-                .font(StrandFont.number(34))
+                .font(StrandFont.number(28))
                 .foregroundStyle(hasValue ? StrandPalette.textPrimary : StrandPalette.textTertiary)
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
@@ -1903,18 +1924,14 @@ struct LiquidTodayView: View {
             hostedSleepModel = nil
         }
 
-        // #2040: and today's stress, on the same "only when hosted" rule.
-        if HostedCardPrefs.decodeEnabled(hostedCardsRaw).contains(.stressToday) {
-            let result = await StressDayCurve.today(
-                repo: repo,
-                personalBaseline: PuffinExperiment.stressPersonalBaselineEnabled
-            )?.result
-            hostedStressHours = result?.timeline ?? []
-            hostedStressActivityMaskedHours = result?.activityMaskedHours ?? 0
-        } else {
-            hostedStressHours = []
-            hostedStressActivityMaskedHours = 0
-        }
+        // #2040: and today's stress. Always loaded since 2026-11-29, because the stress monitor is now a
+        // fixed Home section rather than an opt-in hosted card.
+        let stressResult = await StressDayCurve.today(
+            repo: repo,
+            personalBaseline: PuffinExperiment.stressPersonalBaselineEnabled
+        )?.result
+        hostedStressHours = stressResult?.timeline ?? []
+        hostedStressActivityMaskedHours = stressResult?.activityMaskedHours ?? 0
 
         // First load done — bring the hero gauges + sky to life now the launch churn has settled.
         if !dataLoaded { withAnimation(.easeIn(duration: 0.4)) { dataLoaded = true } }
@@ -1973,7 +1990,8 @@ struct LiquidTodayView: View {
         switch readiness.level {
         case .primed: return String(localized: "Push")
         case .balanced: return String(localized: "Maintain")
-        case .strained, .rundown: return String(localized: "Rest")
+        // Advice ("take a rest day"), not the Sleep score: its own key, as in TodayView.readinessWord.
+        case .strained, .rundown: return String(localized: "readiness.advice.rest", defaultValue: "Rest")
         case .insufficient: return nil
         }
     }

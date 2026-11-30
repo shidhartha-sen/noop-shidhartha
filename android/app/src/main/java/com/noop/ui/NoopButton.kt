@@ -65,12 +65,12 @@ enum class NoopButtonKind {
 // MARK: - Shared geometry (single source of truth for button shape)
 
 private object NoopButtonMetrics {
-    /** Standard control height (48). */
-    val height = 48.dp
-    /** Corner radius (14) — softer than a card, not a pill. */
-    val cornerRadius = 14.dp
+    /** Button height (40), Material's standard. 2026-11-29: down from 48, which read oversized. */
+    val height = 40.dp
+    /** Corner radius (11) — softer than a card, not a pill. Scaled with the smaller height. */
+    val cornerRadius = 11.dp
     /** Horizontal label inset. */
-    val hPadding = 18.dp
+    val hPadding = 14.dp
     /** Spacing between a leading icon and the label. */
     val iconSpacing = 8.dp
     /** Apple's minimum touch target. */
@@ -119,7 +119,7 @@ private fun appearanceFor(kind: NoopButtonKind): NoopButtonAppearance = when (ki
 
 /**
  * The unified button. A sentence-case title, an optional leading icon, a [NoopButtonKind], an
- * optional [fullWidth], and an action. Crisp, flat, glow-free; subtle press; 44dp hit floor;
+ * optional [fullWidth], and an action. Crisp, flat, glow-free; subtle press; 40dp Material height;
  * Reduce-Motion aware. Mirrors iOS `NoopButton`.
  *
  * ```
@@ -199,12 +199,12 @@ fun NoopButton(
                 imageVector = leadingIcon,
                 contentDescription = null, // the text labels the button
                 tint = appearance.label,
-                modifier = Modifier.height(18.dp),
+                modifier = Modifier.height(16.dp),
             )
         }
         Text(
             text = text,
-            style = NoopType.headline.copy(
+            style = NoopType.subhead.copy(
                 fontWeight = FontWeight.SemiBold,
                 letterSpacing = 0.2.sp, // a hair of openness on the semibold face (iOS tracking 0.2)
             ),

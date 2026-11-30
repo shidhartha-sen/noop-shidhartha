@@ -19,7 +19,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
-import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -185,7 +184,7 @@ fun CaffeineLogCard() {
                             color = Palette.textTertiary,
                         )
                     }
-                    Switch(
+                    HapticSwitch(
                         checked = cutoffEnabled,
                         onCheckedChange = {
                             cutoffEnabled = it

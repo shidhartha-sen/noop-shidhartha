@@ -244,6 +244,8 @@ struct SettingsView: View {
     /// cannot disagree about what "unset" means.
     @AppStorage(UpdateWatch.Keys.enabled) private var autoCheckUpdates = UpdateAvailability.defaultEnabled
     @Environment(\.openURL) private var openURL
+    /// The wearer's text size. Settings renders one step above it (see `SettingsTextScale`).
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     /// Whether the "Advanced" disclosure (Recovery, Test Centre, experimental probes, Backup &
     /// restore) is expanded. Default FALSE so a first-run user lands on the handful of everyday
@@ -259,7 +261,10 @@ struct SettingsView: View {
                        // a fixed, full-bleed time-of-day sky behind the scroll content (it does not scroll).
                        // Settings' own frosted cards sit on the dark canvas below the sky band, unchanged.
                        topBackground: liquidScaffoldSky()) {
-            VStack(alignment: .leading, spacing: NoopMetrics.sectionSpacing) {
+            // 2026-11-28: Settings reads larger and airier than the dashboards: cards a little further
+            // apart, and text one Dynamic Type step above the wearer's own size (the screen title above
+            // is left alone).
+            VStack(alignment: .leading, spacing: NoopMetrics.sectionSpacing + NoopMetrics.space2) {
                 // Everyday sections stay expanded (S3): the ones a first-run user actually needs.
                 profileCard.staggeredAppear(index: 0)
                 unitsCard.staggeredAppear(index: 1)
@@ -294,6 +299,7 @@ struct SettingsView: View {
                 // About stays expanded at the foot (version, links and the help sheets people return to).
                 aboutCard.staggeredAppear(index: 7)
             }
+            .dynamicTypeSize(SettingsTextScale.oneStepUp(from: dynamicTypeSize))
         }
         .alert(backupAlertTitle, isPresented: $showBackupAlert) {
             Button("OK", role: .cancel) { }
@@ -1904,7 +1910,7 @@ struct SettingsView: View {
         SettingsSection(
             icon: "shield.lefthalf.filled",
             title: "Experimental · Live Sessions",
-            blurb: "A one-tap guarded workout: the strap watches your heart rate against a band gated on today's Charge, and only ever buzzes to correct course. Silence means you're on track."
+            blurb: "A one-tap guarded workout: the strap watches your heart rate against a band gated on today's Recovery, and only ever buzzes to correct course. Silence means you're on track."
         ) {
             VStack(alignment: .leading, spacing: NoopMetrics.rowSpacing) {
                 Toggle(isOn: $liveSessionsBeta) {
@@ -2843,9 +2849,9 @@ private struct SettingsSection<Content: View>: View {
     @ViewBuilder var content: () -> Content
 
     var body: some View {
-        StrandCard(padding: NoopMetrics.space5) {
-            VStack(alignment: .leading, spacing: NoopMetrics.space4) {
-                VStack(alignment: .leading, spacing: 2) {
+        StrandCard(padding: NoopMetrics.space6) {
+            VStack(alignment: .leading, spacing: NoopMetrics.space5) {
+                VStack(alignment: .leading, spacing: NoopMetrics.space1) {
                     Text("Settings").strandOverline()
                     HStack(spacing: NoopMetrics.space2 + 2) {
                         Image(systemName: icon)
@@ -3415,6 +3421,18 @@ struct StepsCalibrationSheet: View {
     }
 }
 
+// MARK: - Settings text scale
+
+/// Settings renders its text one Dynamic Type step above the wearer's own size, so it reads larger
+/// than the dashboards while still following Accessibility sizes. The largest size stays where it is.
+enum SettingsTextScale {
+    static func oneStepUp(from size: DynamicTypeSize) -> DynamicTypeSize {
+        let all = DynamicTypeSize.allCases
+        guard let i = all.firstIndex(of: size), all.index(after: i) < all.endIndex else { return size }
+        return all[all.index(after: i)]
+    }
+}
+
 // MARK: - Two-column form row
 
 /// Label on the left, control on the right — the two-column form feel.
@@ -3431,7 +3449,8 @@ private struct FormRow<Control: View>: View {
             control()
                 .layoutPriority(1)
         }
-        .frame(minHeight: 32)
+        .frame(minHeight: 44)
+        .padding(.vertical, NoopMetrics.space1)
     }
 }
 

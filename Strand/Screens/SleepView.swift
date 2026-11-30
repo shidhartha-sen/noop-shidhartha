@@ -2526,7 +2526,7 @@ struct SleepMarkCard: View {
                         .fixedSize(horizontal: false, vertical: true)
                     HStack(spacing: NoopMetrics.gap) {
                         // Routed through the unified NoopButton system so the two marks sit identically
-                        // (sentence-case label, leading icon at 8pt, controlHeight=48, no glow).
+                        // (sentence-case label, leading icon at 8pt, 40pt NoopButton height, no glow).
                         NoopButton("Going to sleep", systemImage: "moon.zzz.fill",
                                    kind: .secondary, fullWidth: true) { logMark(.bedtime) }
                             .accessibilityLabel("Log going to sleep")

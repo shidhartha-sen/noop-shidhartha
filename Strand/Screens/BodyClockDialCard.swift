@@ -111,6 +111,8 @@ struct BodyClockDialCard: View {
         let reference: CGFloat
         let night: CGFloat
         let glyphRadius: CGFloat
+        /// The rim relative to the tuned one; glyphs scale with it.
+        let scale: CGFloat
 
         /// Tick lengths, the numeral band, and the two arc widths. Shared with the Kotlin twin verbatim.
         /// The rim the band offsets were tuned against: a 200 pt card, so `side / 2 - 10`.
@@ -135,6 +137,7 @@ struct BodyClockDialCard: View {
             centre = CGPoint(x: size.width / 2, y: size.height / 2)
             let rim: CGFloat = side / 2 - 10
             let scale: CGFloat = rim / DialGeometry.tunedRim
+            self.scale = scale
             outer = rim
             labelRadius = rim - 15 * scale
             reference = rim - 31 * scale
@@ -151,8 +154,10 @@ struct BodyClockDialCard: View {
             drawHourLabels(ctx, g)
             drawArcs(ctx, g)
             drawOnset(ctx, g)
+            drawWake(ctx, g)
         }
-        .frame(height: 200)
+        // 2026-11-29: 260 (was 200). The bands are fractions of the rim, so they keep their spacing.
+        .frame(height: 260)
     }
 
     /// A full-circle TRACK under the night arc, the same idiom `RecoveryRing` uses: a faint
@@ -198,7 +203,7 @@ struct BodyClockDialCard: View {
     /// single distinguished mark orients the ring without raising a 12-versus-24-hour question. It does
     /// orient it, but it leaves no time READABLE: the card's own caption claims a night is "2.6 h later
     /// than your body clock" and there was no way to check that against the picture (#2350). Numerals
-    /// settle the format question by answering it, in the 24-hour form the rest of this card uses.
+    /// settle the format question by answering it, in the wearer's own 12- or 24-hour clock format.
     private func drawHourLabels(_ ctx: GraphicsContext, _ g: DialGeometry) {
         for hour in stride(from: 0.0, to: 24.0, by: 6.0) {
             let a: Double = angle(hour).radians
@@ -214,8 +219,11 @@ struct BodyClockDialCard: View {
             // target is macOS 13, so there the expression is a `View` and `resolve` has no matching
             // overload. The iOS leg compiled it happily on its iOS 17 floor, which is why only the macOS
             // leg caught it, and why `swiftc -parse` could not: it never resolves a symbol.
+            // 2026-11-29: the numerals follow the system 12/24-hour setting ("06" or "6 AM").
             var numeral = ctx.resolve(
-                Text(String(format: "%02d", Int(hour))).font(.system(size: 10, design: .rounded)))
+                Text(bodyClockHourLabel(Int(hour), uses24Hour: Self.systemUses24Hour,
+                                        amSymbol: Self.amPm.am, pmSymbol: Self.amPm.pm))
+                    .font(.system(size: 10, design: .rounded)))
             numeral.shading = .color(StrandPalette.textTertiary)
             ctx.draw(numeral, at: CGPoint(x: x, y: y), anchor: .center)
         }
@@ -265,10 +273,35 @@ struct BodyClockDialCard: View {
         let onset: Double = angle(actualBedHour).radians
         // INSIDE the night arc, not on it. Centred on the arc itself the bed covered the very onset it
         // exists to mark (#2350); set in one band it still points at the start without hiding it.
-        let glyph: CGFloat = DialGeometry.glyph
+        let glyph: CGFloat = DialGeometry.glyph * g.scale
         let x: CGFloat = g.centre.x + cos(onset) * g.glyphRadius - glyph / 2
         let y: CGFloat = g.centre.y + sin(onset) * g.glyphRadius - glyph / 2
         ctx.draw(bed, in: CGRect(x: x, y: y, width: glyph, height: glyph))
+    }
+
+    /// A sun at WAKE, the bed's partner at the other end of the night arc, so the arc reads
+    /// "asleep here, awake here" with no legend lookup. Same band and size as the bed.
+    private func drawWake(_ ctx: GraphicsContext, _ g: DialGeometry) {
+        var sun = ctx.resolve(Image(systemName: "sun.max.fill"))
+        sun.shading = .color(hue)
+        let wake: Double = angle(actualWakeHour).radians
+        let glyph: CGFloat = DialGeometry.glyph * g.scale
+        let x: CGFloat = g.centre.x + cos(wake) * g.glyphRadius - glyph / 2
+        let y: CGFloat = g.centre.y + sin(wake) * g.glyphRadius - glyph / 2
+        ctx.draw(sun, in: CGRect(x: x, y: y, width: glyph, height: glyph))
+    }
+
+    /// Whether the system clock is set to 24-hour time. The "j" template resolves to the wearer's hour
+    /// cycle, including the iOS 24-Hour Time switch, so an "a" (AM/PM) in it means a 12-hour clock.
+    static var systemUses24Hour: Bool {
+        !(DateFormatter.dateFormat(fromTemplate: "j", options: 0, locale: .current) ?? "").contains("a")
+    }
+
+    /// The locale's AM / PM words, for the 12-hour numerals.
+    static var amPm: (am: String, pm: String) {
+        let f = DateFormatter()
+        f.locale = .current
+        return (f.amSymbol, f.pmSymbol)
     }
 
     /// Which arc is which. Without this the card shows two bands and no way to tell them apart —
@@ -325,4 +358,12 @@ struct BodyClockDialCard: View {
         case .evening:      return String(localized: "Evening type")
         }
     }
+}
+
+/// One dial numeral in the wearer's clock format: "06" on a 24-hour clock, "6 AM" on a 12-hour one
+/// (midnight and noon read "12"). Twin of the Android `bodyClockHourLabel`.
+func bodyClockHourLabel(_ hour: Int, uses24Hour: Bool, amSymbol: String, pmSymbol: String) -> String {
+    if uses24Hour { return String(format: "%02d", hour) }
+    let h12 = hour % 12 == 0 ? 12 : hour % 12
+    return "\(h12) \(hour < 12 ? amSymbol : pmSymbol)"
 }

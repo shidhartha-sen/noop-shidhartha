@@ -1,5 +1,9 @@
 package com.noop.ui
 
+import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material.icons.filled.KeyboardArrowUp
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.animation.animateContentSize
 import com.noop.R
 import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.Canvas
@@ -2362,9 +2366,43 @@ fun VitalDetailScreen(vm: AppViewModel, key: String) {
 @Composable
 private fun VitalReadingsTable(rows: List<VitalReadingRow>) {
     if (rows.isEmpty()) return
+    // 2026-11-29: only the newest five days draw until the wearer asks for the rest, so a long range no
+    // longer lays out hundreds of rows on open. Expanding draws the rows that are already loaded.
+    var expanded by rememberSaveable { mutableStateOf(false) }
+    val shown = visibleReadingRows(rows, expanded)
     NoopCard {
-        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Overline(uiString(R.string.steps_readings))
+        Column(
+            modifier = Modifier.animateContentSize(),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Overline(uiString(R.string.steps_readings), modifier = Modifier.weight(1f))
+                if (rows.size > COLLAPSED_READING_COUNT) {
+                    val toggle = remember { MutableInteractionSource() }
+                    Row(
+                        modifier = Modifier
+                            .liquidPress(toggle)
+                            .clip(RoundedCornerShape(8.dp))
+                            .clickable(interactionSource = toggle, indication = null) { expanded = !expanded }
+                            .padding(vertical = Metrics.space4, horizontal = Metrics.space2),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(Metrics.space4),
+                    ) {
+                        Text(
+                            if (expanded) uiString(R.string.readings_show_less)
+                            else uiString(R.string.readings_show_all, rows.size),
+                            style = NoopType.footnote.copy(fontWeight = FontWeight.SemiBold),
+                            color = Palette.accent,
+                        )
+                        Icon(
+                            if (expanded) Icons.Filled.KeyboardArrowUp else Icons.Filled.KeyboardArrowDown,
+                            contentDescription = null,
+                            tint = Palette.accent,
+                            modifier = Modifier.size(16.dp),
+                        )
+                    }
+                }
+            }
             // Slim column header naming the three columns — SAME weights as the data rows below so each
             // label sits over its column. Swift twin (MetricExplorerView.readingsTable) mirrors this.
             Row(
@@ -2390,7 +2428,7 @@ private fun VitalReadingsTable(rows: List<VitalReadingRow>) {
                     modifier = Modifier.weight(1f),
                 )
             }
-            rows.forEachIndexed { index, row ->
+            shown.forEachIndexed { index, row ->
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
@@ -2418,7 +2456,7 @@ private fun VitalReadingsTable(rows: List<VitalReadingRow>) {
                         modifier = Modifier.weight(1f),
                     )
                 }
-                if (index < rows.size - 1) {
+                if (index < shown.size - 1) {
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()

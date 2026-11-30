@@ -934,61 +934,61 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ladung"
+            "value": "Erholung"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Charge"
+            "value": "Recovery"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Carga"
+            "value": "Recuperación"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Charge"
+            "value": "Récupération"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Carica"
+            "value": "Recupero"
           }
         },
         "pt-PT": {
           "stringUnit": {
             "state": "translated",
-            "value": "Carga"
+            "value": "Recuperação"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Заряд"
+            "value": "Восстановление"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "能量"
+            "value": "恢复"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "能量"
+            "value": "恢復"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Energia"
+            "value": "Regeneracja"
           }
         }
       }
@@ -1190,13 +1190,13 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Anstrengung"
+            "value": "Belastung"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Effort"
+            "value": "Strain"
           }
         },
         "es": {
@@ -1214,7 +1214,7 @@
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sforzo"
+            "value": "Carico"
           }
         },
         "pt-PT": {
@@ -1226,25 +1226,25 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Усилие"
+            "value": "Нагрузка"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "消耗"
+            "value": "强度"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "消耗"
+            "value": "強度"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Wysiłek"
+            "value": "Obciążenie"
           }
         }
       }
@@ -2214,61 +2214,61 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ruhe"
+            "value": "Schlaf"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Rest"
+            "value": "Sleep"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Descanso"
+            "value": "Sueño"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Repos"
+            "value": "Sommeil"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Riposo"
+            "value": "Sonno"
           }
         },
         "pt-PT": {
           "stringUnit": {
             "state": "translated",
-            "value": "Descanso"
+            "value": "Sono"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Отдых"
+            "value": "Сон"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "休息"
+            "value": "睡眠"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "休息"
+            "value": "睡眠"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Odpoczynek"
+            "value": "Sen"
           }
         }
       }

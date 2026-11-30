@@ -81,11 +81,11 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -107,6 +107,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -932,6 +933,15 @@ fun SettingsScreen(
         // (SharedPreferences is not observable; `mutate` bumps `rev` after each write).
         @Suppress("UNUSED_VARIABLE") val tick = rev
 
+        // 2026-11-28: Settings reads larger and airier than the dashboards. The text grows one step on
+        // top of the wearer's own font size (so Accessibility sizes still apply), and the cards sit a
+        // section gap apart instead of the shared row rhythm. The screen title above is left alone.
+        val baseDensity = LocalDensity.current
+        CompositionLocalProvider(
+            LocalDensity provides Density(baseDensity.density, baseDensity.fontScale * SETTINGS_TEXT_SCALE),
+        ) {
+        Column(verticalArrangement = Arrangement.spacedBy(Metrics.sectionGap)) {
+
         // --- Profile photo (optional, on-device) ---
         // Split into its own section ahead of the body-numbers Profile card, mirroring the iOS
         // SettingsView `profilePhotoCard` (person.crop.circle, the offline blurb). A large avatar + a
@@ -1190,7 +1200,7 @@ fun SettingsScreen(
                 // Custom HR zones (#531, @kavemang): five personalized inclusive BPM lower bounds that
                 // replace the conventional %HRmax bands. Off -> the effective set stays conventional.
                 SettingsFormRow(label = uiString(R.string.l10n_settings_screen_custom_hr_zones_84736ca5)) {
-                    Switch(
+                    HapticSwitch(
                         checked = profile.hasCustomHrZones,
                         onCheckedChange = { mutate { profile.setCustomHrZonesEnabled(it) } },
                         colors = SwitchDefaults.colors(
@@ -1439,7 +1449,7 @@ fun SettingsScreen(
                         color = Palette.textPrimary,
                         modifier = Modifier.weight(1f),
                     )
-                    Switch(
+                    HapticSwitch(
                         checked = banisterEffort,
                         onCheckedChange = {
                             banisterEffort = it
@@ -1726,7 +1736,7 @@ fun SettingsScreen(
                         color = Palette.textTertiary,
                     )
                 }
-                Switch(
+                HapticSwitch(
                     checked = showDayCycleBackground,
                     onCheckedChange = {
                         showDayCycleBackground = it
@@ -1762,7 +1772,7 @@ fun SettingsScreen(
                         color = Palette.textTertiary,
                     )
                 }
-                Switch(
+                HapticSwitch(
                     enabled = showDayCycleBackground,
                     checked = skyBehindCards && showDayCycleBackground,
                     onCheckedChange = {
@@ -1797,7 +1807,7 @@ fun SettingsScreen(
                         color = Palette.textTertiary,
                     )
                 }
-                Switch(
+                HapticSwitch(
                     checked = cardOpacity < 1f,
                     onCheckedChange = { on ->
                         cardOpacity = if (on) { if (cardOpacity >= 1f) 0.7f else cardOpacity } else 1f
@@ -1874,7 +1884,7 @@ fun SettingsScreen(
             // a provider from the background and posting notifications, with no UI attached to reveal that
             // it is still running). The saved provider key is kept, so this is a flip and not a re-setup.
             SettingsFormRow(label = uiString(R.string.l10n_settings_screen_ai_coach_130c3eab)) {
-                Switch(
+                HapticSwitch(
                     checked = BottomBarStyleStore.coachEnabled,
                     onCheckedChange = { BottomBarStyleStore.setCoachEnabled(context, it) },
                 )
@@ -1884,7 +1894,7 @@ fun SettingsScreen(
             // overlay lets a screen's own backdrop show through the bar's glass, which is what it was
             // built for, but it is app-shell layout no test can judge, so it ships switchable.
             SettingsFormRow(label = uiString(R.string.l10n_settings_screen_bottom_bar_overlay_f257c96f)) {
-                Switch(
+                HapticSwitch(
                     checked = BottomBarStyleStore.overlay,
                     onCheckedChange = { BottomBarStyleStore.set(context, it) },
                 )
@@ -1899,7 +1909,7 @@ fun SettingsScreen(
             // reason it does without the overlay.
             val autoHideAvailable = BottomBarStyleStore.overlay && !rememberReduceMotion()
             SettingsFormRow(label = uiString(R.string.l10n_settings_screen_hide_bar_when_scrolling_b077d9f3)) {
-                Switch(
+                HapticSwitch(
                     checked = BottomBarStyleStore.autoHide,
                     enabled = autoHideAvailable,
                     onCheckedChange = { BottomBarStyleStore.setAutoHide(context, it) },
@@ -2275,7 +2285,7 @@ fun SettingsScreen(
                             color = Palette.textTertiary,
                         )
                     }
-                    Switch(
+                    HapticSwitch(
                         checked = backgroundConnection,
                         onCheckedChange = {
                             backgroundConnection = it
@@ -2312,7 +2322,7 @@ fun SettingsScreen(
                             color = Palette.textTertiary,
                         )
                     }
-                    Switch(
+                    HapticSwitch(
                         checked = fastHistorySync,
                         onCheckedChange = {
                             fastHistorySync = it
@@ -2351,7 +2361,7 @@ fun SettingsScreen(
                             color = Palette.textTertiary,
                         )
                     }
-                    Switch(
+                    HapticSwitch(
                         checked = fastLinkPhy,
                         onCheckedChange = {
                             fastLinkPhy = it
@@ -2509,7 +2519,7 @@ fun SettingsScreen(
                             color = Palette.textTertiary,
                         )
                     }
-                    Switch(
+                    HapticSwitch(
                         checked = continuousHrv,
                         onCheckedChange = {
                             continuousHrv = it
@@ -2546,7 +2556,7 @@ fun SettingsScreen(
                                 color = Palette.textTertiary,
                             )
                         }
-                        Switch(
+                        HapticSwitch(
                             checked = continuousHrvOvernight,
                             onCheckedChange = {
                                 continuousHrvOvernight = it
@@ -2590,7 +2600,7 @@ fun SettingsScreen(
                             vm.syncNow()
                             Toast.makeText(
                                 context,
-                                "Re-scoring your recent nights over the ${if (it == HrvWindow.DEEP_SLEEP) "deep-sleep" else "whole-night"} window. Charge updates as soon as it's done.",
+                                "Re-scoring your recent nights over the ${if (it == HrvWindow.DEEP_SLEEP) "deep-sleep" else "whole-night"} window. Recovery updates as soon as it's done.",
                                 Toast.LENGTH_LONG,
                             ).show()
                         },
@@ -2713,7 +2723,7 @@ fun SettingsScreen(
                         color = Palette.textPrimary,
                         modifier = Modifier.weight(1f),
                     )
-                    Switch(
+                    HapticSwitch(
                         checked = puffinExperiments,
                         onCheckedChange = {
                             puffinExperiments = it
@@ -2749,7 +2759,7 @@ fun SettingsScreen(
                         color = Palette.textPrimary,
                         modifier = Modifier.weight(1f),
                     )
-                    Switch(
+                    HapticSwitch(
                         checked = broadcastHr,
                         onCheckedChange = {
                             broadcastHr = it
@@ -2786,7 +2796,7 @@ fun SettingsScreen(
                         color = Palette.textPrimary,
                         modifier = Modifier.weight(1f),
                     )
-                    Switch(
+                    HapticSwitch(
                         checked = explicitBond,
                         onCheckedChange = {
                             explicitBond = it
@@ -2820,7 +2830,7 @@ fun SettingsScreen(
                         color = Palette.textPrimary,
                         modifier = Modifier.weight(1f),
                     )
-                    Switch(
+                    HapticSwitch(
                         checked = unbondedOffload,
                         onCheckedChange = {
                             unbondedOffload = it
@@ -2855,7 +2865,7 @@ fun SettingsScreen(
                         color = Palette.textPrimary,
                         modifier = Modifier.weight(1f),
                     )
-                    Switch(
+                    HapticSwitch(
                         checked = helloDespiteRefusal,
                         onCheckedChange = {
                             helloDespiteRefusal = it
@@ -2891,7 +2901,7 @@ fun SettingsScreen(
                         color = Palette.textPrimary,
                         modifier = Modifier.weight(1f),
                     )
-                    Switch(
+                    HapticSwitch(
                         checked = ecgRawData,
                         onCheckedChange = {
                             ecgRawData = it
@@ -2960,7 +2970,7 @@ fun SettingsScreen(
                         color = Palette.textPrimary,
                         modifier = Modifier.weight(1f),
                     )
-                    Switch(
+                    HapticSwitch(
                         checked = deepData,
                         onCheckedChange = {
                             deepData = it
@@ -3111,7 +3121,7 @@ fun SettingsScreen(
                         color = Palette.textPrimary,
                         modifier = Modifier.weight(1f),
                     )
-                    Switch(
+                    HapticSwitch(
                         checked = experimentalSleepV2,
                         onCheckedChange = {
                             experimentalSleepV2 = it
@@ -3147,7 +3157,7 @@ fun SettingsScreen(
                         color = Palette.textPrimary,
                         modifier = Modifier.weight(1f),
                     )
-                    Switch(
+                    HapticSwitch(
                         checked = motionAwareWake,
                         onCheckedChange = {
                             motionAwareWake = it
@@ -3194,7 +3204,7 @@ fun SettingsScreen(
                         color = Palette.textPrimary,
                         modifier = Modifier.weight(1f),
                     )
-                    Switch(
+                    HapticSwitch(
                         checked = spo2CandidateDisplay,
                         onCheckedChange = {
                             spo2CandidateDisplay = it
@@ -3240,7 +3250,7 @@ fun SettingsScreen(
                         color = Palette.textPrimary,
                         modifier = Modifier.weight(1f),
                     )
-                    Switch(
+                    HapticSwitch(
                         checked = stressPersonalBaseline,
                         onCheckedChange = {
                             stressPersonalBaseline = it
@@ -3493,7 +3503,7 @@ fun SettingsScreen(
         SettingsCard(
             icon = Icons.Filled.Favorite,
             title = uiString(R.string.l10n_settings_screen_charge_d4e1aee4),
-            blurb = "Charge is NOOP's daily readiness score, learned from your own HRV, resting heart rate and more over time. Your history stays.",
+            blurb = "Recovery is NOOP's daily readiness score, learned from your own HRV, resting heart rate and more over time. Your history stays.",
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -3642,7 +3652,7 @@ fun SettingsScreen(
                             vm.syncNow()
                             Toast.makeText(
                                 context,
-                                "Charge baseline reset. NOOP will re-learn it from tonight. Your history stays, and it takes a few nights to settle.",
+                                "Recovery baseline reset. NOOP will re-learn it from tonight. Your history stays, and it takes a few nights to settle.",
                                 Toast.LENGTH_LONG,
                             ).show()
                         },
@@ -3880,7 +3890,7 @@ fun SettingsScreen(
                                 color = Palette.textTertiary,
                             )
                         }
-                        Switch(
+                        HapticSwitch(
                             checked = autoCheck,
                             onCheckedChange = {
                                 autoCheck = it
@@ -4197,6 +4207,8 @@ fun SettingsScreen(
                     WhoopModelComparisonScreen(onClose = { showModelComparison = false })
                 }
             }
+        }
+        }
         }
     }
 }

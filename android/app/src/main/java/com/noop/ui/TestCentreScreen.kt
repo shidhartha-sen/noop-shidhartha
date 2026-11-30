@@ -24,7 +24,6 @@ import androidx.compose.material.icons.filled.Upload
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -513,7 +512,7 @@ private fun DeveloperToggleRow(
             Text(title, style = NoopType.subhead, color = Palette.textPrimary)
             Text(detail, style = NoopType.caption, color = Palette.textSecondary)
         }
-        Switch(checked = checked, onCheckedChange = onCheckedChange)
+        HapticSwitch(checked = checked, onCheckedChange = onCheckedChange)
     }
 }
 
@@ -643,7 +642,7 @@ private fun TestModeRow(
                     color = Palette.textSecondary,
                 )
             }
-            Switch(
+            HapticSwitch(
                 checked = on,
                 onCheckedChange = { on = it; onToggle(it) },
                 colors = settingsSwitchColors(),
@@ -835,7 +834,7 @@ private fun DiagnosticToolsCard(vm: AppViewModel) {
     SettingsSectionTC(
         icon = Icons.Filled.Info,
         title = uiString(R.string.l10n_test_centre_screen_diagnostic_tools_04ba4d3f),
-        blurb = "Your strap log, a Charge recalibrate, and the device environment. Nothing leaves the phone unless you share it.",
+        blurb = "Your strap log, a Recovery recalibrate, and the device environment. Nothing leaves the phone unless you share it.",
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             // Strap log, the same exportLogText share the Settings Diagnostics button uses.
@@ -883,7 +882,7 @@ private fun DiagnosticToolsCard(vm: AppViewModel) {
                         color = Palette.textTertiary,
                     )
                 }
-                Switch(
+                HapticSwitch(
                     checked = debugLogging,
                     onCheckedChange = { debugLogging = it; vm.setDebugLogging(it) },
                     colors = settingsSwitchColors(),
@@ -1025,7 +1024,7 @@ private fun ExportCard(vm: AppViewModel, onReport: () -> Unit) {
                         style = NoopType.footnote, color = Palette.textTertiary,
                     )
                 }
-                Switch(
+                HapticSwitch(
                     checked = enabled,
                     onCheckedChange = {
                         enabled = it
@@ -1171,7 +1170,7 @@ private fun ExperimentalAlgorithmsCard(vm: AppViewModel) {
                 title = uiString(R.string.l10n_test_centre_screen_hrv_readiness_plews_altini_bce6578f),
                 description = "A read-only Plews/Altini smallest-worthwhile-change reading of your nightly HRV: " +
                     "it shows whether your 7-night HRV baseline sits above, inside, or below your personal " +
-                    "normal band. It changes nothing else - the Charge ring is identical whether this is on or " +
+                    "normal band. It changes nothing else - the Recovery ring is identical whether this is on or " +
                     "off. This is rough / early testing, not yet validated against varying real data (n=1).",
                 checked = hrvReadiness,
                 onCheckedChange = { hrvReadiness = it; puffin.hrvReadiness = it },
@@ -1243,7 +1242,7 @@ private fun ToggleRowTC(
             horizontalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             Text(title, style = NoopType.subhead, color = Palette.textPrimary, modifier = Modifier.weight(1f))
-            Switch(
+            HapticSwitch(
                 checked = checked,
                 onCheckedChange = onCheckedChange,
                 colors = settingsSwitchColors(),

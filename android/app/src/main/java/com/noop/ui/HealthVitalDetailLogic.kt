@@ -250,6 +250,20 @@ internal fun vitalReadingRows(
         )
     }
 
+/**
+ * How many of the newest readings the Readings table shows before the wearer asks for the rest. Each vital
+ * carries one reading per day, so this is the last five days. Twin of the iOS `collapsedReadingCount`.
+ */
+internal const val COLLAPSED_READING_COUNT = 5
+
+/**
+ * The rows the Readings table draws: the newest [COLLAPSED_READING_COUNT] while collapsed, every row once
+ * expanded. Only the drawing is trimmed; the data behind the chart and the "N readings" caption is the full
+ * window either way. Twin of the iOS `visibleReadingRows`.
+ */
+internal fun visibleReadingRows(rows: List<VitalReadingRow>, expanded: Boolean): List<VitalReadingRow> =
+    if (expanded) rows else rows.take(COLLAPSED_READING_COUNT)
+
 /** Include the weekday so a recovery reading can be matched to a training day without counting dates.
  *  Keep Today/Yesterday as context, and format the calendar date in the device's active locale. */
 internal fun vitalReadingDateLabel(

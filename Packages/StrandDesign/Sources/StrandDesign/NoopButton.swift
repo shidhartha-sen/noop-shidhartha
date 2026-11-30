@@ -32,12 +32,13 @@ public enum NoopButtonKind: Sendable {
 /// Fixed geometry shared by the convenience view and the ButtonStyle so the two paths
 /// are pixel-identical. The single source of truth for button shape.
 public enum NoopButtonMetrics {
-    /// Standard control height (48) — also the source for the min hit target floor.
-    public static let height: CGFloat = NoopMetrics.controlHeight
-    /// Corner radius (14) — softer than a card, not a pill.
-    public static let cornerRadius: CGFloat = 14
+    /// Drawn button height (40). 2026-11-29: down from the 48 control height, which read oversized
+    /// across the app. The hit area still never drops below `minHitTarget`.
+    public static let height: CGFloat = 40
+    /// Corner radius (11) — softer than a card, not a pill. Scaled with the smaller height.
+    public static let cornerRadius: CGFloat = 11
     /// Horizontal label inset.
-    public static let hPadding: CGFloat = 18
+    public static let hPadding: CGFloat = 14
     /// Spacing between a leading icon and the label.
     public static let iconSpacing: CGFloat = 8
     /// Label tracking — a hair of openness on the semibold face.
@@ -134,7 +135,7 @@ public struct NoopButtonStyle: ButtonStyle {
 
         configuration.label
             .labelStyle(.titleAndIcon)
-            .font(StrandFont.headline.weight(.semibold))
+            .font(StrandFont.subhead.weight(.semibold))
             .tracking(NoopButtonMetrics.tracking)
             .lineLimit(1)
             .minimumScaleFactor(0.9)
@@ -142,10 +143,11 @@ public struct NoopButtonStyle: ButtonStyle {
             .frame(maxWidth: fullWidth ? .infinity : nil)
             .padding(.horizontal, NoopButtonMetrics.hPadding)
             .frame(height: NoopButtonMetrics.height)
-            .frame(minHeight: NoopButtonMetrics.minHitTarget)
-            .contentShape(Rectangle())
             .background(NoopButtonBackground(appearance: appearance))
             .clipShape(RoundedRectangle(cornerRadius: NoopButtonMetrics.cornerRadius, style: .continuous))
+            // The drawn button is 40pt; this transparent margin keeps the tappable area at 44pt.
+            .padding(.vertical, (NoopButtonMetrics.minHitTarget - NoopButtonMetrics.height) / 2)
+            .contentShape(Rectangle())
             .opacity(isEnabled ? opacity : NoopButtonMetrics.disabledOpacity)
             .scaleEffect(scale)
             .animation(reduceMotion ? nil : StrandMotion.interactive, value: pressed)

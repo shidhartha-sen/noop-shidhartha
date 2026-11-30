@@ -864,8 +864,10 @@ struct TodayView: View {
         switch level {
         case .primed:       return String(localized: "Push")
         case .balanced:     return String(localized: "Maintain")
-        case .strained:     return String(localized: "Rest")
-        case .rundown:      return String(localized: "Rest")
+        // Its own key: "Rest" here is advice ("take a rest day"), not the Sleep score, whose catalog key
+        // is also "Rest" and now reads "Sleep" (2026-11-29 rename).
+        case .strained:     return String(localized: "readiness.advice.rest", defaultValue: "Rest")
+        case .rundown:      return String(localized: "readiness.advice.rest", defaultValue: "Rest")
         case .insufficient: return nil
         }
     }
@@ -1948,6 +1950,7 @@ struct TodayView: View {
             synthesisSection
         case .keyMetrics:
             metricsSection
+            stressMonitorSection
         case .workouts:
             workoutsSection
         case .heartRate:
@@ -2461,12 +2464,30 @@ struct TodayView: View {
         }
     }
 
+    /// 2026-11-29: the stress monitor, a fixed part of Home under the metric tiles. It is the same hosted
+    /// "Stress through the day" card (the Stress tab's own `DaytimeLoadLine`), so the two cannot drift.
+    /// Today only, since the curve is today's. Taps through to the Stress screen.
+    @ViewBuilder
+    private var stressMonitorSection: some View {
+        if selectedDayOffset == 0 {
+            ForEach(HostedCard.todayFixed) { card in
+                if let route = card.route {
+                    NavigationLink(value: route) { hostedCard(for: card) }
+                        .buttonStyle(LiquidPressStyle())
+                } else {
+                    hostedCard(for: card)
+                }
+            }
+        }
+    }
+
     /// #today-hosted-cards: the Trends/Sleep cards the user hosted in Today, in arranged order. Each is the
     /// SAME view its home tab renders, carrying its own header, so this section adds none. Renders nothing
     /// until the user hosts a card (opt-in). TODAY only. Twin of the LiquidTodayView `hostedCardsSection`.
     @ViewBuilder
     private var hostedCardsSection: some View {
-        let cards = HostedCardPrefs.decodeEnabled(hostedCardsRaw)
+        // A card Home already shows as a fixed section is not drawn a second time.
+        let cards = HostedCardPrefs.decodeEnabled(hostedCardsRaw).filter { !HostedCard.todayFixed.contains($0) }
         if selectedDayOffset == 0 && !cards.isEmpty {
             VStack(alignment: .leading, spacing: NoopMetrics.sectionGap) {
                 ForEach(cards) { card in
@@ -4617,11 +4638,7 @@ struct TodayView: View {
     /// computation with the widget when the toggle is off, and recomputes with the selected personal
     /// lens when it is on so this card and Stress detail cannot disagree.
     private func loadHostedStress() async {
-        guard HostedCardPrefs.decodeEnabled(hostedCardsRaw).contains(.stressToday) else {
-            hostedStressHours = []
-            hostedStressActivityMaskedHours = 0
-            return
-        }
+        // Always loaded since 2026-11-29: the stress monitor is a fixed Home section, not opt-in.
         // `timeline`, not `hours`: the half-step display series, so the curve tracks the day rather
         // than stepping through it, matching the widget and the Android card.
         let result = await StressDayCurve.today(

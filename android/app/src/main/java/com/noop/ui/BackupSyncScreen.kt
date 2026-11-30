@@ -27,7 +27,6 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
-import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -221,7 +220,7 @@ fun BackupSyncScreen() {
                             )
                         }
                         Spacer(Modifier.width(16.dp))
-                        Switch(
+                        HapticSwitch(
                             checked = auto,
                             enabled = treeUri != null && !busy,
                             onCheckedChange = {
