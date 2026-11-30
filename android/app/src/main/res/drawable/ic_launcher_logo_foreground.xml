@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Adaptive launcher foreground: the NOOP logo (blue open ring + white core), transparent so the
-     tile colour comes from ic_launcher_logo_background (black). The art keeps the
-     logo inside the adaptive safe zone (about 45% of the 108dp canvas). -->
+     tile colour comes from ic_launcher_logo_background (black). The logo fills about
+     60% of the 108dp canvas, just inside the adaptive safe zone. -->
 <bitmap xmlns:android="http://schemas.android.com/apk/res/android"
     android:src="@drawable/ic_launcher_logo_art"
     android:gravity="fill" />

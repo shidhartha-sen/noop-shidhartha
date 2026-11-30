@@ -2892,4 +2892,5 @@
     <string name="readings_show_all">Show all (%1$d)</string>
     <string name="readings_show_less">Show less</string>
     <string name="settings_app_icon_logo">NOOP logo</string>
+    <string name="stress_card_details">Details</string>
 </resources>

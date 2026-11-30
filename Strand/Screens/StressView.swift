@@ -1381,3 +1381,182 @@ private struct StressPreviewHarness: View {
         .preferredColorScheme(.dark)
 }
 #endif
+
+// MARK: - Home stress card (zoomable)
+
+/// The stress monitor on Home: today's stress line drawn like the Stress screen's trend chart, with the
+/// latest reading as a large number, an hour axis along the bottom, the 0-3 scale down the side, a
+/// touch-and-hold readout, and pinch-to-zoom. When zoomed in, a horizontal drag pans and a double tap or
+/// the Reset button returns to the whole day. Display-only: it draws the same `DaytimeStress` timeline
+/// the Stress screen scores, so the two cannot disagree. Twin of Android `StressTodayCard`.
+struct HomeStressCard: View {
+    let hours: [DaytimeStress.HourPoint]
+    let activityMaskedHours: Int
+    /// Where the header's Details button goes (the Stress screen); nil hides the button.
+    var detailRoute: TabRoute? = nil
+
+    /// The visible window while zoomed in; nil shows the whole series.
+    @State private var zoomWindow: ClosedRange<Date>? = nil
+    /// The window captured when a pinch or pan starts, so the gesture applies against a stable anchor.
+    @State private var gestureAnchor: ClosedRange<Date>? = nil
+    @State private var plotWidth: CGFloat = 1
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    private var points: [TrendPoint] {
+        hours.compactMap { p in
+            p.level.map { TrendPoint(date: Date(timeIntervalSince1970: TimeInterval(p.startTs)), value: $0) }
+        }
+    }
+
+    /// The whole series' time extent: the zoom clamp and the un-zoomed axis.
+    private var bounds: ClosedRange<Date>? {
+        guard let first = hours.first, let last = hours.last, last.startTs > first.startTs else { return nil }
+        return Date(timeIntervalSince1970: TimeInterval(first.startTs))...Date(timeIntervalSince1970: TimeInterval(last.startTs))
+    }
+
+    private static let timeFormat: DateFormatter = {
+        let f = DateFormatter()
+        f.setLocalizedDateFormatFromTemplate("jmm")
+        return f
+    }()
+
+    var body: some View {
+        NoopCard(tint: StressRamp.calm) {
+            VStack(alignment: .leading, spacing: 12) {
+                header
+                let pts = points
+                if let latest = pts.last, let bounds {
+                    summary(latest: latest, points: pts)
+                    chart(points: pts, bounds: bounds)
+                    zoomRow
+                } else {
+                    // The honest blank: only waking hours score and an hour needs enough heart rate, so
+                    // early morning is empty by construction rather than by failure.
+                    Text("Calibrating")
+                        .font(StrandFont.subhead)
+                        .foregroundStyle(StrandPalette.textTertiary)
+                        .frame(maxWidth: .infinity, minHeight: 60, alignment: .center)
+                }
+                if let maskedCaption = stressActivityMaskedHoursCaption(activityMaskedHours) {
+                    Text(maskedCaption)
+                        .font(StrandFont.footnote)
+                        .foregroundStyle(StrandPalette.textTertiary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+        }
+    }
+
+    private var header: some View {
+        HStack {
+            Text("Stress through the day").strandOverline()
+            Spacer(minLength: 8)
+            if let detailRoute {
+                NavigationLink(value: detailRoute) {
+                    HStack(spacing: 3) {
+                        Text("Details")
+                        Image(systemName: "chevron.right").font(.system(size: 11, weight: .semibold))
+                    }
+                    .font(StrandFont.footnote.weight(.semibold))
+                    .foregroundStyle(StrandPalette.accent)
+                }
+                .buttonStyle(LiquidPressStyle())
+            }
+        }
+    }
+
+    /// The latest reading, large, with the day's average and peak beside it.
+    private func summary(latest: TrendPoint, points: [TrendPoint]) -> some View {
+        let avg = points.map(\.value).reduce(0, +) / Double(points.count)
+        let peak = points.max(by: { $0.value < $1.value }) ?? latest
+        return HStack(alignment: .firstTextBaseline, spacing: 6) {
+            Text(verbatim: StressTrace.formatLevel(latest.value))
+                .font(StrandFont.number(26))
+                .foregroundStyle(StressRamp.color(latest.value))
+                .contentTransition(.numericText())
+            Text("now")
+                .font(StrandFont.footnote)
+                .foregroundStyle(StrandPalette.textTertiary)
+            Spacer(minLength: 8)
+            VStack(alignment: .trailing, spacing: 2) {
+                Text("avg \(StressTrace.formatLevel(avg))")
+                Text("peak \(StressTrace.formatLevel(peak.value)) · \(Self.timeFormat.string(from: peak.date))")
+            }
+            .font(StrandFont.footnote)
+            .foregroundStyle(StrandPalette.textSecondary)
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    private func chart(points: [TrendPoint], bounds: ClosedRange<Date>) -> some View {
+        let window = zoomWindow ?? bounds
+        return OverviewHRChart(
+            points: points,
+            gradient: StressRamp.gradient,
+            valueRange: 0...3,
+            xRange: window,
+            height: NoopMetrics.chartHeight,
+            touchScrub: true,
+            valueFormat: { StressTrace.formatLevel($0) },
+            dateFormat: { Self.timeFormat.string(from: $0) }
+        )
+        .background(
+            GeometryReader { geo in
+                Color.clear.onAppear { plotWidth = geo.size.width }
+                    .onChangeCompat(of: geo.size.width) { plotWidth = $0 }
+            }
+        )
+        // Pinch zooms about the window centre. It never competes with the page scroll (two fingers).
+        .simultaneousGesture(
+            MagnificationGesture()
+                .onChanged { scale in
+                    let base = gestureAnchor ?? window
+                    if gestureAnchor == nil { gestureAnchor = base }
+                    zoomWindow = OverviewHRChart.zoomed(base, scale: Double(scale), anchorFraction: 0.5,
+                                                        bounds: bounds, minSpan: 2 * 3600)
+                }
+                .onEnded { _ in
+                    gestureAnchor = nil
+                    if let z = zoomWindow, z == bounds { zoomWindow = nil }
+                }
+        )
+        // A horizontal drag pans, but only while zoomed in, so an un-zoomed card never holds the scroll.
+        .simultaneousGesture(
+            DragGesture(minimumDistance: 10)
+                .onChanged { value in
+                    guard zoomWindow != nil else { return }
+                    let base = gestureAnchor ?? window
+                    if gestureAnchor == nil { gestureAnchor = base }
+                    let span = base.upperBound.timeIntervalSince(base.lowerBound)
+                    let delta = -Double(value.translation.width / max(plotWidth, 1)) * span
+                    zoomWindow = OverviewHRChart.panned(base, deltaSeconds: delta, bounds: bounds)
+                }
+                .onEnded { _ in gestureAnchor = nil },
+            including: zoomWindow != nil ? .all : .subviews
+        )
+        .simultaneousGesture(TapGesture(count: 2).onEnded { resetZoom() })
+        .liquidSelectionHaptic(trigger: zoomWindow == nil)
+    }
+
+    private var zoomRow: some View {
+        HStack {
+            Group {
+                if zoomWindow == nil { Text("Pinch to zoom · drag to pan") } else { Text("Zoomed in · drag to pan") }
+            }
+            .font(StrandFont.footnote)
+            .foregroundStyle(StrandPalette.textTertiary)
+            Spacer()
+            if zoomWindow != nil {
+                Button("Reset") { resetZoom() }
+                    .font(StrandFont.footnote.weight(.semibold))
+                    .foregroundStyle(StrandPalette.accent)
+                    .buttonStyle(LiquidPressStyle())
+            }
+        }
+    }
+
+    private func resetZoom() {
+        guard zoomWindow != nil else { return }
+        withAnimation(NoopMotion.gated(StrandMotion.interactive, reduced: reduceMotion)) { zoomWindow = nil }
+    }
+}

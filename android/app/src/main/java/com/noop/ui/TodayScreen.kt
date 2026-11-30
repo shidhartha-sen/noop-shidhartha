@@ -2922,8 +2922,9 @@ private fun LiquidBatteryRing(batteryPct: Double?, isRing: Boolean, onClick: () 
 
 // MARK: - NOOP wordmark (iOS LiquidWordmark parity — centred, with a tap easter egg)
 //
-// The NOOP logo that sits on the sky between the header and the hero (it replaced the spelled-out
-// "N O O P" letters, 2026-11-29), centred. A tap plays one of several random one-shot
+// The subtle "N O O P" wordmark that sits on the sky between the header and the hero. Built as a row of
+// letters (not one tracked string, which adds a trailing gap after the last glyph and pushes the word
+// off-centre), so it sits DEAD centre, in the brand blue. A tap plays one of several random one-shot
 // animations — wiggle / shake / flip / spin / bounce / jelly squash. Mirrors iOS LiquidWordmark.
 
 @Composable
@@ -2972,11 +2973,18 @@ private fun LiquidWordmark() {
                 translationX = animDx
             }
             .clearAndSetSemantics {}, // decorative wordmark — invisible to TalkBack
-        horizontalArrangement = Arrangement.Center,
+        horizontalArrangement = Arrangement.spacedBy(14.dp, Alignment.CenterHorizontally),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        // 2026-11-29: the NOOP logo (blue ring, white core) in place of the spelled-out letters.
-        BrandMark(size = 30.dp)
+        "NOOP".forEach { ch ->
+            Text(
+                ch.toString(),
+                style = NoopType.number(16f, weight = FontWeight.Bold)
+                    .copy(shadow = Shadow(color = Color.Black.copy(alpha = 0.25f), offset = Offset(0f, 1f), blurRadius = 6f)),
+                // The brand blue, the same colour as the brand mark's ring.
+                color = Palette.chargeColor,
+            )
+        }
     }
 }
 
@@ -4106,10 +4114,12 @@ private fun HostedCardsSection(
                             RoundedCornerShape(Metrics.cardRadius)
                         }
                     )
-                    .then(if (open != null) Modifier.clickable(onClick = open) else Modifier),
+                    // The stress chart takes pinch, pan and double-tap gestures, so it opens the Stress
+                    // screen from its own Details link rather than from a tap anywhere on the card.
+                    .then(if (open != null && card != HostedCard.STRESS_TODAY) Modifier.clickable(onClick = open) else Modifier),
             ) {
             when (card) {
-                HostedCard.STRESS_TODAY -> StressTodayCard(stressCurve, stressActivityMaskedHours)
+                HostedCard.STRESS_TODAY -> StressTodayCard(stressCurve, stressActivityMaskedHours, onOpen = open)
                 // The Trends-origin trends. `resolveMetric` walks the `days` already in hand, so these
                 // need no model build and no gate, unlike the sleep and stress cards above.
                 HostedCard.TREND_HRV, HostedCard.TREND_RESTING_HR, HostedCard.TREND_EFFORT ->
