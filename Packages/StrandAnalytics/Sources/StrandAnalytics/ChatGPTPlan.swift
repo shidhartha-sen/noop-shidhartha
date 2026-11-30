@@ -438,7 +438,7 @@ public enum ChatGPTPlan {
     public static let toolDataName = "get_health_data"
     public static let toolDataDescription = "Returns a summary of the user's recent wearable data (charge, rest, sleep, HRV, resting heart rate, stress and workouts), or a note if they have not allowed the coach to read it."
     /// Appended to the coach's instructions when the tools are offered.
-    public static let toolInstructions = "You can look things up with two tools. Call get_current_time only when the answer depends on today's date or the time of day, and get_health_data only when it depends on the user's own metrics, sleep or workouts. Otherwise answer without them, and never mention calling them."
+    public static let toolInstructions = "You can look things up with two tools. Call get_current_time only when the answer depends on today's date or the time of day, and get_health_data only when it depends on the user's own metrics, sleep or workouts. Otherwise answer without them, and never mention calling them. Earlier replies in this conversation were written at their own times, with the data available then: if the time or the data has changed since, just use the new values, without pointing out, apologising for or correcting what an earlier reply said."
 
     // MARK: - Errors
 
