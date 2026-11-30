@@ -6,12 +6,15 @@ import android.content.Intent
 import android.content.SharedPreferences
 import android.os.Build
 import android.os.Bundle
+import android.view.HapticFeedbackConstants
+import android.view.MotionEvent
+import android.view.ViewConfiguration
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.selection.SelectionContainer
@@ -27,10 +30,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.core.view.WindowCompat
@@ -44,12 +47,13 @@ import com.noop.ble.WhoopModel
 import com.noop.data.DemoSeeder
 import com.noop.data.WhoopRepository
 import com.noop.push.SelfHostedPushScheduler
+import kotlin.math.abs
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.launch
 
 /**
  * Single-activity host. Requests the runtime BLE permissions the strap connection
@@ -67,6 +71,39 @@ class MainActivity : ComponentActivity() {
             // Permission results flow back into the BLE client's own runtime checks;
             // the UI simply reflects connection state. No blocking here.
         }
+
+    // App-wide tap feedback (Settings > Automations > Haptics, default on): a light haptic for every tap
+    // anywhere in the activity. Observed here, before any view sees the event, and passed on unchanged,
+    // so it cannot alter what a tap does. A touch that travels past the touch slop, a second finger or a
+    // long press is not a tap and gets nothing. performHapticFeedback also honours the system's own
+    // touch-feedback setting. Apple twins: TapHaptics (iOS) / ClickHaptics (macOS).
+    private var tapDownX = 0f
+    private var tapDownY = 0f
+    private var tapDownAt = 0L
+    private var tapCancelled = false
+
+    override fun dispatchTouchEvent(ev: MotionEvent): Boolean {
+        when (ev.actionMasked) {
+            MotionEvent.ACTION_DOWN -> {
+                tapDownX = ev.x
+                tapDownY = ev.y
+                tapDownAt = ev.eventTime
+                tapCancelled = false
+            }
+            MotionEvent.ACTION_MOVE -> {
+                val slop = ViewConfiguration.get(this).scaledTouchSlop
+                if (abs(ev.x - tapDownX) > slop || abs(ev.y - tapDownY) > slop) tapCancelled = true
+            }
+            MotionEvent.ACTION_POINTER_DOWN, MotionEvent.ACTION_CANCEL -> tapCancelled = true
+            MotionEvent.ACTION_UP -> {
+                val quick = ev.eventTime - tapDownAt < ViewConfiguration.getLongPressTimeout()
+                if (!tapCancelled && quick && HapticPrefs.enabled(this, HapticPrefs.TAPS)) {
+                    window.decorView.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
+                }
+            }
+        }
+        return super.dispatchTouchEvent(ev)
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

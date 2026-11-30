@@ -16,12 +16,10 @@ import StrandDesign
 final class TapHaptics: NSObject, UIGestureRecognizerDelegate {
     static let shared = TapHaptics()
 
-    /// The Settings switch. Default ON: an unset key reads as on.
-    static let enabledKey = "haptics.taps"
+    /// The Settings switch (shared with macOS click feedback). Default ON.
+    static let enabledKey = StrandHaptic.tapFeedbackKey
 
-    static var isEnabled: Bool {
-        (UserDefaults.standard.object(forKey: enabledKey) as? Bool) ?? true
-    }
+    static var isEnabled: Bool { StrandHaptic.tapFeedbackEnabled }
 
     private var installed = Set<ObjectIdentifier>()
 

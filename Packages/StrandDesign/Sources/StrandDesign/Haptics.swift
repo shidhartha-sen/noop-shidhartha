@@ -63,6 +63,14 @@ public enum StrandHaptic {
         #endif
     }
 
+    /// The "Tap feedback" setting: a light haptic for every tap/click in the app (iOS `TapHaptics`,
+    /// macOS `ClickHaptics`). Default ON: an unset key reads as on. Android twin: `NoopPrefs.tapFeedback`.
+    public static let tapFeedbackKey = "haptics.taps"
+
+    public static var tapFeedbackEnabled: Bool {
+        (UserDefaults.standard.object(forKey: tapFeedbackKey) as? Bool) ?? true
+    }
+
     #if canImport(UIKit) && !os(watchOS)
     private static var lastTap: CFTimeInterval = 0
 

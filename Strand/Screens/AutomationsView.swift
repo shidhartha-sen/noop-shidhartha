@@ -46,10 +46,9 @@ struct AutomationsView: View {
     @AppStorage(HapticPrefs.intervals) private var intervalsHaptic = true
     @AppStorage(HapticPrefs.liveSession) private var liveSessionHaptic = true
     @AppStorage(HapticPrefs.workout) private var workoutHaptic = true
-    #if os(iOS)
-    /// A light phone haptic on every tap in the app (`TapHaptics`). Default ON.
-    @AppStorage(TapHaptics.enabledKey) private var tapHaptics = true
-    #endif
+    /// A light haptic on every tap (iPhone, `TapHaptics`) or click (Force Touch trackpad, `ClickHaptics`)
+    /// in the app. Default ON.
+    @AppStorage(StrandHaptic.tapFeedbackKey) private var tapHaptics = true
 
     var body: some View {
         ScreenScaffold(title: "Automations",
@@ -121,10 +120,14 @@ struct AutomationsView: View {
                 ToggleRow(label: String(localized: "Workout start & end"),
                           help: String(localized: "A buzz confirms a workout starting and saving."),
                           isOn: $workoutHaptic)
-                #if os(iOS)
                 rowDivider
+                #if os(iOS)
                 ToggleRow(label: String(localized: "Tap feedback"),
                           help: String(localized: "A light haptic on your iPhone for every tap in the app."),
+                          isOn: $tapHaptics)
+                #else
+                ToggleRow(label: String(localized: "Click feedback"),
+                          help: String(localized: "A light haptic on a Force Touch trackpad for every click in the app."),
                           isOn: $tapHaptics)
                 #endif
             }

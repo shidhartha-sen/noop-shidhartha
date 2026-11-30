@@ -112,6 +112,7 @@ fun AutomationsScreen(viewModel: AppViewModel) {
     var intervalsHaptic by remember { mutableStateOf(HapticPrefs.enabled(ctx, HapticPrefs.INTERVALS)) }
     var liveSessionHaptic by remember { mutableStateOf(HapticPrefs.enabled(ctx, HapticPrefs.LIVE_SESSION)) }
     var workoutHaptic by remember { mutableStateOf(HapticPrefs.enabled(ctx, HapticPrefs.WORKOUT)) }
+    var tapHaptic by remember { mutableStateOf(HapticPrefs.enabled(ctx, HapticPrefs.TAPS)) }
 
     // PERF (#707): lazy scaffold — each settings section is an unconditional top-level child, so each
     // becomes one `item { }` in the same order. No standalone Spacers (the eager `spacedBy(20.dp)` is
@@ -156,6 +157,13 @@ fun AutomationsScreen(viewModel: AppViewModel) {
                 help = "A buzz confirms a workout starting and saving.",
                 checked = workoutHaptic,
                 onChange = { workoutHaptic = it; HapticPrefs.setEnabled(ctx, HapticPrefs.WORKOUT, it) },
+            )
+            RowDivider()
+            ToggleRow(
+                label = uiString(R.string.haptics_taps_label),
+                help = uiString(R.string.haptics_taps_help),
+                checked = tapHaptic,
+                onChange = { tapHaptic = it; HapticPrefs.setEnabled(ctx, HapticPrefs.TAPS, it) },
             )
         }
         }
