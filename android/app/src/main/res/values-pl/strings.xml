@@ -2878,4 +2878,5 @@
     <string name="l10n_app_changelog_today_your_way_heart_rate_any_5e1308b3">Dziś po swojemu, tętno dostępne dla każdej aplikacji i język włoski</string>
     <string name="readings_show_all">Pokaż wszystkie (%1$d)</string>
     <string name="readings_show_less">Pokaż mniej</string>
+    <string name="settings_app_icon_logo">Logo NOOP</string>
 </resources>

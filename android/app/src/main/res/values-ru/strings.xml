@@ -2757,4 +2757,5 @@
     <string name="l10n_app_changelog_today_your_way_heart_rate_any_5e1308b3">«Сегодня» на ваш вкус, пульс для любого приложения и итальянский язык</string>
     <string name="readings_show_all">Показать все (%1$d)</string>
     <string name="readings_show_less">Свернуть</string>
+    <string name="settings_app_icon_logo">Логотип NOOP</string>
 </resources>

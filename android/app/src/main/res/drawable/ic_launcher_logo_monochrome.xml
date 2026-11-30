@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Themed-icon (Android 13+) monochrome layer: a white silhouette of the NOOP logo. The launcher
+     tints it, so only its alpha matters. -->
+<bitmap xmlns:android="http://schemas.android.com/apk/res/android"
+    android:src="@drawable/ic_launcher_logo_mono"
+    android:gravity="fill" />

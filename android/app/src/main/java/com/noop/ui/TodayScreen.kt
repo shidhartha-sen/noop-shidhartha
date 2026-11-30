@@ -2922,9 +2922,8 @@ private fun LiquidBatteryRing(batteryPct: Double?, isRing: Boolean, onClick: () 
 
 // MARK: - NOOP wordmark (iOS LiquidWordmark parity — centred, with a tap easter egg)
 //
-// The subtle "N O O P" wordmark that sits on the sky between the header and the hero. Built as a row of
-// letters (not one tracked string, which adds a trailing gap after the last glyph and pushes the word
-// off-centre), so it sits DEAD centre, white @ ~50% opacity. A tap plays one of several random one-shot
+// The NOOP logo that sits on the sky between the header and the hero (it replaced the spelled-out
+// "N O O P" letters, 2026-11-29), centred. A tap plays one of several random one-shot
 // animations — wiggle / shake / flip / spin / bounce / jelly squash. Mirrors iOS LiquidWordmark.
 
 @Composable
@@ -2973,17 +2972,11 @@ private fun LiquidWordmark() {
                 translationX = animDx
             }
             .clearAndSetSemantics {}, // decorative wordmark — invisible to TalkBack
-        horizontalArrangement = Arrangement.spacedBy(14.dp, Alignment.CenterHorizontally),
+        horizontalArrangement = Arrangement.Center,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        "NOOP".forEach { ch ->
-            Text(
-                ch.toString(),
-                style = NoopType.number(16f, weight = FontWeight.Bold)
-                    .copy(shadow = Shadow(color = Color.Black.copy(alpha = 0.25f), offset = Offset(0f, 1f), blurRadius = 6f)),
-                color = Color.White.copy(alpha = 0.5f),
-            )
-        }
+        // 2026-11-29: the NOOP logo (blue ring, white core) in place of the spelled-out letters.
+        BrandMark(size = 30.dp)
     }
 }
 
@@ -3078,7 +3071,7 @@ private fun ScoreHeroRow(
                 .fillMaxWidth()
                 .padding(horizontal = Metrics.gap, vertical = Metrics.space16),
         ) {
-            // iOS parity (TodayView.scoreHeroRow): three EQUAL rings in CHARGE · EFFORT · REST order, no
+            // iOS parity (TodayView.scoreHeroRow): three EQUAL rings in EFFORT · CHARGE · REST order (Recovery in the middle), no
             // enlarged centre, filling the width as one balanced row. Ring stroke 0.10 (WHOOP weight).
             val ringGap = 14.dp
             // #1502: ONE width for all three columns. Charge and Effort used to size to their own label
@@ -3101,6 +3094,36 @@ private fun ScoreHeroRow(
                 // empty / calibrating overlay; badges its recovery winner.
                 val effortRingTap = onOpenMetric?.let { open -> { open(HERO_EFFORT_METRIC_KEY) } }
                 val restRingTap = onOpenMetric?.let { open -> { open(HERO_REST_METRIC_KEY) } }
+                // EFFORT, strain on the gauge, on the user's selected scale, as a GlowRing.
+                HeroRingColumn(
+                    modifier = Modifier.width(col),
+                    domain = DomainTheme.Effort,
+                    onInfo = { onScoreInfo(ScoreSection.EFFORT) },
+                    onRingTap = effortRingTap,
+                    ringTapLabel = uiString(
+                        R.string.today_action_open_detail,
+                        uiString(R.string.today_metric_effort),
+                    ),
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        // Show the optimal strain range as a gray segment in the Effort ring.
+                        // The range is derived from recovery (Charge) and shows where the current effort
+                        // should ideally fall. Returned as a 0..1 fraction (independent of the user's selected scale).
+                        val targetFraction = optimalFractionRange(recovery)
+                        HeroScoreVessel(
+                            fraction = if (effortOutOf > 0) effortVal / effortOutOf else 0.0,
+                            value = effortVal,
+                            tint = Palette.effortTint((strain ?: 0.0) / 100.0),
+                            diameter = ring,
+                            showsValue = strain != null,
+                            format = { if (effortScale == EffortScale.WHOOP) String.format(Locale.getDefault(), "%.1f", it) else it.toInt().toString() },
+                            animated = heroVesselsAnimated,
+                            onTap = effortRingTap,
+                            targetRange = targetFraction,
+                        )
+                        if (strain == null) RingNoData(diameter = ring)
+                    }
+                }
                 HeroRingColumn(
                     modifier = Modifier.width(col),
                     domain = DomainTheme.Charge,
@@ -3140,36 +3163,6 @@ private fun ScoreHeroRow(
                         }
                         // No in-ring tap cue: the single tap affordance is the CHARGE-label chevron below
                         // the ring (HeroRingColumn), matching iOS where the in-ring cue was removed.
-                    }
-                }
-                // EFFORT, strain on the gauge, on the user's selected scale, as a GlowRing.
-                HeroRingColumn(
-                    modifier = Modifier.width(col),
-                    domain = DomainTheme.Effort,
-                    onInfo = { onScoreInfo(ScoreSection.EFFORT) },
-                    onRingTap = effortRingTap,
-                    ringTapLabel = uiString(
-                        R.string.today_action_open_detail,
-                        uiString(R.string.today_metric_effort),
-                    ),
-                ) {
-                    Box(contentAlignment = Alignment.Center) {
-                        // Show the optimal strain range as a gray segment in the Effort ring.
-                        // The range is derived from recovery (Charge) and shows where the current effort
-                        // should ideally fall. Returned as a 0..1 fraction (independent of the user's selected scale).
-                        val targetFraction = optimalFractionRange(recovery)
-                        HeroScoreVessel(
-                            fraction = if (effortOutOf > 0) effortVal / effortOutOf else 0.0,
-                            value = effortVal,
-                            tint = Palette.effortTint((strain ?: 0.0) / 100.0),
-                            diameter = ring,
-                            showsValue = strain != null,
-                            format = { if (effortScale == EffortScale.WHOOP) String.format(Locale.getDefault(), "%.1f", it) else it.toInt().toString() },
-                            animated = heroVesselsAnimated,
-                            onTap = effortRingTap,
-                            targetRange = targetFraction,
-                        )
-                        if (strain == null) RingNoData(diameter = ring)
                     }
                 }
                 // REST, sleep composite 0–100. Its fixed-width box also anchors the card-level source badge:
@@ -6382,11 +6375,11 @@ private fun LiquidKeyTile(
                 icon,
                 contentDescription = null,
                 tint = data.tint.copy(alpha = 0.85f),
-                modifier = Modifier.size(16.dp),
+                modifier = Modifier.size(14.dp),
             )
             Text(
                 data.label,
-                style = NoopType.subhead.copy(fontWeight = FontWeight.SemiBold),
+                style = NoopType.caption.copy(fontWeight = FontWeight.SemiBold),
                 color = Palette.textSecondary,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -6397,14 +6390,14 @@ private fun LiquidKeyTile(
                     Icons.AutoMirrored.Rounded.ArrowForward,
                     contentDescription = null,
                     tint = Palette.textTertiary,
-                    modifier = Modifier.size(16.dp),
+                    modifier = Modifier.size(14.dp),
                 )
             }
         }
         Row(verticalAlignment = Alignment.Bottom) {
             Text(
                 displayValue,
-                style = NoopType.number(28f),
+                style = NoopType.number(19f),
                 color = if (hasValue) Palette.textPrimary else Palette.textTertiary,
                 maxLines = 1,
             )

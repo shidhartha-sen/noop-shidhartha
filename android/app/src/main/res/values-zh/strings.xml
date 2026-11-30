@@ -2832,4 +2832,5 @@
     <string name="l10n_app_changelog_today_your_way_heart_rate_any_5e1308b3">自定义「今天」页面、任何应用都能读取的心率，以及意大利语</string>
     <string name="readings_show_all">显示全部（%1$d）</string>
     <string name="readings_show_less">收起</string>
+    <string name="settings_app_icon_logo">NOOP 标志</string>
 </resources>

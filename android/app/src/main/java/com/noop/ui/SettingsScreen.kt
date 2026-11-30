@@ -756,10 +756,10 @@ fun SettingsScreen(
     // Display-only; the stored value never changes. Mirrors into local state like the toggles above.
     var effortScale by remember { mutableStateOf(UnitPrefs.effortScale(context)) }
 
-    // App icon (v3 "Titanium & Gold") — machined-titanium (.IconDefault) or blued-titanium (.IconNavy).
-    // SharedPreferences isn't reactive, so the segmented control drives this local mirror; flipping it
+    // App icon — machined titanium (.IconDefault), blued titanium (.IconNavy) or the NOOP logo (.IconLogo).
+    // SharedPreferences isn't reactive, so the segmented control drives this local mirror; changing it
     // enables exactly one launcher alias via PackageManager (see setAppIcon below).
-    var appIconNavy by remember { mutableStateOf(NoopPrefs.appIconNavy(context)) }
+    var appIconChoice by remember { mutableStateOf(NoopPrefs.appIcon(context)) }
 
     // Theme (System / Light / Dark) — drives NoopTheme; AppearancePrefs mirrors it in snapshot state.
     var themeMode by remember { mutableStateOf(AppearancePrefs.mode) }
@@ -2083,8 +2083,8 @@ fun SettingsScreen(
         }
 
         // --- App icon (v3 "Titanium & Gold") ---
-        // Two staged launcher icons — machined titanium (default) and blued/dark-blue titanium. The
-        // swap is done by enabling exactly one <activity-alias> (.IconDefault / .IconNavy) at runtime;
+        // Three launcher icons — machined titanium (default), blued titanium and the NOOP logo. The
+        // swap is done by enabling exactly one <activity-alias> (.IconDefault / .IconNavy / .IconLogo);
         // the launcher may take a beat (or briefly disappear/redraw) while it re-reads the icon.
         SettingsCard(
             icon = Icons.Filled.Palette,
@@ -2093,12 +2093,18 @@ fun SettingsScreen(
         ) {
             SettingsFormRow(label = uiString(R.string.l10n_settings_screen_icon_716f63b9)) {
                 SegmentedPillControl(
-                    items = listOf(false, true),
-                    selection = appIconNavy,
-                    label = { if (it) "Blue Titanium" else "Titanium" },
-                    onSelect = { navy ->
-                        appIconNavy = navy
-                        setAppIcon(context, navy)
+                    items = APP_ICON_ALIASES.keys.toList(),
+                    selection = appIconChoice,
+                    label = {
+                        when (it) {
+                            "navy" -> "Blue Titanium"
+                            "logo" -> uiString(R.string.settings_app_icon_logo)
+                            else -> "Titanium"
+                        }
+                    },
+                    onSelect = { choice ->
+                        appIconChoice = choice
+                        setAppIcon(context, choice)
                     },
                 )
             }
@@ -4218,34 +4224,39 @@ private const val SUPPORT_EMAIL = "thenoopapp@gmail.com"
 // MARK: - App icon swap (v3 "Titanium & Gold")
 
 /**
- * The two launcher-icon aliases declared in AndroidManifest.xml. Exactly one is ever enabled — the
- * enabled one is the app's home-screen entry point and supplies the launcher icon.
+ * The launcher-icon aliases declared in AndroidManifest.xml, keyed by the stored choice. Exactly one
+ * is ever enabled; the enabled one is the app's home-screen entry point and supplies the launcher icon.
  */
-private const val ALIAS_DEFAULT = "com.noop.IconDefault" // machined titanium
-private const val ALIAS_NAVY = "com.noop.IconNavy"       // blued / dark-blue titanium
+private val APP_ICON_ALIASES = linkedMapOf(
+    "default" to "com.noop.IconDefault", // machined titanium
+    "navy" to "com.noop.IconNavy",       // blued / dark-blue titanium
+    "logo" to "com.noop.IconLogo",       // the NOOP logo (blue open ring + white core)
+)
 
 /**
- * Persist the chosen launcher icon and flip the manifest aliases so exactly one is enabled:
- * [navy] true enables `.IconNavy` and disables `.IconDefault`, false does the inverse. We use
- * DONT_KILL_APP so the toggle doesn't tear down our own process. The home launcher may briefly hide
- * and redraw the icon (or take a few seconds) while it re-reads the component state — that's expected
- * and is the only user-visible side effect.
+ * Persist the chosen launcher icon and flip the manifest aliases so exactly one is enabled: the
+ * alias for [choice] is enabled and every other one disabled. We use DONT_KILL_APP so the change
+ * doesn't tear down our own process. The home launcher may briefly hide and redraw the icon (or take
+ * a few seconds) while it re-reads the component state; that's expected and is the only
+ * user-visible side effect.
  */
-private fun setAppIcon(context: Context, navy: Boolean) {
-    NoopPrefs.setAppIconNavy(context, navy)
+private fun setAppIcon(context: Context, choice: String) {
+    NoopPrefs.setAppIcon(context, choice)
     val pm = context.packageManager
+    // Enable the target first so the app always keeps one launcher entry point.
+    val target = APP_ICON_ALIASES[choice] ?: APP_ICON_ALIASES.getValue("default")
     pm.setComponentEnabledSetting(
-        ComponentName(context, ALIAS_NAVY),
-        if (navy) PackageManager.COMPONENT_ENABLED_STATE_ENABLED
-        else PackageManager.COMPONENT_ENABLED_STATE_DISABLED,
+        ComponentName(context, target),
+        PackageManager.COMPONENT_ENABLED_STATE_ENABLED,
         PackageManager.DONT_KILL_APP,
     )
-    pm.setComponentEnabledSetting(
-        ComponentName(context, ALIAS_DEFAULT),
-        if (navy) PackageManager.COMPONENT_ENABLED_STATE_DISABLED
-        else PackageManager.COMPONENT_ENABLED_STATE_ENABLED,
-        PackageManager.DONT_KILL_APP,
-    )
+    APP_ICON_ALIASES.values.filter { it != target }.forEach { alias ->
+        pm.setComponentEnabledSetting(
+            ComponentName(context, alias),
+            PackageManager.COMPONENT_ENABLED_STATE_DISABLED,
+            PackageManager.DONT_KILL_APP,
+        )
+    }
 }
 
 /** sRGB [Color] for an HSV triple, via the framework converter (Material3 ships no HSV colour helper). */
