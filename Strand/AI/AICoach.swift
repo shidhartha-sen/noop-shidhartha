@@ -124,6 +124,14 @@ enum AICoachError: LocalizedError {
     case emptyReply(String)   // #1074: verbatim provider-error / empty-reply text (byte-parity with Android emptyReplyMessage)
     case keySaveFailed
     case badCustomURL(String)
+    // Sign in with ChatGPT (plan usage). Kept apart from `.badKey`: there is no key to fix, and the
+    // remedy for each is different (sign in, wait, change the plan's cap, or use another provider).
+    case signInRequired
+    case signInCancelled
+    case signInFailed(String)
+    case planLimit(String)
+    case planUnavailable(String)
+    case planNotEligible(String)
 
     var errorDescription: String? {
         switch self {
@@ -149,6 +157,22 @@ enum AICoachError: LocalizedError {
             return "Couldn't read the provider's reply. Try again."
         case .emptyReply(let message):
             return message
+        case .signInRequired:
+            return "Sign in with ChatGPT to use the coach on your ChatGPT plan."
+        case .signInCancelled:
+            return "Sign-in was cancelled."
+        case .signInFailed(let detail):
+            let extra = detail.isEmpty ? "" : " (\(detail))"
+            return "Couldn't finish signing in with ChatGPT. Try again.\(extra)"
+        case .planLimit(let detail):
+            let extra = detail.isEmpty ? "" : " (\(detail))"
+            return "You've reached the usage limit for NOOP on your ChatGPT plan. You can change NOOP's limit in ChatGPT settings, under Usage.\(extra)"
+        case .planUnavailable(let detail):
+            let extra = detail.isEmpty ? "" : " (\(detail))"
+            return "ChatGPT plan usage is unavailable right now. Try again in a little while.\(extra)"
+        case .planNotEligible(let detail):
+            let extra = detail.isEmpty ? "" : " (\(detail))"
+            return "This ChatGPT account can't use its plan in other apps. Use an API key provider instead.\(extra)"
         }
     }
 }
@@ -197,8 +221,13 @@ final class AICoachEngine: ObservableObject {
             UserDefaults.standard.set(provider.rawValue, forKey: Self.providerKey)
             // Reset the model list to the new provider's built-in options.
             availableModels = provider.modelOptions
-            // Keep the model valid for the newly-selected provider.
-            if !provider.modelOptions.contains(model) {
+            // Keep the model valid for the newly-selected provider. ChatGPT has no built-in list (its
+            // models are whatever the signed-in account offers), so it gets back the last one picked.
+            if provider == .chatGPT {
+                let last = UserDefaults.standard.string(forKey: Self.chatGPTModelKey) ?? ""
+                model = last
+                if !last.isEmpty { availableModels = [last] }
+            } else if !provider.modelOptions.contains(model) {
                 model = provider.defaultModel
             }
             // The message names a provider ("That API key was rejected", after a request only THIS
@@ -210,8 +239,17 @@ final class AICoachEngine: ObservableObject {
         }
     }
     @Published var model: String {
-        didSet { UserDefaults.standard.set(model, forKey: Self.modelKey) }
+        didSet {
+            UserDefaults.standard.set(model, forKey: Self.modelKey)
+            if provider == .chatGPT { UserDefaults.standard.set(model, forKey: Self.chatGPTModelKey) }
+        }
     }
+    /// True while the Sign in with ChatGPT browser sheet is open, so the button cannot start a second one.
+    @Published var chatGPTSigningIn = false
+    /// Whether the last failure was the ChatGPT plan's usage limit, so the error can carry a link to
+    /// ChatGPT's usage settings (where the wearer sets NOOP's cap). Typed, like `keyRejected`, because
+    /// the message is localized and the case is not. Assigned on every failure.
+    @Published var chatGPTLimitHit = false
     /// The model ids offered in the picker. Seeded from `provider.modelOptions`, reset when the
     /// provider changes, and optionally extended by `refreshModels()` with the provider's live list.
     @Published var availableModels: [String] = []
@@ -258,6 +296,8 @@ final class AICoachEngine: ObservableObject {
     private static let customConnectedKey = "ai.customConnected"
     private static let onDeviceSignalsKey = "ai.includeOnDeviceSignals"
     private static let multimodalChartKey = "ai.multimodalChartEnabled"
+    /// The last model picked for the ChatGPT provider, which has no built-in list to fall back on.
+    private static let chatGPTModelKey = "ai.chatgpt.model"
     /// UserDefaults key holding the user's EDITED system prompt. Absent (or blank) means "use the
     /// built-in default". Small text key, never a secret, so plain UserDefaults is fine. Read FRESH
     /// per request (see `systemPrompt`) so an edit takes effect on the very next message.
@@ -400,8 +440,9 @@ final class AICoachEngine: ObservableObject {
 
     // MARK: Key management
 
-    /// True when a key is present in the Keychain.
-    var hasKey: Bool { AIKeyStore.read() != nil }
+    /// True when a key is present in the Keychain — for ChatGPT, when a sign-in is stored (it has no
+    /// key; its access token is the credential).
+    var hasKey: Bool { provider == .chatGPT ? ChatGPTSession.isSignedIn : AIKeyStore.read() != nil }
 
     /// True once the coach can actually send: a stored key for the cloud providers, or, for the
     /// Custom (local) provider, a committed base URL (a key is optional there, as local servers
@@ -411,6 +452,8 @@ final class AICoachEngine: ObservableObject {
     /// The key to send with a request: the stored key, or an empty string for the keyless Custom
     /// provider. `nil` means "not configured", the caller surfaces `.noKey`.
     private var resolvedKey: String? {
+        // ChatGPT never uses a stored API key; its token comes from `credential()`.
+        if provider == .chatGPT { return nil }
         if let k = AIKeyStore.read() {
             // Only send the stored key to the provider it was SAVED for, never Bearer one provider's
             // key (e.g. a cloud OpenAI/Anthropic secret) to another provider's endpoint, above all the
@@ -421,6 +464,72 @@ final class AICoachEngine: ObservableObject {
             if owner == nil && provider != .custom { return k }
         }
         return provider == .custom ? "" : nil
+    }
+
+    /// The credential for a request: `resolvedKey` for the key providers, a fresh access token for
+    /// ChatGPT (refreshed first when close to expiry). Nil means "not configured" and puts the reason
+    /// in `errorText` unless `silent`.
+    private func credential(silent: Bool = false) async -> String? {
+        guard provider == .chatGPT else {
+            if resolvedKey == nil, !silent { errorText = AICoachError.noKey.errorDescription }
+            return resolvedKey
+        }
+        do {
+            return try await ChatGPTSession.shared.validAccessToken()
+        } catch {
+            if !silent {
+                errorText = (error as? AICoachError)?.errorDescription
+                    ?? AICoachError.network(error.localizedDescription).errorDescription
+            }
+            // A dead session was already forgotten; nudge the views back to the sign-in card.
+            objectWillChange.send()
+            return nil
+        }
+    }
+
+    /// After a ChatGPT request comes back "sign in again": spend the access token, so the next request
+    /// refreshes first. If the refresh is refused too, the session is forgotten there and the setup
+    /// card offers sign-in. A no-op for the key providers.
+    private func handleSignInRequired(_ e: AICoachError) {
+        if case .planLimit = e { chatGPTLimitHit = true } else { chatGPTLimitHit = false }
+        guard provider == .chatGPT, case .signInRequired = e else { return }
+        Task { await ChatGPTSession.shared.invalidateAccessToken() }
+    }
+
+    // MARK: Sign in with ChatGPT
+
+    /// Open the ChatGPT sign-in sheet, store the session, and load the account's model list (the
+    /// sign-in itself is the wearer's go-ahead to talk to OpenAI, so this is not the unasked egress #288
+    /// keeps out of key-save).
+    func signInWithChatGPT() async {
+        guard !chatGPTSigningIn else { return }
+        chatGPTSigningIn = true
+        defer { chatGPTSigningIn = false }
+        errorText = nil
+        do {
+            _ = try await ChatGPTSession.shared.signIn()
+        } catch AICoachError.signInCancelled {
+            return
+        } catch let e as AICoachError {
+            errorText = e.errorDescription
+            return
+        } catch {
+            errorText = AICoachError.signInFailed(error.localizedDescription).errorDescription
+            return
+        }
+        keyRejected = false
+        objectWillChange.send()
+        await refreshModels()
+        if model.isEmpty, let first = availableModels.first { model = first }
+    }
+
+    /// Sign out of ChatGPT: the session is forgotten on this device at once; the refresh token is
+    /// revoked at OpenAI best-effort.
+    func signOutChatGPT() {
+        if let creds = ChatGPTSession.forgetLocally() {
+            Task { await ChatGPTSession.shared.revoke(creds) }
+        }
+        objectWillChange.send()
     }
 
     /// Commit the Custom (local) provider once the user has entered a server URL. Optionally stores a
@@ -444,6 +553,8 @@ final class AICoachEngine: ObservableObject {
     /// kept so reconnecting pre-fills it.
     func disconnect() {
         AIKeyStore.clear()
+        // Disconnect means "forget how this coach reaches a provider", which for ChatGPT is the sign-in.
+        if provider == .chatGPT { signOutChatGPT() }
         customConnected = false
         // Retire the transcript with the connection. Kotlin has done this since the method existed
         // (CoachViewModel.disconnect) and this side never did, so returning to the setup screen on Apple
@@ -485,6 +596,7 @@ final class AICoachEngine: ObservableObject {
     /// Forget the stored key.
     func clearKey() {
         AIKeyStore.clear()
+        if provider == .chatGPT { signOutChatGPT() }
         // Same reasoning as `disconnect`: clearing the key returns the user to the setup screen, and
         // Kotlin empties the transcript when it does. Leaving it meant a "clear my key" on Apple removed
         // the credential and kept the conversation.
@@ -568,11 +680,8 @@ final class AICoachEngine: ObservableObject {
     /// neither wipe a message the user is still reading nor raise one they never asked for. Kotlin twin:
     /// the `silent` parameter on `CoachViewModel.refreshModels`.
     func refreshModels(silent: Bool = false) async {
-        guard let key = resolvedKey else {
-            if !silent { errorText = AICoachError.noKey.errorDescription }
-            return
-        }
         if !silent { errorText = nil }
+        guard let key = await credential(silent: silent) else { return }
 
         // Snapshot the provider BEFORE the await. The Picker isn't disabled during a refresh, so the
         // user can switch providers mid-flight (#873). We fetch this provider's ids, then re-check on
@@ -622,6 +731,7 @@ final class AICoachEngine: ObservableObject {
             // opens the field to fix it.
             errorText = e.errorDescription
             if case .badKey = e { keyRejected = true } else { keyRejected = false }
+            handleSignInRequired(e)
             return
         } catch {
             guard provider == capturedProvider, !silent else { return }
@@ -759,7 +869,7 @@ final class AICoachEngine: ObservableObject {
         // screen when the switch goes off, and that path passes no tab. Refusing here makes "the AI is off"
         // true however the screen was reached.
         guard CoachBriefScheduler.coachMasterEnabled else { return }
-        guard let key = resolvedKey else { errorText = AICoachError.noKey.errorDescription; return }
+        guard let key = await credential() else { return }
 
         // A transcript from an earlier local day is retired before the new turn is appended (#1542,
         // Kotlin twin merged first). `messages` outlives a night — the engine is held for the app's
@@ -838,6 +948,7 @@ final class AICoachEngine: ObservableObject {
             errorText = e.errorDescription
             // Typed, never text-matched: the message is localized and the case is not.
             if case .badKey = e { keyRejected = true } else { keyRejected = false }
+            handleSignInRequired(e)
         } catch {
             let partial = accumulated.trimmingCharacters(in: .whitespacesAndNewlines)
             if !partial.isEmpty, let lastIdx = messages.indices.last, messages[lastIdx].role == .assistant {
@@ -858,10 +969,12 @@ final class AICoachEngine: ObservableObject {
     /// K1: streams the brief the same way `send` does.
     func startBriefIfNeeded() async {
         guard isConfigured, dataConsent, messages.isEmpty, !sending else { return }
-        guard let key = resolvedKey else { return }
-        errorText = nil
+        // `sending` goes up BEFORE the credential await (a ChatGPT token may refresh there), so a second
+        // call arriving during that await sees it and backs off instead of starting a second brief.
         sending = true
         defer { sending = false; persistMessages() }
+        guard let key = await credential(silent: true), messages.isEmpty else { return }
+        errorText = nil
 
         let context = await buildFullContext()
         let wire: [(role: ChatMessage.Role, content: String)] =
@@ -905,6 +1018,7 @@ final class AICoachEngine: ObservableObject {
             errorText = e.errorDescription
             // Typed, never text-matched: the message is localized and the case is not.
             if case .badKey = e { keyRejected = true } else { keyRejected = false }
+            handleSignInRequired(e)
         } catch {
             let partial = accumulated.trimmingCharacters(in: .whitespacesAndNewlines)
             if partial.isEmpty {
@@ -942,7 +1056,7 @@ final class AICoachEngine: ObservableObject {
         // calls, and a caller that skipped the scheduler's own gate would otherwise reach a provider with
         // the AI switched off.
         guard CoachBriefScheduler.coachMasterEnabled else { return nil }
-        guard isConfigured, dataConsent, let key = resolvedKey else { return nil }
+        guard isConfigured, dataConsent, let key = await credential(silent: true) else { return nil }
         let context = await buildFullContext()
         let wire: [(role: ChatMessage.Role, content: String)] =
             [(.user, context + "\n\n---\n\n" + Self.briefInstruction)]

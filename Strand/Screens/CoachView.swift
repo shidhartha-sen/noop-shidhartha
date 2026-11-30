@@ -1,6 +1,7 @@
 import SwiftUI
 import MarkdownUI
 import StrandDesign
+import StrandAnalytics
 
 /// Coach, the one feature in NOOP that talks to the network.
 ///
@@ -69,8 +70,15 @@ struct CoachView: View {
                 transcript
                 if let error = coach.errorText, !error.isEmpty {
                     errorBanner(error)
+                    if coach.provider == .chatGPT && coach.chatGPTLimitHit {
+                        Link(destination: URL(string: ChatGPTPlan.usageSettingsURL)!) {
+                            Label("Open ChatGPT usage settings", systemImage: "arrow.up.right.square")
+                                .font(StrandFont.subhead)
+                        }
+                        .foregroundStyle(StrandPalette.accent)
+                    }
                 }
-                if coach.keyRejected || showKeyEditor { keyRepairPanel }
+                if coach.provider != .chatGPT && (coach.keyRejected || showKeyEditor) { keyRepairPanel }
                 // K7: show follow-up chips after each assistant reply (when the transcript is
                 // non-empty and the last message is from the assistant and not mid-send);
                 // otherwise show the initial contextual chips.
@@ -99,11 +107,13 @@ struct CoachView: View {
         #if os(macOS)
         .toolbar {
             if coach.isConfigured {
-                ToolbarItem {
-                    Button {
-                        toggleKeyEditor()
-                    } label: {
-                        Label("Update key", systemImage: "key.fill")
+                if coach.provider != .chatGPT {
+                    ToolbarItem {
+                        Button {
+                            toggleKeyEditor()
+                        } label: {
+                            Label("Update key", systemImage: "key.fill")
+                        }
                     }
                 }
                 // K2: wipe the persisted + in-memory conversation. Confirmed, since it's destructive.
@@ -226,6 +236,10 @@ struct CoachView: View {
                     .accessibilityLabel("Provider")
                 }
 
+                if coach.provider == .chatGPT {
+                    chatGPTSignIn
+                }
+
                 // Server URL (Custom / local LLM only)
                 if coach.provider == .custom {
                     VStack(alignment: .leading, spacing: 6) {
@@ -264,36 +278,40 @@ struct CoachView: View {
                     }
                 }
 
-                // Model
-                modelSelector
+                // Model + key: not for ChatGPT, whose models come from the signed-in account and whose
+                // credential is the sign-in itself.
+                if coach.provider != .chatGPT {
+                    // Model
+                    modelSelector
 
-                // Key
-                VStack(alignment: .leading, spacing: 6) {
-                    Text(coach.provider == .custom ? "API key (optional)" : "API key").strandOverline()
-                    SecureField(coach.provider == .custom
-                                ? "Only if your server requires one"
-                                : "Paste your \(coach.provider.displayName) API key", text: $keyDraft)
-                        .textFieldStyle(.plain)
-                        .font(StrandFont.body)
-                        .foregroundStyle(StrandPalette.textPrimary)
-                        .padding(.horizontal, 12)
-                        .padding(.vertical, 9)
-                        .background(StrandPalette.surfaceInset, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
-                        .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous)
-                            .strokeBorder(StrandPalette.hairline, lineWidth: 1))
-                        .onSubmit { coach.provider == .custom ? connectCustom() : saveKey() }
-                        .accessibilityLabel("API key")
-                }
-
-                HStack {
-                    if coach.provider == .custom {
-                        NoopButton("Connect", systemImage: "link", kind: .primary, action: connectCustom)
-                            .disabled(coach.customBaseURL.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
-                    } else {
-                        NoopButton("Save key", systemImage: "key.fill", kind: .primary, action: saveKey)
-                            .disabled(keyDraft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                    // Key
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text(coach.provider == .custom ? "API key (optional)" : "API key").strandOverline()
+                        SecureField(coach.provider == .custom
+                                    ? "Only if your server requires one"
+                                    : "Paste your \(coach.provider.displayName) API key", text: $keyDraft)
+                            .textFieldStyle(.plain)
+                            .font(StrandFont.body)
+                            .foregroundStyle(StrandPalette.textPrimary)
+                            .padding(.horizontal, 12)
+                            .padding(.vertical, 9)
+                            .background(StrandPalette.surfaceInset, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                            .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous)
+                                .strokeBorder(StrandPalette.hairline, lineWidth: 1))
+                            .onSubmit { coach.provider == .custom ? connectCustom() : saveKey() }
+                            .accessibilityLabel("API key")
                     }
-                    Spacer()
+
+                    HStack {
+                        if coach.provider == .custom {
+                            NoopButton("Connect", systemImage: "link", kind: .primary, action: connectCustom)
+                                .disabled(coach.customBaseURL.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                        } else {
+                            NoopButton("Save key", systemImage: "key.fill", kind: .primary, action: saveKey)
+                                .disabled(keyDraft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                        }
+                        Spacer()
+                    }
                 }
 
                 // Whatever the last attempt from THIS card ran into. The setup card had no error line
@@ -445,10 +463,12 @@ struct CoachView: View {
     /// since its toolbar button existed, so this is a latent edge being written down, not a new one.
     private var connectionMenu: some View {
         Menu {
-            Button {
-                toggleKeyEditor()
-            } label: {
-                Label("Update key", systemImage: "key.fill")
+            if coach.provider != .chatGPT {
+                Button {
+                    toggleKeyEditor()
+                } label: {
+                    Label("Update key", systemImage: "key.fill")
+                }
             }
             Button {
                 showClearConfirm = true
@@ -883,9 +903,16 @@ struct CoachView: View {
 
     private var privacyFootnote: some View {
         Label {
-            Text(coach.provider == .custom
-                 ? "Coach talks only to the server URL you set. Point it at a local model (Ollama, LM Studio, llama.cpp) to keep everything on your own machine. Nothing is sent until you ask."
-                 : "This is the only feature that leaves \(Platform.deviceNounPhrase). It sends a summary of your metrics to \(coach.provider.displayName) using your own key. Nothing is sent until you ask.")
+            Group {
+                switch coach.provider {
+                case .custom:
+                    Text("Coach talks only to the server URL you set. Point it at a local model (Ollama, LM Studio, llama.cpp) to keep everything on your own machine. Nothing is sent until you ask.")
+                case .chatGPT:
+                    Text("This is the only feature that leaves \(Platform.deviceNounPhrase). It sends a summary of your metrics to OpenAI on your ChatGPT plan, with store set to off. Nothing is sent until you ask.")
+                default:
+                    Text("This is the only feature that leaves \(Platform.deviceNounPhrase). It sends a summary of your metrics to \(coach.provider.displayName) using your own key. Nothing is sent until you ask.")
+                }
+            }
                 .font(StrandFont.footnote)
                 .foregroundStyle(StrandPalette.textTertiary)
                 .fixedSize(horizontal: false, vertical: true)
@@ -894,6 +921,31 @@ struct CoachView: View {
                 .foregroundStyle(StrandPalette.textTertiary)
         }
         .accessibilityElement(children: .combine)
+    }
+
+    // MARK: - Sign in with ChatGPT
+
+    /// The ChatGPT provider's half of the setup card: what it is, and the one button. No key field and
+    /// no model picker here: the credential is the sign-in, and the models are whatever the signed-in
+    /// account lists, which sign-in loads.
+    private var chatGPTSignIn: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text("Uses your ChatGPT Plus or Pro plan instead of an API key. You sign in on OpenAI's page; NOOP never sees your password. Coach requests count toward your plan's limits, and you can set NOOP's own limit in ChatGPT settings.")
+                .font(StrandFont.footnote)
+                .foregroundStyle(StrandPalette.textSecondary)
+                .fixedSize(horizontal: false, vertical: true)
+            HStack(spacing: 10) {
+                NoopButton("Sign in with ChatGPT", systemImage: "person.crop.circle.badge.checkmark",
+                           kind: .primary) {
+                    Task { await coach.signInWithChatGPT() }
+                }
+                .disabled(coach.chatGPTSigningIn)
+                if coach.chatGPTSigningIn {
+                    ProgressView().controlSize(.small)
+                }
+                Spacer()
+            }
+        }
     }
 
     // MARK: - Actions

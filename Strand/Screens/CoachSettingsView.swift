@@ -100,6 +100,11 @@ struct CoachSettingsView: View {
                 .labelsHidden()
                 .pickerStyle(.menu)
                 .accessibilityLabel("Model")
+                // ChatGPT: say which account's plan is paying. Disconnect (on the Coach screen) signs out.
+                if coach.provider == .chatGPT, let email = ChatGPTSession.signedInEmail {
+                    Text("Signed in to ChatGPT as \(email)")
+                        .font(StrandFont.footnote).foregroundStyle(StrandPalette.textTertiary)
+                }
             }
         }
     }
