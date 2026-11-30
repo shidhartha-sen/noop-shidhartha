@@ -20,6 +20,15 @@
       "screenshotURLs": [],
       "versions": [
         {
+          "version": "15.0.0",
+          "buildVersion": "442",
+          "date": "2026-11-30",
+          "localizedDescription": "NOOP 15.0.0. See the release notes for what changed.",
+          "downloadURL": "https://github.com/shidhartha-sen/noop-shidhartha/releases/download/v15.0.0/NOOP-ios-unsigned-v15.0.0.ipa",
+          "size": 22054560,
+          "minOSVersion": "17.0"
+        },
+        {
           "version": "14.0.0",
           "buildVersion": "441",
           "date": "2026-11-29",
@@ -1474,12 +1483,12 @@
           "NSMotionUsageDescription": "NOOP reads your iPhone's step count for a walking or running workout to show steps in the activity summary. It stays on your device. Nothing leaves it."
         }
       },
-      "version": "14.0.0",
-      "buildVersion": "441",
-      "versionDate": "2026-11-29",
-      "versionDescription": "NOOP 14.0.0. See the release notes for what changed.",
-      "downloadURL": "https://github.com/shidhartha-sen/noop-shidhartha/releases/download/v14.0.0/NOOP-ios-unsigned-v14.0.0.ipa",
-      "size": 21990496,
+      "version": "15.0.0",
+      "buildVersion": "442",
+      "versionDate": "2026-11-30",
+      "versionDescription": "NOOP 15.0.0. See the release notes for what changed.",
+      "downloadURL": "https://github.com/shidhartha-sen/noop-shidhartha/releases/download/v15.0.0/NOOP-ios-unsigned-v15.0.0.ipa",
+      "size": 22054560,
       "minOSVersion": "17.0"
     }
   ],
