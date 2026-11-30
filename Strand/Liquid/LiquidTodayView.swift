@@ -2218,7 +2218,8 @@ private struct LiquidWordmark: View {
             ForEach(Array("NOOP".enumerated()), id: \.offset) { _, ch in
                 Text(String(ch))
                     .font(StrandFont.rounded(16, weight: .bold))
-                    .foregroundStyle(StrandPalette.textTertiary)
+                    // The brand blue, the same colour as the brand mark's ring.
+                    .foregroundStyle(StrandPalette.chargeColor)
             }
         }
         .shadow(color: .black.opacity(0.25), radius: 6, y: 1)
