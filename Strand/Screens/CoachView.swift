@@ -19,6 +19,15 @@ struct CoachView: View {
     /// in the notes field, so it appears alongside other journal entries in Insights.
     @EnvironmentObject var repo: Repository
 
+    /// Set when Coach is presented as a full-screen takeover (iOS, from the Coach tab item): draws the
+    /// X that closes it and drops the room the floating tab bar would otherwise need. Nil wherever
+    /// Coach is embedded (the macOS sidebar, a pillar sheet), which keeps those exactly as they were.
+    var onClose: (() -> Void)? = nil
+
+    init(onClose: (() -> Void)? = nil) {
+        self.onClose = onClose
+    }
+
     /// Draft text in the composer (the question being typed).
     /// K15: the composer draft is persisted to UserDefaults so it survives an app relaunch.
     /// Restored on first appear, saved on every change. Keyed identically to the Android twin.
@@ -43,6 +52,8 @@ struct CoachView: View {
     /// #2243: the coach settings, presented as a sheet. See `CoachSettingsView` for why a sheet
     /// rather than a push.
     @State private var showSettings = false
+    /// Whether the end of the conversation is on screen (the ↓ jump button shows when it is not).
+    @State private var atBottom = true
 
     // K4: on-device voice input for the composer (iOS only). macOS gets a no-op stub via
     // `#if os(iOS)` guards — the shared file keeps compiling for both targets.
@@ -59,49 +70,37 @@ struct CoachView: View {
     private var suggestions: [String] { coach.suggestions }
 
     var body: some View {
-        ScreenScaffold(title: "Coach",
-                       subtitle: "Ask about your charge, effort, rest and workouts, grounded in your own numbers.",
-                       // Liquid finish: the same full-bleed day-of-sky backdrop Today + the other liquid
-                       // tabs carry, so Coach sits in one atmosphere. Static + non-interactive; the frosted
-                       // message/setup cards below sit on the opaque canvas and stay legible.
-                       topBackground: liquidScaffoldSky()) {
+        Group {
             if coach.isConfigured {
-                connectedHeader
-                transcript
-                if let error = coach.errorText, !error.isEmpty {
-                    errorBanner(error)
-                    if coach.provider == .chatGPT && coach.chatGPTLimitHit {
-                        Link(destination: URL(string: ChatGPTPlan.usageSettingsURL)!) {
-                            Label("Open ChatGPT usage settings", systemImage: "arrow.up.right.square")
-                                .font(StrandFont.subhead)
+                chatScreen
+            } else {
+                ScreenScaffold(title: "Coach",
+                               subtitle: "Ask about your charge, effort, rest and workouts, grounded in your own numbers.",
+                               // Liquid finish: the same full-bleed day-of-sky backdrop Today + the other liquid
+                               // tabs carry, so the setup card sits in one atmosphere with them.
+                               topBackground: liquidScaffoldSky()) {
+                    setupCard
+                }
+                .overlay(alignment: .topTrailing) {
+                    if let onClose {
+                        Button(action: onClose) {
+                            Image(systemName: "xmark")
+                                .font(.system(size: 17, weight: .semibold))
+                                .foregroundStyle(StrandPalette.textPrimary)
+                                .frame(width: 44, height: 44)
                         }
-                        .foregroundStyle(StrandPalette.accent)
+                        .buttonStyle(.plain)
+                        .nativeLiquidGlassPanel(Circle(), interactive: true)
+                        .padding(.trailing, NoopMetrics.space4)
+                        .padding(.top, NoopMetrics.space2)
+                        .accessibilityLabel("Close")
                     }
                 }
-                if coach.provider != .chatGPT && (coach.keyRejected || showKeyEditor) { keyRepairPanel }
-                // K7: show follow-up chips after each assistant reply (when the transcript is
-                // non-empty and the last message is from the assistant and not mid-send);
-                // otherwise show the initial contextual chips.
-                if showFollowUpChips {
-                    followUpChips
-                } else {
-                    suggestionChips
-                }
-                composer
-                // K12: show a rough token estimate when the draft is non-empty.
-                if !draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
-                   let tokens = coach.estimatedTokens(forDraft: draft) {
-                    tokenEstimateBar(tokens)
-                }
-                privacyFootnote
-            } else {
-                setupCard
             }
         }
-        // macOS only. On iOS these actions live in `connectionMenu` instead, because this bar is hidden for
-        // a primary tab root and VISIBLE in the pillar sheet, so leaving them here would render nothing
-        // on the Coach tab and a duplicate of the menu in the sheet. One control per platform, reachable
-        // in both of iOS's presentations. The `#if` sits on the CHAIN rather than inside the builder:
+        // macOS only. On iOS these actions live in Coach settings (and Clear conversation in the top bar)
+        // instead, because the navigation bar is hidden for the full-screen chat and VISIBLE in the pillar
+        // sheet, so leaving them here would render nothing in one and duplicates in the other. The `#if` sits on the CHAIN rather than inside the builder:
         // `ToolbarContentBuilder` is not relied on to accept an empty body, and the one other
         // conditional toolbar here (CoupledView) always yields an item on both platforms. (#2206)
         #if os(macOS)
@@ -411,201 +410,85 @@ struct CoachView: View {
 
     // MARK: - Connected state
 
-    private var connectedHeader: some View {
-        HStack(spacing: 10) {
-            StatePill("\(coach.provider.displayName) · \(coach.model)", tone: .accent, showsDot: true)
-            Spacer()
-            if coach.sending {
-                StatePill("Thinking", tone: .accent, pulsing: true)
-            }
-            // #2243: the way through to what used to be stacked under this header.
-            Button {
-                showSettings = true
-            } label: {
-                Image(systemName: "slider.horizontal.3")
-                    .font(.system(size: 14, weight: .semibold))
-                    .foregroundStyle(StrandPalette.textSecondary)
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel(String(localized: "Coach settings"))
-            #if os(iOS)
-            connectionMenu
-            #endif
-        }
-    }
 
-    #if os(iOS)
-    /// #2206: the same connection actions the toolbar above carries, drawn where iPhone can reach them.
-    ///
-    /// `RootTabView.tab(...)` wraps every primary tab root in a NavigationStack and applies
-    /// `.toolbar(.hidden, for: .navigationBar)`, because each screen draws its own in-content header.
-    /// So Clear conversation and Disconnect were being placed into a bar this platform never shows, and
-    /// rendered nowhere. At the time, Disconnect was the only route back to the setup card: `isConfigured`
-    /// gates that card away the moment a key is saved. The
-    /// result was a key that could be set once and then never changed, with reinstalling the app the
-    /// only way out, which on an offline-first app costs the wearer their entire history.
-    ///
-    /// macOS keeps the toolbar and does not get this, so its behaviour is untouched. On iOS the toolbar
-    /// route is withdrawn rather than kept alongside: CoachView is presented twice on this platform, as
-    /// a primary tab whose bar is hidden and as a pillar sheet whose bar is NOT (it draws a Done button
-    /// and only hides the bar's background). Keeping both would render nothing on the tab and two of
-    /// everything in the sheet. One control, reachable in both presentations.
-    ///
-    /// A menu rather than a bare button because it needs two taps to reach a destructive action,
-    /// matching the protection the toolbar's separation gives, and because both actions belong to the
-    /// same connection.
-    ///
-    /// Worth knowing before changing `disconnect()`: neither `hasKey` nor `isConfigured` is published,
-    /// since `hasKey` reads the Keychain on each evaluation. The setup card reappears because
-    /// `disconnect()` ALSO assigns the published `messages`, which is what re-evaluates the body. A
-    /// future disconnect that stopped clearing the transcript would clear the key and leave this screen
-    /// showing a chat for a connection that no longer exists. macOS has depended on the same coupling
-    /// since its toolbar button existed, so this is a latent edge being written down, not a new one.
-    private var connectionMenu: some View {
-        Menu {
-            if coach.provider != .chatGPT {
-                Button {
-                    toggleKeyEditor()
-                } label: {
-                    Label("Update key", systemImage: "key.fill")
-                }
-            }
-            Button {
-                showClearConfirm = true
-            } label: {
-                Label("Clear conversation", systemImage: "trash")
-            }
-            .disabled(coach.messages.isEmpty)
-            Button(role: .destructive) {
-                coach.disconnect()
-                keyDraft = ""
-            } label: {
-                Label("Disconnect", systemImage: "gearshape")
-            }
-        } label: {
-            // Same affordance DevicesView uses for its per-device menu, headline size included. The
-            // size is not decoration here: the report this came from was that the option could not be
-            // FOUND, so a control that matches the one the wearer has already learned, at a size worth
-            // aiming at, is doing part of the work.
-            Image(systemName: "ellipsis.circle")
-                .font(StrandFont.headline)
-                .foregroundStyle(StrandPalette.textSecondary)
-        }
-        .accessibilityLabel("Connection")
-    }
-    #endif
-
-    private var transcript: some View {
-        StrandCard(padding: 16) {
-            if coach.messages.isEmpty {
-                emptyTranscript
-            } else {
-                ScrollViewReader { proxy in
-                    ScrollView {
-                        // Lazy so off-screen bubbles aren't all resident/laid-out at once; with the
-                        // `maxStoredMessages` cap the transcript is already bounded, this keeps render cost flat.
-                        LazyVStack(alignment: .leading, spacing: 12) {
-                            ForEach(coach.messages) { message in
-                                bubble(message).id(message.id)
-                            }
-                            if coach.sending {
-                                typingIndicator.id("typing")
-                            }
-                        }
-                        .padding(.vertical, 2)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                    }
-                    // #697 parity: this screen builds its OWN ScrollView rather than going through
-                    // ScreenScaffold, so it never inherited the scaffold's horizontal-bounce suppression and
-                    // could still rubber-band left-right on a purely vertical scroll. Same modifier, same
-                    // guard. `.basedOnSize` permits horizontal bounce only when content genuinely overflows
-                    // the width, so nothing that is meant to scroll sideways is affected. (#1532 follow-up)
-                    #if os(iOS)
-                    .scrollBounceBehavior(.basedOnSize, axes: .horizontal)
-                    #endif
-                    .frame(minHeight: 220, maxHeight: 460)
-                    .onChangeCompat(of: coach.messages.count) { _ in
-                        scrollToEnd(proxy)
-                    }
-                    .onChangeCompat(of: coach.sending) { _ in
-                        scrollToEnd(proxy)
-                    }
-                }
-            }
-        }
-    }
-
-    private var emptyTranscript: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text("Ask your first question")
-                .font(StrandFont.headline)
-                .foregroundStyle(StrandPalette.textPrimary)
-            Text("Coach reads a summary of your last two weeks plus 30-day averages and recent workouts, then answers in plain language. Try a suggestion below.")
-                .font(StrandFont.subhead)
-                .foregroundStyle(StrandPalette.textSecondary)
-                .fixedSize(horizontal: false, vertical: true)
-        }
-        .frame(maxWidth: .infinity, minHeight: 180, alignment: .topLeading)
-    }
-
+    /// One turn. The wearer's question is a gradient bubble on the right; the coach's reply is plain,
+    /// full-width Markdown with a row of actions (Copy, Share, Save to Journal) and its time under it.
     @ViewBuilder
     private func bubble(_ message: ChatMessage) -> some View {
         switch message.role {
         case .user:
             HStack {
-                Spacer(minLength: 48)
+                Spacer(minLength: 56)
                 Text(message.text)
                     .font(StrandFont.body)
-                    .foregroundStyle(StrandPalette.surfaceBase)
+                    .foregroundStyle(StrandPalette.textPrimary)
                     .textSelection(.enabled)
                     .multilineTextAlignment(.leading)
-                    .padding(.horizontal, 14)
-                    .padding(.vertical, 10)
-                    .background(StrandPalette.accent, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                    .padding(.horizontal, 16)
+                    .padding(.vertical, 11)
+                    .background(
+                        LinearGradient(colors: [StrandPalette.accent.opacity(0.95), StrandPalette.accent.opacity(0.7)],
+                                       startPoint: .top, endPoint: .bottom),
+                        in: RoundedRectangle(cornerRadius: 24, style: .continuous))
                     .frame(maxWidth: 520, alignment: .trailing)
             }
             .accessibilityElement(children: .combine)
             .accessibilityLabel("You said: \(message.text)")
         case .assistant:
-            // LLM replies arrive as Markdown (bold, lists, headings, tables),             // rendered with the chat-bubble-sized Strand theme. User bubbles stay
+            // LLM replies arrive as Markdown (bold, lists, headings, tables), rendered with the Strand
+            // theme straight on the canvas, like a document rather than a chat bubble. User bubbles stay
             // verbatim `Text` so typed `*`/`#` never turn into surprise formatting.
-            // The reply sits on a frosted Charge-tinted surface, a card, not a flat box.
-            // K8: context menu (long-press / right-click) with Copy, Share, and Save actions.
-            HStack {
+            VStack(alignment: .leading, spacing: NoopMetrics.space3) {
                 Markdown(message.text)
                     .markdownTheme(.strand)
                     .textSelection(.enabled)
                     .fixedSize(horizontal: false, vertical: true)
-                    .padding(.horizontal, 14)
-                    .padding(.vertical, 11)
-                    .frostedCardSurface(tint: StrandPalette.chargeColor, cornerRadius: 16)
-                    .frame(maxWidth: 560, alignment: .leading)
-                    // K8: Copy / Share / Save context menu on assistant replies.
-                    .contextMenu {
-                        Button {
-                            #if os(macOS)
-                            NSPasteboard.general.clearContents()
-                            NSPasteboard.general.setString(message.text, forType: .string)
-                            #else
-                            UIPasteboard.general.string = message.text
-                            #endif
-                        } label: {
-                            Label("Copy", systemImage: "doc.on.doc")
-                        }
-                        ShareLink(item: message.text) {
-                            Label("Share", systemImage: "square.and.arrow.up")
-                        }
-                        Button {
-                            saveAdvice(message.text)
-                        } label: {
-                            Label("Save to Journal", systemImage: "square.and.pencil")
-                        }
-                    }
-                Spacer(minLength: 48)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .accessibilityLabel("Coach said: \(message.text)")
+                    // K8: the same actions on long-press / right-click.
+                    .contextMenu { replyActions(message) }
+                // The action row only under a finished reply, never under one still streaming in.
+                if !(coach.sending && message.id == coach.messages.last?.id) {
+                    replyActionRow(message)
+                }
             }
-            .accessibilityElement(children: .combine)
-            .accessibilityLabel("Coach said: \(message.text)")
         }
+    }
+
+    /// K8: Copy / Share / Save to Journal, for the context menu.
+    @ViewBuilder
+    private func replyActions(_ message: ChatMessage) -> some View {
+        Button { copyText(message.text) } label: { Label("Copy", systemImage: "doc.on.doc") }
+        ShareLink(item: message.text) { Label("Share", systemImage: "square.and.arrow.up") }
+        Button { saveAdvice(message.text) } label: { Label("Save to Journal", systemImage: "square.and.pencil") }
+    }
+
+    /// The same three actions as icons under a reply, with the reply's time on the right.
+    private func replyActionRow(_ message: ChatMessage) -> some View {
+        HStack(spacing: NoopMetrics.space5) {
+            Button { copyText(message.text) } label: { Image(systemName: "doc.on.doc") }
+                .accessibilityLabel("Copy")
+            ShareLink(item: message.text) { Image(systemName: "square.and.arrow.up") }
+                .accessibilityLabel("Share")
+            Button { saveAdvice(message.text) } label: { Image(systemName: "square.and.pencil") }
+                .accessibilityLabel("Save to Journal")
+            Spacer(minLength: 0)
+            Text(message.date.formatted(date: .omitted, time: .shortened))
+                .font(StrandFont.captionNumber)
+                .foregroundStyle(StrandPalette.textTertiary)
+        }
+        .font(.system(size: 16, weight: .regular))
+        .foregroundStyle(StrandPalette.textSecondary)
+        .buttonStyle(.plain)
+    }
+
+    private func copyText(_ text: String) {
+        #if os(macOS)
+        NSPasteboard.general.clearContents()
+        NSPasteboard.general.setString(text, forType: .string)
+        #else
+        UIPasteboard.general.string = text
+        #endif
     }
 
     private var typingIndicator: some View {
@@ -616,11 +499,23 @@ struct CoachView: View {
                 .foregroundStyle(StrandPalette.textSecondary)
             Spacer(minLength: 0)
         }
-        .padding(.horizontal, 14)
-        .padding(.vertical, 11)
-        .frostedCardSurface(tint: StrandPalette.chargeColor, cornerRadius: 16)
-        .frame(maxWidth: 320, alignment: .leading)
         .accessibilityLabel("Coach is thinking")
+    }
+
+    /// The day the conversation is on, as a small glass chip above the first message ("Today", or the
+    /// date once the conversation is from an earlier day).
+    private var conversationDayChip: some View {
+        let first = coach.messages.first?.date ?? Date()
+        let label = Calendar.current.isDateInToday(first)
+            ? String(localized: "Today")
+            : first.formatted(.dateTime.weekday(.abbreviated).month(.abbreviated).day())
+        return Text(label)
+            .font(StrandFont.footnote.weight(.semibold))
+            .foregroundStyle(StrandPalette.textSecondary)
+            .padding(.horizontal, NoopMetrics.space3)
+            .padding(.vertical, 6)
+            .nativeLiquidGlassPanel(Capsule())
+            .frame(maxWidth: .infinity)
     }
 
     private func errorBanner(_ message: String) -> some View {
@@ -694,32 +589,6 @@ struct CoachView: View {
         if !showKeyEditor { keyFix = "" }
     }
 
-    private var suggestionChips: some View {
-        ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 8) {
-                ForEach(suggestions, id: \.self) { prompt in
-                    Button {
-                        send(prompt)
-                    } label: {
-                        Text(prompt)
-                            .font(StrandFont.captionNumber)
-                            .foregroundStyle(StrandPalette.textSecondary)
-                            .padding(.horizontal, 12)
-                            .padding(.vertical, 7)
-                            .background(StrandPalette.surfaceInset, in: Capsule(style: .continuous))
-                            .overlay(Capsule(style: .continuous).strokeBorder(StrandPalette.hairline, lineWidth: 1))
-                    }
-                    // Liquid tap response: the physical settle-inward every tappable liquid
-                    // affordance gets, replacing the flat `.plain` press.
-                    .buttonStyle(LiquidPressStyle())
-                    .disabled(coach.sending)
-                    .accessibilityLabel("Suggested prompt: \(prompt)")
-                }
-            }
-            .padding(.vertical, 1)
-        }
-    }
-
     /// K7: True when follow-up chips should show instead of the initial contextual chips —
     /// i.e. the transcript is non-empty, the last message is from the assistant, and a reply
     /// is not currently in flight.
@@ -742,10 +611,9 @@ struct CoachView: View {
                             .foregroundStyle(StrandPalette.textSecondary)
                             .padding(.horizontal, 12)
                             .padding(.vertical, 7)
-                            .background(StrandPalette.surfaceInset, in: Capsule(style: .continuous))
-                            .overlay(Capsule(style: .continuous).strokeBorder(StrandPalette.hairline, lineWidth: 1))
                     }
-                    .buttonStyle(LiquidPressStyle())
+                    .buttonStyle(.plain)
+                    .nativeLiquidGlassPanel(Capsule(), interactive: true)
                     .disabled(coach.sending)
                     .accessibilityLabel("Follow-up prompt: \(prompt)")
                 }
@@ -773,56 +641,389 @@ struct CoachView: View {
         .padding(.top, 2)
     }
 
-    /// The input bar, a frosted overlay surface holding the field + Send, so the composer reads as a
-    /// distinct docked surface above the canvas rather than two floating controls.
+    // MARK: - Chat screen
+    //
+    // A full-height chat on the app's own sky: a slim top bar, then either the welcome hero (today's
+    // date and a heading) or the conversation, then a row of action cards above a rounded pill
+    // composer docked at the bottom. Replaces the earlier stacked-cards layout (header pill, boxed
+    // transcript, chips, square composer) on both Apple platforms; the setup card above is unchanged.
+
+    private var chatScreen: some View {
+        VStack(spacing: 0) {
+            chatTopBar
+                .padding(.horizontal, NoopMetrics.space4)
+                .padding(.top, NoopMetrics.space2)
+            if coach.messages.isEmpty {
+                welcomeHero
+            } else {
+                conversation
+            }
+            VStack(spacing: NoopMetrics.space3) {
+                if let error = coach.errorText, !error.isEmpty {
+                    errorBanner(error)
+                    if coach.provider == .chatGPT && coach.chatGPTLimitHit {
+                        Link(destination: URL(string: ChatGPTPlan.usageSettingsURL)!) {
+                            Label("Open ChatGPT usage settings", systemImage: "arrow.up.right.square")
+                                .font(StrandFont.subhead)
+                        }
+                        .foregroundStyle(StrandPalette.accent)
+                    }
+                }
+                if coach.provider != .chatGPT && (coach.keyRejected || showKeyEditor) { keyRepairPanel }
+                // K7: follow-up chips after a reply; the action cards on a fresh conversation.
+                if showFollowUpChips {
+                    followUpChips
+                } else if coach.messages.isEmpty {
+                    actionCards
+                        // Let the card row run to the screen edges, like a carousel.
+                        .padding(.horizontal, -NoopMetrics.space4)
+                }
+                composer
+                // K12: show a rough token estimate when the draft is non-empty.
+                if !draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
+                   let tokens = coach.estimatedTokens(forDraft: draft) {
+                    tokenEstimateBar(tokens)
+                }
+            }
+            .padding(.horizontal, NoopMetrics.space4)
+            .padding(.top, NoopMetrics.space2)
+            #if os(iOS)
+            // The tab bar floats over the bottom of the screen; with the keyboard up it is hidden behind
+            // it, so the composer only needs to clear it while unfocused.
+            .padding(.bottom, composerFocused || onClose != nil ? NoopMetrics.space2 : NoopMetrics.tabBarClearance)
+            #else
+            .padding(.bottom, NoopMetrics.space4)
+            #endif
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(chatBackdrop.ignoresSafeArea())
+    }
+
+    /// The same backdrop every liquid tab uses: the day-cycle sky (or the wearer's own background image)
+    /// over the canvas, exactly as ScreenScaffold draws it behind the setup card.
+    private var chatBackdrop: some View {
+        ZStack(alignment: .top) {
+            StrandPalette.surfaceBase
+            liquidScaffoldSky()
+        }
+    }
+
+    /// Settings on the left (which now also holds Update key and Disconnect); on iOS a capsule on the right
+    /// with Clear conversation and, in the full-screen takeover, the X that closes it.
+    private var chatTopBar: some View {
+        HStack(spacing: NoopMetrics.space3) {
+            Button {
+                showSettings = true
+            } label: {
+                Image(systemName: "line.3.horizontal")
+                    .font(.system(size: 17, weight: .semibold))
+                    .foregroundStyle(StrandPalette.textPrimary)
+                    .frame(width: 44, height: 44)
+            }
+            .buttonStyle(.plain)
+            .nativeLiquidGlassPanel(Circle(), interactive: true)
+            .accessibilityLabel(String(localized: "Coach settings"))
+            Spacer(minLength: 0)
+            if coach.sending {
+                StatePill("Thinking", tone: .accent, pulsing: true)
+            }
+            // iOS only: macOS carries Clear conversation and Disconnect in the window toolbar (#2206).
+            #if os(iOS)
+            HStack(spacing: NoopMetrics.space5) {
+                Button {
+                    showClearConfirm = true
+                } label: {
+                    Image(systemName: "square.and.pencil")
+                        .font(.system(size: 17, weight: .semibold))
+                }
+                .buttonStyle(.plain)
+                .disabled(coach.messages.isEmpty)
+                .accessibilityLabel("Clear conversation")
+                if let onClose {
+                    Button(action: onClose) {
+                        Image(systemName: "xmark")
+                            .font(.system(size: 17, weight: .semibold))
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("Close")
+                }
+            }
+            .foregroundStyle(StrandPalette.textPrimary)
+            .padding(.horizontal, NoopMetrics.space4)
+            .frame(height: 44)
+            .nativeLiquidGlassPanel(Capsule())
+            #endif
+        }
+    }
+
+    /// The empty-conversation hero: today's date and one heading, centred on the app's own sky. The date
+    /// is re-evaluated every minute so it rolls over at midnight on screen.
+    private var welcomeHero: some View {
+        TimelineView(.everyMinute) { context in
+            VStack(spacing: NoopMetrics.space2) {
+                Spacer(minLength: NoopMetrics.space6)
+                Text(context.date.formatted(.dateTime.weekday(.abbreviated).month(.abbreviated).day()))
+                    .font(StrandFont.subhead)
+                    .foregroundStyle(StrandPalette.textSecondary)
+                Text("What's on your mind?")
+                    .font(StrandFont.rounded(30, weight: .semibold))
+                    .foregroundStyle(StrandPalette.textPrimary)
+                    .multilineTextAlignment(.center)
+                Spacer(minLength: NoopMetrics.space6)
+                privacyFootnote
+                    .multilineTextAlignment(.center)
+                    .padding(.bottom, NoopMetrics.space2)
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .padding(.horizontal, NoopMetrics.space6)
+        }
+    }
+
+    /// The conversation, filling the space between the top bar and the composer.
+    private var conversation: some View {
+        ScrollViewReader { proxy in
+            ScrollView {
+                // Lazy so off-screen bubbles aren't all resident/laid-out at once; with the
+                // `maxStoredMessages` cap the transcript is already bounded, this keeps render cost flat.
+                LazyVStack(alignment: .leading, spacing: NoopMetrics.space6) {
+                    conversationDayChip
+                    ForEach(coach.messages) { message in
+                        bubble(message).id(message.id)
+                    }
+                    if coach.sending {
+                        typingIndicator.id("typing")
+                    }
+                    // Visible only when the end of the conversation is on screen; drives the ↓ button.
+                    Color.clear.frame(height: 1).id("bottom")
+                        .onAppear { atBottom = true }
+                        .onDisappear { atBottom = false }
+                }
+                .padding(.horizontal, NoopMetrics.space4)
+                .padding(.vertical, NoopMetrics.space3)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            #if os(iOS)
+            // #697 parity: no sideways rubber-band on a vertical scroll (see ScreenScaffold).
+            .scrollBounceBehavior(.basedOnSize, axes: .horizontal)
+            .scrollDismissesKeyboard(.interactively)
+            #endif
+            .onAppear { scrollToEnd(proxy) }
+            .onChangeCompat(of: coach.messages.count) { _ in
+                scrollToEnd(proxy)
+            }
+            .onChangeCompat(of: coach.sending) { _ in
+                scrollToEnd(proxy)
+            }
+            // Scrolled up: a glass ↓ that jumps back to the newest message.
+            .overlay(alignment: .bottom) {
+                if !atBottom {
+                    Button {
+                        withAnimation(.easeOut(duration: 0.25)) { proxy.scrollTo("bottom", anchor: .bottom) }
+                    } label: {
+                        Image(systemName: "arrow.down")
+                            .font(.system(size: 16, weight: .semibold))
+                            .foregroundStyle(StrandPalette.textPrimary)
+                            .frame(width: 40, height: 40)
+                    }
+                    .buttonStyle(.plain)
+                    .nativeLiquidGlassPanel(Circle(), interactive: true)
+                    .padding(.bottom, NoopMetrics.space2)
+                    .transition(.opacity)
+                    .accessibilityLabel("Jump to latest")
+                }
+            }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+
+    // MARK: - Action cards
+
+    /// One tappable card in the row above the composer: an icon tile, a title, a subtitle, and the
+    /// question it sends.
+    private struct CoachAction: Identifiable {
+        let id: String
+        let icon: String
+        let tint: Color
+        let title: Text
+        let subtitle: Text
+        let prompt: String
+    }
+
+    /// Four fixed starters, then today's contextual suggestions (`AICoachEngine.suggestions`) as cards.
+    /// The prompts are English, like the rest of what the coach sends.
+    private var actions: [CoachAction] {
+        let fixed = [
+            CoachAction(id: "readiness", icon: "bolt.heart.fill", tint: StrandPalette.chargeColor,
+                        title: Text("Readiness check"), subtitle: Text("How ready you are today"),
+                        prompt: "How ready am I to train today, and why?"),
+            CoachAction(id: "sleep", icon: "moon.zzz.fill", tint: StrandPalette.restColor,
+                        title: Text("Sleep review"), subtitle: Text("What last night tells you"),
+                        prompt: "Review my last night's sleep and tell me one thing to change tonight."),
+            CoachAction(id: "plan", icon: "figure.run", tint: StrandPalette.effortColor,
+                        title: Text("Plan a workout"), subtitle: Text("Sized to today's charge"),
+                        prompt: "Plan today's workout based on my charge and recent training load."),
+            CoachAction(id: "drivers", icon: "chart.xyaxis.line", tint: StrandPalette.accent,
+                        title: Text("What moves my charge"), subtitle: Text("Patterns in your own data"),
+                        prompt: "Looking at my recent data, what seems to move my charge and rest the most?"),
+        ]
+        let contextual = suggestions.map {
+            CoachAction(id: "s:" + $0, icon: "sparkles", tint: StrandPalette.accent,
+                        title: Text(verbatim: $0), subtitle: Text("Suggested for today"), prompt: $0)
+        }
+        return fixed + contextual
+    }
+
+    private var actionCards: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: NoopMetrics.space3) {
+                ForEach(actions) { action in
+                    actionCard(action)
+                }
+            }
+            .padding(.horizontal, NoopMetrics.space4)
+            .padding(.vertical, 1)
+        }
+    }
+
+    private func actionCard(_ action: CoachAction) -> some View {
+        Button {
+            send(action.prompt)
+        } label: {
+            HStack(spacing: NoopMetrics.space3) {
+                // The symbol on its own, larger, with no tile behind it.
+                Image(systemName: action.icon)
+                    .font(.system(size: 26, weight: .medium))
+                    .foregroundStyle(action.tint)
+                    .frame(width: 32, height: 32)
+                VStack(alignment: .leading, spacing: 2) {
+                    action.title
+                        .font(StrandFont.rounded(16, weight: .semibold))
+                        .foregroundStyle(StrandPalette.textPrimary)
+                        .lineLimit(1)
+                    action.subtitle
+                        .font(StrandFont.subhead)
+                        .foregroundStyle(StrandPalette.textSecondary)
+                        .lineLimit(1)
+                }
+            }
+            .padding(.horizontal, NoopMetrics.space4)
+            .padding(.vertical, NoopMetrics.space3)
+        }
+        .buttonStyle(.plain)
+        // Liquid Glass on iOS 26 (interactive, so it reacts to the touch); the panel surface elsewhere.
+        .nativeLiquidGlassPanel(RoundedRectangle(cornerRadius: 22, style: .continuous), interactive: true)
+        .disabled(coach.sending)
+    }
+
+    // MARK: - Composer
+
+    /// A rounded pill: the question on top, then + (starters and settings), the model chip, the mic
+    /// (iOS) and a round send button.
     private var composer: some View {
-        HStack(alignment: .bottom, spacing: 10) {
-            TextField("Ask Coach about your data…", text: $draft, axis: .vertical)
+        VStack(alignment: .leading, spacing: NoopMetrics.space3) {
+            TextField("Ask Coach anything", text: $draft, axis: .vertical)
                 .textFieldStyle(.plain)
                 .font(StrandFont.body)
                 .foregroundStyle(StrandPalette.textPrimary)
-                .lineLimit(1...5)
+                .lineLimit(1...6)
                 .focused($composerFocused)
-                .padding(.horizontal, 12)
-                .padding(.vertical, 9)
-                .background(StrandPalette.surfaceInset, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-                .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous)
-                    .strokeBorder(composerFocused ? StrandPalette.focusRing : StrandPalette.hairline, lineWidth: 1))
                 .onSubmit { send(draft) }
+                .padding(.horizontal, NoopMetrics.space1)
+                .padding(.top, NoopMetrics.space1)
                 .accessibilityLabel("Question")
-
-            // K4: on-device voice input (iOS only). macOS compiles this section out entirely.
-            #if os(iOS)
-            micButton
-            #endif
-
-            // Docked icon-only send affordance: a crisp accent-filled square sized to the
-            // composer row (not the full 48pt control height), so it routes through the same
-            // token fill/label colours as the button system without overpowering the field.
-            Button {
-                send(draft)
-            } label: {
-                Group {
-                    if coach.sending {
-                        ProgressView().controlSize(.small).tint(StrandPalette.goldDeepText)
-                    } else {
-                        Image(systemName: "arrow.up")
-                            .font(.system(size: 15, weight: .semibold))
-                    }
-                }
-                .frame(width: 44, height: 38)
-                .foregroundStyle(StrandPalette.goldDeepText)
-                .background(StrandPalette.accent,
-                            in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+            HStack(spacing: NoopMetrics.space2) {
+                composerPlusMenu
+                modelChip
+                Spacer(minLength: 0)
+                // K4: on-device voice input (iOS only). macOS compiles this section out entirely.
+                #if os(iOS)
+                micButton
+                #endif
+                sendButton
             }
-            .buttonStyle(.plain)
-            .disabled(coach.sending || draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
-            .accessibilityLabel("Send")
         }
-        .padding(8)
-        .background(NoopPanelSurface(cornerRadius: 16))
-        .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous)
-            .strokeBorder(StrandPalette.hairline, lineWidth: 1))
+        .padding(NoopMetrics.space3)
+        .nativeLiquidGlassPanel(RoundedRectangle(cornerRadius: 28, style: .continuous))
+    }
+
+    /// The starters again (once the cards have gone with the first message) and Coach settings.
+    private var composerPlusMenu: some View {
+        Menu {
+            ForEach(actions) { action in
+                Button {
+                    send(action.prompt)
+                } label: {
+                    Label { action.title } icon: { Image(systemName: action.icon) }
+                }
+            }
+            Divider()
+            Button {
+                showSettings = true
+            } label: {
+                Label("Coach settings", systemImage: "slider.horizontal.3")
+            }
+        } label: {
+            Image(systemName: "plus")
+                .font(.system(size: 17, weight: .semibold))
+                .foregroundStyle(StrandPalette.textPrimary)
+                .frame(width: 40, height: 40)
+                .nativeLiquidGlassPanel(Circle(), interactive: true)
+        }
+        #if os(macOS)
+        .menuStyle(.borderlessButton)
+        .menuIndicator(.hidden)
+        .fixedSize()
+        #endif
+        .disabled(coach.sending)
+        .accessibilityLabel("Suggestions")
+    }
+
+    /// Which model answers, as a chip; tap to pick another from the provider's list.
+    private var modelChip: some View {
+        Menu {
+            Picker("Model", selection: $coach.model) {
+                ForEach(coach.availableModels, id: \.self) { m in
+                    Text(verbatim: m).tag(m)
+                }
+            }
+        } label: {
+            Text(verbatim: coach.model.isEmpty ? coach.provider.displayName : coach.model)
+                .font(StrandFont.rounded(15, weight: .semibold))
+                .foregroundStyle(StrandPalette.textPrimary)
+                .lineLimit(1)
+                .padding(.horizontal, NoopMetrics.space4)
+                .frame(height: 40)
+                .nativeLiquidGlassPanel(Capsule(), interactive: true)
+        }
+        #if os(macOS)
+        .menuStyle(.borderlessButton)
+        .menuIndicator(.hidden)
+        .fixedSize()
+        #endif
+        .accessibilityLabel("Model")
+    }
+
+    private var sendButton: some View {
+        let empty = draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        return Button {
+            send(draft)
+        } label: {
+            Group {
+                if coach.sending {
+                    ProgressView().controlSize(.small).tint(StrandPalette.surfaceBase)
+                } else {
+                    Image(systemName: "arrow.up")
+                        .font(.system(size: 17, weight: .bold))
+                }
+            }
+            .foregroundStyle(StrandPalette.surfaceBase)
+            .frame(width: 44, height: 44)
+            .background(StrandPalette.textPrimary, in: Circle())
+        }
+        .buttonStyle(.plain)
+        .disabled(coach.sending || empty)
+        .opacity(empty && !coach.sending ? 0.45 : 1)
+        .accessibilityLabel("Send")
     }
 
     // MARK: - K4: Voice input (iOS only)
@@ -846,11 +1047,7 @@ struct CoachView: View {
                         .foregroundStyle(canUseVoice ? StrandPalette.textSecondary : StrandPalette.textTertiary)
                 }
             }
-            .frame(width: 36, height: 38)
-            .background(StrandPalette.surfaceInset,
-                        in: RoundedRectangle(cornerRadius: 10, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous)
-                .strokeBorder(StrandPalette.hairline, lineWidth: 1))
+            .frame(width: 40, height: 40)
         }
         .buttonStyle(.plain)
         .disabled(!micButtonEnabled)
@@ -902,26 +1099,21 @@ struct CoachView: View {
     #endif
 
     private var privacyFootnote: some View {
-        Label {
-            Group {
-                switch coach.provider {
-                case .custom:
-                    Text("Coach talks only to the server URL you set. Point it at a local model (Ollama, LM Studio, llama.cpp) to keep everything on your own machine. Nothing is sent until you ask.")
-                case .chatGPT:
-                    Text("This is the only feature that leaves \(Platform.deviceNounPhrase). It sends a summary of your metrics to OpenAI on your ChatGPT plan, with store set to off. Nothing is sent until you ask.")
-                default:
-                    Text("This is the only feature that leaves \(Platform.deviceNounPhrase). It sends a summary of your metrics to \(coach.provider.displayName) using your own key. Nothing is sent until you ask.")
-                }
+        Group {
+            switch coach.provider {
+            case .custom:
+                Text("Coach talks only to the server URL you set. Point it at a local model (Ollama, LM Studio, llama.cpp) to keep everything on your own machine. Nothing is sent until you ask.")
+            case .chatGPT:
+                Text("This is the only feature that leaves \(Platform.deviceNounPhrase). It sends a summary of your metrics to OpenAI on your ChatGPT plan, with store set to off. Nothing is sent until you ask.")
+            default:
+                Text("This is the only feature that leaves \(Platform.deviceNounPhrase). It sends a summary of your metrics to \(coach.provider.displayName) using your own key. Nothing is sent until you ask.")
             }
-                .font(StrandFont.footnote)
-                .foregroundStyle(StrandPalette.textTertiary)
-                .fixedSize(horizontal: false, vertical: true)
-        } icon: {
-            Image(systemName: "lock.shield")
-                .foregroundStyle(StrandPalette.textTertiary)
         }
-        .accessibilityElement(children: .combine)
+        .font(StrandFont.footnote)
+        .foregroundStyle(StrandPalette.textTertiary)
+        .fixedSize(horizontal: false, vertical: true)
     }
+
 
     // MARK: - Sign in with ChatGPT
 

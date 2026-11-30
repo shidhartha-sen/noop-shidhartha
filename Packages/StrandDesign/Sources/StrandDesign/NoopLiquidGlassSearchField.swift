@@ -108,6 +108,27 @@ public extension View {
         #endif
     }
 
+    /// Liquid Glass panel chrome in any shape (the Coach composer, its action cards and top-bar
+    /// capsule). iOS 26 draws `glassEffect` in `shape` (interactive when the panel is a control);
+    /// macOS and older iOS keep the shared panel surface clipped to the same shape, so nothing changes
+    /// there. Glass APIs stay behind `#if os(iOS)` so macOS (deployment 13) never type-checks them.
+    @ViewBuilder
+    func nativeLiquidGlassPanel<S: Shape>(_ shape: S, interactive: Bool = false) -> some View {
+        #if os(iOS)
+        if #available(iOS 26.0, *) {
+            if interactive {
+                self.glassEffect(.regular.interactive(), in: shape)
+            } else {
+                self.glassEffect(.regular, in: shape)
+            }
+        } else {
+            self.background(NoopPanelSurface(cornerRadius: NoopVisualStyle.pillRadius).clipShape(shape))
+        }
+        #else
+        self.background(NoopPanelSurface(cornerRadius: NoopVisualStyle.pillRadius).clipShape(shape))
+        #endif
+    }
+
     /// Interactive circular `glassEffect` finish layer (e.g. Home profile photo over glass).
     /// No-op outside iOS 26 so macOS never imports the glass path.
     @ViewBuilder

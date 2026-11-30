@@ -43,6 +43,10 @@ struct RootTabView: View {
     /// A routed v5 pillar screen (Insights hub / Lab Book / fused record / Rhythm) presented as a sheet
     /// when a hub row deep-links to it via NavRouter. nil = closed.
     @State private var routedPillar: NavRouter.Destination?
+    /// Coach opens as a full-screen takeover (no tab bar, an X to close) rather than as a tab root. Its
+    /// tab ITEM stays in the bar as the way in, but selecting it presents this cover and leaves
+    /// `selectedTab` on the tab the wearer came from, which is where closing returns them.
+    @State private var showCoach = false
     /// Selected tab — bound so tab switches can crossfade (README §Motion: ~240ms opacity swap
     /// between tab roots, calm easing). Defaults to Today.
     @State private var selectedTab: Int = 0
@@ -81,7 +85,10 @@ struct RootTabView: View {
         Binding(
             get: { selectedTab },
             set: { tag in
-                if tag == selectedTab {
+                if tag == 3 {
+                    // Coach: present the takeover; the selection never moves to its tag.
+                    showCoach = true
+                } else if tag == selectedTab {
                     reselectTab(tag)
                 } else {
                     selectedTab = tag
@@ -114,7 +121,9 @@ struct RootTabView: View {
                 guard selectedTab != 0 else { return }
                 let dx = v.translation.width, dy = v.translation.height
                 guard abs(dx) > 60, abs(dx) > abs(dy) * 1.6 else { return }
-                let next = min(4, max(0, selectedTab + (dx < 0 ? 1 : -1)))
+                var next = min(4, max(0, selectedTab + (dx < 0 ? 1 : -1)))
+                // Coach is a takeover, not a page in the swipe order: step over it.
+                if next == 3 { next = dx < 0 ? 4 : 2 }
                 if next != selectedTab {
                     withAnimation(.timingCurve(0.22, 1, 0.36, 1, duration: 0.24)) { selectedTab = next }
                 }
@@ -136,7 +145,9 @@ struct RootTabView: View {
             // shapes, so a wearer's More tab keeps its identity, its navigation path and its scroll
             // position across a flip instead of inheriting Coach's.
             if coachEnabled {
-                tab(CoachView(), "Coach", "sparkles", path: $tabPaths[3], scrollSignal: scrollTop[3]).tag(3)
+                // The item only: selecting it presents the full-screen Coach (`showCoach`), so this root
+                // is never shown and must not run Coach's own `.task` work a second time.
+                tab(Color.clear, "Coach", "sparkles", path: $tabPaths[3], scrollSignal: scrollTop[3]).tag(3)
             }
             moreTab(path: $tabPaths[4], scrollSignal: scrollTop[4]).tag(4)
         }
@@ -148,6 +159,7 @@ struct RootTabView: View {
         // only in that case, so a flip made from anywhere else does not move them.
         .onChangeCompat(of: coachEnabled) { enabled in
             if !enabled && selectedTab == 3 { selectedTab = 0 }
+            if !enabled { showCoach = false }
         }
         // #1841: the same "Hide bar when scrolling" preference Android drives its own bar with. Here the
         // system owns the behaviour — iOS 26's tab bar MINIMISES to a pill on scroll down rather than
@@ -202,6 +214,10 @@ struct RootTabView: View {
         .sheet(item: $routedPillar) { dest in
             pillarScreen(dest)
         }
+        // Coach as a full-screen takeover: no tab bar, closed by its own X (top right).
+        .fullScreenCover(isPresented: $showCoach) {
+            CoachView(onClose: { showCoach = false })
+        }
         // Honour a router request: Devices keeps its dedicated sheet; the v5 pillars route through the
         // shared pillar sheet. Cleared so the same tap can fire again later.
         .onChange(of: router.requestedDestination) { _, dest in
@@ -213,8 +229,7 @@ struct RootTabView: View {
                 routedPillar = dest
                 router.requestedDestination = nil
             case .coach:
-                // K3: Coach is now a top-level tab (tag 3) — switch to it directly instead of
-                // presenting it as a pillar sheet.
+                // Coach opens as its full-screen takeover (the same cover its tab item presents).
                 //
                 // Guarded on the master switch, because this route is reachable with Coach OFF. A brief
                 // notification already sitting in Notification Centre still calls `openCoach()` when it is
@@ -225,7 +240,7 @@ struct RootTabView: View {
                     router.requestedDestination = nil
                     break
                 }
-                withAnimation(.timingCurve(0.22, 1, 0.36, 1, duration: 0.24)) { selectedTab = 3 }
+                showCoach = true
                 router.requestedDestination = nil
             case .trends:
                 // Trends is a primary tab on iPhone (not a pillar sheet) — switch to it.
