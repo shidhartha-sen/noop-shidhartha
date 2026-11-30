@@ -5,9 +5,9 @@ import StrandDesign
 /// (#2243). Holds the surfaces that used to stack above the transcript: the data-sharing consent, the
 /// two further opt-ins that depend on it, the editable coach instructions, and the morning brief.
 ///
-/// Connection management (the provider pill, Update key, Clear conversation, Disconnect) stays on
-/// `CoachView`, where both the conversation and the key editor are visible. The Kotlin twin
-/// `CoachSettingsScreen` splits on the same line.
+/// It also holds the connection card (Update key, Clear conversation, Disconnect), which moved here
+/// from the "…" menu on the Coach screen when that screen became a full-screen chat. On macOS the
+/// window toolbar keeps its own copies of those actions.
 ///
 /// Presented as a sheet rather than pushed. CoachView appears in three places between the two
 /// platforms (a macOS route, an iPhone tab root whose navigation bar is hidden, and an iPhone pillar
@@ -27,6 +27,11 @@ struct CoachSettingsView: View {
     /// The coach-instructions editor, collapsed until asked for.
     @State private var promptExpanded: Bool = false
     @State private var promptDraft: String = ""
+
+    /// The connection card's replacement-key field and its two confirmations.
+    @State private var newKey: String = ""
+    @State private var confirmClear = false
+    @State private var confirmDisconnect = false
 
     var body: some View {
         // Literals, not String(localized:): `title`/`subtitle` are LocalizedStringKey, which converts
@@ -55,6 +60,7 @@ struct CoachSettingsView: View {
             if coach.dataConsent && coach.provider == .gemini { multimodalChartBar }
             systemPromptBar
             morningBriefBar
+            connectionBar
         }
         // Opening this screen is the moment a stale catalogue is worth refreshing: a key exists here by
         // definition, and the picker above is about to be read. Rate-limited and silent on failure.
@@ -100,12 +106,76 @@ struct CoachSettingsView: View {
                 .labelsHidden()
                 .pickerStyle(.menu)
                 .accessibilityLabel("Model")
-                // ChatGPT: say which account's plan is paying. Disconnect (on the Coach screen) signs out.
+                // ChatGPT: say which account's plan is paying. Disconnect (below) signs out.
                 if coach.provider == .chatGPT, let email = ChatGPTSession.signedInEmail {
                     Text("Signed in to ChatGPT as \(email)")
                         .font(StrandFont.footnote).foregroundStyle(StrandPalette.textTertiary)
                 }
             }
+        }
+    }
+
+    /// The connection: replace the stored key (not for ChatGPT, whose credential is the sign-in), clear
+    /// the saved conversation, or disconnect. Both destructive actions confirm first, and Disconnect
+    /// closes this sheet, since the Coach screen underneath turns back into its setup card.
+    private var connectionBar: some View {
+        NoopCard(padding: 14, tint: StrandPalette.chargeColor) {
+            VStack(alignment: .leading, spacing: 12) {
+                if coach.provider != .chatGPT && coach.provider != .custom {
+                    SecureField("Paste your \(coach.provider.displayName) API key", text: $newKey)
+                        .textFieldStyle(.plain)
+                        .font(StrandFont.body)
+                        .foregroundStyle(StrandPalette.textPrimary)
+                        .padding(.horizontal, 12)
+                        .padding(.vertical, 9)
+                        .background(StrandPalette.surfaceInset, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                        .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous)
+                            .strokeBorder(StrandPalette.hairline, lineWidth: 1))
+                        .accessibilityLabel("API key")
+                    NoopButton("Update key", systemImage: "key.fill", kind: .primary) {
+                        let trimmed = newKey.trimmingCharacters(in: .whitespacesAndNewlines)
+                        guard !trimmed.isEmpty else { return }
+                        coach.setKey(trimmed)
+                        newKey = ""
+                    }
+                    .disabled(newKey.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                    Divider().overlay(StrandPalette.hairline)
+                }
+                Button {
+                    confirmClear = true
+                } label: {
+                    Label("Clear conversation", systemImage: "trash")
+                        .font(StrandFont.subhead)
+                }
+                .buttonStyle(.plain)
+                .foregroundStyle(StrandPalette.textPrimary)
+                .disabled(coach.messages.isEmpty)
+                Button(role: .destructive) {
+                    confirmDisconnect = true
+                } label: {
+                    Label("Disconnect", systemImage: "rectangle.portrait.and.arrow.right")
+                        .font(StrandFont.subhead)
+                }
+                .buttonStyle(.plain)
+                .foregroundStyle(StrandPalette.statusCritical)
+                .accessibilityLabel("Disconnect provider")
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .confirmationDialog("Clear conversation?", isPresented: $confirmClear, titleVisibility: .visible) {
+            Button("Clear", role: .destructive) { coach.clearConversation() }
+            Button("Cancel", role: .cancel) {}
+        } message: {
+            Text("This deletes the saved conversation from this device. Coach history is your own notes, not medical advice.")
+        }
+        .confirmationDialog("Disconnect", isPresented: $confirmDisconnect, titleVisibility: .visible) {
+            Button("Disconnect", role: .destructive) {
+                coach.disconnect()
+                dismiss()
+            }
+            Button("Cancel", role: .cancel) {}
+        } message: {
+            Text("Forget the saved key and disconnect")
         }
     }
 
