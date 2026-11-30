@@ -2,6 +2,7 @@ package com.noop.ai
 
 import android.content.Context
 import com.noop.analytics.ChatGptPlan
+import com.noop.analytics.CoachClock
 import com.noop.analytics.CoachSuggestions
 import com.noop.analytics.EffectRanker
 import com.noop.analytics.LabMarkerCategory
@@ -130,6 +131,9 @@ class AiCoach(
             // failing the send. Matches where Swift appends it in `buildFullContext`.
             val workouts = runCatching { recentWorkoutsBlock(ctx) }.getOrNull()
             val full = buildString {
+                // The current time rides every request, consent or not: it is the device's clock, not
+                // the wearer's data, and without it "last night" and "tonight" are guesses.
+                append(clockLine()).append("\n\n")
                 append(buildContext(days))
                 if (!workouts.isNullOrBlank()) append("\n\n").append(workouts)
                 if (!stress.isNullOrBlank()) append("\n\n").append(stress)
@@ -137,7 +141,7 @@ class AiCoach(
             }
             injectContext(history, full)
         } else {
-            injectContext(history, NO_CONSENT_NOTE)
+            injectContext(history, clockLine() + "\n\n" + NO_CONSENT_NOTE)
         }
 
         // Resolve the system prompt fresh (user override or the built-in default) so an edit in the
@@ -216,6 +220,9 @@ class AiCoach(
             // failing the send. Matches where Swift appends it in `buildFullContext`.
             val workouts = runCatching { recentWorkoutsBlock(ctx) }.getOrNull()
             val full = buildString {
+                // The current time rides every request, consent or not: it is the device's clock, not
+                // the wearer's data, and without it "last night" and "tonight" are guesses.
+                append(clockLine()).append("\n\n")
                 append(buildContext(days))
                 if (!workouts.isNullOrBlank()) append("\n\n").append(workouts)
                 if (!stress.isNullOrBlank()) append("\n\n").append(stress)
@@ -223,7 +230,7 @@ class AiCoach(
             }
             injectContext(history, full)
         } else {
-            injectContext(history, NO_CONSENT_NOTE)
+            injectContext(history, clockLine() + "\n\n" + NO_CONSENT_NOTE)
         }
 
         val systemPrompt = resolveSystemPrompt(ctx)
@@ -996,6 +1003,11 @@ class AiCoach(
         }
         executeStreaming(builder.build(), provider, onDelta) { payload -> SseDeltas.openAiDelta(payload) }
     }
+
+    /** The device's current local time for the coach context, from the shared pure formatter so it is
+     *  the same text Swift sends. Swift twin: `AICoachEngine.clockLine`. */
+    internal fun clockLine(nowMillis: Long = System.currentTimeMillis(), zone: java.util.TimeZone = java.util.TimeZone.getDefault()): String =
+        CoachClock.nowLine(nowMillis / 1000L, zone.id, zone.getOffset(nowMillis) / 1000)
 
     /** The credential for a request: the guarded stored key, or for ChatGPT a fresh access token
      *  (refreshed first when close to expiry; throws [ChatGptSignInRequiredException] when signed out). */

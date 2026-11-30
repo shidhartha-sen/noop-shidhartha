@@ -894,7 +894,9 @@ final class AICoachEngine: ObservableObject {
         // full running history so follow-ups stay coherent; the context only needs to ride the
         // earliest user message.
         // Include the user's data ONLY with explicit consent; otherwise send a note instead of numbers.
-        let context = dataConsent ? await buildFullContext() : noConsentNote
+        // The current time rides every request, consent or not: it is the device's clock, not the
+        // wearer's data, and without it "last night" and "tonight" are guesses.
+        let context = dataConsent ? await buildFullContext() : Self.clockLine() + "\n\n" + noConsentNote
         // K13: if the conversation overflows the sliding window, summarize the dropped middle so
         // the model retains context continuity. Best-effort; failure degrades to the old gap.
         await summarizeDroppedMiddleIfNeeded(key: key)
@@ -1068,7 +1070,7 @@ final class AICoachEngine: ObservableObject {
     /// Full data context = the metrics summary + recent workouts (+ an OPT-IN on-device-signals summary
     /// when the second consent is on). Used when the user has granted data access.
     func buildFullContext() async -> String {
-        var ctx = buildContext()
+        var ctx = Self.clockLine() + "\n\n" + buildContext()
         ctx += "\n\n" + (await recentWorkoutsBlock())
         // Derived stress: a single Baevsky Stress Index summary line over today's R-R, computed the same
         // way StressView does. Gated here under `dataConsent` (the caller only reaches buildFullContext()
@@ -1080,6 +1082,13 @@ final class AICoachEngine: ObservableObject {
             if !block.isEmpty { ctx += "\n\n" + block }
         }
         return ctx
+    }
+
+    /// The device's current local time for the coach context, from the shared pure formatter so it is the
+    /// same text Android sends. Kotlin twin: `AiCoach.clockLine`.
+    nonisolated static func clockLine(now: Date = Date(), zone: TimeZone = .current) -> String {
+        CoachClock.nowLine(epochSeconds: Int(now.timeIntervalSince1970), zoneId: zone.identifier,
+                           offsetSeconds: zone.secondsFromGMT(for: now))
     }
 
     /// One derived stress line for the coach context: the Baevsky Stress Index over TODAY's R-R, read
