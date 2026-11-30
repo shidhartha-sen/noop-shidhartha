@@ -2876,4 +2876,5 @@
     <string name="readings_show_all">Alle anzeigen (%1$d)</string>
     <string name="readings_show_less">Weniger anzeigen</string>
     <string name="settings_app_icon_logo">NOOP-Logo</string>
+    <string name="stress_card_details">Einzelheiten</string>
 </resources>

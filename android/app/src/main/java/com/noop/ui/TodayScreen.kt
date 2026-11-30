@@ -4114,10 +4114,12 @@ private fun HostedCardsSection(
                             RoundedCornerShape(Metrics.cardRadius)
                         }
                     )
-                    .then(if (open != null) Modifier.clickable(onClick = open) else Modifier),
+                    // The stress chart takes pinch, pan and double-tap gestures, so it opens the Stress
+                    // screen from its own Details link rather than from a tap anywhere on the card.
+                    .then(if (open != null && card != HostedCard.STRESS_TODAY) Modifier.clickable(onClick = open) else Modifier),
             ) {
             when (card) {
-                HostedCard.STRESS_TODAY -> StressTodayCard(stressCurve, stressActivityMaskedHours)
+                HostedCard.STRESS_TODAY -> StressTodayCard(stressCurve, stressActivityMaskedHours, onOpen = open)
                 // The Trends-origin trends. `resolveMetric` walks the `days` already in hand, so these
                 // need no model build and no gate, unlike the sleep and stress cards above.
                 HostedCard.TREND_HRV, HostedCard.TREND_RESTING_HR, HostedCard.TREND_EFFORT ->

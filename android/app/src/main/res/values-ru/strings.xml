@@ -2758,4 +2758,5 @@
     <string name="readings_show_all">Показать все (%1$d)</string>
     <string name="readings_show_less">Свернуть</string>
     <string name="settings_app_icon_logo">Логотип NOOP</string>
+    <string name="stress_card_details">Детали</string>
 </resources>

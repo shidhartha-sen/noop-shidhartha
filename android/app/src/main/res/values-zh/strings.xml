@@ -2833,4 +2833,5 @@
     <string name="readings_show_all">显示全部（%1$d）</string>
     <string name="readings_show_less">收起</string>
     <string name="settings_app_icon_logo">NOOP 标志</string>
+    <string name="stress_card_details">详情</string>
 </resources>

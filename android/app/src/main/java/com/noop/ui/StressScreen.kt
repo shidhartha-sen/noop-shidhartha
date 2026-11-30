@@ -1,5 +1,15 @@
 package com.noop.ui
 
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.foundation.gestures.calculateCentroid
+import androidx.compose.foundation.gestures.calculateZoom
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.composed
+import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
+import androidx.compose.material3.Icon
+import androidx.compose.foundation.clickable
 import com.noop.R
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -717,10 +727,22 @@ private fun StressDaytimeSection(
  */
 @Composable
 internal fun StressTodayCard(
-    points: List<StressPoint>,
+    allPoints: List<StressPoint>,
     activityMaskedHours: Int,
     modifier: Modifier = Modifier,
+    // Opens the Stress screen from the header's Details link. The card itself is not clickable, because
+    // the chart takes pinch, pan and double-tap gestures. Twin of the iOS HomeStressCard.
+    onOpen: (() -> Unit)? = null,
 ) {
+    // Pinch-to-zoom window over the series' timestamps (null = the whole day). Zooming re-draws the SAME
+    // series sliced to the window, so every placement helper below still maps x across what is shown.
+    var zoom by remember { mutableStateOf<LongRange?>(null) }
+    val bounds = if (allPoints.size >= 2) allPoints.first().ts..allPoints.last().ts else null
+    val points = remember(allPoints, zoom) {
+        val w = zoom ?: return@remember allPoints
+        allPoints.filter { it.ts in w }.takeIf { it.size >= 2 } ?: allPoints
+    }
+    val dayStats = remember(allPoints) { StressTrace.stats(allPoints) }
     val stats = remember(points) { StressTrace.stats(points) }
     val ticks = remember(points) { StressTrace.timeTicks(points) }
     val textTertiary = Palette.textTertiary
@@ -738,12 +760,55 @@ internal fun StressTodayCard(
                 // recognisably one thing. "Stress" alone collided with the pinned Your Cards tile,
                 // which shows a number rather than this curve.
                 Overline(uiString(R.string.hosted_card_stress_title), modifier = Modifier.weight(1f))
-                if (stats != null) {
+                if (onOpen != null) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier.clip(RoundedCornerShape(Metrics.space8)).clickable(onClick = onOpen)
+                            .padding(horizontal = Metrics.space4, vertical = Metrics.space4),
+                    ) {
+                        Text(
+                            uiString(R.string.stress_card_details),
+                            style = NoopType.footnote.copy(fontWeight = FontWeight.SemiBold),
+                            color = Palette.accent,
+                        )
+                        Icon(
+                            Icons.AutoMirrored.Rounded.KeyboardArrowRight,
+                            contentDescription = null,
+                            tint = Palette.accent,
+                            modifier = Modifier.size(16.dp),
+                        )
+                    }
+                }
+            }
+            // The latest reading, large, with the day's average and peak beside it.
+            val latest = allPoints.lastOrNull { it.level != null }
+            if (dayStats != null && latest != null) {
+                Row(verticalAlignment = Alignment.Bottom) {
                     Text(
-                        uiString(R.string.trends_complete_04771532, StressTrace.formatLevel(stats.peak.level ?: 0.0), pointTimeLabel(stats.peak.ts)),
-                        style = NoopType.footnote,
-                        color = Palette.textSecondary,
+                        StressTrace.formatLevel(latest.level ?: 0.0),
+                        style = NoopType.number(26f),
+                        color = StressRamp.color(latest.level ?: 0.0),
                     )
+                    Spacer(Modifier.width(6.dp))
+                    Text(
+                        uiString(R.string.l10n_today_screen_sync_chip_now_c9bc849a),
+                        style = NoopType.footnote,
+                        color = textTertiary,
+                        modifier = Modifier.padding(bottom = 4.dp),
+                    )
+                    Spacer(Modifier.weight(1f))
+                    Column(horizontalAlignment = Alignment.End) {
+                        Text(
+                            uiString(R.string.l10n_stress_screen_avg_complete_9c906427, StressTrace.formatLevel(dayStats.mean)),
+                            style = NoopType.footnote,
+                            color = Palette.textSecondary,
+                        )
+                        Text(
+                            uiString(R.string.trends_complete_04771532, StressTrace.formatLevel(dayStats.peak.level ?: 0.0), pointTimeLabel(dayStats.peak.ts)),
+                            style = NoopType.footnote,
+                            color = Palette.textSecondary,
+                        )
+                    }
                 }
             }
 
@@ -800,7 +865,8 @@ internal fun StressTodayCard(
                         Canvas(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .height(Metrics.chartHeight),
+                                .height(Metrics.chartHeight)
+                                .stressZoomGestures(bounds, { zoom }, { zoom = it }),
                         ) {
                             val w = size.width
                             val h = size.height
@@ -891,11 +957,24 @@ internal fun StressTodayCard(
                     }
                 }
 
-                Text(
-                    uiString(R.string.l10n_stress_screen_avg_complete_9c906427, StressTrace.formatLevel(stats.mean)),
-                    style = NoopType.footnote,
-                    color = textTertiary,
-                )
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        stringResource(if (zoom == null) R.string.timeline_pinch_to_zoom else R.string.timeline_zoomed_in),
+                        style = NoopType.footnote,
+                        color = textTertiary,
+                        modifier = Modifier.weight(1f),
+                    )
+                    if (zoom != null) {
+                        Text(
+                            stringResource(R.string.timeline_reset),
+                            style = NoopType.footnote.copy(fontWeight = FontWeight.SemiBold),
+                            color = Palette.accent,
+                            modifier = Modifier.clip(RoundedCornerShape(Metrics.space8))
+                                .clickable { zoom = null }
+                                .padding(Metrics.space4),
+                        )
+                    }
+                }
                 if (activityMaskedHours > 0) {
                     Text(
                         pluralStringResource(
@@ -910,6 +989,59 @@ internal fun StressTodayCard(
             }
         }
     }
+}
+
+/**
+ * Pinch-to-zoom for the Home stress chart, over the series' [bounds] (unix seconds). Two fingers zoom
+ * about the pinch centre (never fewer than two hours shown); while zoomed in, a horizontal drag pans; a
+ * double tap returns to the whole day. One-finger vertical drags are left alone, so the page still
+ * scrolls over the chart. Haptic tick when the zoom engages or resets.
+ */
+private fun Modifier.stressZoomGestures(
+    bounds: LongRange?,
+    current: () -> LongRange?,
+    onChange: (LongRange?) -> Unit,
+): Modifier = composed {
+    if (bounds == null) return@composed this
+    val haptics = LocalHapticFeedback.current
+    this
+        .pointerInput(bounds) {
+            awaitEachGesture {
+                awaitFirstDown(requireUnconsumed = false)
+                do {
+                    val event = awaitPointerEvent()
+                    if (event.changes.count { it.pressed } >= 2) {
+                        val zoomChange = event.calculateZoom()
+                        if (zoomChange != 1f) {
+                            val base = current() ?: bounds
+                            val frac = (event.calculateCentroid().x / size.width.coerceAtLeast(1)).coerceIn(0f, 1f)
+                            val next = zoomedWindow(base, zoomChange, frac, bounds, minSpan = 2 * 3600L)
+                            if (current() == null && next != bounds) {
+                                haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                            }
+                            onChange(if (next == bounds) null else next)
+                        }
+                        event.changes.forEach { it.consume() }
+                    }
+                } while (event.changes.any { it.pressed })
+            }
+        }
+        .pointerInput(bounds) {
+            detectHorizontalDragGestures { change, dragAmount ->
+                val w = current() ?: return@detectHorizontalDragGestures
+                val secPerPx = (w.last - w.first).toDouble() / size.width.coerceAtLeast(1)
+                onChange(pannedWindow(w, (-dragAmount * secPerPx).toLong(), bounds))
+                change.consume()
+            }
+        }
+        .pointerInput(bounds) {
+            detectTapGestures(onDoubleTap = {
+                if (current() != null) {
+                    haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                    onChange(null)
+                }
+            })
+        }
 }
 
 /**

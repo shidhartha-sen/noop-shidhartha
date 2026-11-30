@@ -812,17 +812,14 @@ struct LiquidTodayView: View {
 
     /// 2026-11-29: the stress monitor, a fixed part of Home under the metric tiles. It is the same hosted
     /// "Stress through the day" card (the Stress tab's own `DaytimeLoadLine`), so the two cannot drift.
-    /// Today only, since the curve is today's. Taps through to the Stress screen.
+    /// Today only, since the curve is today's. Its header links through to the Stress screen.
     @ViewBuilder
     private var stressMonitorSection: some View {
         if selectedDayOffset == 0 {
+            // Not wrapped in a NavigationLink: the stress chart takes pinch, pan and hold gestures, and
+            // carries its own Details link to the Stress screen in its header.
             ForEach(HostedCard.todayFixed) { card in
-                if let route = card.route {
-                    NavigationLink(value: route) { hostedCard(for: card) }
-                        .buttonStyle(LiquidPressStyle())
-                } else {
-                    hostedCard(for: card)
-                }
+                hostedCard(for: card)
             }
         }
     }
@@ -861,30 +858,11 @@ struct LiquidTodayView: View {
             // the stress curve there is no read behind these and nothing to gate.
             HostedTrendCard(card: card, days: repo.days, effortScale: effortScale)
         case .stressToday:
-            // READ-ONLY, like `stages`: the Stress tab keeps the interactive timeline and this mirrors
-            // only the display. `DaytimeLoadLine` is the tab's OWN line, so the host cannot drift into
-            // a second drawing of the same day.
-            NoopCard(tint: StressRamp.calm) {
-                VStack(alignment: .leading, spacing: 14) {
-                    Text("Stress through the day").strandOverline()
-                    if hostedStressHours.contains(where: { $0.level != nil }) {
-                        DaytimeLoadLine(hours: hostedStressHours)
-                    } else {
-                        // The honest blank: only waking hours score and an hour needs enough heart
-                        // rate, so early morning is empty by construction rather than by failure.
-                        Text("Calibrating")
-                            .font(StrandFont.subhead)
-                            .foregroundStyle(StrandPalette.textTertiary)
-                            .frame(maxWidth: .infinity, minHeight: 60, alignment: .center)
-                    }
-                    if let maskedCaption = stressActivityMaskedHoursCaption(hostedStressActivityMaskedHours) {
-                        Text(maskedCaption)
-                            .font(StrandFont.footnote)
-                            .foregroundStyle(StrandPalette.textTertiary)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                }
-            }
+            // The zoomable stress chart (hour axis, latest reading, pinch-to-zoom). It draws the same
+            // `DaytimeStress` timeline the Stress tab scores, and links there from its own header.
+            HomeStressCard(hours: hostedStressHours,
+                           activityMaskedHours: hostedStressActivityMaskedHours,
+                           detailRoute: card.route)
         case .asleepDuration: AsleepDurationCard(data: AsleepDurationData.build(days: repo.days))
         case .stagesVsTypical:
             // Renders from the shared SleepModel built in load() (same inputs as the Sleep tab). Until that
