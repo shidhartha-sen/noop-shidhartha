@@ -730,17 +730,20 @@ object NoopPrefs {
         of(context).edit().putBoolean(KEY_BUZZ_WHOOP4_WITH_ALARM, enabled).apply()
     }
 
-    /** Launcher-icon preference (v3 "Titanium & Gold"). false = machined-titanium (.IconDefault,
-     *  the default); true = blued/dark-blue titanium (.IconNavy). The actual swap is done by
-     *  enabling exactly one of the two <activity-alias> entries via PackageManager, this bool just
-     *  records the user's choice so the App Icon control reflects it across restarts. */
+    /** Launcher-icon preference: "default" (.IconDefault, machined titanium), "navy" (.IconNavy,
+     *  blued titanium) or "logo" (.IconLogo, the NOOP logo). The actual swap is done by enabling
+     *  exactly one <activity-alias> via PackageManager; this value just records the choice so the App
+     *  Icon control reflects it across restarts. An install that only stored the older navy flag
+     *  reads back as "navy". */
+    const val KEY_APP_ICON = "noop.appIcon"
     const val KEY_APP_ICON_NAVY = "noop.appIconNavy"
 
-    fun appIconNavy(context: Context): Boolean =
-        of(context).getBoolean(KEY_APP_ICON_NAVY, false)
+    fun appIcon(context: Context): String =
+        of(context).getString(KEY_APP_ICON, null)
+            ?: if (of(context).getBoolean(KEY_APP_ICON_NAVY, false)) "navy" else "default"
 
-    fun setAppIconNavy(context: Context, navy: Boolean) {
-        of(context).edit().putBoolean(KEY_APP_ICON_NAVY, navy).apply()
+    fun setAppIcon(context: Context, choice: String) {
+        of(context).edit().putString(KEY_APP_ICON, choice).apply()
     }
 
     /** #1839: hide the overlay bottom bar while scrolling down, restore it on scrolling up. Default

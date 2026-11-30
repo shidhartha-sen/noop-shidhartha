@@ -2875,4 +2875,5 @@
     <string name="l10n_app_changelog_today_your_way_heart_rate_any_5e1308b3">Today nach Ihren Wünschen, Herzfrequenz für jede App und Italienisch</string>
     <string name="readings_show_all">Alle anzeigen (%1$d)</string>
     <string name="readings_show_less">Weniger anzeigen</string>
+    <string name="settings_app_icon_logo">NOOP-Logo</string>
 </resources>

@@ -2891,4 +2891,5 @@
     <string name="l10n_app_changelog_today_your_way_heart_rate_any_5e1308b3">Today your way, heart rate any app can read, and Italian</string>
     <string name="readings_show_all">Show all (%1$d)</string>
     <string name="readings_show_less">Show less</string>
+    <string name="settings_app_icon_logo">NOOP logo</string>
 </resources>

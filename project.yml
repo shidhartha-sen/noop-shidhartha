@@ -258,6 +258,10 @@ targets:
             AppIcon-Navy:
               CFBundleIconFiles: []
               UIPrerenderedIcon: false
+            # The NOOP logo (blue open ring + white core on black), offered as a third choice.
+            AppIcon-Logo:
+              CFBundleIconFiles: []
+              UIPrerenderedIcon: false
         NSSupportsLiveActivities: true
         UISupportedInterfaceOrientations:
           - UIInterfaceOrientationPortrait

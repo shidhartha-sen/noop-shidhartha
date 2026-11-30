@@ -2862,4 +2862,5 @@
     <string name="l10n_app_changelog_today_your_way_heart_rate_any_5e1308b3">Hoy a tu manera, frecuencia cardíaca para cualquier aplicación e italiano</string>
     <string name="readings_show_all">Ver todas (%1$d)</string>
     <string name="readings_show_less">Ver menos</string>
+    <string name="settings_app_icon_logo">Logotipo de NOOP</string>
 </resources>

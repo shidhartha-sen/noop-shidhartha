@@ -2861,4 +2861,5 @@
     <string name="l10n_app_changelog_today_your_way_heart_rate_any_5e1308b3">Aujourd\'hui à votre façon, fréquence cardiaque lisible par toute application, et l\'italien</string>
     <string name="readings_show_all">Tout afficher (%1$d)</string>
     <string name="readings_show_less">Afficher moins</string>
+    <string name="settings_app_icon_logo">Logo NOOP</string>
 </resources>
