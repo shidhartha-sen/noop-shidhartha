@@ -177,7 +177,7 @@ class AiCoach(
                 )
             // Plan usage only streams, so the one-shot path (the scheduled brief) collects it.
             AiProvider.CHATGPT -> buildString {
-                callChatGptStream(model, key!!, groundedWithSummary, systemPrompt) { append(it) }
+                callChatGptStream(model, key!!, groundedWithSummary, systemPrompt, onDelta = { append(it) })
             }
         }
     }
