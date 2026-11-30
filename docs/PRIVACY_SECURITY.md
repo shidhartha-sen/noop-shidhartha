@@ -93,7 +93,7 @@ importers. Neither opens a socket.
 The AI Coach sends requests directly to the provider you choose:
 
 - **Unconfigured until you set it up.** Hosted providers (Anthropic, OpenAI and Google Gemini)
-  require your API key. A Custom OpenAI-compatible server requires an explicit Connect action;
+  require your API key; the ChatGPT provider requires you to sign in with ChatGPT (below). A Custom OpenAI-compatible server requires an explicit Connect action;
   its key is optional. A server on the same machine receives requests locally; a LAN or remote
   server receives them over that network. "Self-hosted" does not necessarily mean on-device.
 - **What triggers a request.** Sending a question, refreshing the provider's model list, or
@@ -110,9 +110,22 @@ The AI Coach sends requests directly to the provider you choose:
   identifiers. Text you type and charts you attach can contain personal information.
 - **Your provider, your relationship.** NOOP operates no intermediary. Provider retention and
   processing policies apply to what you send. The conversation is also stored locally in NOOP.
+- **ChatGPT plan (Sign in with ChatGPT).** The ChatGPT provider uses your own ChatGPT plan
+  instead of an API key. Tapping *Sign in with ChatGPT* opens OpenAI's sign-in page in the
+  browser (OAuth with PKCE); NOOP never sees your password. The redirect returns to a short-lived
+  listener bound to `127.0.0.1` on the device, which closes once the sign-in finishes. The
+  resulting tokens are stored in the Keychain (Apple) or an encrypted preferences file (Android),
+  never in a backup. Coach requests then go to OpenAI's public Responses API with `store` set to
+  false; they count toward your plan's limits, and you can cap NOOP's share in ChatGPT's usage
+  settings. Besides those requests, NOOP contacts `auth.openai.com` only to sign in, to refresh
+  the hourly access token, and to revoke the session when you disconnect. On first sign-in NOOP
+  registers itself with OpenAI under the name "NOOP" and a random per-install identifier, which
+  identifies the installation, not you.
 
 Code: `Strand/AI/AICoach.swift`, `Strand/AI/AIProvider.swift`, `Strand/AI/Providers/`,
-`Strand/System/CoachBriefScheduler.swift`; Android `com.noop.ai` and `com.noop.ui.CoachViewModel`.
+`Strand/AI/ChatGPTSession.swift`, `Strand/System/CoachBriefScheduler.swift`,
+`Packages/StrandAnalytics/Sources/StrandAnalytics/ChatGPTPlan.swift`; Android `com.noop.ai`
+(including `ChatGptAuth`), `com.noop.analytics.ChatGptPlan` and `com.noop.ui.CoachViewModel`.
 
 ### 1.1b The Oura history import (compiled out by default, bring your own OAuth app)
 

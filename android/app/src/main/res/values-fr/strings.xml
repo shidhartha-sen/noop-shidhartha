@@ -2863,4 +2863,9 @@
     <string name="readings_show_less">Afficher moins</string>
     <string name="settings_app_icon_logo">Logo NOOP</string>
     <string name="stress_card_details">Détails</string>
+    <string name="coach_chatgpt_intro">Utilise votre forfait ChatGPT Plus ou Pro au lieu d\'une clé d\'API. Vous vous connectez sur la page d\'OpenAI ; NOOP ne voit jamais votre mot de passe. Les requêtes du coach comptent dans les limites de votre forfait, et vous pouvez fixer une limite propre à NOOP dans les réglages de ChatGPT.</string>
+    <string name="coach_chatgpt_sign_in">Se connecter avec ChatGPT</string>
+    <string name="coach_chatgpt_usage_settings">Ouvrir les réglages d\'utilisation de ChatGPT</string>
+    <string name="coach_chatgpt_privacy">Seules votre question et une brève synthèse de vos métriques sont envoyées à OpenAI via votre forfait ChatGPT, avec le stockage (store) désactivé, et seulement après votre connexion.</string>
+    <string name="coach_chatgpt_signed_in_as">Connecté à ChatGPT en tant que %1$s</string>
 </resources>

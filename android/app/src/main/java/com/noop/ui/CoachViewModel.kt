@@ -9,6 +9,10 @@ import com.noop.ai.AiCoach
 import com.noop.ai.AiKeyRejectedException
 import com.noop.ai.AiKeyStore
 import com.noop.ai.AiProvider
+import com.noop.ai.ChatGptAuth
+import com.noop.ai.ChatGptPlanException
+import com.noop.ai.ChatGptSignInCancelledException
+import com.noop.ai.ChatGptSignInRequiredException
 import com.noop.ai.ChatMsg
 import com.noop.ai.CustomAiAuthHeader
 import com.noop.R
@@ -204,7 +208,8 @@ class CoachViewModel(app: Application) : AndroidViewModel(app) {
     // MARK: - Key gate
 
     /** True when a non-blank API key is stored. The UI shows the chat only when this is true. */
-    fun hasKey(ctx: Context): Boolean = AiKeyStore.hasKey(ctx)
+    fun hasKey(ctx: Context): Boolean =
+        if (_provider.value == AiProvider.CHATGPT) ChatGptAuth.isSignedIn(ctx) else AiKeyStore.hasKey(ctx)
 
     /**
      * True once the coach can actually send: a stored key for the cloud providers, or, for the
@@ -279,7 +284,7 @@ class CoachViewModel(app: Application) : AndroidViewModel(app) {
                     val merged = (_availableModels.value + live).distinct()
                     _availableModels.value = merged
                     // For Custom there's no curated/default model, adopt the first the server lists.
-                    if (p == AiProvider.CUSTOM && _model.value.isBlank() && merged.isNotEmpty()) {
+                    if ((p == AiProvider.CUSTOM || p == AiProvider.CHATGPT) && _model.value.isBlank() && merged.isNotEmpty()) {
                         selectModel(appCtx, merged.first())
                     }
                     // Stamp only on a pull that actually returned something, so a provider that is
@@ -301,6 +306,12 @@ class CoachViewModel(app: Application) : AndroidViewModel(app) {
                 if (!silent && e is AiKeyRejectedException) {
                     _error.value = e.message
                     _keyRejected.value = true
+                }
+                // ChatGPT: a dead sign-in or a plan failure is not a list problem either. Say it, so the
+                // setup card can offer sign-in again rather than a Refresh that silently did nothing.
+                if (!silent && (e is ChatGptSignInRequiredException || e is ChatGptPlanException)) {
+                    _error.value = e.message
+                    noteChatGptFailure(appCtx, e)
                 }
             } finally {
                 _refreshingModels.value = false
@@ -391,6 +402,7 @@ class CoachViewModel(app: Application) : AndroidViewModel(app) {
     /** Clear the stored key and reset the transcript back to the setup screen. */
     fun clearKey(ctx: Context) {
         AiKeyStore.clear(ctx)
+        if (_provider.value == AiProvider.CHATGPT) signOutChatGpt(ctx)
         _messages.value = emptyList()
         // The day belongs to the transcript, so it goes with it. Harmless if left (a stale day only ever
         // clears an already-empty list) but it would be a field claiming something untrue.
@@ -406,6 +418,8 @@ class CoachViewModel(app: Application) : AndroidViewModel(app) {
      */
     fun disconnect(ctx: Context) {
         AiKeyStore.clear(ctx)
+        // Disconnect means "forget how this coach reaches a provider", which for ChatGPT is the sign-in.
+        if (_provider.value == AiProvider.CHATGPT) signOutChatGpt(ctx)
         _customConnected.value = false
         AiKeyStore.saveCustomConnected(ctx, false)
         _messages.value = emptyList()
@@ -413,6 +427,65 @@ class CoachViewModel(app: Application) : AndroidViewModel(app) {
         _error.value = null
         _keyRejected.value = false
         _keyVersion.value += 1
+    }
+
+    // MARK: - Sign in with ChatGPT
+
+    private val _chatGptSigningIn = MutableStateFlow(false)
+    /** True while the browser sign-in is open, so the button cannot start a second one. */
+    val chatGptSigningIn: StateFlow<Boolean> = _chatGptSigningIn.asStateFlow()
+
+    private val _chatGptLimitHit = MutableStateFlow(false)
+    /** Whether the last failure was the ChatGPT plan's usage limit, so the error can carry a link to
+     *  ChatGPT's usage settings. Typed, like [keyRejected]; assigned on every failure. Swift twin:
+     *  `AICoachEngine.chatGPTLimitHit`. */
+    val chatGptLimitHit: StateFlow<Boolean> = _chatGptLimitHit.asStateFlow()
+
+    /**
+     * Open the ChatGPT sign-in in the browser, store the session, and load the account's model list (the
+     * sign-in itself is the wearer's go-ahead to talk to OpenAI, so this is not the unasked egress #288
+     * keeps out of key-save). A cancel is not an error.
+     */
+    fun signInWithChatGpt(ctx: Context) {
+        if (_chatGptSigningIn.value) return
+        val appCtx = ctx.applicationContext
+        _chatGptSigningIn.value = true
+        _error.value = null
+        viewModelScope.launch {
+            try {
+                ChatGptAuth.signIn(ctx)
+                _keyRejected.value = false
+                _keyVersion.value += 1
+                refreshModels(appCtx)
+            } catch (e: ChatGptSignInCancelledException) {
+                // The wearer backed out; nothing to report.
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                _error.value = e.message ?: ChatGptAuth.signInFailedMessage("")
+            } finally {
+                _chatGptSigningIn.value = false
+            }
+        }
+    }
+
+    /** Sign out of ChatGPT: forgotten on this device at once, refresh token revoked best-effort. */
+    fun signOutChatGpt(ctx: Context) {
+        val appCtx = ctx.applicationContext
+        val creds = ChatGptAuth.forgetLocally(appCtx)
+        _keyVersion.value += 1
+        if (creds != null) viewModelScope.launch { ChatGptAuth.revoke(creds) }
+    }
+
+    /** Record what a ChatGPT failure means for the UI: the limit link, and after a "sign in again",
+     *  spend the access token so the next request refreshes first (a dead refresh then signs out). */
+    private fun noteChatGptFailure(ctx: Context, e: Exception) {
+        _chatGptLimitHit.value =
+            e is ChatGptPlanException && e.kind == com.noop.analytics.ChatGptPlan.ErrorKind.PLAN_LIMIT
+        if (e is ChatGptSignInRequiredException) {
+            ChatGptAuth.invalidateAccessToken(ctx)
+            _keyVersion.value += 1
+        }
     }
 
     // MARK: - Send
@@ -520,6 +593,7 @@ class CoachViewModel(app: Application) : AndroidViewModel(app) {
                 _error.value = e.message ?: "Something went wrong. Please try again."
                 // Typed, never text-matched: the message is localized and the type is not.
                 _keyRejected.value = e is AiKeyRejectedException
+                noteChatGptFailure(appCtx, e)
             } finally {
                 _sending.value = false
                 // K2: persist once the turn is fully settled (success, mid-stream error, or empty-

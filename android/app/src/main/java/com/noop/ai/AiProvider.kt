@@ -104,6 +104,20 @@ enum class AiProvider(
         models = emptyList(),
         endpoint = "",
         modelsEndpoint = "",
+    ),
+
+    /**
+     * The wearer's own ChatGPT plan via Sign in with ChatGPT ([ChatGptAuth]) — no API key. Requests go to
+     * OpenAI's public Responses API with the session's access token. No curated list and no default: the
+     * models are whatever the signed-in account lists, which sign-in and Refresh pull. Mirrors the
+     * chatGPT case of the Swift provider enum.
+     */
+    CHATGPT(
+        displayName = "ChatGPT",
+        defaultModel = "",
+        models = emptyList(),
+        endpoint = com.noop.analytics.ChatGptPlan.RESPONSES_ENDPOINT,
+        modelsEndpoint = com.noop.analytics.ChatGptPlan.MODELS_ENDPOINT,
     );
 
     companion object {

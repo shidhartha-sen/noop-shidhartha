@@ -728,7 +728,7 @@ struct LiquidTodayView: View {
                             // above the gauge (the hero floats on the canvas, so there is no card border to straddle).
                             .fixedSize()
                             .frame(width: HeroScoreCell.vesselDiameter, alignment: .trailing)
-                            .offset(y: -(NoopMetrics.space3 + NoopMetrics.sourceBadgeHeight / 2))
+                            .offset(y: -(NoopMetrics.space2 + NoopMetrics.sourceBadgeHeight / 2))
                             .allowsHitTesting(false)
                             .accessibilityLabel(Text("Source: \(sourceLabel)"))
                     }
@@ -737,8 +737,8 @@ struct LiquidTodayView: View {
         // 2026-11-28 reference look: the three gauges float directly on the canvas (no card). The top inset
         // holds the Rest source badge (offset above) fully inside the row, so it never overlaps the section
         // above now that there is no card edge for it to straddle. 2026-11-29: space3 rather than space4,
-        // lifting the gauges 4pt closer to the title.
-        .padding(.top, NoopMetrics.space3 + NoopMetrics.sourceBadgeHeight)
+        // lifting the gauges 4pt closer to the title. 2026-11-30: space2, another 4pt lift.
+        .padding(.top, NoopMetrics.space2 + NoopMetrics.sourceBadgeHeight)
         .padding(.bottom, NoopMetrics.space4)
         .padding(.horizontal, NoopMetrics.space3)
         // One haptic stream while the three numbers roll. Keyed on the STORED scores (not the live Effort)
@@ -2196,8 +2196,7 @@ private struct LiquidWordmark: View {
             ForEach(Array("NOOP".enumerated()), id: \.offset) { _, ch in
                 Text(String(ch))
                     .font(StrandFont.rounded(16, weight: .bold))
-                    // The brand blue, the same colour as the brand mark's ring.
-                    .foregroundStyle(StrandPalette.chargeColor)
+                    .foregroundStyle(StrandPalette.textTertiary)
             }
         }
         .shadow(color: .black.opacity(0.25), radius: 6, y: 1)

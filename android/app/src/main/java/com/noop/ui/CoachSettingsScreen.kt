@@ -132,6 +132,14 @@ private fun CoachModelCard(vm: CoachViewModel) {
                 selected = model,
                 onSelect = { vm.selectModel(context, it) },
             )
+            // ChatGPT: say which account's plan is paying. Disconnect (on the Coach screen) signs out.
+            val email = if (provider == com.noop.ai.AiProvider.CHATGPT) com.noop.ai.ChatGptAuth.signedInEmail(context) else null
+            if (email != null) {
+                Text(
+                    uiString(R.string.coach_chatgpt_signed_in_as, email),
+                    style = NoopType.footnote, color = Palette.textTertiary,
+                )
+            }
         }
     }
 }

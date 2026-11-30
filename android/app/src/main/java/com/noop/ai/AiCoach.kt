@@ -1,6 +1,7 @@
 package com.noop.ai
 
 import android.content.Context
+import com.noop.analytics.ChatGptPlan
 import com.noop.analytics.CoachSuggestions
 import com.noop.analytics.EffectRanker
 import com.noop.analytics.LabMarkerCategory
@@ -98,7 +99,7 @@ class AiCoach(
         // Local (Custom) servers usually need no key; the cloud providers always do. The guarded read
         // returns the stored key ONLY if it belongs to THIS provider (or is a legacy cloud key), so a
         // key saved for one provider is never Bearer-sent to another provider's (or a Custom) endpoint.
-        val key = AiKeyStore.read(ctx, provider)
+        val key = credential(ctx, provider)
         if (key == null && provider != AiProvider.CUSTOM) {
             throw Exception("No API key set. Add your ${provider.displayName} key to use the coach.")
         }
@@ -167,6 +168,10 @@ class AiCoach(
                     systemPrompt,
                     customAuthHeader,
                 )
+            // Plan usage only streams, so the one-shot path (the scheduled brief) collects it.
+            AiProvider.CHATGPT -> buildString {
+                callChatGptStream(model, key!!, groundedWithSummary, systemPrompt) { append(it) }
+            }
         }
     }
 
@@ -190,7 +195,7 @@ class AiCoach(
         includeSignals: Boolean = false,
         onDelta: (String) -> Unit,
     ): Unit = withContext(Dispatchers.IO) {
-        val key = AiKeyStore.read(ctx, provider)
+        val key = credential(ctx, provider)
         if (key == null && provider != AiProvider.CUSTOM) {
             throw Exception("No API key set. Add your ${provider.displayName} key to use the coach.")
         }
@@ -236,6 +241,8 @@ class AiCoach(
                 callOpenAiCompatibleStream(
                     provider, customChatUrl(customBaseUrl), model, key, groundedWithSummary, systemPrompt, onDelta, customAuthHeader,
                 )
+            AiProvider.CHATGPT ->
+                callChatGptStream(model, key!!, groundedWithSummary, systemPrompt, onDelta)
         }
     }
 
@@ -273,7 +280,12 @@ class AiCoach(
     ): List<String> = withContext(Dispatchers.IO) {
         // Guarded read: only a key saved for THIS provider (or a legacy cloud key) is used, never one
         // provider's key against another's models endpoint.
-        val key = AiKeyStore.read(ctx, provider)
+        val key = if (provider == AiProvider.CHATGPT) {
+            // Not best-effort about a dead sign-in: say so, so the screen can offer sign-in again.
+            ChatGptAuth.validAccessToken(ctx)
+        } else {
+            AiKeyStore.read(ctx, provider)
+        }
         // Cloud providers need a key to list models; a local Custom server usually doesn't.
         if (key == null && provider != AiProvider.CUSTOM) return@withContext emptyList()
 
@@ -297,6 +309,17 @@ class AiCoach(
             }
             AiProvider.GEMINI -> builder.addHeader("x-goog-api-key", key!!)
             AiProvider.CUSTOM -> applyCustomAuthHeader(builder, key, customAuthHeader)
+            AiProvider.CHATGPT -> builder.addHeader("Authorization", "Bearer ${key!!}")
+        }
+
+        if (provider == AiProvider.CHATGPT) {
+            val (code, text) = execute(builder.build())
+            if (code !in 200..299) {
+                throw ChatGptAuth.planException(
+                    ChatGptPlan.classify(ChatGptPlan.errorCode(text), code), ChatGptPlan.errorMessage(text),
+                )
+            }
+            return@withContext ChatGptPlan.parseModels(text)
         }
 
         runCatching {
@@ -334,8 +357,12 @@ class AiCoach(
         includeSignals: Boolean = false,
     ): String? {
         if (!consent) return null
-        val key = AiKeyStore.read(ctx, provider)
-        if (key == null && provider != AiProvider.CUSTOM) return null
+        if (provider == AiProvider.CHATGPT) {
+            if (!ChatGptAuth.isSignedIn(ctx)) return null
+        } else {
+            val key = AiKeyStore.read(ctx, provider)
+            if (key == null && provider != AiProvider.CUSTOM) return null
+        }
         if (provider == AiProvider.CUSTOM && (customBaseUrl.isBlank() || model.isBlank())) return null
         return runCatching {
             val history = listOf(ChatMsg(role = "user", text = BRIEF_INSTRUCTION))
@@ -970,6 +997,83 @@ class AiCoach(
         executeStreaming(builder.build(), provider, onDelta) { payload -> SseDeltas.openAiDelta(payload) }
     }
 
+    /** The credential for a request: the guarded stored key, or for ChatGPT a fresh access token
+     *  (refreshed first when close to expiry; throws [ChatGptSignInRequiredException] when signed out). */
+    private suspend fun credential(ctx: Context, provider: AiProvider): String? =
+        if (provider == AiProvider.CHATGPT) ChatGptAuth.validAccessToken(ctx) else AiKeyStore.read(ctx, provider)
+
+    /**
+     * Stream a turn on the wearer's ChatGPT plan: `POST /v1/responses` with the Sign in with ChatGPT access
+     * token. Twin of the Swift `ChatGPTClient.stream`. Plan-usage rules from OpenAI's docs, all applied
+     * here: `store: false` and `stream: true` on every request; no `temperature` or `max_output_tokens`;
+     * the system prompt in `instructions` (a `system` item is rejected); no `previous_response_id`, so the
+     * windowed history is resent as `input`; and only `response.completed` counts as success.
+     */
+    private fun callChatGptStream(
+        model: String,
+        accessToken: String,
+        history: List<ChatMsg>,
+        systemPrompt: String,
+        onDelta: (String) -> Unit,
+    ) {
+        if (model.isBlank()) {
+            throw Exception("Pick a ChatGPT model first. Tap Refresh to load the models your plan offers.")
+        }
+        val input = JSONArray()
+        for (m in history) input.put(JSONObject().put("role", m.role).put("content", m.text))
+        val body = JSONObject()
+            .put("model", model)
+            .put("instructions", systemPrompt)
+            .put("input", input)
+            .put("store", false)
+            .put("stream", true)
+            .toString()
+        val request = Request.Builder().url(AiProvider.CHATGPT.endpoint)
+            .addHeader("Authorization", "Bearer $accessToken")
+            .addHeader("Content-Type", "application/json")
+            .addHeader("Accept", "text/event-stream")
+            .post(body.toRequestBody(JSON))
+            .build()
+        try {
+            http.newCall(request).execute().use { resp ->
+                if (resp.code !in 200..299) {
+                    val text = resp.body?.string().orEmpty()
+                    throw ChatGptAuth.planException(
+                        ChatGptPlan.classify(ChatGptPlan.errorCode(text), resp.code), ChatGptPlan.errorMessage(text),
+                    )
+                }
+                val source = resp.body?.source()
+                    ?: throw Exception("The provider returned an empty streaming response.")
+                var completed = false
+                while (!source.exhausted()) {
+                    val line = source.readUtf8Line() ?: break
+                    val payload = SseDeltas.dataPayload(fromLine = line) ?: continue
+                    when (val ev = ChatGptPlan.streamEvent(payload)) {
+                        is ChatGptPlan.StreamEvent.Delta -> onDelta(ev.text)
+                        ChatGptPlan.StreamEvent.Completed -> completed = true
+                        // A usage limit can arrive here, after streaming has started.
+                        is ChatGptPlan.StreamEvent.Failed ->
+                            throw ChatGptAuth.planException(ChatGptPlan.classify(ev.code, 0), ev.message)
+                        is ChatGptPlan.StreamEvent.Incomplete -> throw Exception(
+                            "ChatGPT stopped before finishing the reply" +
+                                (if (ev.reason.isEmpty()) "" else " (${ev.reason})") + "."
+                        )
+                        ChatGptPlan.StreamEvent.Other -> Unit
+                    }
+                }
+                if (!completed) throw Exception("Network problem: the reply stopped before it finished.")
+            }
+        } catch (e: java.net.UnknownHostException) {
+            throw Exception("No internet connection. The coach needs a connection to reach the provider.")
+        } catch (e: java.net.SocketTimeoutException) {
+            throw Exception("The request timed out. Please check your connection and try again.")
+        } catch (e: javax.net.ssl.SSLException) {
+            throw Exception("A secure connection to the provider could not be established.")
+        } catch (e: java.io.IOException) {
+            throw Exception(e.message.orEmpty().ifBlank { "A network error occurred while streaming the reply." })
+        }
+    }
+
     /** Stream an Anthropic chat. Same body as [callAnthropic], with `stream: true`. SSE parsed
      *  via [SseDeltas.anthropicDelta]. */
     private fun callAnthropicStream(
@@ -1276,7 +1380,7 @@ class AiCoach(
                     val keep = when (provider) {
                         AiProvider.OPENAI -> id.startsWith("gpt") || id.startsWith("o")
                         AiProvider.ANTHROPIC, AiProvider.CUSTOM -> true
-                        AiProvider.GEMINI -> true
+                        AiProvider.GEMINI, AiProvider.CHATGPT -> true
                     }
                     if (keep) ids.add(id)
                 }

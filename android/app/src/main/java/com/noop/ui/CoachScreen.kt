@@ -132,6 +132,8 @@ private fun CoachSetup(vm: CoachViewModel) {
     val error by vm.error.collectAsStateWithLifecycle()
     var keyInput by remember { mutableStateOf("") }
     val isCustom = provider == AiProvider.CUSTOM
+    val isChatGpt = provider == AiProvider.CHATGPT
+    val chatGptSigningIn by vm.chatGptSigningIn.collectAsStateWithLifecycle()
 
     NoopCard(padding = 20.dp) {
         Column(verticalArrangement = Arrangement.spacedBy(18.dp)) {
@@ -195,52 +197,80 @@ private fun CoachSetup(vm: CoachViewModel) {
                 }
             }
 
-            // Model dropdown + live-list refresh.
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Overline("Model")
-                    Spacer(Modifier.weight(1f))
-                    RefreshModelsButton(
-                        refreshing = refreshingModels,
-                        // Cloud providers need a saved key to fetch; a local server just needs a URL.
-                        enabled = if (isCustom) customBaseUrl.isNotBlank() else vm.hasKey(context),
-                        onClick = { vm.refreshModels(context) },
+            // ChatGPT: the credential is the sign-in and the models come from the signed-in account, so
+            // there is no key field and no model picker here. Swift twin: CoachView.chatGPTSignIn.
+            if (isChatGpt) {
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Text(
+                        uiString(R.string.coach_chatgpt_intro),
+                        style = NoopType.footnote,
+                        color = Palette.textSecondary,
+                    )
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        CoachPrimaryButton(
+                            label = uiString(R.string.coach_chatgpt_sign_in),
+                            enabled = !chatGptSigningIn,
+                            onClick = { vm.signInWithChatGpt(context) },
+                        )
+                        if (chatGptSigningIn) {
+                            CircularProgressIndicator(
+                                modifier = Modifier.size(18.dp),
+                                strokeWidth = 2.dp,
+                                color = Palette.accent,
+                            )
+                        }
+                    }
+                }
+            }
+
+            if (!isChatGpt) {
+                // Model dropdown + live-list refresh.
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Overline("Model")
+                        Spacer(Modifier.weight(1f))
+                        RefreshModelsButton(
+                            refreshing = refreshingModels,
+                            // Cloud providers need a saved key to fetch; a local server just needs a URL.
+                            enabled = if (isCustom) customBaseUrl.isNotBlank() else vm.hasKey(context),
+                            onClick = { vm.refreshModels(context) },
+                        )
+                    }
+                    ModelDropdown(
+                        models = availableModels,
+                        selected = model,
+                        onSelect = { vm.selectModel(context, it) },
                     )
                 }
-                ModelDropdown(
-                    models = availableModels,
-                    selected = model,
-                    onSelect = { vm.selectModel(context, it) },
-                )
-            }
 
-            // Masked key field, optional for a local Custom server.
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Overline(if (isCustom) "API Key (optional)" else "API Key")
-                CoachKeyField(
-                    value = keyInput,
-                    onValueChange = { keyInput = it },
-                    placeholder = if (isCustom) "Only if your server requires one"
-                                  else "Paste your ${provider.displayName} key",
-                )
-            }
+                // Masked key field, optional for a local Custom server.
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Overline(if (isCustom) "API Key (optional)" else "API Key")
+                    CoachKeyField(
+                        value = keyInput,
+                        onValueChange = { keyInput = it },
+                        placeholder = if (isCustom) "Only if your server requires one"
+                                      else "Paste your ${provider.displayName} key",
+                    )
+                }
 
-            // Connect (Custom) / Save key (cloud).
-            if (isCustom) {
-                CoachPrimaryButton(
-                    label = uiString(R.string.l10n_coach_screen_connect_b65463cb),
-                    enabled = customBaseUrl.isNotBlank(),
-                    onClick = {
-                        if (keyInput.isNotBlank()) vm.saveKey(context, keyInput)
-                        vm.connectCustom(context)
-                    },
-                )
-            } else {
-                CoachPrimaryButton(
-                    label = uiString(R.string.l10n_coach_screen_save_key_f5216b3a),
-                    enabled = keyInput.isNotBlank(),
-                    onClick = { vm.saveKey(context, keyInput) },
-                )
+                // Connect (Custom) / Save key (cloud).
+                if (isCustom) {
+                    CoachPrimaryButton(
+                        label = uiString(R.string.l10n_coach_screen_connect_b65463cb),
+                        enabled = customBaseUrl.isNotBlank(),
+                        onClick = {
+                            if (keyInput.isNotBlank()) vm.saveKey(context, keyInput)
+                            vm.connectCustom(context)
+                        },
+                    )
+                } else {
+                    CoachPrimaryButton(
+                        label = uiString(R.string.l10n_coach_screen_save_key_f5216b3a),
+                        enabled = keyInput.isNotBlank(),
+                        onClick = { vm.saveKey(context, keyInput) },
+                    )
+                }
             }
 
             // Whatever the last attempt from THIS card ran into. No repair affordance beside it:
@@ -258,7 +288,7 @@ private fun CoachSetup(vm: CoachViewModel) {
             }
 
             // Privacy note, one line, always visible.
-            PrivacyNote(local = isCustom)
+            PrivacyNote(local = isCustom, chatGpt = isChatGpt)
         }
     }
 }
@@ -273,6 +303,7 @@ private fun CoachChat(vm: CoachViewModel, onOpenSettings: () -> Unit) {
     val error by vm.error.collectAsStateWithLifecycle()
     // Also controls the editor's rejection hint when the wearer opens Update key manually.
     val keyRejected by vm.keyRejected.collectAsStateWithLifecycle()
+    val chatGptLimitHit by vm.chatGptLimitHit.collectAsStateWithLifecycle()
     val provider by vm.provider.collectAsStateWithLifecycle()
     val model by vm.model.collectAsStateWithLifecycle()
     val suggestions by vm.suggestions.collectAsStateWithLifecycle()
@@ -361,22 +392,25 @@ private fun CoachChat(vm: CoachViewModel, onOpenSettings: () -> Unit) {
                         .padding(6.dp)
                         .size(20.dp),
                 )
-                Spacer(Modifier.width(4.dp))
-                val keyInteraction = remember { MutableInteractionSource() }
-                Icon(
-                    Icons.Filled.Edit,
-                    contentDescription = uiString(R.string.coach_key_rejected_action),
-                    tint = Palette.textSecondary,
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(50))
-                        .liquidPress(keyInteraction)
-                        .clickable(interactionSource = keyInteraction, indication = null) {
-                            showKeyEditor = !showKeyEditor
-                            if (!showKeyEditor) keyFix = ""
-                        }
-                        .padding(6.dp)
-                        .size(20.dp),
-                )
+                // No key to edit on ChatGPT: its credential is the sign-in (Disconnect signs out).
+                if (provider != AiProvider.CHATGPT) {
+                    Spacer(Modifier.width(4.dp))
+                    val keyInteraction = remember { MutableInteractionSource() }
+                    Icon(
+                        Icons.Filled.Edit,
+                        contentDescription = uiString(R.string.coach_key_rejected_action),
+                        tint = Palette.textSecondary,
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(50))
+                            .liquidPress(keyInteraction)
+                            .clickable(interactionSource = keyInteraction, indication = null) {
+                                showKeyEditor = !showKeyEditor
+                                if (!showKeyEditor) keyFix = ""
+                            }
+                            .padding(6.dp)
+                            .size(20.dp),
+                    )
+                }
                 Spacer(Modifier.width(4.dp))
                 val disconnectInteraction = remember { MutableInteractionSource() }
                 Text(
@@ -446,8 +480,23 @@ private fun CoachChat(vm: CoachViewModel, onOpenSettings: () -> Unit) {
                 color = Palette.statusCritical,
                 modifier = Modifier.semantics { contentDescription = uiString(R.string.l10n_coach_screen_coach_error_error_ad9c8c46, errorMsg) },
             )
+            // The plan's usage limit: link to where the wearer sets NOOP's cap. Never a guessed reset time.
+            if (provider == AiProvider.CHATGPT && chatGptLimitHit) {
+                TextButton(onClick = {
+                    runCatching {
+                        context.startActivity(
+                            android.content.Intent(
+                                android.content.Intent.ACTION_VIEW,
+                                android.net.Uri.parse(com.noop.analytics.ChatGptPlan.USAGE_SETTINGS_URL),
+                            )
+                        )
+                    }
+                }) {
+                    Text(uiString(R.string.coach_chatgpt_usage_settings), style = NoopType.subhead, color = Palette.accent)
+                }
+            }
         }
-        if (keyRejected || showKeyEditor) {
+        if (provider != AiProvider.CHATGPT && (keyRejected || showKeyEditor)) {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (keyRejected) {
                     Text(
@@ -529,7 +578,7 @@ private fun CoachChat(vm: CoachViewModel, onOpenSettings: () -> Unit) {
         }
 
         // Privacy note repeated under the input so it's always on screen.
-        PrivacyNote(local = provider == AiProvider.CUSTOM)
+        PrivacyNote(local = provider == AiProvider.CUSTOM, chatGpt = provider == AiProvider.CHATGPT)
     }
 }
 
@@ -1107,7 +1156,7 @@ private fun SendButton(enabled: Boolean, sending: Boolean, onClick: () -> Unit) 
 // MARK: - Privacy note (one line)
 
 @Composable
-private fun PrivacyNote(local: Boolean = false) {
+private fun PrivacyNote(local: Boolean = false, chatGpt: Boolean = false) {
     Row(
         modifier = Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
@@ -1115,7 +1164,9 @@ private fun PrivacyNote(local: Boolean = false) {
     ) {
         Icon(Icons.Filled.Lock, contentDescription = null, tint = Palette.textTertiary, modifier = Modifier.size(13.dp))
         Text(
-            if (local)
+            if (chatGpt)
+                uiString(R.string.coach_chatgpt_privacy)
+            else if (local)
                 "The coach talks only to the server URL you set. Point it at a local model to " +
                     "keep everything on your device. Nothing is sent until you ask."
             else
