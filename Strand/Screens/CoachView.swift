@@ -2,6 +2,7 @@ import SwiftUI
 import MarkdownUI
 import StrandDesign
 import StrandAnalytics
+import WhoopStore
 
 /// Coach, the one feature in NOOP that talks to the network.
 ///
