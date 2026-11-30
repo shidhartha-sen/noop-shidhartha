@@ -391,6 +391,9 @@ public enum ChatGPTPlan {
         case failed(code: String, message: String)
         /// `response.incomplete`, with the reason when given.
         case incomplete(String)
+        /// A finished tool call (`response.output_item.done` carrying a `function_call` item): the coach
+        /// runs it on the device and sends the result back in the next request.
+        case functionCall(callId: String, name: String, arguments: String)
         /// Anything else (created, in_progress, output_item.added, …). Ignored.
         case other
     }
@@ -415,10 +418,27 @@ public enum ChatGPTPlan {
         case "response.incomplete":
             let details = (obj["response"] as? [String: Any])?["incomplete_details"] as? [String: Any]
             return .incomplete((details?["reason"] as? String) ?? "")
+        case "response.output_item.done":
+            guard let item = obj["item"] as? [String: Any], (item["type"] as? String) == "function_call",
+                  let callId = item["call_id"] as? String, !callId.isEmpty,
+                  let name = item["name"] as? String, !name.isEmpty else { return .other }
+            return .functionCall(callId: callId, name: name, arguments: (item["arguments"] as? String) ?? "")
         default:
             return .other
         }
     }
+
+    // MARK: - Coach tools
+    //
+    // Instead of sending the time and the wearer's data with every message, the coach offers the model
+    // two tools and answers them on the device, so they leave the phone only when a question needs them.
+
+    public static let toolTimeName = "get_current_time"
+    public static let toolTimeDescription = "Returns the current local date, time and time zone on the user's device."
+    public static let toolDataName = "get_health_data"
+    public static let toolDataDescription = "Returns a summary of the user's recent wearable data (charge, rest, sleep, HRV, resting heart rate, stress and workouts), or a note if they have not allowed the coach to read it."
+    /// Appended to the coach's instructions when the tools are offered.
+    public static let toolInstructions = "You can look things up with two tools. Call get_current_time only when the answer depends on today's date or the time of day, and get_health_data only when it depends on the user's own metrics, sleep or workouts. Otherwise answer without them, and never mention calling them."
 
     // MARK: - Errors
 

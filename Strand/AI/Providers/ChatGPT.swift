@@ -10,6 +10,11 @@ import StrandAnalytics
 /// `instructions` (a `system` message item is rejected); there is no `previous_response_id`, so the
 /// whole windowed chat is resent as `input`; and only `response.completed` counts as success. Kotlin
 /// twin: `AiCoach.callChatGptStream`.
+///
+/// With `tools` set, the model is offered `get_current_time` and `get_health_data` and the client runs
+/// the tool loop: a round that ends in tool calls is answered on the device and the request repeated
+/// with the calls and their results, so the time and the wearer's data leave the phone only when a
+/// question needs them.
 struct ChatGPTClient: AIProviderClient {
 
     func send(
@@ -26,6 +31,29 @@ struct ChatGPTClient: AIProviderClient {
         return out
     }
 
+    /// Answers a tool call on the device: (name, JSON arguments) → the text sent back to the model.
+    /// Nil means no tools are offered (the history summariser, the brief).
+    typealias ToolHandler = (_ name: String, _ arguments: String) async -> String
+
+    var tools: ToolHandler? = nil
+
+    /// The two coach tools in Responses-API form. Parameterless, so the schema is an empty object.
+    private static var toolDefinitions: [[String: Any]] {
+        [(ChatGPTPlan.toolTimeName, ChatGPTPlan.toolTimeDescription),
+         (ChatGPTPlan.toolDataName, ChatGPTPlan.toolDataDescription)].map { name, description in
+            [
+                "type": "function",
+                "name": name,
+                "description": description,
+                "parameters": ["type": "object", "properties": [String: Any](), "additionalProperties": false],
+                "strict": true,
+            ]
+        }
+    }
+
+    /// At most this many tool rounds before the model must answer with what it has.
+    private static let maxToolRounds = 3
+
     func stream(
         key: String,
         model: String,
@@ -37,14 +65,42 @@ struct ChatGPTClient: AIProviderClient {
         guard !model.isEmpty else {
             throw AICoachError.emptyReply("Pick a ChatGPT model first. Tap Refresh to load the models your plan offers.")
         }
-        let input: [[String: Any]] = messages.map { ["role": $0.role.rawValue, "content": $0.content] }
-        let body: [String: Any] = [
-            "model": model,
-            "instructions": systemPrompt,
-            "input": input,
-            "store": false,
-            "stream": true,
-        ]
+        let history: [[String: Any]] = messages.map { ["role": $0.role.rawValue, "content": $0.content] }
+        // Tool calls and their results from earlier rounds of THIS turn. Stateless (`store: false`, no
+        // `previous_response_id`), so each round resends them after the history. The call items carry no
+        // `id`, only `call_id`: an item id would point at a stored reasoning item that does not exist.
+        var toolItems: [[String: Any]] = []
+
+        for round in 0...Self.maxToolRounds {
+            var body: [String: Any] = [
+                "model": model,
+                "instructions": systemPrompt,
+                "input": history + toolItems,
+                "store": false,
+                "stream": true,
+            ]
+            // Offered until the last round, which must produce the answer.
+            if tools != nil && round < Self.maxToolRounds { body["tools"] = Self.toolDefinitions }
+
+            let calls = try await streamOnce(key: key, body: body, session: session, onDelta: onDelta)
+            guard let tools, !calls.isEmpty else { return }
+            for call in calls {
+                toolItems.append(["type": "function_call", "call_id": call.callId,
+                                  "name": call.name, "arguments": call.arguments])
+                let output = await tools(call.name, call.arguments)
+                toolItems.append(["type": "function_call_output", "call_id": call.callId, "output": output])
+            }
+        }
+    }
+
+    /// One streamed request. Text deltas go to `onDelta`; returns the tool calls the model made (empty
+    /// when it answered). Only `response.completed` counts as success.
+    private func streamOnce(
+        key: String,
+        body: [String: Any],
+        session: URLSession,
+        onDelta: (String) -> Void
+    ) async throws -> [(callId: String, name: String, arguments: String)] {
         var req = URLRequest(url: AIProvider.chatGPT.endpoint)
         req.httpMethod = "POST"
         req.setValue("Bearer \(key)", forHTTPHeaderField: "Authorization")
@@ -67,6 +123,7 @@ struct ChatGPTClient: AIProviderClient {
         }
 
         var completed = false
+        var calls: [(callId: String, name: String, arguments: String)] = []
         for try await line in bytes.0.lines {
             guard let payload = SseDeltas.dataPayload(fromLine: line) else { continue }
             switch ChatGPTPlan.streamEvent(payload) {
@@ -74,6 +131,8 @@ struct ChatGPTClient: AIProviderClient {
                 onDelta(text)
             case .completed:
                 completed = true
+            case let .functionCall(callId, name, arguments):
+                calls.append((callId, name, arguments))
             case let .failed(code, message):
                 // A usage limit can arrive here, after streaming has started.
                 throw Self.error(kind: ChatGPTPlan.classify(code: code, status: 0), status: 0, message: message)
@@ -84,6 +143,7 @@ struct ChatGPTClient: AIProviderClient {
             }
         }
         guard completed else { throw AICoachError.network("the reply stopped before it finished") }
+        return calls
     }
 
     func fetchModels(key: String, session: URLSession) async throws -> [String] {

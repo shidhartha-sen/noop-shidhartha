@@ -923,7 +923,8 @@ final class AICoachEngine: ObservableObject {
         var accumulated = ""
 
         do {
-            try await streamProvider(key: key, messages: wire, context: context, inlineImage: imageBase64) { delta in
+            try await streamProvider(key: key, messages: wire, context: context, onDemand: true,
+                                     inlineImage: imageBase64) { delta in
                 accumulated += delta
                 // Replace the last message's text with the accumulated stream so far.
                 if let lastIdx = self.messages.indices.last,
@@ -1195,15 +1196,41 @@ final class AICoachEngine: ObservableObject {
         return CoachClock.systemPrompt(base: systemPrompt, clockLine: Self.clockLine(), context: context)
     }
 
+    /// Answers the coach tools on the device. `context` is the data summary already built for this turn
+    /// (or the no-consent note, so a model that asks without consent is told so rather than given
+    /// numbers). Kotlin twin: the tool lambda in `AiCoach.chatStream`.
+    nonisolated static func toolHandler(context: String) -> ChatGPTClient.ToolHandler {
+        { name, _ in
+            switch name {
+            case ChatGPTPlan.toolTimeName: return clockLine()
+            case ChatGPTPlan.toolDataName: return context
+            default: return "Unknown tool: \(name)."
+            }
+        }
+    }
+
     /// K1: Dispatch to the user's chosen provider client's streaming method. The default
     /// `AIProviderClient.stream` falls back to `send` + a single delta, so providers without
     /// streaming still work. K11: when an inline image is present, dispatches to
     /// `streamWithImage` instead (Gemini overrides it; others ignore the image).
+    ///
+    /// `onDemand` (a chat turn): where the provider supports tools (ChatGPT today), the time and the data
+    /// are NOT sent up front. The model is offered `get_current_time` and `get_health_data`, answered here
+    /// on the device, so they leave the phone only when a question needs them. Other providers, and the
+    /// brief (which always needs the data), get them in the system instructions as before.
     private func streamProvider(key: String,
                                 messages: [(role: ChatMessage.Role, content: String)],
                                 context: String? = nil,
+                                onDemand: Bool = false,
                                 inlineImage: String? = nil,
                                 onDelta: (String) -> Void) async throws {
+        if onDemand, provider == .chatGPT, let context {
+            let client = ChatGPTClient(tools: Self.toolHandler(context: context))
+            try await client.stream(key: key, model: model,
+                                    systemPrompt: systemPrompt + "\n\n" + ChatGPTPlan.toolInstructions,
+                                    messages: messages, session: session, onDelta: onDelta)
+            return
+        }
         try await provider.client.streamWithImage(
             key: key,
             model: model,
