@@ -2877,4 +2877,9 @@
     <string name="readings_show_less">Weniger anzeigen</string>
     <string name="settings_app_icon_logo">NOOP-Logo</string>
     <string name="stress_card_details">Einzelheiten</string>
+    <string name="coach_chatgpt_intro">Nutzt deinen ChatGPT-Plus- oder -Pro-Plan statt eines API-Schlüssels. Du meldest dich auf der Seite von OpenAI an; NOOP sieht dein Passwort nie. Coach-Anfragen zählen zu den Limits deines Plans, und in den ChatGPT-Einstellungen kannst du ein eigenes Limit für NOOP festlegen.</string>
+    <string name="coach_chatgpt_sign_in">Mit ChatGPT anmelden</string>
+    <string name="coach_chatgpt_usage_settings">ChatGPT-Nutzungseinstellungen öffnen</string>
+    <string name="coach_chatgpt_privacy">Nur deine Frage und eine kurze Zusammenfassung deiner Metriken werden über deinen ChatGPT-Plan an OpenAI gesendet, mit ausgeschalteter Speicherung (store), und erst nach der Anmeldung.</string>
+    <string name="coach_chatgpt_signed_in_as">Bei ChatGPT angemeldet als %1$s</string>
 </resources>

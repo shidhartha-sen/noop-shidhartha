@@ -4217,7 +4217,12 @@ private fun YourCardsSection(
     if (showCoachLauncher) {
         val ctx = LocalContext.current
         CoachLauncherSheet(
-            isConfigured = AiKeyStore.hasKey(ctx),
+            // ChatGPT has no stored key; its sign-in is what "configured" means there.
+            isConfigured = if (AiKeyStore.readProvider(ctx) == com.noop.ai.AiProvider.CHATGPT) {
+                com.noop.ai.ChatGptAuth.isSignedIn(ctx)
+            } else {
+                AiKeyStore.hasKey(ctx)
+            },
             onPick = { prompt ->
                 showCoachLauncher = false
                 CoachHandoff.pendingPrompt = prompt

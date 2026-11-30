@@ -2834,4 +2834,9 @@
     <string name="readings_show_less">收起</string>
     <string name="settings_app_icon_logo">NOOP 标志</string>
     <string name="stress_card_details">详情</string>
+    <string name="coach_chatgpt_intro">使用你的 ChatGPT Plus 或 Pro 套餐代替 API 密钥。你在 OpenAI 的页面上登录；NOOP 永远看不到你的密码。教练请求计入你的套餐限额，你可以在 ChatGPT 设置中为 NOOP 单独设置限额。</string>
+    <string name="coach_chatgpt_sign_in">使用 ChatGPT 登录</string>
+    <string name="coach_chatgpt_usage_settings">打开 ChatGPT 用量设置</string>
+    <string name="coach_chatgpt_privacy">只有你的问题和简短的指标摘要会通过你的 ChatGPT 套餐发送给 OpenAI，并关闭存储（store），且仅在你登录之后。</string>
+    <string name="coach_chatgpt_signed_in_as">已登录 ChatGPT：%1$s</string>
 </resources>

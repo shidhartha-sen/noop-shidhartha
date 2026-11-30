@@ -2759,4 +2759,9 @@
     <string name="readings_show_less">Свернуть</string>
     <string name="settings_app_icon_logo">Логотип NOOP</string>
     <string name="stress_card_details">Детали</string>
+    <string name="coach_chatgpt_intro">Использует ваш план ChatGPT Plus или Pro вместо ключа API. Вы входите на странице OpenAI; NOOP никогда не видит ваш пароль. Запросы к коучу учитываются в лимитах вашего плана, а в настройках ChatGPT можно задать отдельный лимит для NOOP.</string>
+    <string name="coach_chatgpt_sign_in">Войти через ChatGPT</string>
+    <string name="coach_chatgpt_usage_settings">Открыть настройки использования ChatGPT</string>
+    <string name="coach_chatgpt_privacy">В OpenAI в рамках вашего плана ChatGPT отправляются только ваш вопрос и краткая сводка показателей, с отключённым хранением (store), и только после входа.</string>
+    <string name="coach_chatgpt_signed_in_as">Вход в ChatGPT выполнен как %1$s</string>
 </resources>
