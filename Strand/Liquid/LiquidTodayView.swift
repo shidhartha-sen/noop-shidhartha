@@ -1508,24 +1508,24 @@ struct LiquidTodayView: View {
         let tile = VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 6) {
                 Image(systemName: icon)
-                    .font(.system(size: 15, weight: .semibold))
+                    .font(.system(size: 13, weight: .semibold))
                     .foregroundStyle(tint.opacity(0.85))
-                    .frame(width: 18)
+                    .frame(width: 16)
                 Text(label)
-                    .font(StrandFont.subhead.weight(.semibold))
+                    .font(StrandFont.footnote.weight(.semibold))
                     .foregroundStyle(StrandPalette.textSecondary)
                     .lineLimit(1)
                     .minimumScaleFactor(0.82)
                 Spacer(minLength: 0)
                 if destination != nil {
                     Image(systemName: "arrow.right")
-                        .font(.system(size: 13, weight: .semibold))
+                        .font(.system(size: 12, weight: .semibold))
                         .foregroundStyle(StrandPalette.textTertiary)
                         .accessibilityHidden(true)
                 }
             }
             Text(verbatim: displayValue)
-                .font(StrandFont.number(28))
+                .font(StrandFont.number(19))
                 .foregroundStyle(hasValue ? StrandPalette.textPrimary : StrandPalette.textTertiary)
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)

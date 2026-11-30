@@ -6375,11 +6375,11 @@ private fun LiquidKeyTile(
                 icon,
                 contentDescription = null,
                 tint = data.tint.copy(alpha = 0.85f),
-                modifier = Modifier.size(16.dp),
+                modifier = Modifier.size(14.dp),
             )
             Text(
                 data.label,
-                style = NoopType.subhead.copy(fontWeight = FontWeight.SemiBold),
+                style = NoopType.caption.copy(fontWeight = FontWeight.SemiBold),
                 color = Palette.textSecondary,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -6390,14 +6390,14 @@ private fun LiquidKeyTile(
                     Icons.AutoMirrored.Rounded.ArrowForward,
                     contentDescription = null,
                     tint = Palette.textTertiary,
-                    modifier = Modifier.size(16.dp),
+                    modifier = Modifier.size(14.dp),
                 )
             }
         }
         Row(verticalAlignment = Alignment.Bottom) {
             Text(
                 displayValue,
-                style = NoopType.number(28f),
+                style = NoopType.number(19f),
                 color = if (hasValue) Palette.textPrimary else Palette.textTertiary,
                 maxLines = 1,
             )
