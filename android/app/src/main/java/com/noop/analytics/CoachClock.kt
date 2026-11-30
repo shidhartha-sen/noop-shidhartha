@@ -15,16 +15,15 @@ package com.noop.analytics
 /** Builds the coach's "current time" context line. Byte-twin of Swift `CoachClock`. */
 object CoachClock {
 
-    private val weekdays = listOf("Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday")
-    private val months = listOf(
-        "January", "February", "March", "April", "May", "June", "July",
-        "August", "September", "October", "November", "December",
-    )
-
     /** `Current time: Monday, 30 November 2026, 13:24 (America/Chicago, UTC-06:00).` plus one sentence
      *  telling the model to use it. [offsetSeconds] is the zone's offset from UTC AT that instant.
      *  Swift twin: `CoachClock.nowLine`. */
     fun nowLine(epochSeconds: Long, zoneId: String, offsetSeconds: Int): String {
+        val weekdays = listOf("Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday")
+        val months = listOf(
+            "January", "February", "March", "April", "May", "June", "July",
+            "August", "September", "October", "November", "December",
+        )
         val local = epochSeconds + offsetSeconds
         val days = Math.floorDiv(local, 86_400L)
         val secondOfDay = (local - days * 86_400L).toInt()
@@ -37,7 +36,7 @@ object CoachClock {
     }
 
     /** `UTC+05:30`, `UTC-06:00`, `UTC+00:00`. Swift twin: `CoachClock.utcOffset`. */
-    fun utcOffset(seconds: Int): String {
+    private fun utcOffset(seconds: Int): String {
         val sign = if (seconds < 0) "-" else "+"
         val a = Math.abs(seconds)
         return "UTC" + sign + pad2(a / 3600) + ":" + pad2((a % 3600) / 60)

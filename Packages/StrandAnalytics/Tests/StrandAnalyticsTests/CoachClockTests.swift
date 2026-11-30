@@ -29,7 +29,6 @@ final class CoachClockTests: XCTestCase {
             (253402300799, "UTC", 0),                  // 9999-12-31 23:59:59
         ]
         for (e, z, o) in cases { out.append(CoachClock.nowLine(epochSeconds: e, zoneId: z, offsetSeconds: o)) }
-        for o in [0, 19800, -12600, 50400, -3600, 345] { out.append(CoachClock.utcOffset(o)) }
         for d in [-719468, -1, 0, 59, 10957, 20787, 2932896] {
             let c = CoachClock.civil(fromDays: d); out.append("\(d)=\(c.year)-\(c.month)-\(c.day)")
         }
@@ -46,12 +45,6 @@ Current time: Friday, 1 January 2100, 13:59 (Pacific/Kiritimati, UTC+14:00). Use
 Current time: Tuesday, 31 December 1968, 20:30 (America/St_Johns, UTC-03:30). Use this for today, tonight, last night and how long ago things happened.
 Current time: Tuesday, 14 November 2023, 23:13 (UTC+01:00). Use this for today, tonight, last night and how long ago things happened.
 Current time: Friday, 31 December 9999, 23:59 (UTC, UTC+00:00). Use this for today, tonight, last night and how long ago things happened.
-UTC+00:00
-UTC+05:30
-UTC-03:30
-UTC+14:00
-UTC-01:00
-UTC+00:05
 -719468=0-3-1
 -1=1969-12-31
 0=1970-1-1

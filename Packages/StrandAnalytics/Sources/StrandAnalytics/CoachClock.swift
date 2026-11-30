@@ -16,14 +16,13 @@ import Foundation
 /// Builds the coach's "current time" context line. Byte-twin of Android `com.noop.analytics.CoachClock`.
 public enum CoachClock {
 
-    private static let weekdays = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]
-    private static let months = ["January", "February", "March", "April", "May", "June", "July",
-                                 "August", "September", "October", "November", "December"]
-
     /// `Current time: Monday, 30 November 2026, 13:24 (America/Chicago, UTC-06:00).` plus one sentence
     /// telling the model to use it. `offsetSeconds` is the zone's offset from UTC AT that instant
     /// (daylight saving included), so the local time is `epochSeconds + offsetSeconds`.
     public static func nowLine(epochSeconds: Int, zoneId: String, offsetSeconds: Int) -> String {
+        let weekdays = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]
+        let months = ["January", "February", "March", "April", "May", "June", "July",
+                      "August", "September", "October", "November", "December"]
         let local = epochSeconds + offsetSeconds
         // Floor division (Swift `/` truncates toward zero; an instant before 1970 must still land on the
         // right day). Kotlin uses Math.floorDiv / Math.floorMod for the same two values.
@@ -38,7 +37,7 @@ public enum CoachClock {
     }
 
     /// `UTC+05:30`, `UTC-06:00`, `UTC+00:00`.
-    public static func utcOffset(_ seconds: Int) -> String {
+    private static func utcOffset(_ seconds: Int) -> String {
         let sign = seconds < 0 ? "-" : "+"
         let a = abs(seconds)
         return "UTC" + sign + pad2(a / 3600) + ":" + pad2((a % 3600) / 60)
