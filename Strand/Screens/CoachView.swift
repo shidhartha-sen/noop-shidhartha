@@ -57,6 +57,8 @@ struct CoachView: View {
     /// The chat-list drawer, and its search text.
     @State private var showDrawer = false
     @State private var drawerSearch = ""
+    /// How far an in-progress swipe has moved the drawer from where it rests (0 when not dragging).
+    @State private var drawerDrag: CGFloat = 0
     /// When the last streaming tick fired, to keep them sparse (see `streamTick`).
     @State private var lastStreamTick = Date.distantPast
 
@@ -632,31 +634,45 @@ struct CoachView: View {
     // composer docked at the bottom. Replaces the earlier stacked-cards layout (header pill, boxed
     // transcript, chips, square composer) on both Apple platforms; the setup card above is unchanged.
 
-    /// The chat, with the chat list as a drawer on its left (opened from the top bar's ☰): the
-    /// conversation slides right and rounds into a card, and a tap on it (or a swipe left) closes the
-    /// drawer again.
+    /// The chat, with the chat list as a drawer on its left. It opens from the top bar's ☰ or by
+    /// swiping right from the left edge, and closes by tapping the conversation or swiping it back left.
+    /// The conversation follows the finger while dragging and springs to whichever side is nearer (or
+    /// the way it was flicked), sliding right and rounding into a card as it goes.
     private var chatScreen: some View {
         GeometryReader { geo in
             let drawerWidth = min(geo.size.width * 0.82, 360)
+            // 0 = closed, drawerWidth = open; the drag moves it between the two.
+            let offset = min(max((showDrawer ? drawerWidth : 0) + drawerDrag, 0), drawerWidth)
+            let progress = drawerWidth > 0 ? offset / drawerWidth : 0
             ZStack(alignment: .leading) {
                 chatDrawer
                     .frame(width: drawerWidth)
                     .frame(maxHeight: .infinity)
-                    .opacity(showDrawer ? 1 : 0)
+                    .opacity(progress)
                 chatColumn
-                    .clipShape(RoundedRectangle(cornerRadius: showDrawer ? 40 : 0, style: .continuous))
+                    .clipShape(RoundedRectangle(cornerRadius: 40 * progress, style: .continuous))
                     .overlay {
                         if showDrawer {
-                            // Covers the conversation while the drawer is open: a tap or a swipe left closes it.
+                            // Covers the conversation while the drawer is open: a tap closes it, and the
+                            // drag below (which also works here) swipes it shut.
                             Color.black.opacity(0.001)
                                 .onTapGesture { closeDrawer() }
-                                .gesture(DragGesture(minimumDistance: 12).onEnded { v in
-                                    if v.translation.width < -40 { closeDrawer() }
-                                })
                         }
                     }
-                    .shadow(color: .black.opacity(showDrawer ? 0.35 : 0), radius: 24)
-                    .offset(x: showDrawer ? drawerWidth : 0)
+                    .overlay(alignment: .leading) {
+                        if !showDrawer {
+                            // The left-edge strip a swipe right starts from. Narrow (inside the content's
+                            // 16 pt margin, so it covers no button), leaving the starter cards, the chips and
+                            // the conversation every other horizontal swipe.
+                            Color.clear
+                                .frame(width: 16)
+                                .contentShape(Rectangle())
+                                .gesture(drawerDragGesture(width: drawerWidth))
+                        }
+                    }
+                    .simultaneousGesture(drawerDragGesture(width: drawerWidth), including: showDrawer ? .all : .subviews)
+                    .shadow(color: .black.opacity(0.35 * progress), radius: 24)
+                    .offset(x: offset)
             }
             .animation(.spring(response: 0.36, dampingFraction: 0.88), value: showDrawer)
         }
@@ -669,11 +685,40 @@ struct CoachView: View {
     private func closeDrawer() {
         StrandHaptic.light.play()
         showDrawer = false
+        drawerDrag = 0
         drawerSearch = ""
     }
 
+    /// Drags the drawer open (from the left-edge strip) or shut (anywhere on the conversation while it
+    /// is open). Only a mostly-horizontal drag counts, so vertical scrolling is untouched. On release it
+    /// settles to the nearer side, or the side a quick flick was heading for.
+    private func drawerDragGesture(width: CGFloat) -> some Gesture {
+        DragGesture(minimumDistance: 10)
+            .onChanged { v in
+                guard abs(v.translation.width) > abs(v.translation.height) else { return }
+                drawerDrag = showDrawer ? min(0, v.translation.width) : max(0, v.translation.width)
+            }
+            .onEnded { v in
+                let flick = v.predictedEndTranslation.width
+                let open: Bool
+                if showDrawer {
+                    open = !(drawerDrag < -width * 0.35 || flick < -width * 0.6)
+                } else {
+                    open = drawerDrag > width * 0.35 || flick > width * 0.6
+                }
+                withAnimation(.spring(response: 0.36, dampingFraction: 0.88)) {
+                    drawerDrag = 0
+                    if open != showDrawer {
+                        StrandHaptic.light.play()
+                        showDrawer = open
+                        if !open { drawerSearch = "" }
+                    }
+                }
+            }
+    }
+
     /// The chat list: search and New chat on top, every saved chat (newest first, the one on screen
-    /// highlighted), and Settings at the bottom. Long-press a chat to delete it.
+    /// highlighted), and Settings at the bottom. Swipe a chat left (or long-press it) to delete it.
     private var chatDrawer: some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: NoopMetrics.space3) {
@@ -712,21 +757,33 @@ struct CoachView: View {
                 .padding(.top, NoopMetrics.space6)
                 .padding(.bottom, NoopMetrics.space2)
 
-            ScrollView {
-                LazyVStack(alignment: .leading, spacing: NoopMetrics.space1) {
-                    ForEach(filteredConversations) { chat in
-                        conversationRow(chat)
-                    }
-                    if filteredConversations.isEmpty {
-                        Text("No chats yet")
-                            .font(StrandFont.subhead)
-                            .foregroundStyle(StrandPalette.textTertiary)
-                            .padding(.horizontal, NoopMetrics.space5)
-                            .padding(.top, NoopMetrics.space2)
-                    }
+            // A List (not a stack in a ScrollView) for the native swipe-left-to-delete.
+            List {
+                ForEach(filteredConversations) { chat in
+                    conversationRow(chat)
+                        .listRowInsets(EdgeInsets(top: 2, leading: NoopMetrics.space2,
+                                                  bottom: 2, trailing: NoopMetrics.space2))
+                        .listRowBackground(Color.clear)
+                        .listRowSeparator(.hidden)
+                        .swipeActions(edge: .trailing, allowsFullSwipe: true) {
+                            Button(role: .destructive) {
+                                StrandHaptic.light.play()
+                                Task { await coach.deleteConversation(chat.id) }
+                            } label: {
+                                Label("Delete", systemImage: "trash")
+                            }
+                        }
                 }
-                .padding(.horizontal, NoopMetrics.space2)
+                if filteredConversations.isEmpty {
+                    Text("No chats yet")
+                        .font(StrandFont.subhead)
+                        .foregroundStyle(StrandPalette.textTertiary)
+                        .listRowBackground(Color.clear)
+                        .listRowSeparator(.hidden)
+                }
             }
+            .listStyle(.plain)
+            .scrollContentBackground(.hidden)
 
             Button {
                 StrandHaptic.light.play()
