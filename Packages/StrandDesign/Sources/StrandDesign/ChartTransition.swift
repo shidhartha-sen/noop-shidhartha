@@ -18,6 +18,7 @@ public enum ChartTransitionStyle {
     public static let dropOffset: CGFloat = 6
 }
 
+#if !os(watchOS)   // TrendPoint lives in TrendChart.swift, which is not built for watchOS
 /// Cheap identities for "the chart now shows something else", so the transition fires on a real swap
 /// (range, metric, day) and never on a live sample appended at the end of the series.
 public enum ChartSignature {
@@ -36,6 +37,7 @@ public enum ChartSignature {
         return "\(day)|\((valueRange.lowerBound / 10).rounded())|\((valueRange.upperBound / 10).rounded())"
     }
 }
+#endif
 
 private struct ChartDataTransition<Key: Equatable>: ViewModifier {
     let key: Key

@@ -2346,7 +2346,7 @@
     <string name="today_source_joiner">" + "</string>
     <string name="today_readiness_push">Push</string>
     <string name="today_readiness_maintain">Maintain</string>
-    <string name="today_readiness_rest">Sleep</string>
+    <string name="today_readiness_rest">Rest</string>
     <string name="today_no_sources_yet">No sources yet</string>
     <string name="today_synced_from">Synced from: %1$s</string>
     <string name="today_calibration_restart_cause">Restarted when you recalibrated on %1$s — no need to tap it again.</string>

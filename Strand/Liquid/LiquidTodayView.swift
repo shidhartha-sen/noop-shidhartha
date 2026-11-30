@@ -1990,7 +1990,8 @@ struct LiquidTodayView: View {
         switch readiness.level {
         case .primed: return String(localized: "Push")
         case .balanced: return String(localized: "Maintain")
-        case .strained, .rundown: return String(localized: "Rest")
+        // Advice ("take a rest day"), not the Sleep score: its own key, as in TodayView.readinessWord.
+        case .strained, .rundown: return String(localized: "readiness.advice.rest", defaultValue: "Rest")
         case .insufficient: return nil
         }
     }

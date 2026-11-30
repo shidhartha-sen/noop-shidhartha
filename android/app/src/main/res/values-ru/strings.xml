@@ -2180,7 +2180,7 @@
     <string name="today_source_workout_files">Ficheiros de treino</string>
     <string name="today_readiness_push">Вперёд</string>
     <string name="today_readiness_maintain">Поддерживать</string>
-    <string name="today_readiness_rest">Сон</string>
+    <string name="today_readiness_rest">Отдых</string>
     <string name="today_no_sources_yet">Источников пока нет</string>
     <string name="today_synced_from">Синхронизировано из: %1$s</string>
     <string name="today_calibration_restart_cause">Перезапущено, когда вы откалибровали заново %1$s — повторно нажимать не нужно.</string>

@@ -2290,7 +2290,7 @@
     <string name="today_source_joiner">\" + \"</string>
     <string name="today_readiness_push">Spingi</string>
     <string name="today_readiness_maintain">Mantieni</string>
-    <string name="today_readiness_rest">Sonno</string>
+    <string name="today_readiness_rest">Riposo</string>
     <string name="today_no_sources_yet">Ancora nessuna sorgente</string>
     <string name="today_synced_from">Sincronizzato da: %1$s</string>
     <string name="today_calibration_restart_cause">Ripartita quando hai ricalibrato il %1$s: non serve toccarla di nuovo.</string>

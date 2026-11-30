@@ -2145,7 +2145,7 @@
     <string name="today_source_joiner">" + "</string>
     <string name="today_readiness_push">加大强度</string>
     <string name="today_readiness_maintain">保持</string>
-    <string name="today_readiness_rest">睡眠</string>
+    <string name="today_readiness_rest">休息</string>
     <string name="today_no_sources_yet">暂无数据源</string>
     <string name="today_synced_from">同步自：%1$s</string>
     <string name="today_calibration_restart_cause">已在 %1$s 重新校准后重启，无需再次点击。</string>

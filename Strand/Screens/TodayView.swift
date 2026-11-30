@@ -864,8 +864,10 @@ struct TodayView: View {
         switch level {
         case .primed:       return String(localized: "Push")
         case .balanced:     return String(localized: "Maintain")
-        case .strained:     return String(localized: "Rest")
-        case .rundown:      return String(localized: "Rest")
+        // Its own key: "Rest" here is advice ("take a rest day"), not the Sleep score, whose catalog key
+        // is also "Rest" and now reads "Sleep" (2026-11-29 rename).
+        case .strained:     return String(localized: "readiness.advice.rest", defaultValue: "Rest")
+        case .rundown:      return String(localized: "readiness.advice.rest", defaultValue: "Rest")
         case .insufficient: return nil
         }
     }
