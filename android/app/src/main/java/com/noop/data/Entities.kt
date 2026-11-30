@@ -650,6 +650,17 @@ data class CoachMessageRow(
     val provider: String,
     val createdAt: Long,    // epoch seconds
     val orderIndex: Int,    // monotonic replay order
+    /** The conversation this turn belongs to (v43 / MIGRATION_42_43, Swift `v49-coach-conversations`).
+     *  Appended LAST to match the ALTER that adds it on both platforms. */
+    val conversationId: String? = null,
+)
+
+/** One past Coach chat for the chat list. Twin of Swift `CoachConversationSummary`. */
+data class CoachConversationSummary(
+    val id: String,
+    val title: String,
+    val updatedAt: Long,    // epoch seconds
+    val messageCount: Int,
 )
 
 /**

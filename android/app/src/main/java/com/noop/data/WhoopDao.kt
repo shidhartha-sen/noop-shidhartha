@@ -1510,30 +1510,61 @@ interface WhoopDao : DeviceRegistryDao {
     @Query("DELETE FROM sleepSession WHERE startTs > :maxTs OR (startTs < :minTs AND deviceId LIKE '%-noop')")
     suspend fun pruneSleepSessionByTs(minTs: Long, maxTs: Long): Int
 
-    // MARK: - PRD-K2: persisted Coach conversation
+    // MARK: - PRD-K2: persisted Coach conversations (chat history since v43)
 
-    /** The full stored conversation, oldest first (by orderIndex). */
-    @Query("SELECT * FROM coachMessage ORDER BY orderIndex ASC")
-    suspend fun coachMessages(): List<CoachMessageRow>
+    /** Every stored chat, most recently written first; title = its first question. Twin of Swift
+     *  `WhoopStore.coachConversations`, same SQL. */
+    @Query(
+        """
+        SELECT m.conversationId AS id,
+               MAX(m.createdAt) AS updatedAt,
+               COUNT(*) AS messageCount,
+               COALESCE((SELECT f.text FROM coachMessage f
+                         WHERE f.conversationId = m.conversationId AND f.role = 'user'
+                         ORDER BY f.orderIndex ASC LIMIT 1), '') AS title
+        FROM coachMessage m
+        WHERE m.conversationId IS NOT NULL
+        GROUP BY m.conversationId
+        ORDER BY updatedAt DESC, m.conversationId ASC
+        """
+    )
+    suspend fun coachConversations(): List<CoachConversationSummary>
+
+    /** One stored chat, oldest turn first (by orderIndex). Twin of Swift `WhoopStore.coachMessages`. */
+    @Query("SELECT * FROM coachMessage WHERE conversationId = :conversationId ORDER BY orderIndex ASC")
+    suspend fun coachMessages(conversationId: String): List<CoachMessageRow>
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertCoachMessagesRaw(rows: List<CoachMessageRow>)
 
-    /** Wipe the entire stored conversation (the Coach toolbar's "Clear conversation" action, and the
-     *  first half of a full replace). */
+    /** Delete one stored chat. Twin of Swift `WhoopStore.deleteCoachConversation`. */
+    @Query("DELETE FROM coachMessage WHERE conversationId = :conversationId")
+    suspend fun deleteCoachConversation(conversationId: String)
+
+    /** Keep only the [keep] most recently written chats. Twin of Swift `WhoopStore.pruneCoachConversations`. */
+    @Query(
+        """
+        DELETE FROM coachMessage WHERE conversationId NOT IN (
+            SELECT conversationId FROM coachMessage WHERE conversationId IS NOT NULL
+            GROUP BY conversationId ORDER BY MAX(createdAt) DESC, conversationId ASC LIMIT :keep)
+        """
+    )
+    suspend fun pruneCoachConversations(keep: Int)
+
+    /** Wipe every stored chat. */
     @Query("DELETE FROM coachMessage")
     suspend fun clearCoachMessages()
 
     /**
-     * Replace the ENTIRE stored conversation with [rows] in one transaction. Simpler and safer than
-     * incremental insert/update/delete bookkeeping across the several streaming-finalization call
-     * sites (a streamed reply mutates the same message's text repeatedly before settling); the table
-     * is capped at the caller's MAX_STORED_MESSAGES, so a full replace is always cheap. Byte-parity
-     * twin of Swift `WhoopStore.replaceCoachMessages`.
+     * Replace the stored copy of the chat [rows] belong to (their shared conversationId) in one
+     * transaction, leaving the others alone. Each chat is capped at the caller's MAX_STORED_MESSAGES, so
+     * a full replace of it is always cheap. Empty [rows] (or rows with no chat id) is a no-op: emptying a
+     * chat is [deleteCoachConversation]. Byte-parity twin of Swift `WhoopStore.replaceCoachMessages`.
      */
     @Transaction
     suspend fun replaceCoachMessages(rows: List<CoachMessageRow>) {
-        clearCoachMessages()
-        if (rows.isNotEmpty()) insertCoachMessagesRaw(rows)
+        val conversationId = rows.firstOrNull()?.conversationId ?: return
+        deleteCoachConversation(conversationId)
+        insertCoachMessagesRaw(rows.map { it.copy(conversationId = conversationId) })
     }
 }

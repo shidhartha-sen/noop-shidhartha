@@ -1153,6 +1153,14 @@ extension WhoopStore {
                 t.primaryKey(["deviceId", "ts", "sequence"])
             }
         }
+        // Coach chat history: each stored turn names the conversation it belongs to, so past chats are
+        // kept and listed instead of one conversation being replaced wholesale. Nullable TEXT appended
+        // last (ALTER), and every pre-existing row is folded into one 'legacy' conversation so no row is
+        // left without one. Room twin: WhoopDatabase.MIGRATION_42_43, the same two statements.
+        migrator.registerMigration("v49-coach-conversations") { db in
+            try db.execute(sql: "ALTER TABLE coachMessage ADD COLUMN conversationId TEXT")
+            try db.execute(sql: "UPDATE coachMessage SET conversationId = 'legacy' WHERE conversationId IS NULL")
+        }
         return migrator
     }
 }
