@@ -259,7 +259,7 @@ struct LiveSessionView: View {
         guard let band = runner.baseBand else { return "" }
         let floor = Int(band.floorBpm.rounded()), ceiling = Int(band.ceilingBpm.rounded())
         if let charge = runner.chargeAtStart {
-            return String(localized: "Recovery \(Int(charge.rounded())) today, so your band is \(floor)–\(ceiling) bpm.")
+            return String(localized: "Charge \(Int(charge.rounded())) today, so your band is \(floor)–\(ceiling) bpm.")
         }
         return String(localized: "No Charge banked today, so your band takes a careful middle course: \(floor)–\(ceiling) bpm.")
     }

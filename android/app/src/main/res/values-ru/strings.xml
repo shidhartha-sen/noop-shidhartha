@@ -1730,7 +1730,7 @@
     <string name="l10n_today_screen_move_item_metric_title_down_890afe60">Переместить %1$s вниз</string>
     <string name="l10n_today_screen_move_item_metric_title_up_52d2104c">Переместить %1$s вверх</string>
     <string name="l10n_today_screen_new_data_added_e59345b4">Добавлены новые данные</string>
-    <string name="l10n_today_screen_no_cardio_load_yet_effort_builds_e952006c">Кардионагрузки пока нет. Нагрузка начинает расти, когда пульс поднимается в зону нагрузки (около 50% резерва пульса). В спокойный день значение честно будет близко к нулю.</string>
+    <string name="l10n_today_screen_no_cardio_load_yet_effort_builds_e952006c">Кардионагрузки пока нет. Нагрузка начинает расти, когда пульс поднимается в зону усилия (около 50% резерва пульса). В спокойный день значение честно будет близко к нулю.</string>
     <string name="l10n_today_screen_profile_and_settings_9b3d12f2">Профиль и настройки</string>
     <string name="l10n_today_screen_recovery_ea924f72">Восстановление</string>
     <string name="l10n_today_screen_sync_chip_now_c9bc849a">сейчас</string>

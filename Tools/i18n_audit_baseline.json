@@ -154,7 +154,7 @@
     ],
     [
       "android/app/src/main/java/com/noop/ui/CoupledScreen.kt",
-      "Recovery ${recovery.roundToInt()} percent. See what shaped your Charge"
+      "Recovery ${recovery.roundToInt()} percent. See what shaped your Recovery"
     ],
     [
       "android/app/src/main/java/com/noop/ui/CoupledScreen.kt",
@@ -702,7 +702,7 @@
     ],
     [
       "android/app/src/main/java/com/noop/ui/WorkoutsScreen.kt",
-      "0 to 100 Effort"
+      "0 to 100 Strain"
     ],
     [
       "android/app/src/main/java/com/noop/ui/WorkoutsScreen.kt",
@@ -739,10 +739,6 @@
     [
       "android/app/src/main/java/com/noop/ui/WorkoutsScreen.kt",
       "Edit Workout"
-    ],
-    [
-      "android/app/src/main/java/com/noop/ui/WorkoutsScreen.kt",
-      "Effort (0-100)"
     ],
     [
       "android/app/src/main/java/com/noop/ui/WorkoutsScreen.kt",
@@ -799,6 +795,10 @@
     [
       "android/app/src/main/java/com/noop/ui/WorkoutsScreen.kt",
       "Select sessions to merge or delete"
+    ],
+    [
+      "android/app/src/main/java/com/noop/ui/WorkoutsScreen.kt",
+      "Strain (0-100)"
     ],
     [
       "android/app/src/main/java/com/noop/ui/WorkoutsScreen.kt",
@@ -900,10 +900,6 @@
     ],
     [
       "Packages/StrandDesign/Sources/StrandDesign/Appearance.swift",
-      "Mint"
-    ],
-    [
-      "Packages/StrandDesign/Sources/StrandDesign/Appearance.swift",
       "Ocean"
     ],
     [
@@ -996,7 +992,7 @@
     ],
     [
       "Strand/Data/TodayLayoutPrefs.swift",
-      "Charge / Effort / Rest"
+      "Recovery / Strain / Sleep"
     ],
     [
       "Strand/Data/TodayLayoutPrefs.swift",
@@ -1104,7 +1100,7 @@
     ],
     [
       "Strand/Screens/ChargeBreakdownFormat.swift",
-      "The Deep sleep HRV window needs a night with deep-stage sleep to score Charge. Switch to Whole night in Settings, or wait for a night with more deep sleep."
+      "The Deep sleep HRV window needs a night with deep-stage sleep to score Recovery. Switch to Whole night in Settings, or wait for a night with more deep sleep."
     ],
     [
       "Strand/Screens/CompareView.swift",
@@ -1624,7 +1620,7 @@
     ],
     [
       "Strand/Screens/TrendsView.swift",
-      "Opens the full Charge metric."
+      "Opens the full Recovery metric."
     ],
     [
       "Strand/Screens/TrendsView.swift",
@@ -1648,7 +1644,7 @@
     ],
     [
       "Strand/Screens/WorkoutDetailView.swift",
-      "Effort \\(UnitFormatter.effortDisplay(strain, scale: effortScale)) \\(effortScale == .whoop ? \"of 21\" : \"of 100\")"
+      "Strain \\(UnitFormatter.effortDisplay(strain, scale: effortScale)) \\(effortScale == .whoop ? \"of 21\" : \"of 100\")"
     ],
     [
       "Strand/Screens/WorkoutDetailView.swift",
@@ -1696,10 +1692,6 @@
     ],
     [
       "Strand/Screens/WorkoutsView.swift",
-      "Effort \\(Self.effortCellLabel(strain: row.strain, scale: effortScale))"
-    ],
-    [
-      "Strand/Screens/WorkoutsView.swift",
       "Filter by source"
     ],
     [
@@ -1736,6 +1728,10 @@
     ],
     [
       "Strand/Screens/WorkoutsView.swift",
+      "Strain \\(Self.effortCellLabel(strain: row.strain, scale: effortScale))"
+    ],
+    [
+      "Strand/Screens/WorkoutsView.swift",
       "These sessions have no sport label yet. Pick one for the merged session."
     ],
     [
@@ -1768,7 +1764,7 @@
     ],
     [
       "Strand/Screens/WorkoutsView.swift",
-      "no Effort recorded"
+      "no Strain recorded"
     ],
     [
       "Strand/Screens/WorkoutsView.swift",

@@ -1672,7 +1672,7 @@
     <string name="l10n_today_screen_move_item_metric_title_down_890afe60">Przesuń %1$s w dół</string>
     <string name="l10n_today_screen_move_item_metric_title_up_52d2104c">Przesuń %1$s w górę</string>
     <string name="l10n_today_screen_new_data_added_e59345b4">Dodano nowe dane</string>
-    <string name="l10n_today_screen_no_cardio_load_yet_effort_builds_e952006c">Nie ma jeszcze obciążenia kardio. Obciążenie zwiększa się, gdy tętno osiągnie strefę obciążenia (około 50% rezerwy tętna). Spokojny dzień szczerze odczytuje się w pobliżu zera.</string>
+    <string name="l10n_today_screen_no_cardio_load_yet_effort_builds_e952006c">Nie ma jeszcze obciążenia kardio. Obciążenie zwiększa się, gdy tętno osiągnie strefę wysiłku (około 50% rezerwy tętna). Spokojny dzień szczerze odczytuje się w pobliżu zera.</string>
     <string name="l10n_today_screen_pct_ee63e247">%1$s%%</string>
     <string name="l10n_today_screen_profile_and_settings_9b3d12f2">Profil i ustawienia</string>
     <string name="l10n_today_screen_recovery_ea924f72">Regeneracja</string>

@@ -19,7 +19,7 @@ class TestCentreLiveReadoutsTest {
         )
 
         assertEquals(
-            listOf(LiveReadoutRow("lastChargeBreakdown", "Last Charge breakdown", "score=62.5 band=yellow")),
+            listOf(LiveReadoutRow("lastChargeBreakdown", "Last Recovery breakdown", "score=62.5 band=yellow")),
             rows,
         )
     }

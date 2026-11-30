@@ -385,7 +385,7 @@ class HomeLocalizationTest(unittest.TestCase):
         expected = {
             "pl": {
                 "l10n_today_screen_no_cardio_load_yet_effort_builds_e952006c":
-                    "Nie ma jeszcze obciążenia kardio. Wysiłek zwiększa się, gdy tętno osiągnie strefę wysiłku (około 50% rezerwy tętna). Spokojny dzień szczerze odczytuje się w pobliżu zera.",
+                    "Nie ma jeszcze obciążenia kardio. Obciążenie zwiększa się, gdy tętno osiągnie strefę wysiłku (około 50% rezerwy tętna). Spokojny dzień szczerze odczytuje się w pobliżu zera.",
             },
             "zh": {
                 "l10n_today_screen_edit_key_metrics_f95e61a4": "编辑关键指标",
@@ -579,10 +579,11 @@ class HomeLocalizationTest(unittest.TestCase):
         self.assertNotIn("Erholungqualität", joined)
         self.assertNotIn("Erholung- und Live-Herzfrequenz", joined)
         for key, expected in {
-            "Charge": "Energie",
+            # 2026-11-29: the scores read Recovery / Strain / Sleep in every language.
+            "Charge": "Erholung",
             "Effort": "Belastung",
-            "Rest": "Erholung",
-            "How Rest is calculated": "So wird Erholung berechnet",
+            "Rest": "Schlaf",
+            "How Rest is calculated": "So wird Schlaf berechnet",
         }.items():
             self.assertEqual(expected, strings[key]["localizations"]["de"]["stringUnit"]["value"])
 

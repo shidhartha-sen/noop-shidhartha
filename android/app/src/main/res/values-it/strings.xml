@@ -1789,7 +1789,7 @@
     <string name="l10n_today_screen_move_item_metric_title_down_890afe60">Sposta giù %1$s</string>
     <string name="l10n_today_screen_move_item_metric_title_up_52d2104c">Sposta su %1$s</string>
     <string name="l10n_today_screen_new_data_added_e59345b4">Nuovi dati aggiunti</string>
-    <string name="l10n_today_screen_no_cardio_load_yet_effort_builds_e952006c">Ancora nessun carico cardio. Il carico si accumula quando la tua frequenza cardiaca sale nella tua zona di carico (circa il 50% della tua riserva di frequenza cardiaca). Una giornata tranquilla resta, com\'è giusto, vicina allo zero.</string>
+    <string name="l10n_today_screen_no_cardio_load_yet_effort_builds_e952006c">Ancora nessun carico cardio. Il carico si accumula quando la tua frequenza cardiaca sale nella tua zona di sforzo (circa il 50% della tua riserva di frequenza cardiaca). Una giornata tranquilla resta, com\'è giusto, vicina allo zero.</string>
     <string name="l10n_today_screen_pct_ee63e247">%1$s%%</string>
     <string name="l10n_today_screen_profile_and_settings_9b3d12f2">Profilo e impostazioni</string>
     <string name="l10n_today_screen_recovery_ea924f72">Recupero</string>
