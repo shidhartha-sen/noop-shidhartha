@@ -275,10 +275,10 @@ public enum StrandPalette {
     // full red→green / blue / green→red in Classic regardless of these.
 
     /// Charge (recovery) — the Effort blue (2026-11-28) / Classic green.
-    public static var chargeColor: Color  { isClassic ? Color(light: "#2E9E4F", dark: "#46B45A") : Color(light: "#2A78C8", dark: "#4090E0") }
-    public static var chargeDeep: Color    { isClassic ? Color(light: "#207A3C", dark: "#2E9E4F") : Color(light: "#1E5B96", dark: "#2A6FB0") }
-    public static var chargeBright: Color  { isClassic ? Color(light: "#5FBE6E", dark: "#86D98E") : Color(light: "#5AA0E0", dark: "#74B6F0") }
-    public static var chargeGlow: Color    { isClassic ? Color(light: "#2E9E4F", dark: "#46B45A") : Color(light: "#2A78C8", dark: "#4090E0") }
+    public static var chargeColor: Color  { isClassic ? Color(light: "#2A78C8", dark: "#4090E0") : Color(light: "#2A78C8", dark: "#4090E0") }
+    public static var chargeDeep: Color    { isClassic ? Color(light: "#1E5B96", dark: "#2A6FB0") : Color(light: "#1E5B96", dark: "#2A6FB0") }
+    public static var chargeBright: Color  { isClassic ? Color(light: "#5AA0E0", dark: "#74B6F0") : Color(light: "#5AA0E0", dark: "#74B6F0") }
+    public static var chargeGlow: Color    { isClassic ? Color(light: "#2A78C8", dark: "#4090E0") : Color(light: "#2A78C8", dark: "#4090E0") }
     /// Diagonal accent pair for the Charge card wash + gauge stroke (deep → bright).
     public static var chargeGradient: Gradient { Gradient(colors: [chargeDeep, chargeBright]) }
 

@@ -51,9 +51,13 @@ final class PaletteBlueChargeTests: XCTestCase {
         assertSame(StrandPalette.surfaceBase, NoopVisualStyle.canvas)
     }
 
-    func testClassicKeepsItsOwnGreen() {
+    /// Classic keeps its red-to-green readiness RAMP, but Recovery's identity colour (tile icon, bar,
+    /// chart line) is the same blue as the default palette.
+    func testClassicChargeIdentityIsBlue() {
         StrandPalette.chartStyle = .classic
         defer { StrandPalette.chartStyle = .titanium }
-        assertSame(StrandPalette.chargeColor, Color(light: "#2E9E4F", dark: "#46B45A"))
+        assertSame(StrandPalette.chargeColor, Color(light: "#2A78C8", dark: "#4090E0"))
+        assertSame(StrandPalette.chargeDeep, Color(light: "#1E5B96", dark: "#2A6FB0"))
+        assertSame(StrandPalette.chargeBright, Color(light: "#5AA0E0", dark: "#74B6F0"))
     }
 }

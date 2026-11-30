@@ -77,6 +77,16 @@ class PaletteBlueChargeTest {
         assertEquals(Color(0x0F000000), LightTokens.pillFill)
     }
 
+    /** Classic keeps its red-to-green readiness ramp, but Recovery's identity colour is the default blue. */
+    @Test fun classicChargeIdentityIsBlue() {
+        assertEquals(Color(0xFF4090E0), ClassicDark.chargeColor)
+        assertEquals(Color(0xFF2A6FB0), ClassicDark.chargeDeep)
+        assertEquals(Color(0xFF74B6F0), ClassicDark.chargeBright)
+        assertEquals(Color(0xFF2A78C8), ClassicLight.chargeColor)
+        assertEquals(Color(0xFF1E5B96), ClassicLight.chargeDeep)
+        assertEquals(Color(0xFF5AA0E0), ClassicLight.chargeBright)
+    }
+
     @Test fun noTealLeftInDefaultTokens() {
         for (tokens in listOf(DarkTokens, LightTokens)) {
             val all = tokens.toString()
