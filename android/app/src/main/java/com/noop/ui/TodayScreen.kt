@@ -2922,8 +2922,9 @@ private fun LiquidBatteryRing(batteryPct: Double?, isRing: Boolean, onClick: () 
 
 // MARK: - NOOP wordmark (iOS LiquidWordmark parity — centred, with a tap easter egg)
 //
-// The NOOP logo that sits on the sky between the header and the hero (it replaced the spelled-out
-// "N O O P" letters, 2026-11-29), centred. A tap plays one of several random one-shot
+// The subtle "N O O P" wordmark that sits on the sky between the header and the hero. Built as a row of
+// letters (not one tracked string, which adds a trailing gap after the last glyph and pushes the word
+// off-centre), so it sits DEAD centre, white @ ~50% opacity. A tap plays one of several random one-shot
 // animations — wiggle / shake / flip / spin / bounce / jelly squash. Mirrors iOS LiquidWordmark.
 
 @Composable
@@ -2972,11 +2973,17 @@ private fun LiquidWordmark() {
                 translationX = animDx
             }
             .clearAndSetSemantics {}, // decorative wordmark — invisible to TalkBack
-        horizontalArrangement = Arrangement.Center,
+        horizontalArrangement = Arrangement.spacedBy(14.dp, Alignment.CenterHorizontally),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        // 2026-11-29: the NOOP logo (blue ring, white core) in place of the spelled-out letters.
-        BrandMark(size = 30.dp)
+        "NOOP".forEach { ch ->
+            Text(
+                ch.toString(),
+                style = NoopType.number(16f, weight = FontWeight.Bold)
+                    .copy(shadow = Shadow(color = Color.Black.copy(alpha = 0.25f), offset = Offset(0f, 1f), blurRadius = 6f)),
+                color = Color.White.copy(alpha = 0.5f),
+            )
+        }
     }
 }
 
