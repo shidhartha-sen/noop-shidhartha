@@ -54,6 +54,9 @@ struct CoachView: View {
     @State private var showSettings = false
     /// Whether the end of the conversation is on screen (the ↓ jump button shows when it is not).
     @State private var atBottom = true
+    /// The chat-list drawer, and its search text.
+    @State private var showDrawer = false
+    @State private var drawerSearch = ""
     /// When the last streaming tick fired, to keep them sparse (see `streamTick`).
     @State private var lastStreamTick = Date.distantPast
 
@@ -629,7 +632,175 @@ struct CoachView: View {
     // composer docked at the bottom. Replaces the earlier stacked-cards layout (header pill, boxed
     // transcript, chips, square composer) on both Apple platforms; the setup card above is unchanged.
 
+    /// The chat, with the chat list as a drawer on its left (opened from the top bar's ☰): the
+    /// conversation slides right and rounds into a card, and a tap on it (or a swipe left) closes the
+    /// drawer again.
     private var chatScreen: some View {
+        GeometryReader { geo in
+            let drawerWidth = min(geo.size.width * 0.82, 360)
+            ZStack(alignment: .leading) {
+                chatDrawer
+                    .frame(width: drawerWidth)
+                    .frame(maxHeight: .infinity)
+                    .opacity(showDrawer ? 1 : 0)
+                chatColumn
+                    .clipShape(RoundedRectangle(cornerRadius: showDrawer ? 40 : 0, style: .continuous))
+                    .overlay {
+                        if showDrawer {
+                            // Covers the conversation while the drawer is open: a tap or a swipe left closes it.
+                            Color.black.opacity(0.001)
+                                .onTapGesture { closeDrawer() }
+                                .gesture(DragGesture(minimumDistance: 12).onEnded { v in
+                                    if v.translation.width < -40 { closeDrawer() }
+                                })
+                        }
+                    }
+                    .shadow(color: .black.opacity(showDrawer ? 0.35 : 0), radius: 24)
+                    .offset(x: showDrawer ? drawerWidth : 0)
+            }
+            .animation(.spring(response: 0.36, dampingFraction: 0.88), value: showDrawer)
+        }
+        .background(chatBackdrop.ignoresSafeArea())
+        .task(id: showDrawer) {
+            if showDrawer { await coach.refreshConversations() }
+        }
+    }
+
+    private func closeDrawer() {
+        StrandHaptic.light.play()
+        showDrawer = false
+        drawerSearch = ""
+    }
+
+    /// The chat list: search and New chat on top, every saved chat (newest first, the one on screen
+    /// highlighted), and Settings at the bottom. Long-press a chat to delete it.
+    private var chatDrawer: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(spacing: NoopMetrics.space3) {
+                HStack(spacing: NoopMetrics.space2) {
+                    Image(systemName: "magnifyingglass")
+                        .foregroundStyle(StrandPalette.textSecondary)
+                    TextField("Search", text: $drawerSearch)
+                        .textFieldStyle(.plain)
+                        .font(StrandFont.body)
+                        .foregroundStyle(StrandPalette.textPrimary)
+                }
+                .padding(.horizontal, NoopMetrics.space4)
+                .frame(height: 48)
+                .nativeLiquidGlassPanel(Capsule())
+                Button {
+                    StrandHaptic.light.play()
+                    coach.newConversation()
+                    closeDrawer()
+                } label: {
+                    Image(systemName: "square.and.pencil")
+                        .font(.system(size: 18, weight: .semibold))
+                        .foregroundStyle(StrandPalette.textPrimary)
+                        .frame(width: 48, height: 48)
+                }
+                .buttonStyle(.plain)
+                .nativeLiquidGlassPanel(Circle(), interactive: true)
+                .accessibilityLabel("New chat")
+            }
+            .padding(.horizontal, NoopMetrics.space4)
+            .padding(.top, NoopMetrics.space2)
+
+            Text("Chats")
+                .font(StrandFont.subhead.weight(.semibold))
+                .foregroundStyle(StrandPalette.textSecondary)
+                .padding(.horizontal, NoopMetrics.space5)
+                .padding(.top, NoopMetrics.space6)
+                .padding(.bottom, NoopMetrics.space2)
+
+            ScrollView {
+                LazyVStack(alignment: .leading, spacing: NoopMetrics.space1) {
+                    ForEach(filteredConversations) { chat in
+                        conversationRow(chat)
+                    }
+                    if filteredConversations.isEmpty {
+                        Text("No chats yet")
+                            .font(StrandFont.subhead)
+                            .foregroundStyle(StrandPalette.textTertiary)
+                            .padding(.horizontal, NoopMetrics.space5)
+                            .padding(.top, NoopMetrics.space2)
+                    }
+                }
+                .padding(.horizontal, NoopMetrics.space2)
+            }
+
+            Button {
+                StrandHaptic.light.play()
+                showSettings = true
+            } label: {
+                HStack(spacing: NoopMetrics.space3) {
+                    Image(systemName: "gearshape")
+                        .font(.system(size: 20, weight: .regular))
+                    Text("Settings")
+                        .font(StrandFont.rounded(18, weight: .semibold))
+                    Spacer(minLength: 0)
+                    Image(systemName: "chevron.right")
+                        .font(.system(size: 14, weight: .semibold))
+                        .foregroundStyle(StrandPalette.textTertiary)
+                }
+                .foregroundStyle(StrandPalette.textPrimary)
+                .padding(.horizontal, NoopMetrics.space5)
+                .padding(.vertical, NoopMetrics.space4)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+        }
+    }
+
+    /// Saved chats, filtered by the drawer's search (title match, case- and diacritic-insensitive).
+    private var filteredConversations: [CoachConversationSummary] {
+        let q = drawerSearch.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !q.isEmpty else { return coach.conversations }
+        return coach.conversations.filter { conversationTitle($0).localizedStandardContains(q) }
+    }
+
+    /// A chat's title is its first question; a chat that holds only a brief is titled as one.
+    private func conversationTitle(_ chat: CoachConversationSummary) -> String {
+        chat.title.isEmpty ? String(localized: "Today's brief") : chat.title
+    }
+
+    private func conversationRow(_ chat: CoachConversationSummary) -> some View {
+        let updated = Date(timeIntervalSince1970: TimeInterval(chat.updatedAt))
+        let isCurrent = chat.id == coach.conversationId
+        return Button {
+            StrandHaptic.light.play()
+            Task { await coach.openConversation(chat.id) }
+            closeDrawer()
+        } label: {
+            VStack(alignment: .leading, spacing: 3) {
+                Text(verbatim: conversationTitle(chat))
+                    .font(StrandFont.rounded(18, weight: .semibold))
+                    .foregroundStyle(StrandPalette.textPrimary)
+                    .lineLimit(1)
+                Text(Date().timeIntervalSince(updated) < 60
+                     ? String(localized: "Now")
+                     : updated.formatted(.relative(presentation: .named)))
+                    .font(StrandFont.subhead)
+                    .foregroundStyle(StrandPalette.textSecondary)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, NoopMetrics.space3)
+            .padding(.vertical, NoopMetrics.space3)
+            .background(isCurrent ? StrandPalette.surfaceInset : StrandPalette.surfaceInset.opacity(0),
+                        in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .contextMenu {
+            Button(role: .destructive) {
+                StrandHaptic.light.play()
+                Task { await coach.deleteConversation(chat.id) }
+            } label: {
+                Label("Delete", systemImage: "trash")
+            }
+        }
+    }
+
+    private var chatColumn: some View {
         ScrollViewReader { proxy in
             Group {
                 if coach.messages.isEmpty {
@@ -723,13 +894,13 @@ struct CoachView: View {
         }
     }
 
-    /// Settings on the left (which now also holds Update key and Disconnect); on iOS a capsule on the right
-    /// with Clear conversation and, in the full-screen takeover, the X that closes it.
+    /// The chat list on the left (☰); on iOS a capsule on the right with New chat and, in the full-screen
+    /// takeover, the X that closes it.
     private var chatTopBar: some View {
         HStack(spacing: NoopMetrics.space3) {
             Button {
                 StrandHaptic.light.play()
-                showSettings = true
+                showDrawer = true
             } label: {
                 Image(systemName: "line.3.horizontal")
                     .font(.system(size: 17, weight: .semibold))
@@ -738,7 +909,7 @@ struct CoachView: View {
             }
             .buttonStyle(.plain)
             .nativeLiquidGlassPanel(Circle(), interactive: true)
-            .accessibilityLabel(String(localized: "Coach settings"))
+            .accessibilityLabel("Chats")
             Spacer(minLength: 0)
             if coach.sending {
                 StatePill("Thinking", tone: .accent, pulsing: true)
@@ -748,14 +919,14 @@ struct CoachView: View {
             HStack(spacing: NoopMetrics.space5) {
                 Button {
                     StrandHaptic.light.play()
-                    showClearConfirm = true
+                    coach.newConversation()
                 } label: {
                     Image(systemName: "square.and.pencil")
                         .font(.system(size: 17, weight: .semibold))
                 }
                 .buttonStyle(.plain)
-                .disabled(coach.messages.isEmpty)
-                .accessibilityLabel("Clear conversation")
+                .disabled(coach.messages.isEmpty || coach.sending)
+                .accessibilityLabel("New chat")
                 if let onClose {
                     Button {
                         StrandHaptic.light.play()
