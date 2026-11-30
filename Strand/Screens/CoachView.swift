@@ -19,6 +19,15 @@ struct CoachView: View {
     /// in the notes field, so it appears alongside other journal entries in Insights.
     @EnvironmentObject var repo: Repository
 
+    /// Set when Coach is presented as a full-screen takeover (iOS, from the Coach tab item): draws the
+    /// X that closes it and drops the room the floating tab bar would otherwise need. Nil wherever
+    /// Coach is embedded (the macOS sidebar, a pillar sheet), which keeps those exactly as they were.
+    var onClose: (() -> Void)? = nil
+
+    init(onClose: (() -> Void)? = nil) {
+        self.onClose = onClose
+    }
+
     /// Draft text in the composer (the question being typed).
     /// K15: the composer draft is persisted to UserDefaults so it survives an app relaunch.
     /// Restored on first appear, saved on every change. Keyed identically to the Android twin.
@@ -69,6 +78,21 @@ struct CoachView: View {
                                // tabs carry, so the setup card sits in one atmosphere with them.
                                topBackground: liquidScaffoldSky()) {
                     setupCard
+                }
+                .overlay(alignment: .topTrailing) {
+                    if let onClose {
+                        Button(action: onClose) {
+                            Image(systemName: "xmark")
+                                .font(.system(size: 17, weight: .semibold))
+                                .foregroundStyle(StrandPalette.textPrimary)
+                                .frame(width: 44, height: 44)
+                        }
+                        .buttonStyle(.plain)
+                        .nativeLiquidGlassPanel(Circle(), interactive: true)
+                        .padding(.trailing, NoopMetrics.space4)
+                        .padding(.top, NoopMetrics.space2)
+                        .accessibilityLabel("Close")
+                    }
                 }
             }
         }
@@ -693,7 +717,7 @@ struct CoachView: View {
             #if os(iOS)
             // The tab bar floats over the bottom of the screen; with the keyboard up it is hidden behind
             // it, so the composer only needs to clear it while unfocused.
-            .padding(.bottom, composerFocused ? NoopMetrics.space2 : NoopMetrics.tabBarClearance)
+            .padding(.bottom, composerFocused || onClose != nil ? NoopMetrics.space2 : NoopMetrics.tabBarClearance)
             #else
             .padding(.bottom, NoopMetrics.space4)
             #endif
@@ -742,6 +766,14 @@ struct CoachView: View {
                 .disabled(coach.messages.isEmpty)
                 .accessibilityLabel("Clear conversation")
                 connectionMenu
+                if let onClose {
+                    Button(action: onClose) {
+                        Image(systemName: "xmark")
+                            .font(.system(size: 17, weight: .semibold))
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("Close")
+                }
             }
             .foregroundStyle(StrandPalette.textPrimary)
             .padding(.horizontal, NoopMetrics.space4)
