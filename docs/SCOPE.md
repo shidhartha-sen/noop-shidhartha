@@ -24,7 +24,7 @@ above. They are out of scope **unless the project deliberately changes its scope
 |---|---|---|
 | Possible-arrhythmia / diagnostic-style alerts | A medical-device-style claim. NOOP is explicitly **not a medical device** and must not tell a user they may have a health condition. | #752 |
 | Community feeds, team chat, social graph, leaderboards, cloud messaging | Require a **server, accounts, and an identity** — the opposite of anonymous and offline. | #755 |
-| Cloud- or account-dependent coaching / notification parity | Requires cloud identity and server sync. NOOP's coach is strictly bring-your-own-key and on-device. | — |
+| Cloud- or account-dependent coaching / notification parity | Requires cloud identity and server sync. NOOP's coach talks only to a provider the user sets up themselves: their own API key, their own server, or their own ChatGPT plan through Sign in with ChatGPT. The context is built on-device, and there is no NOOP account or server. | — |
 | Anything requiring telemetry, an app-dependent/hosted server sync, user identity, or medical claims | Fails a hard constraint directly. The default-off self-hosted export below is the narrow exception: NOOP never depends on its receiver. | — |
 
 ## In scope — the local, non-diagnostic equivalents

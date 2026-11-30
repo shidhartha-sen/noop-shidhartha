@@ -109,8 +109,8 @@ enum class AiProvider(
     /**
      * The wearer's own ChatGPT plan via Sign in with ChatGPT ([ChatGptAuth]) — no API key. Requests go to
      * OpenAI's public Responses API with the session's access token. No curated list and no default: the
-     * models are whatever the signed-in account lists, which sign-in and Refresh pull. Twin of the Swift
-     * `AIProvider.chatGPT`.
+     * models are whatever the signed-in account lists, which sign-in and Refresh pull. Mirrors the
+     * chatGPT case of the Swift provider enum.
      */
     CHATGPT(
         displayName = "ChatGPT",

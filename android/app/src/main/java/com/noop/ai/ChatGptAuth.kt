@@ -25,8 +25,8 @@ import java.util.UUID
 import java.util.concurrent.TimeUnit
 import kotlin.coroutines.coroutineContext
 
-/** No ChatGPT sign-in is stored, or the stored one is dead. The fix is to sign in. Twin of Swift
- *  `AICoachError.signInRequired`. */
+/** No ChatGPT sign-in is stored, or the stored one is dead. The fix is to sign in. Same meaning as the
+ *  signInRequired case of the Swift coach error enum. */
 class ChatGptSignInRequiredException :
     Exception("Sign in with ChatGPT to use the coach on your ChatGPT plan.")
 

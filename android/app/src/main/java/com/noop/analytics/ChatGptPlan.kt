@@ -45,13 +45,13 @@ object ChatGptPlan {
     /** The docs' example port. Any free port works; only the port may change between sign-ins. */
     const val PREFERRED_PORT = 1455
 
-    /** The loopback redirect. `127.0.0.1`, never `localhost`; scheme, host and path never change. */
+    /** The loopback redirect. `127.0.0.1`, never `localhost`; scheme, host and path never change. Swift twin: `ChatGPTPlan.redirectURI`. */
     fun redirectUri(port: Int): String = "http://127.0.0.1:$port$CALLBACK_PATH"
 
     // MARK: - Form / query encoding
 
     /** RFC 3986 unreserved characters pass through; every other UTF-8 byte becomes upper-case `%XX`.
-     *  One rule for both platforms, so the bytes on the wire match. Twin of Swift `formEncode`. */
+     *  One rule for both platforms, so the bytes on the wire match. Swift twin: `ChatGPTPlan.formEncode`. */
     fun formEncode(s: String): String {
         val sb = StringBuilder()
         for (b in s.toByteArray(Charsets.UTF_8)) {
@@ -63,11 +63,11 @@ object ChatGptPlan {
         return sb.toString()
     }
 
-    /** `k=v&k=v`, in the order given, each side encoded with [formEncode]. */
+    /** `k=v&k=v`, in the order given, each side encoded with [formEncode]. Swift twin: `ChatGPTPlan.formBody`. */
     fun formBody(pairs: List<Pair<String, String>>): String =
         pairs.joinToString("&") { formEncode(it.first) + "=" + formEncode(it.second) }
 
-    /** Decode `%XX` escapes and `+` (as a space). Malformed escapes are kept literally. */
+    /** Decode `%XX` escapes and `+` (as a space). Malformed escapes are kept literally. Swift twin: `ChatGPTPlan.percentDecode`. */
     fun percentDecode(s: String): String {
         val src = s.toByteArray(Charsets.UTF_8)
         val out = java.io.ByteArrayOutputStream()
@@ -91,6 +91,7 @@ object ChatGptPlan {
         return String(out.toByteArray(), Charsets.UTF_8)
     }
 
+    /** Swift twin: `ChatGPTPlan.hexValue`. */
     private fun hexValue(b: Int): Int? = when (b) {
         in 0x30..0x39 -> b - 0x30
         in 0x41..0x46 -> b - 0x41 + 10
@@ -102,7 +103,7 @@ object ChatGptPlan {
 
     /** The browser URL for one sign-in attempt. Null [issuedClientId] = first registration
      *  (`dynamic_agent_client` + `agent_name_hint`); a saved id = reauthorization (that id, no hint).
-     *  Twin of Swift `authorizeURL`. */
+     *  Swift twin: `ChatGPTPlan.authorizeURL`. */
     fun authorizeUrl(
         issuedClientId: String?,
         redirectUri: String,
@@ -127,11 +128,12 @@ object ChatGptPlan {
         return "$AUTHORIZE_ENDPOINT?" + formBody(pairs)
     }
 
-    /** The opaque per-install host id: `urn:uuid:<lower-case uuid>`. Identifies the install, never the wearer. */
+    /** The opaque per-install host id: `urn:uuid:<lower-case uuid>`. Identifies the install, never the wearer. Swift twin: `ChatGPTPlan.hostId`. */
     fun hostId(uuid: String): String = "urn:uuid:" + uuid.lowercase()
 
     // MARK: - Token endpoint bodies
 
+    /** Swift twin: `ChatGPTPlan.codeExchangeBody`. */
     fun codeExchangeBody(clientId: String, code: String, codeVerifier: String, redirectUri: String): String =
         formBody(
             listOf(
@@ -144,7 +146,7 @@ object ChatGptPlan {
             )
         )
 
-    /** Refresh tokens rotate: never run two of these at once for one session. `scope` omitted on purpose. */
+    /** Refresh tokens rotate: never run two of these at once for one session. `scope` omitted on purpose. Swift twin: `ChatGPTPlan.refreshBody`. */
     fun refreshBody(clientId: String, refreshToken: String): String =
         formBody(
             listOf(
@@ -155,6 +157,7 @@ object ChatGptPlan {
             )
         )
 
+    /** Swift twin: `ChatGPTPlan.revokeBody`. */
     fun revokeBody(clientId: String, refreshToken: String): String =
         formBody(
             listOf(
@@ -174,14 +177,14 @@ object ChatGptPlan {
         object NotCallback : Callback()
     }
 
-    /** The request target from an HTTP request line (`GET /x?y HTTP/1.1` → `/x?y`), or null when not a GET. */
+    /** The request target from an HTTP request line (`GET /x?y HTTP/1.1` → `/x?y`), or null when not a GET. Swift twin: `ChatGPTPlan.requestTarget`. */
     fun requestTarget(fromRequestLine: String): String? {
         val parts = fromRequestLine.trim().split(" ").filter { it.isNotEmpty() }
         if (parts.size < 2 || parts[0] != "GET") return null
         return parts[1]
     }
 
-    /** Classify a loopback request target against the attempt's [expectedState]. */
+    /** Classify a loopback request target against the attempt's [expectedState]. Swift twin: `ChatGPTPlan.parseCallback`. */
     fun parseCallback(requestTarget: String, expectedState: String): Callback {
         val q = requestTarget.indexOf('?')
         val path = if (q >= 0) requestTarget.substring(0, q) else requestTarget
@@ -205,7 +208,7 @@ object ChatGptPlan {
         return Callback.Success(code, clientId)
     }
 
-    /** Which client id to save after a callback, or null when the callback must be rejected. */
+    /** Which client id to save after a callback, or null when the callback must be rejected. Swift twin: `ChatGPTPlan.resolveClientId`. */
     fun resolveClientId(saved: String?, returned: String?): String? = when {
         saved == null -> returned
         returned == null -> saved
@@ -222,7 +225,7 @@ object ChatGptPlan {
         val scope: String,
     )
 
-    /** Parse a token-endpoint body. Null when there is no access token; missing `expires_in` = one hour. */
+    /** Parse a token-endpoint body. Null when there is no access token; missing `expires_in` = one hour. Swift twin: `ChatGPTPlan.parseTokenResponse`. */
     fun parseTokenResponse(json: String): TokenSet? {
         val obj = jsonObject(json) ?: return null
         val access = (obj.opt("access_token") as? String)?.takeIf { it.isNotEmpty() } ?: return null
@@ -233,14 +236,16 @@ object ChatGptPlan {
         return TokenSet(access, refresh, id, expires, scope)
     }
 
+    /** Swift twin: `ChatGPTPlan.grantsPlanUsage`. */
     fun grantsPlanUsage(scope: String): Boolean = scope.split(" ").any { it == PLAN_SCOPE }
 
     /** Refresh this many seconds before expiry. */
     const val REFRESH_MARGIN_SECONDS = 120
 
+    /** Swift twin: `ChatGPTPlan.needsRefresh`. */
     fun needsRefresh(expiresAt: Long, now: Long): Boolean = now >= expiresAt - REFRESH_MARGIN_SECONDS
 
-    /** The OAuth `error` value from a token-endpoint error body, or null. */
+    /** The OAuth `error` value from a token-endpoint error body, or null. Swift twin: `ChatGPTPlan.oauthError`. */
     fun oauthError(json: String): String? {
         val obj = jsonObject(json) ?: return null
         val e = obj.opt("error")
@@ -254,7 +259,7 @@ object ChatGptPlan {
         "refresh_token_invalidated", "refresh_token_reused", "invalid_client",
     )
 
-    /** Refresh failures that mean only a new sign-in will fix it. Anything else keeps the session. */
+    /** Refresh failures that mean only a new sign-in will fix it. Anything else keeps the session. Swift twin: `ChatGPTPlan.isDeadSession`. */
     fun isDeadSession(oauthError: String): Boolean = oauthError in deadSessionErrors
 
     // MARK: - ID token
@@ -269,7 +274,8 @@ object ChatGptPlan {
     )
 
     /** Decode a JWT payload. No signature check: the token is read straight from the token endpoint
-     *  over TLS (OpenID Connect Core §3.1.3.7) and only labels the session and matches the nonce. */
+     *  over TLS (OpenID Connect Core §3.1.3.7) and only labels the session and matches the nonce.
+     *  Swift twin: `ChatGPTPlan.idClaims`. */
     fun idClaims(jwt: String): IdClaims? {
         val parts = jwt.split(".")
         if (parts.size != 3) return null
@@ -286,20 +292,23 @@ object ChatGptPlan {
         return IdClaims(iss, aud, sub, obj.opt("email") as? String, obj.opt("nonce") as? String, exp)
     }
 
+    /** Swift twin: `ChatGPTPlan.idTokenValid`. */
     fun idTokenValid(c: IdClaims, clientId: String, nonce: String, now: Long): Boolean {
         val issOk = c.iss == ISSUER || c.iss == "$ISSUER/"
         return issOk && clientId in c.aud && c.nonce == nonce && c.exp > now
     }
 
+    /** Swift twin: `ChatGPTPlan.base64URLDecode`. */
     fun base64UrlDecode(s: String): ByteArray? =
         runCatching { java.util.Base64.getUrlDecoder().decode(s.trimEnd('=')) }.getOrNull()
 
+    /** Swift twin: `ChatGPTPlan.base64URLEncode`. */
     fun base64UrlEncode(bytes: ByteArray): String =
         java.util.Base64.getUrlEncoder().withoutPadding().encodeToString(bytes)
 
     // MARK: - Models
 
-    /** `models[]` slugs whose `visibility` is `list`, in order, de-duplicated; falls back to `data[].id`. */
+    /** `models[]` slugs whose `visibility` is `list`, in order, de-duplicated; falls back to `data[].id`. Swift twin: `ChatGPTPlan.parseModels`. */
     fun parseModels(json: String): List<String> {
         val obj = jsonObject(json) ?: return emptyList()
         val out = mutableListOf<String>()
@@ -334,6 +343,7 @@ object ChatGptPlan {
         object Other : StreamEvent()
     }
 
+    /** Swift twin: `ChatGPTPlan.streamEvent`. */
     fun streamEvent(payload: String): StreamEvent {
         val obj = jsonObject(payload) ?: return StreamEvent.Other
         val type = obj.opt("type") as? String ?: return StreamEvent.Other
@@ -377,7 +387,7 @@ object ChatGptPlan {
         OTHER("other"),
     }
 
-    /** Classify by the documented code first, then by HTTP status (0 = mid-stream, no status). */
+    /** Classify by the documented code first, then by HTTP status (0 = mid-stream, no status). Swift twin: `ChatGPTPlan.classify`. */
     fun classify(code: String?, status: Int): ErrorKind {
         when (code ?: "") {
             "subscription_sharing_usage_limit_exceeded" -> return ErrorKind.PLAN_LIMIT
@@ -398,14 +408,14 @@ object ChatGptPlan {
         }
     }
 
-    /** The machine-readable `error.code` from an error body, or null. */
+    /** The machine-readable `error.code` from an error body, or null. Swift twin: `ChatGPTPlan.errorCode`. */
     fun errorCode(json: String): String? {
         val obj = jsonObject(json) ?: return null
         ((obj.opt("error") as? JSONObject)?.opt("code") as? String)?.takeIf { it.isNotEmpty() }?.let { return it }
         return (obj.opt("code") as? String)?.takeIf { it.isNotEmpty() }
     }
 
-    /** The human-readable message from an error body (`error.message`, else `detail`), or "". */
+    /** The human-readable message from an error body (`error.message`, else `detail`), or "". Swift twin: `ChatGPTPlan.errorMessage`. */
     fun errorMessage(json: String): String {
         val obj = jsonObject(json) ?: return ""
         val e = obj.opt("error") as? JSONObject
@@ -413,5 +423,6 @@ object ChatGptPlan {
         return obj.opt("detail") as? String ?: ""
     }
 
+    /** Swift twin: `ChatGPTPlan.jsonObject`. */
     private fun jsonObject(s: String): JSONObject? = runCatching { JSONObject(s) }.getOrNull()
 }
