@@ -476,7 +476,7 @@ struct CoachView: View {
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.horizontal, 14)
                     .padding(.vertical, 11)
-                    .frostedCardSurface(tint: StrandPalette.chargeColor, cornerRadius: 16)
+                    .nativeLiquidGlassPanel(RoundedRectangle(cornerRadius: 18, style: .continuous))
                     .frame(maxWidth: 560, alignment: .leading)
                     // K8: Copy / Share / Save context menu on assistant replies.
                     .contextMenu {
@@ -516,7 +516,7 @@ struct CoachView: View {
         }
         .padding(.horizontal, 14)
         .padding(.vertical, 11)
-        .frostedCardSurface(tint: StrandPalette.chargeColor, cornerRadius: 16)
+        .nativeLiquidGlassPanel(RoundedRectangle(cornerRadius: 18, style: .continuous))
         .frame(maxWidth: 320, alignment: .leading)
         .accessibilityLabel("Coach is thinking")
     }
@@ -614,10 +614,9 @@ struct CoachView: View {
                             .foregroundStyle(StrandPalette.textSecondary)
                             .padding(.horizontal, 12)
                             .padding(.vertical, 7)
-                            .background(StrandPalette.surfaceInset, in: Capsule(style: .continuous))
-                            .overlay(Capsule(style: .continuous).strokeBorder(StrandPalette.hairline, lineWidth: 1))
                     }
-                    .buttonStyle(LiquidPressStyle())
+                    .buttonStyle(.plain)
+                    .nativeLiquidGlassPanel(Capsule(), interactive: true)
                     .disabled(coach.sending)
                     .accessibilityLabel("Follow-up prompt: \(prompt)")
                 }
@@ -647,8 +646,8 @@ struct CoachView: View {
 
     // MARK: - Chat screen
     //
-    // A full-height chat: a slim top bar, then either the welcome hero (avatar, today's date, a
-    // time-of-day greeting) or the conversation, then a row of action cards above a rounded pill
+    // A full-height chat on the app's own sky: a slim top bar, then either the welcome hero (today's
+    // date and a heading) or the conversation, then a row of action cards above a rounded pill
     // composer docked at the bottom. Replaces the earlier stacked-cards layout (header pill, boxed
     // transcript, chips, square composer) on both Apple platforms; the setup card above is unchanged.
 
@@ -703,12 +702,12 @@ struct CoachView: View {
         .background(chatBackdrop.ignoresSafeArea())
     }
 
-    /// The canvas with one soft accent glow behind the avatar.
+    /// The same backdrop every liquid tab uses: the day-cycle sky (or the wearer's own background image)
+    /// over the canvas, exactly as ScreenScaffold draws it behind the setup card.
     private var chatBackdrop: some View {
-        ZStack {
+        ZStack(alignment: .top) {
             StrandPalette.surfaceBase
-            RadialGradient(colors: [StrandPalette.accent.opacity(0.16), StrandPalette.accent.opacity(0)],
-                           center: UnitPoint(x: 0.5, y: 0.22), startRadius: 0, endRadius: 420)
+            liquidScaffoldSky()
         }
     }
 
@@ -722,9 +721,9 @@ struct CoachView: View {
                     .font(.system(size: 17, weight: .semibold))
                     .foregroundStyle(StrandPalette.textPrimary)
                     .frame(width: 44, height: 44)
-                    .background(NoopPanelSurface(cornerRadius: 22))
             }
-            .buttonStyle(LiquidPressStyle())
+            .buttonStyle(.plain)
+            .nativeLiquidGlassPanel(Circle(), interactive: true)
             .accessibilityLabel(String(localized: "Coach settings"))
             Spacer(minLength: 0)
             if coach.sending {
@@ -747,23 +746,21 @@ struct CoachView: View {
             .foregroundStyle(StrandPalette.textPrimary)
             .padding(.horizontal, NoopMetrics.space4)
             .frame(height: 44)
-            .background(NoopPanelSurface(cornerRadius: 22))
+            .nativeLiquidGlassPanel(Capsule())
             #endif
         }
     }
 
-    /// The empty-conversation hero: NOOP's mark in a glowing orb, today's date, and a greeting that
-    /// follows the clock (re-evaluated every minute, so it turns from afternoon to evening on screen).
+    /// The empty-conversation hero: today's date and one heading, centred on the app's own sky. The date
+    /// is re-evaluated every minute so it rolls over at midnight on screen.
     private var welcomeHero: some View {
         TimelineView(.everyMinute) { context in
-            VStack(spacing: NoopMetrics.space3) {
+            VStack(spacing: NoopMetrics.space2) {
                 Spacer(minLength: NoopMetrics.space6)
-                coachAvatar
-                    .padding(.bottom, NoopMetrics.space5)
                 Text(context.date.formatted(.dateTime.weekday(.abbreviated).month(.abbreviated).day()))
                     .font(StrandFont.subhead)
                     .foregroundStyle(StrandPalette.textSecondary)
-                Text(Self.greeting(at: context.date) + ".")
+                Text("What's on your mind?")
                     .font(StrandFont.rounded(30, weight: .semibold))
                     .foregroundStyle(StrandPalette.textPrimary)
                     .multilineTextAlignment(.center)
@@ -774,32 +771,6 @@ struct CoachView: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .padding(.horizontal, NoopMetrics.space6)
         }
-    }
-
-    /// The same three greetings (and catalogue keys) as the Today screen.
-    static func greeting(at date: Date) -> String {
-        let h = Calendar.current.component(.hour, from: date)
-        return h < 12 ? String(localized: "Good morning")
-            : h < 17 ? String(localized: "Good afternoon")
-            : String(localized: "Good evening")
-    }
-
-    /// NOOP's brand mark on a soft, glowing orb. Decorative.
-    private var coachAvatar: some View {
-        ZStack {
-            Circle()
-                .fill(RadialGradient(colors: [StrandPalette.accent.opacity(0.45), StrandPalette.accent.opacity(0)],
-                                     center: .center, startRadius: 10, endRadius: 100))
-                .frame(width: 200, height: 200)
-                .blur(radius: 12)
-            Circle()
-                .fill(StrandPalette.surfaceInset)
-                .frame(width: 116, height: 116)
-                .overlay(Circle().strokeBorder(StrandPalette.accent.opacity(0.35), lineWidth: 1))
-                .shadow(color: StrandPalette.accent.opacity(0.35), radius: 24, y: 8)
-            BrandMark(size: 72)
-        }
-        .accessibilityHidden(true)
     }
 
     /// The conversation, filling the space between the top bar and the composer.
@@ -909,12 +880,10 @@ struct CoachView: View {
             }
             .padding(.horizontal, NoopMetrics.space4)
             .padding(.vertical, NoopMetrics.space3)
-            .background(NoopPanelSurface(cornerRadius: 22))
-            .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous)
-                .strokeBorder(StrandPalette.hairline, lineWidth: 1))
         }
-        // Liquid tap response: the physical settle-inward every tappable liquid affordance gets.
-        .buttonStyle(LiquidPressStyle())
+        .buttonStyle(.plain)
+        // Liquid Glass on iOS 26 (interactive, so it reacts to the touch); the panel surface elsewhere.
+        .nativeLiquidGlassPanel(RoundedRectangle(cornerRadius: 22, style: .continuous), interactive: true)
         .disabled(coach.sending)
     }
 
@@ -946,9 +915,7 @@ struct CoachView: View {
             }
         }
         .padding(NoopMetrics.space3)
-        .background(NoopPanelSurface(cornerRadius: 28))
-        .overlay(RoundedRectangle(cornerRadius: 28, style: .continuous)
-            .strokeBorder(composerFocused ? StrandPalette.focusRing : StrandPalette.hairline, lineWidth: 1))
+        .nativeLiquidGlassPanel(RoundedRectangle(cornerRadius: 28, style: .continuous))
     }
 
     /// The starters again (once the cards have gone with the first message) and Coach settings.
@@ -972,7 +939,7 @@ struct CoachView: View {
                 .font(.system(size: 17, weight: .semibold))
                 .foregroundStyle(StrandPalette.textPrimary)
                 .frame(width: 40, height: 40)
-                .background(StrandPalette.surfaceInset, in: Circle())
+                .nativeLiquidGlassPanel(Circle(), interactive: true)
         }
         #if os(macOS)
         .menuStyle(.borderlessButton)
@@ -998,7 +965,7 @@ struct CoachView: View {
                 .lineLimit(1)
                 .padding(.horizontal, NoopMetrics.space4)
                 .frame(height: 40)
-                .background(StrandPalette.surfaceInset, in: Capsule(style: .continuous))
+                .nativeLiquidGlassPanel(Capsule(), interactive: true)
         }
         #if os(macOS)
         .menuStyle(.borderlessButton)
