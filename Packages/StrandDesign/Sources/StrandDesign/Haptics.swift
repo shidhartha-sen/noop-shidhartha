@@ -48,13 +48,33 @@ public enum StrandHaptic {
     #endif
 
     /// Fire this haptic now. No-op on macOS.
+    ///
+    /// A `.light` or `.selection` tap within ~80 ms of another one is dropped: the app-wide tap feedback
+    /// (iOS `TapHaptics`) plays a tap for every touch, and a control that also plays its own would
+    /// otherwise buzz twice for one press. Whichever comes first plays; the stronger kinds always play.
     public func play() {
         #if os(watchOS)
         fire()
         #elseif canImport(UIKit)
+        if self == .light || self == .selection {
+            guard StrandHaptic.claimTap() else { return }
+        }
         fire()
         #endif
     }
+
+    #if canImport(UIKit) && !os(watchOS)
+    private static var lastTap: CFTimeInterval = 0
+
+    /// True (and records the time) when no tap haptic played in the last ~80 ms. Called from the main
+    /// thread (touch handling and view actions).
+    static func claimTap() -> Bool {
+        let now = CACurrentMediaTime()
+        guard now - lastTap > 0.08 else { return false }
+        lastTap = now
+        return true
+    }
+    #endif
 }
 
 public extension View {

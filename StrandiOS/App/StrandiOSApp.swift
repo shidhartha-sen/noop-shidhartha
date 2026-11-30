@@ -219,6 +219,8 @@ struct StrandiOSApp: App {
     var body: some Scene {
         WindowGroup {
             iOSRootView()
+                // App-wide tap feedback: attaches one observing tap recognizer to this window.
+                .background(TapHapticsInstaller())
                 .environmentObject(model)
                 .environmentObject(model.ble)   // #334: Today pull-to-sync reads BLEManager (no HR churn)
                 .environmentObject(model.live)
