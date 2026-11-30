@@ -52,6 +52,8 @@ struct CoachView: View {
     /// #2243: the coach settings, presented as a sheet. See `CoachSettingsView` for why a sheet
     /// rather than a push.
     @State private var showSettings = false
+    /// Whether the end of the conversation is on screen (the ↓ jump button shows when it is not).
+    @State private var atBottom = true
 
     // K4: on-device voice input for the composer (iOS only). macOS gets a no-op stub via
     // `#if os(iOS)` guards — the shared file keeps compiling for both targets.
@@ -409,64 +411,84 @@ struct CoachView: View {
     // MARK: - Connected state
 
 
+    /// One turn. The wearer's question is a gradient bubble on the right; the coach's reply is plain,
+    /// full-width Markdown with a row of actions (Copy, Share, Save to Journal) and its time under it.
     @ViewBuilder
     private func bubble(_ message: ChatMessage) -> some View {
         switch message.role {
         case .user:
             HStack {
-                Spacer(minLength: 48)
+                Spacer(minLength: 56)
                 Text(message.text)
                     .font(StrandFont.body)
-                    .foregroundStyle(StrandPalette.surfaceBase)
+                    .foregroundStyle(StrandPalette.textPrimary)
                     .textSelection(.enabled)
                     .multilineTextAlignment(.leading)
-                    .padding(.horizontal, 14)
-                    .padding(.vertical, 10)
-                    .background(StrandPalette.accent, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                    .padding(.horizontal, 16)
+                    .padding(.vertical, 11)
+                    .background(
+                        LinearGradient(colors: [StrandPalette.accent.opacity(0.95), StrandPalette.accent.opacity(0.7)],
+                                       startPoint: .top, endPoint: .bottom),
+                        in: RoundedRectangle(cornerRadius: 24, style: .continuous))
                     .frame(maxWidth: 520, alignment: .trailing)
             }
             .accessibilityElement(children: .combine)
             .accessibilityLabel("You said: \(message.text)")
         case .assistant:
-            // LLM replies arrive as Markdown (bold, lists, headings, tables),             // rendered with the chat-bubble-sized Strand theme. User bubbles stay
+            // LLM replies arrive as Markdown (bold, lists, headings, tables), rendered with the Strand
+            // theme straight on the canvas, like a document rather than a chat bubble. User bubbles stay
             // verbatim `Text` so typed `*`/`#` never turn into surprise formatting.
-            // The reply sits on a frosted Charge-tinted surface, a card, not a flat box.
-            // K8: context menu (long-press / right-click) with Copy, Share, and Save actions.
-            HStack {
+            VStack(alignment: .leading, spacing: NoopMetrics.space3) {
                 Markdown(message.text)
                     .markdownTheme(.strand)
                     .textSelection(.enabled)
                     .fixedSize(horizontal: false, vertical: true)
-                    .padding(.horizontal, 14)
-                    .padding(.vertical, 11)
-                    .nativeLiquidGlassPanel(RoundedRectangle(cornerRadius: 18, style: .continuous))
-                    .frame(maxWidth: 560, alignment: .leading)
-                    // K8: Copy / Share / Save context menu on assistant replies.
-                    .contextMenu {
-                        Button {
-                            #if os(macOS)
-                            NSPasteboard.general.clearContents()
-                            NSPasteboard.general.setString(message.text, forType: .string)
-                            #else
-                            UIPasteboard.general.string = message.text
-                            #endif
-                        } label: {
-                            Label("Copy", systemImage: "doc.on.doc")
-                        }
-                        ShareLink(item: message.text) {
-                            Label("Share", systemImage: "square.and.arrow.up")
-                        }
-                        Button {
-                            saveAdvice(message.text)
-                        } label: {
-                            Label("Save to Journal", systemImage: "square.and.pencil")
-                        }
-                    }
-                Spacer(minLength: 48)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .accessibilityLabel("Coach said: \(message.text)")
+                    // K8: the same actions on long-press / right-click.
+                    .contextMenu { replyActions(message) }
+                // The action row only under a finished reply, never under one still streaming in.
+                if !(coach.sending && message.id == coach.messages.last?.id) {
+                    replyActionRow(message)
+                }
             }
-            .accessibilityElement(children: .combine)
-            .accessibilityLabel("Coach said: \(message.text)")
         }
+    }
+
+    /// K8: Copy / Share / Save to Journal, for the context menu.
+    @ViewBuilder
+    private func replyActions(_ message: ChatMessage) -> some View {
+        Button { copyText(message.text) } label: { Label("Copy", systemImage: "doc.on.doc") }
+        ShareLink(item: message.text) { Label("Share", systemImage: "square.and.arrow.up") }
+        Button { saveAdvice(message.text) } label: { Label("Save to Journal", systemImage: "square.and.pencil") }
+    }
+
+    /// The same three actions as icons under a reply, with the reply's time on the right.
+    private func replyActionRow(_ message: ChatMessage) -> some View {
+        HStack(spacing: NoopMetrics.space5) {
+            Button { copyText(message.text) } label: { Image(systemName: "doc.on.doc") }
+                .accessibilityLabel("Copy")
+            ShareLink(item: message.text) { Image(systemName: "square.and.arrow.up") }
+                .accessibilityLabel("Share")
+            Button { saveAdvice(message.text) } label: { Image(systemName: "square.and.pencil") }
+                .accessibilityLabel("Save to Journal")
+            Spacer(minLength: 0)
+            Text(message.date.formatted(date: .omitted, time: .shortened))
+                .font(StrandFont.captionNumber)
+                .foregroundStyle(StrandPalette.textTertiary)
+        }
+        .font(.system(size: 16, weight: .regular))
+        .foregroundStyle(StrandPalette.textSecondary)
+        .buttonStyle(.plain)
+    }
+
+    private func copyText(_ text: String) {
+        #if os(macOS)
+        NSPasteboard.general.clearContents()
+        NSPasteboard.general.setString(text, forType: .string)
+        #else
+        UIPasteboard.general.string = text
+        #endif
     }
 
     private var typingIndicator: some View {
@@ -477,11 +499,23 @@ struct CoachView: View {
                 .foregroundStyle(StrandPalette.textSecondary)
             Spacer(minLength: 0)
         }
-        .padding(.horizontal, 14)
-        .padding(.vertical, 11)
-        .nativeLiquidGlassPanel(RoundedRectangle(cornerRadius: 18, style: .continuous))
-        .frame(maxWidth: 320, alignment: .leading)
         .accessibilityLabel("Coach is thinking")
+    }
+
+    /// The day the conversation is on, as a small glass chip above the first message ("Today", or the
+    /// date once the conversation is from an earlier day).
+    private var conversationDayChip: some View {
+        let first = coach.messages.first?.date ?? Date()
+        let label = Calendar.current.isDateInToday(first)
+            ? String(localized: "Today")
+            : first.formatted(.dateTime.weekday(.abbreviated).month(.abbreviated).day())
+        return Text(label)
+            .font(StrandFont.footnote.weight(.semibold))
+            .foregroundStyle(StrandPalette.textSecondary)
+            .padding(.horizontal, NoopMetrics.space3)
+            .padding(.vertical, 6)
+            .nativeLiquidGlassPanel(Capsule())
+            .frame(maxWidth: .infinity)
     }
 
     private func errorBanner(_ message: String) -> some View {
@@ -750,13 +784,18 @@ struct CoachView: View {
             ScrollView {
                 // Lazy so off-screen bubbles aren't all resident/laid-out at once; with the
                 // `maxStoredMessages` cap the transcript is already bounded, this keeps render cost flat.
-                LazyVStack(alignment: .leading, spacing: 14) {
+                LazyVStack(alignment: .leading, spacing: NoopMetrics.space6) {
+                    conversationDayChip
                     ForEach(coach.messages) { message in
                         bubble(message).id(message.id)
                     }
                     if coach.sending {
                         typingIndicator.id("typing")
                     }
+                    // Visible only when the end of the conversation is on screen; drives the ↓ button.
+                    Color.clear.frame(height: 1).id("bottom")
+                        .onAppear { atBottom = true }
+                        .onDisappear { atBottom = false }
                 }
                 .padding(.horizontal, NoopMetrics.space4)
                 .padding(.vertical, NoopMetrics.space3)
@@ -773,6 +812,24 @@ struct CoachView: View {
             }
             .onChangeCompat(of: coach.sending) { _ in
                 scrollToEnd(proxy)
+            }
+            // Scrolled up: a glass ↓ that jumps back to the newest message.
+            .overlay(alignment: .bottom) {
+                if !atBottom {
+                    Button {
+                        withAnimation(.easeOut(duration: 0.25)) { proxy.scrollTo("bottom", anchor: .bottom) }
+                    } label: {
+                        Image(systemName: "arrow.down")
+                            .font(.system(size: 16, weight: .semibold))
+                            .foregroundStyle(StrandPalette.textPrimary)
+                            .frame(width: 40, height: 40)
+                    }
+                    .buttonStyle(.plain)
+                    .nativeLiquidGlassPanel(Circle(), interactive: true)
+                    .padding(.bottom, NoopMetrics.space2)
+                    .transition(.opacity)
+                    .accessibilityLabel("Jump to latest")
+                }
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)

@@ -24,11 +24,15 @@ struct ChatMessage: Identifiable, Equatable {
     let id: UUID
     let role: Role
     let text: String
+    /// When the turn was written, shown under each reply. A streamed reply is rebuilt per chunk, so it
+    /// ends up stamped with when it finished. Display only; persistence keeps its own `createdAt`.
+    let date: Date
 
-    init(id: UUID = UUID(), role: Role, text: String) {
+    init(id: UUID = UUID(), role: Role, text: String, date: Date = Date()) {
         self.id = id
         self.role = role
         self.text = text
+        self.date = date
     }
 }
 
@@ -787,7 +791,8 @@ final class AICoachEngine: ObservableObject {
             .sorted { $0.orderIndex < $1.orderIndex }
             .map { ChatMessage(id: UUID(uuidString: $0.id) ?? UUID(),
                                 role: ChatMessage.Role(rawValue: $0.role) ?? .user,
-                                text: $0.text) }
+                                text: $0.text,
+                                date: Date(timeIntervalSince1970: TimeInterval($0.createdAt))) }
         conversationDay = lastDay
     }
 
