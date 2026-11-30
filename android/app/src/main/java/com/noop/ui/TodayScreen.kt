@@ -3071,7 +3071,7 @@ private fun ScoreHeroRow(
                 .fillMaxWidth()
                 .padding(horizontal = Metrics.gap, vertical = Metrics.space16),
         ) {
-            // iOS parity (TodayView.scoreHeroRow): three EQUAL rings in CHARGE · EFFORT · REST order, no
+            // iOS parity (TodayView.scoreHeroRow): three EQUAL rings in EFFORT · CHARGE · REST order (Recovery in the middle), no
             // enlarged centre, filling the width as one balanced row. Ring stroke 0.10 (WHOOP weight).
             val ringGap = 14.dp
             // #1502: ONE width for all three columns. Charge and Effort used to size to their own label
@@ -3094,6 +3094,36 @@ private fun ScoreHeroRow(
                 // empty / calibrating overlay; badges its recovery winner.
                 val effortRingTap = onOpenMetric?.let { open -> { open(HERO_EFFORT_METRIC_KEY) } }
                 val restRingTap = onOpenMetric?.let { open -> { open(HERO_REST_METRIC_KEY) } }
+                // EFFORT, strain on the gauge, on the user's selected scale, as a GlowRing.
+                HeroRingColumn(
+                    modifier = Modifier.width(col),
+                    domain = DomainTheme.Effort,
+                    onInfo = { onScoreInfo(ScoreSection.EFFORT) },
+                    onRingTap = effortRingTap,
+                    ringTapLabel = uiString(
+                        R.string.today_action_open_detail,
+                        uiString(R.string.today_metric_effort),
+                    ),
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        // Show the optimal strain range as a gray segment in the Effort ring.
+                        // The range is derived from recovery (Charge) and shows where the current effort
+                        // should ideally fall. Returned as a 0..1 fraction (independent of the user's selected scale).
+                        val targetFraction = optimalFractionRange(recovery)
+                        HeroScoreVessel(
+                            fraction = if (effortOutOf > 0) effortVal / effortOutOf else 0.0,
+                            value = effortVal,
+                            tint = Palette.effortTint((strain ?: 0.0) / 100.0),
+                            diameter = ring,
+                            showsValue = strain != null,
+                            format = { if (effortScale == EffortScale.WHOOP) String.format(Locale.getDefault(), "%.1f", it) else it.toInt().toString() },
+                            animated = heroVesselsAnimated,
+                            onTap = effortRingTap,
+                            targetRange = targetFraction,
+                        )
+                        if (strain == null) RingNoData(diameter = ring)
+                    }
+                }
                 HeroRingColumn(
                     modifier = Modifier.width(col),
                     domain = DomainTheme.Charge,
@@ -3133,36 +3163,6 @@ private fun ScoreHeroRow(
                         }
                         // No in-ring tap cue: the single tap affordance is the CHARGE-label chevron below
                         // the ring (HeroRingColumn), matching iOS where the in-ring cue was removed.
-                    }
-                }
-                // EFFORT, strain on the gauge, on the user's selected scale, as a GlowRing.
-                HeroRingColumn(
-                    modifier = Modifier.width(col),
-                    domain = DomainTheme.Effort,
-                    onInfo = { onScoreInfo(ScoreSection.EFFORT) },
-                    onRingTap = effortRingTap,
-                    ringTapLabel = uiString(
-                        R.string.today_action_open_detail,
-                        uiString(R.string.today_metric_effort),
-                    ),
-                ) {
-                    Box(contentAlignment = Alignment.Center) {
-                        // Show the optimal strain range as a gray segment in the Effort ring.
-                        // The range is derived from recovery (Charge) and shows where the current effort
-                        // should ideally fall. Returned as a 0..1 fraction (independent of the user's selected scale).
-                        val targetFraction = optimalFractionRange(recovery)
-                        HeroScoreVessel(
-                            fraction = if (effortOutOf > 0) effortVal / effortOutOf else 0.0,
-                            value = effortVal,
-                            tint = Palette.effortTint((strain ?: 0.0) / 100.0),
-                            diameter = ring,
-                            showsValue = strain != null,
-                            format = { if (effortScale == EffortScale.WHOOP) String.format(Locale.getDefault(), "%.1f", it) else it.toInt().toString() },
-                            animated = heroVesselsAnimated,
-                            onTap = effortRingTap,
-                            targetRange = targetFraction,
-                        )
-                        if (strain == null) RingNoData(diameter = ring)
                     }
                 }
                 // REST, sleep composite 0–100. Its fixed-width box also anchors the card-level source badge:
