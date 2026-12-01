@@ -110,6 +110,57 @@ struct RootTabView: View {
         // The platform tab bar is intentionally left fully native. iOS 26 supplies Liquid Glass and
         // its dynamic interaction with scrolling content automatically; older supported releases use
         // the corresponding system material and safe-area behaviour from the same TabView.
+        tabShell
+        .tint(StrandPalette.accent)
+        // The zoom source for Coach: an invisible square where iOS 26 draws the separate Coach island
+        // (bottom right), so the takeover grows out of it. Draws nothing and takes no touches.
+        .overlay(alignment: .bottomTrailing) {
+            Color.clear
+                .frame(width: 62, height: 62)
+                .padding(.trailing, 20)
+                .coachZoomSource(in: coachZoom)
+                .allowsHitTesting(false)
+                .accessibilityHidden(true)
+        }
+        .coachShellModifiers(self)
+    }
+
+    /// Where the Coach takeover zooms from (see `coachZoomSource`).
+    @Namespace private var coachZoom
+
+    /// The tab bar. iOS 18+ uses the `Tab` API so Coach can take the SEARCH role, which iOS 26 draws as
+    /// its own glass island at the far right of the bar, apart from the other tabs (the slot Apple
+    /// reserves for one tab that is not like the rest). Selecting it never changes the tab: it presents
+    /// Coach full screen, zooming out of that island. iOS 17 keeps the classic bar.
+    @ViewBuilder private var tabShell: some View {
+        if #available(iOS 18.0, *) {
+            TabView(selection: nativeTabSelection) {
+                Tab("Today", systemImage: "square.grid.2x2", value: 0) {
+                    tabRoot(todayTabRoot, path: $tabPaths[0], scrollSignal: scrollTop[0])
+                }
+                Tab("Trends", systemImage: "chart.line.uptrend.xyaxis", value: 1) {
+                    tabRoot(TrendsView(), path: $tabPaths[1], scrollSignal: scrollTop[1])
+                }
+                Tab("Sleep", systemImage: "bed.double", value: 2) {
+                    tabRoot(SleepView(), path: $tabPaths[2], scrollSignal: scrollTop[2])
+                }
+                Tab("More", systemImage: "ellipsis", value: 4) {
+                    moreTabRoot(path: $tabPaths[4], scrollSignal: scrollTop[4])
+                }
+                if coachEnabled {
+                    // The item only: selecting it presents the full-screen Coach (`showCoach`).
+                    Tab("Coach", systemImage: "sparkles", value: 3, role: .search) {
+                        Color.clear
+                    }
+                }
+            }
+        } else {
+            classicTabView
+        }
+    }
+
+    /// iOS 17: the classic bar, Coach in line with the others.
+    private var classicTabView: some View {
         TabView(selection: nativeTabSelection) {
             tab(todayTabRoot, "Today", "square.grid.2x2", path: $tabPaths[0], scrollSignal: scrollTop[0]).tag(0)
             tab(TrendsView(), "Trends", "chart.line.uptrend.xyaxis", path: $tabPaths[1], scrollSignal: scrollTop[1]).tag(1)
@@ -127,7 +178,12 @@ struct RootTabView: View {
             }
             moreTab(path: $tabPaths[4], scrollSignal: scrollTop[4]).tag(4)
         }
-        .tint(StrandPalette.accent)
+    }
+
+    /// Everything the shell hangs off the bar (sheets, routing, the Coach cover). Split from `body` so
+    /// the bar itself can differ by iOS version.
+    fileprivate func shellModifiers<Content: View>(_ content: Content) -> some View {
+        content
         // A selection tick on every tab change (2026-11-28 haptics pass).
         .liquidSelectionHaptic(trigger: selectedTab)
         // Switching Coach off while STANDING on it leaves `selectedTab` pointing at a tag no tab claims
@@ -175,6 +231,9 @@ struct RootTabView: View {
         // Coach as a full-screen takeover: no tab bar, closed by its own X (top right).
         .fullScreenCover(isPresented: $showCoach) {
             CoachView(onClose: { showCoach = false })
+                // iOS 18+: the native zoom transition, Coach growing out of its tab island to fill the
+                // screen (and shrinking back into it on close). Earlier systems slide up as before.
+                .coachZoomTransition(in: coachZoom)
         }
         // Honour a router request: Devices keeps its dedicated sheet; the v5 pillars route through the
         // shared pillar sheet. Cleared so the same tap can fire again later.
@@ -408,6 +467,12 @@ struct RootTabView: View {
 
     private func tab<V: View>(_ view: V, _ title: LocalizedStringKey, _ icon: String,
                               path: Binding<NavigationPath>, scrollSignal: Int) -> some View {
+        tabRoot(view, path: path, scrollSignal: scrollSignal)
+            .tabItem { Label(title, systemImage: icon) }
+    }
+
+    /// A primary tab's root: its own NavigationStack and scroll-to-top signal (see `tab`).
+    private func tabRoot<V: View>(_ view: V, path: Binding<NavigationPath>, scrollSignal: Int) -> some View {
         // Each primary tab gets its OWN NavigationStack so the in-content NavigationLinks (e.g. the Today
         // dashboard card rows) both navigate AND render opaque. An ORPHANED NavigationLink (no
         // NavigationStack ancestor) renders its whole label in a disabled/translucent state — that was
@@ -425,7 +490,6 @@ struct RootTabView: View {
         // Drive this tab's root scroll-to-top on an at-root re-tap (#198 follow-up); read by ScreenScaffold
         // / LiquidTodayView inside. Only THIS tab's token changes on its reselect, so the others don't scroll.
         .environment(\.scrollToTopSignal, scrollSignal)
-        .tabItem { Label(title, systemImage: icon) }
     }
 
     // The "More" tab is the app's catch-all index. It was a plain SwiftUI `List` with system large-title
@@ -434,6 +498,12 @@ struct RootTabView: View {
     // ScreenScaffold for the title1 "More" + subtitle, a `SectionHeader` overline per group, and the group's
     // rows in a single grouped NoopCard with hairline dividers — the same row idiom Settings/Health use.
     private func moreTab(path: Binding<NavigationPath>, scrollSignal: Int) -> some View {
+        moreTabRoot(path: path, scrollSignal: scrollSignal)
+            .tabItem { Label("More", systemImage: "ellipsis") }
+    }
+
+    /// The More tab's root, without its classic tab item.
+    private func moreTabRoot(path: Binding<NavigationPath>, scrollSignal: Int) -> some View {
         NavigationStack(path: path) {
             ScreenScaffold(title: "More", subtitle: "Everything else, one tap away",
                            onRefresh: { await repo.refresh() },
@@ -509,7 +579,6 @@ struct RootTabView: View {
         }
         // Scroll the More index to the top on an at-root re-tap (#198 follow-up); read by its ScreenScaffold.
         .environment(\.scrollToTopSignal, scrollSignal)
-        .tabItem { Label("More", systemImage: "ellipsis") }
     }
 
     /// One titled, COLLAPSIBLE group in the More index (S2): the app's overline (UPPERCASE) becomes a
@@ -738,6 +807,33 @@ private struct QuickActionSheet: View {
             .contentShape(Rectangle())
         }
         .tapButtonStyle(.plain)
+    }
+}
+
+private extension View {
+    /// Hang the shell's sheets, routing and Coach cover on the tab bar (see `RootTabView.shellModifiers`).
+    func coachShellModifiers(_ root: RootTabView) -> some View {
+        root.shellModifiers(self)
+    }
+
+    /// Marks this view as where the Coach takeover zooms from. iOS 18+.
+    @ViewBuilder
+    func coachZoomSource(in namespace: Namespace.ID) -> some View {
+        if #available(iOS 18.0, *) {
+            self.matchedTransitionSource(id: "coach", in: namespace)
+        } else {
+            self
+        }
+    }
+
+    /// The native zoom transition out of the Coach island. iOS 18+; earlier systems keep the slide.
+    @ViewBuilder
+    func coachZoomTransition(in namespace: Namespace.ID) -> some View {
+        if #available(iOS 18.0, *) {
+            self.navigationTransition(.zoom(sourceID: "coach", in: namespace))
+        } else {
+            self
+        }
     }
 }
 

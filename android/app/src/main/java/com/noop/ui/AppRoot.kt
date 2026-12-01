@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.size
@@ -1107,8 +1108,9 @@ private fun MoreRow(dest: Destination, onClick: () -> Unit) {
 /** A single bottom-bar nav slot: the destination it switches to, plus the bar-specific icon/label. */
 internal data class BarTab(val dest: Destination, val icon: ImageVector, @StringRes val labelRes: Int)
 
-/** The nav slots in iOS order: Today · Trends · Sleep · Coach · More.
- *  More is special-cased (it opens the sheet rather than a route), so it is appended at the call site. */
+/** The nav slots: Today · Trends · Sleep · More in the capsule, and Coach as its own round island at
+ *  the far right (iOS 26 gives Coach the bar's separate trailing slot). More is special-cased (it opens
+ *  its page rather than a listed route) and Coach is split out, both at the call site. */
 internal val barLeadingTabs = listOf(
     BarTab(Destination.Today, Icons.Outlined.GridView, R.string.nav_today),
     // chart.line.uptrend.xyaxis on iOS — the rising-trend glyph, not a flat bar chart.
@@ -1159,6 +1161,12 @@ private fun GlassBottomBar(
             .padding(top = 4.dp, bottom = Metrics.space12),
         contentAlignment = Alignment.Center,
     ) {
+      // The main capsule, and Coach as its own round island at the far right (the iOS 26 layout, where
+      // Coach takes the bar's separate trailing slot).
+      Row(
+          modifier = Modifier.fillMaxWidth().widthIn(max = 560.dp),
+          verticalAlignment = Alignment.CenterVertically,
+      ) {
         Surface(
             shape = barShape,
             // "Glass": a translucent raised surface — a frosted island, not a hard slab. Compose has no
@@ -1172,9 +1180,9 @@ private fun GlassBottomBar(
             tonalElevation = 0.dp,
             shadowElevation = 4.dp,
             modifier = Modifier
-                .fillMaxWidth()
-                // Cap the width so the pill stays a centred floating island on tablets, not a full-bleed bar.
-                .widthIn(max = 480.dp)
+                // Takes the row's width beside the Coach island; the row caps it on tablets so the pill
+                // stays a centred floating island, not a full-bleed bar.
+                .weight(1f)
                 // Dark: the cards' soft lit edge; light keeps the hairline rim (its highlight token is clear).
                 .border(
                     if (Palette.isLight) 0.5.dp else 1.dp,
@@ -1202,7 +1210,7 @@ private fun GlassBottomBar(
                         onClick = { onTabSelected(tab.dest) },
                     )
                 }
-                visibleTrailing.forEach { tab ->
+                visibleTrailing.filterNot { it.dest == Destination.Coach }.forEach { tab ->
                     BarSlot(
                         icon = tab.icon,
                         label = stringResource(tab.labelRes),
@@ -1228,6 +1236,29 @@ private fun GlassBottomBar(
                 )
             }
         }
+        visibleTrailing.firstOrNull { it.dest == Destination.Coach }?.let { coach ->
+            Spacer(Modifier.width(Metrics.space10))
+            Surface(
+                shape = CircleShape,
+                color = Palette.cardTop.copy(alpha = BottomBarStyleStore.barAlpha),
+                tonalElevation = 0.dp,
+                shadowElevation = 4.dp,
+                modifier = Modifier.border(
+                    if (Palette.isLight) 0.5.dp else 1.dp,
+                    if (Palette.isLight) Palette.hairline.copy(alpha = 0.6f) else Palette.cardHighlight,
+                    CircleShape,
+                ),
+            ) {
+                BarSlot(
+                    icon = coach.icon,
+                    label = stringResource(coach.labelRes),
+                    active = current == coach.dest,
+                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 7.dp * BottomBarStyleStore.scale),
+                    onClick = { onTabSelected(coach.dest) },
+                )
+            }
+        }
+      }
     }
 }
 
