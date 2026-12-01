@@ -900,16 +900,6 @@ struct CoachView: View {
             }
             .safeAreaInset(edge: .bottom, spacing: 0) {
                 bottomDock
-                    // Scrolled up: a glass ↓ hovering just above the dock. An overlay, so showing it
-                    // never changes the dock's height (or the conversation's insets).
-                    .overlay(alignment: .top) {
-                        if !atBottom && !coach.messages.isEmpty {
-                            jumpToLatestButton(proxy)
-                                .offset(y: -56)
-                                .transition(.opacity.combined(with: .scale(scale: 0.85)))
-                        }
-                    }
-                    .animation(.easeOut(duration: 0.2), value: atBottom)
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -1074,6 +1064,19 @@ struct CoachView: View {
         .scrollDismissesKeyboard(.interactively)
         #endif
         .trackScrolledToBottom($atBottom)
+        // Scrolled up: a glass ↓ just above the dock. It hangs off the conversation, whose safe area
+        // already ends at the dock, so it needs no offset. (It used to be offset up out of the dock's
+        // overlay, outside the dock's bounds, where it was drawn but never received the tap.)
+        .overlay(alignment: .bottom) {
+            ZStack {
+                if !atBottom {
+                    jumpToLatestButton(proxy)
+                        .transition(.opacity.combined(with: .scale(scale: 0.85)))
+                }
+            }
+            .padding(.bottom, NoopMetrics.space2)
+            .animation(.easeOut(duration: 0.2), value: atBottom)
+        }
         .onAppear { proxy.scrollTo("bottom", anchor: .bottom) }
         .onChangeCompat(of: coach.messages.count) { _ in
             withAnimation(.easeOut(duration: 0.3)) { proxy.scrollTo("bottom", anchor: .bottom) }
