@@ -118,7 +118,9 @@ struct GeminiClient: AIProviderClient {
     ) async throws {
         var contents = GeminiClient.buildContents(from: messages)
         if let image = inlineImage {
-            GeminiClient.appendImage(image, mimeType: "image/png", to: &contents)
+            // A chart arrives as PNG, a Coach attachment as JPEG (base64 "/9j/" is the JPEG marker).
+            GeminiClient.appendImage(image, mimeType: image.hasPrefix("/9j/") ? "image/jpeg" : "image/png",
+                                     to: &contents)
         }
 
         let body: [String: Any] = [

@@ -1,5 +1,7 @@
 import SwiftUI
 import MarkdownUI
+import PhotosUI
+import UniformTypeIdentifiers
 import StrandDesign
 import StrandAnalytics
 import WhoopStore
@@ -69,6 +71,11 @@ struct CoachView: View {
     /// When the last streaming tick fired, and how much text had arrived by then (see `streamTick`).
     @State private var lastStreamTick = Date.distantPast
     @State private var lastStreamCount = 0
+    /// The + menu's pickers (Camera, Photos, Files).
+    @State private var showCamera = false
+    @State private var showPhotoPicker = false
+    @State private var photoItem: PhotosPickerItem?
+    @State private var showFileImporter = false
 
     /// Sentinel tag for the "Custom…" entry in the model Picker.
     private let customModelTag = "__custom__"
@@ -441,20 +448,30 @@ struct CoachView: View {
     private func bubble(_ message: ChatMessage) -> some View {
         switch message.role {
         case .user:
-            HStack {
+            HStack(alignment: .bottom) {
                 Spacer(minLength: 56)
-                Text(message.text)
-                    .font(StrandFont.body)
-                    .foregroundStyle(StrandPalette.textPrimary)
-                    .textSelection(.enabled)
-                    .multilineTextAlignment(.leading)
-                    .padding(.horizontal, 16)
-                    .padding(.vertical, 11)
-                    .background(
-                        LinearGradient(colors: [StrandPalette.accent.opacity(0.95), StrandPalette.accent.opacity(0.7)],
-                                       startPoint: .top, endPoint: .bottom),
-                        in: RoundedRectangle(cornerRadius: 24, style: .continuous))
-                    .frame(maxWidth: 520, alignment: .trailing)
+                // A file sent with the question shows as a label above its bubble.
+                VStack(alignment: .trailing, spacing: NoopMetrics.space1) {
+                    if let name = message.attachmentName {
+                        Label { Text(verbatim: name).lineLimit(1).truncationMode(.middle) } icon: {
+                            Image(systemName: "paperclip")
+                        }
+                        .font(StrandFont.footnote)
+                        .foregroundStyle(StrandPalette.textSecondary)
+                    }
+                    Text(message.text)
+                        .font(StrandFont.body)
+                        .foregroundStyle(StrandPalette.textPrimary)
+                        .textSelection(.enabled)
+                        .multilineTextAlignment(.leading)
+                        .padding(.horizontal, 16)
+                        .padding(.vertical, 11)
+                        .background(
+                            LinearGradient(colors: [StrandPalette.accent.opacity(0.95), StrandPalette.accent.opacity(0.7)],
+                                           startPoint: .top, endPoint: .bottom),
+                            in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+                        .frame(maxWidth: 520, alignment: .trailing)
+                }
             }
             .accessibilityElement(children: .combine)
             .accessibilityLabel("You said: \(message.text)")
@@ -797,7 +814,8 @@ struct CoachView: View {
                 .padding(.top, NoopMetrics.space6)
                 .padding(.bottom, NoopMetrics.space2)
 
-            // A List (not a stack in a ScrollView) for the native swipe-left-to-delete.
+            // Delete is on a long-press only (the row's context menu), never a swipe: a swipe left here
+            // is the drawer closing, and must not take a chat with it.
             List {
                 ForEach(filteredConversations) { chat in
                     conversationRow(chat)
@@ -806,14 +824,6 @@ struct CoachView: View {
                         .listRowInsets(EdgeInsets())
                         .listRowBackground(Color.clear)
                         .listRowSeparator(.hidden)
-                        .swipeActions(edge: .trailing, allowsFullSwipe: true) {
-                            Button(role: .destructive) {
-                                StrandHaptic.light.play()
-                                Task { await coach.deleteConversation(chat.id) }
-                            } label: {
-                                Label("Delete", systemImage: "trash")
-                            }
-                        }
                 }
                 if filteredConversations.isEmpty {
                     Text("No chats yet")
@@ -1217,6 +1227,7 @@ struct CoachView: View {
     /// model is chosen in Coach settings.
     private var composer: some View {
         VStack(alignment: .leading, spacing: NoopMetrics.space3) {
+            if let attachment = coach.pendingAttachment { attachmentChip(attachment) }
             TextField("Ask Coach anything", text: $draft, axis: .vertical)
                 .textFieldStyle(.plain)
                 .font(StrandFont.body)
@@ -1240,14 +1251,26 @@ struct CoachView: View {
     /// The starters again (once the cards have gone with the first message) and Coach settings.
     private var composerPlusMenu: some View {
         Menu {
-            ForEach(actions) { action in
-                Button {
-                    send(action.prompt)
-                } label: {
-                    Label { action.title } icon: { Image(systemName: action.icon) }
-                }
+            // Attach a file to the next question. Camera only where the device has one.
+            #if os(iOS)
+            if UIImagePickerController.isSourceTypeAvailable(.camera) {
+                Button { showCamera = true } label: { Label("Camera", systemImage: "camera") }
             }
+            #endif
+            Button { showPhotoPicker = true } label: { Label("Photos", systemImage: "photo") }
+            Button { showFileImporter = true } label: { Label("Files", systemImage: "paperclip") }
             Divider()
+            Menu {
+                ForEach(actions) { action in
+                    Button {
+                        send(action.prompt)
+                    } label: {
+                        Label { action.title } icon: { Image(systemName: action.icon) }
+                    }
+                }
+            } label: {
+                Label("Suggestions", systemImage: "sparkles")
+            }
             Button {
                 showSettings = true
             } label: {
@@ -1267,7 +1290,94 @@ struct CoachView: View {
         #endif
         .disabled(coach.sending)
         .simultaneousGesture(TapGesture().onEnded { StrandHaptic.selection.play() })
-        .accessibilityLabel("Suggestions")
+        .accessibilityLabel("Attach or suggest")
+        .photosPicker(isPresented: $showPhotoPicker, selection: $photoItem, matching: .images)
+        .onChangeCompat(of: photoItem) { item in
+            guard let item else { return }
+            photoItem = nil
+            Task {
+                let data = try? await item.loadTransferable(type: Data.self)
+                attach(data.flatMap { CoachAttachment.image(from: $0, name: String(localized: "Photo")) })
+            }
+        }
+        .fileImporter(isPresented: $showFileImporter,
+                      allowedContentTypes: [.image, .pdf, .plainText, .commaSeparatedText, .json]) { result in
+            guard case .success(let url) = result else { return }
+            let scoped = url.startAccessingSecurityScopedResource()
+            defer { if scoped { url.stopAccessingSecurityScopedResource() } }
+            attach((try? Data(contentsOf: url)).flatMap { CoachAttachment.file(from: $0, url: url) })
+        }
+        #if os(iOS)
+        .fullScreenCover(isPresented: $showCamera) {
+            CoachCameraPicker { data in
+                attach(data.flatMap { CoachAttachment.image(from: $0, name: String(localized: "Photo")) })
+            }
+            .ignoresSafeArea()
+        }
+        #endif
+    }
+
+    /// Hold a picked file for the next question, or say why it cannot go.
+    private func attach(_ attachment: CoachAttachment?) {
+        guard let attachment else {
+            coach.errorText = String(localized: "That file can't be attached. Coach takes images, PDFs and text files.")
+            return
+        }
+        if let reason = coach.attachmentUnsupportedReason(attachment) {
+            coach.errorText = reason
+            return
+        }
+        coach.errorText = nil
+        coach.pendingAttachment = attachment
+        composerFocused = true
+    }
+
+    /// The file waiting to go with the next question, above the field: a thumbnail or a file icon, its
+    /// name, and an X to remove it.
+    private func attachmentChip(_ attachment: CoachAttachment) -> some View {
+        HStack(spacing: NoopMetrics.space2) {
+            attachmentThumbnail(attachment)
+                .frame(width: 36, height: 36)
+                .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+            Text(verbatim: attachment.name)
+                .font(StrandFont.footnote)
+                .foregroundStyle(StrandPalette.textPrimary)
+                .lineLimit(1)
+                .truncationMode(.middle)
+            Button {
+                StrandHaptic.light.play()
+                coach.pendingAttachment = nil
+            } label: {
+                Image(systemName: "xmark")
+                    .font(.system(size: 11, weight: .bold))
+                    .foregroundStyle(StrandPalette.textSecondary)
+                    .frame(width: 28, height: 28)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("Remove attachment")
+        }
+        .padding(NoopMetrics.space1)
+        .padding(.trailing, NoopMetrics.space1)
+        .background(StrandPalette.surfaceInset, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+    }
+
+    @ViewBuilder
+    private func attachmentThumbnail(_ attachment: CoachAttachment) -> some View {
+        if attachment.kind == .image, let data = Data(base64Encoded: attachment.payload),
+           let image = PlatformImage(data: data) {
+            #if os(iOS)
+            Image(uiImage: image).resizable().scaledToFill()
+            #else
+            Image(nsImage: image).resizable().scaledToFill()
+            #endif
+        } else {
+            Image(systemName: attachment.kind == .pdf ? "doc.richtext" : "doc.text")
+                .font(.system(size: 16, weight: .semibold))
+                .foregroundStyle(StrandPalette.textSecondary)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .background(StrandPalette.surfaceRaised)
+        }
     }
 
     private var sendButton: some View {
@@ -1432,3 +1542,42 @@ private extension View {
         }
     }
 }
+
+#if os(iOS)
+private typealias PlatformImage = UIImage
+
+/// The system camera for the + menu's Camera: hands back the photo as JPEG data, or nil if cancelled.
+private struct CoachCameraPicker: UIViewControllerRepresentable {
+    let onFinish: (Data?) -> Void
+    @Environment(\.dismiss) private var dismiss
+
+    func makeUIViewController(context: Context) -> UIImagePickerController {
+        let picker = UIImagePickerController()
+        picker.sourceType = .camera
+        picker.delegate = context.coordinator
+        return picker
+    }
+
+    func updateUIViewController(_ uiViewController: UIImagePickerController, context: Context) {}
+
+    func makeCoordinator() -> Coordinator { Coordinator(self) }
+
+    final class Coordinator: NSObject, UIImagePickerControllerDelegate, UINavigationControllerDelegate {
+        let parent: CoachCameraPicker
+        init(_ parent: CoachCameraPicker) { self.parent = parent }
+
+        func imagePickerController(_ picker: UIImagePickerController,
+                                   didFinishPickingMediaWithInfo info: [UIImagePickerController.InfoKey: Any]) {
+            let image = info[.originalImage] as? UIImage
+            parent.onFinish(image?.jpegData(compressionQuality: 0.9))
+            parent.dismiss()
+        }
+
+        func imagePickerControllerDidCancel(_ picker: UIImagePickerController) {
+            parent.dismiss()
+        }
+    }
+}
+#else
+private typealias PlatformImage = NSImage
+#endif

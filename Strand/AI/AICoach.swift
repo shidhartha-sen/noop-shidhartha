@@ -27,12 +27,16 @@ struct ChatMessage: Identifiable, Equatable {
     /// When the turn was written, shown under each reply. A streamed reply is rebuilt per chunk, so it
     /// ends up stamped with when it finished. Display only; persistence keeps its own `createdAt`.
     let date: Date
+    /// The name of a file sent with this question (`CoachAttachment`), shown on its bubble. Display only
+    /// and not stored, like the attachment itself.
+    let attachmentName: String?
 
-    init(id: UUID = UUID(), role: Role, text: String, date: Date = Date()) {
+    init(id: UUID = UUID(), role: Role, text: String, date: Date = Date(), attachmentName: String? = nil) {
         self.id = id
         self.role = role
         self.text = text
         self.date = date
+        self.attachmentName = attachmentName
     }
 }
 
@@ -919,6 +923,23 @@ final class AICoachEngine: ObservableObject {
     /// is Gemini. Consumed (cleared) on the next send. nil when no image is attached.
     @Published var pendingChartImage: String?
 
+    /// A file from the composer's + menu (Camera, Photos, Files) to send with the next question. Consumed
+    /// by that send; never stored.
+    @Published var pendingAttachment: CoachAttachment?
+
+    /// Why the current provider cannot take `attachment`, or nil when it can. ChatGPT reads images, PDFs
+    /// and text; Gemini images and text; the others text only (it is added to the question).
+    func attachmentUnsupportedReason(_ attachment: CoachAttachment) -> String? {
+        switch (provider, attachment.kind) {
+        case (_, .text), (.chatGPT, _), (.gemini, .image):
+            return nil
+        case (_, .image):
+            return String(localized: "This provider can't read images. ChatGPT and Gemini can; switch in Coach settings.")
+        case (_, .pdf):
+            return String(localized: "This provider can't read PDFs. ChatGPT can; switch in Coach settings.")
+        }
+    }
+
     /// Send a question: append it, build the metrics context, call the chosen provider with the
     /// system prompt + context + running history, parse the reply, append it. Never throws/crashes;
     /// failures land in `errorText`.
@@ -942,11 +963,19 @@ final class AICoachEngine: ObservableObject {
         // fresh strap data.
         //
         // Placed AFTER the guards on purpose: a send that never happens must not wipe a transcript.
+        // An attachment the provider cannot read stops the send with the reason, and stays attached so
+        // the wearer can switch provider or remove it.
+        let attachment = pendingAttachment
+        if let attachment, let reason = attachmentUnsupportedReason(attachment) {
+            errorText = reason
+            return
+        }
         retireStaleConversationIfNeeded()
         conversationDay = Self.localEpochDay()
 
         errorText = nil
-        appendMessage(ChatMessage(role: .user, text: trimmed))
+        pendingAttachment = nil
+        appendMessage(ChatMessage(role: .user, text: trimmed, attachmentName: attachment?.name))
         sending = true
         // K2: persist once the turn is fully settled (success, mid-stream error, or empty-stream
         // removal) — not per streamed chunk, so a long reply doesn't hammer the store.
@@ -981,7 +1010,7 @@ final class AICoachEngine: ObservableObject {
 
         do {
             try await streamProvider(key: key, messages: wire, context: context, onDemand: true,
-                                     inlineImage: imageBase64) { delta in
+                                     inlineImage: imageBase64, attachment: attachment) { delta in
                 accumulated += delta
                 // Replace the last message's text with the accumulated stream so far.
                 if let lastIdx = self.messages.indices.last,
@@ -1280,13 +1309,30 @@ final class AICoachEngine: ObservableObject {
                                 context: String? = nil,
                                 onDemand: Bool = false,
                                 inlineImage: String? = nil,
+                                attachment: CoachAttachment? = nil,
                                 onDelta: (String) -> Void) async throws {
         if onDemand, provider == .chatGPT, let context {
-            let client = ChatGPTClient(tools: Self.toolHandler(context: context))
+            let client = ChatGPTClient(tools: Self.toolHandler(context: context), attachment: attachment)
             try await client.stream(key: key, model: model,
                                     systemPrompt: systemPrompt + "\n\n" + ChatGPTPlan.toolInstructions,
                                     messages: messages, session: session, onDelta: onDelta)
             return
+        }
+        // Elsewhere an attached image goes the inline-image way (Gemini), and a text file is added to
+        // the question it was sent with. `send` has already refused what the provider cannot read.
+        var messages = messages
+        var inlineImage = inlineImage
+        if let attachment {
+            switch attachment.kind {
+            case .image:
+                inlineImage = attachment.payload
+            case .text:
+                if let i = messages.lastIndex(where: { $0.role == .user }) {
+                    messages[i].content += "\n\n" + attachment.inlineText
+                }
+            case .pdf:
+                break
+            }
         }
         try await provider.client.streamWithImage(
             key: key,
