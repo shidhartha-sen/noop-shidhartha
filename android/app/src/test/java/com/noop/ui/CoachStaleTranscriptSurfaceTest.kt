@@ -5,8 +5,9 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * #2087: opening Coach on a new day must retire the previous day's transcript BEFORE the scheduled
- * brief is offered to it, on both platforms.
+ * #2087: on Android, opening Coach on a new day must retire the previous day's transcript BEFORE the
+ * scheduled brief is offered to it. On iOS, opening Coach now keeps the chat that was open, and a tapped
+ * brief gets a new chat of its own instead (see the iOS test below).
  *
  * This is wiring, not logic: [CoachConversationDayTest] already pins the day rule itself. A source
  * tripwire is the right instrument because the screen-level call sites compile perfectly while
@@ -46,17 +47,25 @@ class CoachStaleTranscriptSurfaceTest {
         assertTrue("retiring must precede the brief, or the brief is refused", retire < brief)
     }
 
+    /**
+     * iOS no longer retires anything on open (Android has not followed yet): opening Coach reopens the
+     * chat that was on screen, and the scheduled brief shows only after a tap on its notification, in a
+     * chat of its own. So the #2087 hazard (a brief refused because yesterday's transcript is still on
+     * screen) is answered by starting a NEW chat for the brief, and it must still come after the restore.
+     */
     @Test
-    fun `ios retires the stale transcript between the restore and the brief`() {
+    fun `ios gives the tapped brief its own chat after the restore`() {
         val view = source("Strand/Screens/CoachView.swift")
         val load = view.indexOf("await coach.loadPersistedMessagesIfNeeded()")
-        val retire = view.indexOf("coach.retireStaleConversationIfNeeded()")
+        val tap = view.indexOf("CoachBriefScheduler.briefTapPending, let stored")
+        val fresh = view.indexOf("coach.newConversation()", tap)
         val brief = view.indexOf("coach.surfaceScheduledBrief(")
-        assertTrue("CoachView must restore the persisted transcript", load >= 0)
-        assertTrue("CoachView must retire a transcript from an earlier day", retire >= 0)
+        assertTrue("CoachView must restore the persisted chat", load >= 0)
+        assertTrue("CoachView must surface the brief only after a notification tap", tap >= 0)
         assertTrue("CoachView must offer the scheduled brief", brief >= 0)
-        assertTrue("retiring must follow the restore, or it retires nothing", load < retire)
-        assertTrue("retiring must precede the brief, or the brief is refused", retire < brief)
+        assertTrue("the tap check must follow the restore, or the new chat is overwritten", load < tap)
+        assertTrue("an open chat must make way for a new one before the brief", tap < fresh && fresh < brief)
+        assertTrue("opening Coach must not generate a brief", !view.contains("coach.startBriefIfNeeded()"))
     }
 
     /**

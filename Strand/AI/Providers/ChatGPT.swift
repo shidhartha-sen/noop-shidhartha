@@ -37,6 +37,27 @@ struct ChatGPTClient: AIProviderClient {
 
     var tools: ToolHandler? = nil
 
+    /// A file sent with the newest question: it joins that user item as an extra content part.
+    var attachment: CoachAttachment? = nil
+
+    /// The history as Responses input items, with `attachment` (if any) on the last user item.
+    private func historyItems(_ messages: [(role: ChatMessage.Role, content: String)]) -> [[String: Any]] {
+        var items: [[String: Any]] = messages.map { ["role": $0.role.rawValue, "content": $0.content] }
+        guard let attachment, let i = messages.lastIndex(where: { $0.role == .user }) else { return items }
+        let part: [String: Any]
+        switch attachment.kind {
+        case .image:
+            part = ["type": "input_image", "image_url": "data:image/jpeg;base64,\(attachment.payload)"]
+        case .pdf:
+            part = ["type": "input_file", "filename": attachment.name,
+                    "file_data": "data:application/pdf;base64,\(attachment.payload)"]
+        case .text:
+            part = ["type": "input_text", "text": attachment.inlineText]
+        }
+        items[i]["content"] = [["type": "input_text", "text": messages[i].content], part]
+        return items
+    }
+
     /// The two coach tools in Responses-API form. Parameterless, so the schema is an empty object.
     private static var toolDefinitions: [[String: Any]] {
         [(ChatGPTPlan.toolTimeName, ChatGPTPlan.toolTimeDescription),
@@ -65,7 +86,7 @@ struct ChatGPTClient: AIProviderClient {
         guard !model.isEmpty else {
             throw AICoachError.emptyReply("Pick a ChatGPT model first. Tap Refresh to load the models your plan offers.")
         }
-        let history: [[String: Any]] = messages.map { ["role": $0.role.rawValue, "content": $0.content] }
+        let history = historyItems(messages)
         // Tool calls and their results from earlier rounds of THIS turn. Stateless (`store: false`, no
         // `previous_response_id`), so each round resends them after the history. The call items carry no
         // `id`, only `call_id`: an item id would point at a stored reasoning item that does not exist.

@@ -27,12 +27,16 @@ struct ChatMessage: Identifiable, Equatable {
     /// When the turn was written, shown under each reply. A streamed reply is rebuilt per chunk, so it
     /// ends up stamped with when it finished. Display only; persistence keeps its own `createdAt`.
     let date: Date
+    /// The name of a file sent with this question (`CoachAttachment`), shown on its bubble. Display only
+    /// and not stored, like the attachment itself.
+    let attachmentName: String?
 
-    init(id: UUID = UUID(), role: Role, text: String, date: Date = Date()) {
+    init(id: UUID = UUID(), role: Role, text: String, date: Date = Date(), attachmentName: String? = nil) {
         self.id = id
         self.role = role
         self.text = text
         self.date = date
+        self.attachmentName = attachmentName
     }
 }
 
@@ -771,29 +775,33 @@ final class AICoachEngine: ObservableObject {
     static let maxStoredConversations = 50
 
     /// The chat on screen. Every stored turn names its chat, so past chats stay in the chat list.
-    @Published private(set) var conversationId: String = UUID().uuidString
+    @Published private(set) var conversationId: String = UUID().uuidString {
+        didSet { UserDefaults.standard.set(conversationId, forKey: Self.openConversationKey) }
+    }
+    /// The chat that was on screen, so the next launch opens the same one (or the same new, empty chat).
+    private static let openConversationKey = "coach.openConversationId"
     /// Every stored chat, most recent first, for the chat list.
     @Published private(set) var conversations: [CoachConversationSummary] = []
 
-    /// Load the most recent chat persisted by a PRIOR launch (PRD-K2), so relaunching doesn't lose it,
-    /// and the chat list. Called from the Coach screen's `.task` rather than `init`. Best-effort: a store
+    /// Reopen the chat that was on screen at the end of a PRIOR launch (PRD-K2), so relaunching lands
+    /// where the wearer left off, and load the chat list. Called from the Coach screen's `.task` rather than `init`. Best-effort: a store
     /// failure just leaves the transcript empty — never crashes.
     func loadPersistedMessagesIfNeeded() async {
         guard !didLoadPersistedMessages else { return }
         didLoadPersistedMessages = true
         await refreshConversations()
-        guard messages.isEmpty, let store = await repo.storeHandle(),
-              let latest = conversations.first else { return }
-        // Recover the day the chat was last written on FROM THE ROWS (#2087): a chat from an earlier day
-        // is not reopened automatically; today starts a new chat and that one stays in the list.
-        let lastDay = Self.localEpochDay(Date(timeIntervalSince1970: TimeInterval(latest.updatedAt)))
-        guard !Self.isStaleConversation(lastEpochDay: lastDay, todayEpochDay: Self.localEpochDay()) else {
+        guard messages.isEmpty, let store = await repo.storeHandle() else { return }
+        // Reopen the chat that was on screen, whatever day it is from. A chat that was still new and
+        // empty has no rows, so it opens empty again. Before this was recorded, fall back to the newest.
+        let saved = UserDefaults.standard.string(forKey: Self.openConversationKey)
+        guard let id = saved ?? conversations.first?.id else { return }
+        guard let rows = try? await store.coachMessages(conversationId: id), !rows.isEmpty else {
+            conversationId = id
             return
         }
-        guard let rows = try? await store.coachMessages(conversationId: latest.id), !rows.isEmpty else { return }
         messages = Self.chatMessages(rows)
-        conversationId = latest.id
-        conversationDay = lastDay
+        conversationId = id
+        conversationDay = nil
     }
 
     private static func chatMessages(_ rows: [CoachMessageRow]) -> [ChatMessage] {
@@ -919,6 +927,23 @@ final class AICoachEngine: ObservableObject {
     /// is Gemini. Consumed (cleared) on the next send. nil when no image is attached.
     @Published var pendingChartImage: String?
 
+    /// A file from the composer's + menu (Camera, Photos, Files) to send with the next question. Consumed
+    /// by that send; never stored.
+    @Published var pendingAttachment: CoachAttachment?
+
+    /// Why the current provider cannot take `attachment`, or nil when it can. ChatGPT reads images, PDFs
+    /// and text; Gemini images and text; the others text only (it is added to the question).
+    func attachmentUnsupportedReason(_ attachment: CoachAttachment) -> String? {
+        switch (provider, attachment.kind) {
+        case (_, .text), (.chatGPT, _), (.gemini, .image):
+            return nil
+        case (_, .image):
+            return String(localized: "This provider can't read images. ChatGPT and Gemini can; switch in Coach settings.")
+        case (_, .pdf):
+            return String(localized: "This provider can't read PDFs. ChatGPT can; switch in Coach settings.")
+        }
+    }
+
     /// Send a question: append it, build the metrics context, call the chosen provider with the
     /// system prompt + context + running history, parse the reply, append it. Never throws/crashes;
     /// failures land in `errorText`.
@@ -933,20 +958,22 @@ final class AICoachEngine: ObservableObject {
         guard CoachBriefScheduler.coachMasterEnabled else { return }
         guard let key = await credential() else { return }
 
-        // A transcript from an earlier local day is retired before the new turn is appended (#1542,
-        // Kotlin twin merged first). `messages` outlives a night — the engine is held for the app's
-        // lifetime — so without this the coach answers TODAY's question inside YESTERDAY's
-        // conversation. The DATA was never stale: buildFullContext() re-reads on every send. It is the
-        // assistant's own earlier turns stating yesterday's figures, and the model staying consistent
-        // with them, which reads as "the coach only talks about my imported data" after a night of
-        // fresh strap data.
-        //
-        // Placed AFTER the guards on purpose: a send that never happens must not wipe a transcript.
-        retireStaleConversationIfNeeded()
-        conversationDay = Self.localEpochDay()
+        // No day boundary here any more (#1542 retired yesterday's chat on the first send of a new day).
+        // With the chat list the wearer chooses the chat: the one on screen is continued whatever day it
+        // is from, and New chat starts a fresh one. The data is never stale either way: the context is
+        // re-read on every send, and the system prompt says earlier replies were written at their own
+        // times.
+        // An attachment the provider cannot read stops the send with the reason, and stays attached so
+        // the wearer can switch provider or remove it.
+        let attachment = pendingAttachment
+        if let attachment, let reason = attachmentUnsupportedReason(attachment) {
+            errorText = reason
+            return
+        }
 
         errorText = nil
-        appendMessage(ChatMessage(role: .user, text: trimmed))
+        pendingAttachment = nil
+        appendMessage(ChatMessage(role: .user, text: trimmed, attachmentName: attachment?.name))
         sending = true
         // K2: persist once the turn is fully settled (success, mid-stream error, or empty-stream
         // removal) — not per streamed chunk, so a long reply doesn't hammer the store.
@@ -981,7 +1008,7 @@ final class AICoachEngine: ObservableObject {
 
         do {
             try await streamProvider(key: key, messages: wire, context: context, onDemand: true,
-                                     inlineImage: imageBase64) { delta in
+                                     inlineImage: imageBase64, attachment: attachment) { delta in
                 accumulated += delta
                 // Replace the last message's text with the accumulated stream so far.
                 if let lastIdx = self.messages.indices.last,
@@ -1280,13 +1307,30 @@ final class AICoachEngine: ObservableObject {
                                 context: String? = nil,
                                 onDemand: Bool = false,
                                 inlineImage: String? = nil,
+                                attachment: CoachAttachment? = nil,
                                 onDelta: (String) -> Void) async throws {
         if onDemand, provider == .chatGPT, let context {
-            let client = ChatGPTClient(tools: Self.toolHandler(context: context))
+            let client = ChatGPTClient(tools: Self.toolHandler(context: context), attachment: attachment)
             try await client.stream(key: key, model: model,
                                     systemPrompt: systemPrompt + "\n\n" + ChatGPTPlan.toolInstructions,
                                     messages: messages, session: session, onDelta: onDelta)
             return
+        }
+        // Elsewhere an attached image goes the inline-image way (Gemini), and a text file is added to
+        // the question it was sent with. `send` has already refused what the provider cannot read.
+        var messages = messages
+        var inlineImage = inlineImage
+        if let attachment {
+            switch attachment.kind {
+            case .image:
+                inlineImage = attachment.payload
+            case .text:
+                if let i = messages.lastIndex(where: { $0.role == .user }) {
+                    messages[i].content += "\n\n" + attachment.inlineText
+                }
+            case .pdf:
+                break
+            }
         }
         try await provider.client.streamWithImage(
             key: key,

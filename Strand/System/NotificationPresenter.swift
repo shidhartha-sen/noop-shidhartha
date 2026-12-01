@@ -40,6 +40,7 @@ final class NotificationPresenter: NSObject, UNUserNotificationCenterDelegate {
         withCompletionHandler completionHandler: @escaping () -> Void
     ) {
         if response.notification.request.content.categoryIdentifier == CoachBriefScheduler.notificationCategoryId {
+            CoachBriefScheduler.briefTapPending = true
             onCoachBriefTapped?()
         }
         completionHandler()
