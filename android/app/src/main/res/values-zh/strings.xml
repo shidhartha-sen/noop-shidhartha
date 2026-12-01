@@ -2841,4 +2841,11 @@
     <string name="coach_chatgpt_signed_in_as">已登录 ChatGPT：%1$s</string>
     <string name="haptics_taps_label">轻点反馈</string>
     <string name="haptics_taps_help">当你点按的内容执行操作时，手机会给出轻微的触感反馈。</string>
+    <string name="coach_chats">聊天</string>
+    <string name="coach_chats_search">搜索</string>
+    <string name="coach_chats_new">新聊天</string>
+    <string name="coach_chats_empty">还没有聊天</string>
+    <string name="coach_chats_brief_title">今日简报</string>
+    <string name="coach_chats_delete">删除</string>
+    <string name="coach_chats_settings">设置</string>
 </resources>

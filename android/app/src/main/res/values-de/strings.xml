@@ -2884,4 +2884,11 @@
     <string name="coach_chatgpt_signed_in_as">Bei ChatGPT angemeldet als %1$s</string>
     <string name="haptics_taps_label">Tipp-Feedback</string>
     <string name="haptics_taps_help">Ein leichtes haptisches Feedback auf deinem Telefon, wenn etwas, das du antippst, etwas auslöst.</string>
+    <string name="coach_chats">Chats</string>
+    <string name="coach_chats_search">Suchen</string>
+    <string name="coach_chats_new">Neuer Chat</string>
+    <string name="coach_chats_empty">Noch keine Chats</string>
+    <string name="coach_chats_brief_title">Heutiges Briefing</string>
+    <string name="coach_chats_delete">Löschen</string>
+    <string name="coach_chats_settings">Einstellungen</string>
 </resources>

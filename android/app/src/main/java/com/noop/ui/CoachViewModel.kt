@@ -16,6 +16,7 @@ import com.noop.ai.ChatGptSignInRequiredException
 import com.noop.ai.ChatMsg
 import com.noop.ai.CustomAiAuthHeader
 import com.noop.R
+import com.noop.data.CoachConversationSummary
 import com.noop.data.CoachMessageRow
 import com.noop.data.JournalEntry
 import com.noop.data.WhoopDatabase
@@ -654,6 +655,64 @@ class CoachViewModel(app: Application) : AndroidViewModel(app) {
     /** The chat on screen. Every stored turn names its chat, so starting a new one never overwrites
      *  an old one. Swift twin: `AICoachEngine.conversationId`. */
     private var conversationId: String = java.util.UUID.randomUUID().toString()
+        set(value) {
+            field = value
+            _currentConversationId.value = value
+        }
+
+    private val _currentConversationId = MutableStateFlow(conversationId)
+
+    /** The chat on screen, for the chat list's highlight. */
+    val currentConversationId: StateFlow<String> = _currentConversationId.asStateFlow()
+
+    private val _conversations = MutableStateFlow<List<CoachConversationSummary>>(emptyList())
+
+    /** Every stored chat, newest first, for the chat list. Swift twin: `AICoachEngine.conversations`. */
+    val conversations: StateFlow<List<CoachConversationSummary>> = _conversations.asStateFlow()
+
+    /** Re-read the chat list from the store. Swift twin: `AICoachEngine.refreshConversations`. */
+    fun refreshConversations() {
+        viewModelScope.launch { reloadConversations() }
+    }
+
+    private suspend fun reloadConversations() {
+        runCatching { coachDao.coachConversations() }.onSuccess { _conversations.value = it }
+    }
+
+    /** Start a new, empty chat; the one on screen is already saved and stays in the list. Not while a
+     *  reply is streaming in (it writes into the chat on screen). Swift twin: `newConversation`. */
+    fun newConversation() {
+        if (_sending.value) return
+        startFreshConversation()
+    }
+
+    /** Open a stored chat from the list, whatever day it is from. Swift twin: `openConversation`. */
+    fun openConversation(id: String) {
+        if (_sending.value || id == conversationId) return
+        viewModelScope.launch {
+            val rows = runCatching { coachDao.coachMessages(id) }.getOrDefault(emptyList())
+            if (rows.isEmpty() || _sending.value) return@launch
+            _messages.value = rows.sortedBy { it.orderIndex }
+                .map { ChatMsg(id = it.id, role = it.role, text = it.text) }
+            conversationId = id
+            conversationDay = null
+            _error.value = null
+        }
+    }
+
+    /** Delete a stored chat; deleting the one on screen also starts a new chat. Swift twin:
+     *  `deleteConversation`. */
+    fun deleteConversation(id: String) {
+        if (id == conversationId) {
+            if (_sending.value) return
+            startFreshConversation()
+        }
+        _conversations.value = _conversations.value.filterNot { it.id == id }
+        viewModelScope.launch {
+            runCatching { coachDao.deleteCoachConversation(id) }
+            reloadConversations()
+        }
+    }
 
     /** Empty the screen into a brand-new chat id. Swift twin: `AICoachEngine.startFreshConversation`. */
     private fun startFreshConversation() {
@@ -680,6 +739,7 @@ class CoachViewModel(app: Application) : AndroidViewModel(app) {
                 if (rows.isEmpty()) coachDao.deleteCoachConversation(id) else coachDao.replaceCoachMessages(rows)
                 coachDao.pruneCoachConversations(MAX_STORED_CONVERSATIONS)
             }
+            reloadConversations()
         }
     }
 

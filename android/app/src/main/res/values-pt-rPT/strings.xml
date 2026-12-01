@@ -2863,4 +2863,11 @@
     <string name="coach_chatgpt_signed_in_as">Sessão iniciada no ChatGPT como %1$s</string>
     <string name="haptics_taps_label">Resposta ao toque</string>
     <string name="haptics_taps_help">Uma vibração leve no teu telemóvel quando algo em que tocas faz alguma coisa.</string>
+    <string name="coach_chats">Conversas</string>
+    <string name="coach_chats_search">Pesquisar</string>
+    <string name="coach_chats_new">Nova conversa</string>
+    <string name="coach_chats_empty">Ainda não há conversas</string>
+    <string name="coach_chats_brief_title">Resumo de hoje</string>
+    <string name="coach_chats_delete">Eliminar</string>
+    <string name="coach_chats_settings">Definições</string>
 </resources>

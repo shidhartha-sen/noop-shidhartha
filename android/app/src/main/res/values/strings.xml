@@ -2900,4 +2900,11 @@
     <string name="coach_chatgpt_signed_in_as">Signed in to ChatGPT as %1$s</string>
     <string name="haptics_taps_label">Tap feedback</string>
     <string name="haptics_taps_help">A light haptic on your phone when something you tap does something.</string>
+    <string name="coach_chats">Chats</string>
+    <string name="coach_chats_search">Search</string>
+    <string name="coach_chats_new">New chat</string>
+    <string name="coach_chats_empty">No chats yet</string>
+    <string name="coach_chats_brief_title">Today\'s brief</string>
+    <string name="coach_chats_delete">Delete</string>
+    <string name="coach_chats_settings">Settings</string>
 </resources>

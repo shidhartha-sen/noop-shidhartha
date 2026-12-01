@@ -25,6 +25,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material.icons.filled.Refresh
@@ -95,6 +96,26 @@ fun CoachScreen(vm: CoachViewModel = viewModel(), onOpenSettings: () -> Unit = {
     val showDayCycleBackground = remember { NoopPrefs.showDayCycleBackground(context) }
     val skyBehindCards = remember { NoopPrefs.skyBehindCards(context) }
 
+    // Signed in: the chat list sits under the conversation as a ChatGPT-style push drawer (swipe right
+    // from anywhere, or ☰). Before that there is nothing to list, so setup shows on its own.
+    if (configured) {
+        CoachChatDrawer(vm = vm, onOpenSettings = onOpenSettings) { openChats ->
+            CoachScaffold(configured, vm, onOpenSettings, openChats, showDayCycleBackground, skyBehindCards)
+        }
+    } else {
+        CoachScaffold(configured, vm, onOpenSettings, {}, showDayCycleBackground, skyBehindCards)
+    }
+}
+
+@Composable
+private fun CoachScaffold(
+    configured: Boolean,
+    vm: CoachViewModel,
+    onOpenSettings: () -> Unit,
+    onOpenChats: () -> Unit,
+    showDayCycleBackground: Boolean,
+    skyBehindCards: Boolean,
+) {
     ScreenScaffold(
         title = uiString(R.string.l10n_coach_screen_coach_b32c9ad3),
         subtitle = "Ask about your recovery, strain, sleep and HRV, grounded in your own numbers.",
@@ -109,7 +130,7 @@ fun CoachScreen(vm: CoachViewModel = viewModel(), onOpenSettings: () -> Unit = {
         if (!configured) {
             CoachSetup(vm = vm)
         } else {
-            CoachChat(vm = vm, onOpenSettings = onOpenSettings)
+            CoachChat(vm = vm, onOpenSettings = onOpenSettings, onOpenChats = onOpenChats)
         }
     }
 }
@@ -296,7 +317,7 @@ private fun CoachSetup(vm: CoachViewModel) {
 // MARK: - Chat (key saved)
 
 @Composable
-private fun CoachChat(vm: CoachViewModel, onOpenSettings: () -> Unit) {
+private fun CoachChat(vm: CoachViewModel, onOpenSettings: () -> Unit, onOpenChats: () -> Unit) {
     val context = LocalContext.current
     val messages by vm.messages.collectAsStateWithLifecycle()
     val sending by vm.sending.collectAsStateWithLifecycle()
@@ -371,6 +392,20 @@ private fun CoachChat(vm: CoachViewModel, onOpenSettings: () -> Unit) {
         // cards: see CoachSettingsScreen's own note on the two Gemini/signals opt-ins.
         NoopCard(padding = 14.dp, tint = Palette.chargeColor) {
             Row(verticalAlignment = Alignment.CenterVertically) {
+                // ☰: the chat list (also a swipe right from anywhere on the screen).
+                val chatsInteraction = remember { MutableInteractionSource() }
+                Icon(
+                    Icons.Filled.Menu,
+                    contentDescription = uiString(R.string.coach_chats),
+                    tint = Palette.textPrimary,
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(50))
+                        .liquidPress(chatsInteraction)
+                        .clickable(interactionSource = chatsInteraction, indication = null) { onOpenChats() }
+                        .padding(6.dp)
+                        .size(20.dp),
+                )
+                Spacer(Modifier.width(8.dp))
                 // The pill takes the flexible space (ellipsizing a long model id); the actions
                 // keep their intrinsic single-line width so they can never be squeezed into a vertical
                 // stack (#1074).

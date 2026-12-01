@@ -2839,4 +2839,11 @@
     <string name="coach_chatgpt_signed_in_as">Accesso a ChatGPT effettuato come %1$s</string>
     <string name="haptics_taps_label">Feedback al tocco</string>
     <string name="haptics_taps_help">Un leggero feedback aptico sul tuo telefono quando un elemento toccato esegue un\'azione.</string>
+    <string name="coach_chats">Chat</string>
+    <string name="coach_chats_search">Cerca</string>
+    <string name="coach_chats_new">Nuova chat</string>
+    <string name="coach_chats_empty">Ancora nessuna chat</string>
+    <string name="coach_chats_brief_title">Il punto di oggi</string>
+    <string name="coach_chats_delete">Elimina</string>
+    <string name="coach_chats_settings">Impostazioni</string>
 </resources>
