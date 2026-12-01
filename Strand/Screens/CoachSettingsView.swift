@@ -5,9 +5,9 @@ import StrandDesign
 /// (#2243). Holds the surfaces that used to stack above the transcript: the data-sharing consent, the
 /// two further opt-ins that depend on it, the editable coach instructions, and the morning brief.
 ///
-/// It also holds the connection card (Update key, Clear conversation, Disconnect), which moved here
-/// from the "…" menu on the Coach screen when that screen became a full-screen chat. On macOS the
-/// window toolbar keeps its own copies of those actions.
+/// It also holds the connection cards (Update key, Disconnect / Sign out of ChatGPT), which moved here
+/// from the "…" menu on the Coach screen when that screen became a full-screen chat. Deleting a chat
+/// lives in the chat list. On macOS the window toolbar keeps its own copies of those actions.
 ///
 /// Presented as a sheet rather than pushed. CoachView appears in three places between the two
 /// platforms (a macOS route, an iPhone tab root whose navigation bar is hidden, and an iPhone pillar
@@ -28,9 +28,8 @@ struct CoachSettingsView: View {
     @State private var promptExpanded: Bool = false
     @State private var promptDraft: String = ""
 
-    /// The connection card's replacement-key field and its two confirmations.
+    /// The API-key card's replacement-key field, and the Disconnect confirmation.
     @State private var newKey: String = ""
-    @State private var confirmClear = false
     @State private var confirmDisconnect = false
 
     var body: some View {
@@ -115,68 +114,108 @@ struct CoachSettingsView: View {
         }
     }
 
-    /// The connection: replace the stored key (not for ChatGPT, whose credential is the sign-in), clear
-    /// the saved conversation, or disconnect. Both destructive actions confirm first, and Disconnect
-    /// closes this sheet, since the Coach screen underneath turns back into its setup card.
+    /// The connection: replace the stored key (not for ChatGPT, whose credential is the sign-in, nor
+    /// Custom), and Disconnect / Sign out of ChatGPT, which confirms first and closes this sheet, since the
+    /// Coach screen underneath turns back into its setup card.
     private var connectionBar: some View {
-        NoopCard(padding: 14, tint: StrandPalette.chargeColor) {
-            VStack(alignment: .leading, spacing: 12) {
-                if coach.provider != .chatGPT && coach.provider != .custom {
-                    SecureField("Paste your \(coach.provider.displayName) API key", text: $newKey)
-                        .textFieldStyle(.plain)
-                        .font(StrandFont.body)
-                        .foregroundStyle(StrandPalette.textPrimary)
-                        .padding(.horizontal, 12)
-                        .padding(.vertical, 9)
-                        .background(StrandPalette.surfaceInset, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
-                        .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous)
-                            .strokeBorder(StrandPalette.hairline, lineWidth: 1))
-                        .accessibilityLabel("API key")
-                    NoopButton("Update key", systemImage: "key.fill", kind: .primary) {
-                        let trimmed = newKey.trimmingCharacters(in: .whitespacesAndNewlines)
-                        guard !trimmed.isEmpty else { return }
-                        coach.setKey(trimmed)
-                        newKey = ""
-                    }
-                    .disabled(newKey.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
-                    Divider().overlay(StrandPalette.hairline)
-                }
-                Button {
-                    confirmClear = true
-                } label: {
-                    Label("Clear conversation", systemImage: "trash")
-                        .font(StrandFont.subhead)
-                }
-                .buttonStyle(.plain)
-                .foregroundStyle(StrandPalette.textPrimary)
-                .disabled(coach.messages.isEmpty)
-                Button(role: .destructive) {
-                    confirmDisconnect = true
-                } label: {
-                    Label("Disconnect", systemImage: "rectangle.portrait.and.arrow.right")
-                        .font(StrandFont.subhead)
-                }
-                .buttonStyle(.plain)
-                .foregroundStyle(StrandPalette.statusCritical)
-                .accessibilityLabel("Disconnect provider")
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
+        VStack(spacing: NoopMetrics.space4) {
+            if coach.provider != .chatGPT && coach.provider != .custom { apiKeyCard }
+            disconnectCard
         }
-        .confirmationDialog("Clear conversation?", isPresented: $confirmClear, titleVisibility: .visible) {
-            Button("Clear", role: .destructive) { coach.clearConversation() }
-            Button("Cancel", role: .cancel) {}
-        } message: {
-            Text("This deletes the saved conversation from this device. Coach history is your own notes, not medical advice.")
-        }
-        .confirmationDialog("Disconnect", isPresented: $confirmDisconnect, titleVisibility: .visible) {
-            Button("Disconnect", role: .destructive) {
+        .confirmationDialog(Text(disconnectTitle), isPresented: $confirmDisconnect, titleVisibility: .visible) {
+            Button(disconnectTitle, role: .destructive) {
                 coach.disconnect()
                 dismiss()
             }
             Button("Cancel", role: .cancel) {}
         } message: {
-            Text("Forget the saved key and disconnect")
+            if coach.provider == .chatGPT {
+                Text("You'll need to sign in with ChatGPT again to use the coach.")
+            } else {
+                Text("Forget the saved key and disconnect")
+            }
         }
+    }
+
+    /// Replace the stored API key: the same icon-title-explanation row as the cards above, with the
+    /// field and the button under it.
+    private var apiKeyCard: some View {
+        NoopCard(padding: 14, tint: StrandPalette.chargeColor) {
+            VStack(alignment: .leading, spacing: 12) {
+                HStack(spacing: 10) {
+                    Image(systemName: "key")
+                        .foregroundStyle(StrandPalette.textTertiary)
+                        .accessibilityHidden(true)
+                    VStack(alignment: .leading, spacing: 1) {
+                        Text("API key")
+                            .font(StrandFont.subhead).foregroundStyle(StrandPalette.textPrimary)
+                        Text("Replace the key this coach uses.")
+                            .font(StrandFont.footnote).foregroundStyle(StrandPalette.textTertiary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    Spacer(minLength: 8)
+                }
+                SecureField("Paste your \(coach.provider.displayName) API key", text: $newKey)
+                    .textFieldStyle(.plain)
+                    .font(StrandFont.body)
+                    .foregroundStyle(StrandPalette.textPrimary)
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 9)
+                    .background(StrandPalette.surfaceInset, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                    .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous)
+                        .strokeBorder(StrandPalette.hairline, lineWidth: 1))
+                    .accessibilityLabel("API key")
+                NoopButton("Update key", systemImage: "key.fill", kind: .primary) {
+                    let trimmed = newKey.trimmingCharacters(in: .whitespacesAndNewlines)
+                    guard !trimmed.isEmpty else { return }
+                    coach.setKey(trimmed)
+                    newKey = ""
+                }
+                .disabled(newKey.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+            }
+        }
+    }
+
+    /// Disconnect (for ChatGPT, sign out) as a full-width row in the same layout as the other cards:
+    /// icon, title and one line saying what it does. Chats are kept; deleting them lives in the chat list.
+    private var disconnectCard: some View {
+        Button {
+            confirmDisconnect = true
+        } label: {
+            NoopCard(padding: 14, tint: StrandPalette.chargeColor) {
+                HStack(spacing: 10) {
+                    Image(systemName: "rectangle.portrait.and.arrow.right")
+                        .foregroundStyle(StrandPalette.statusCritical)
+                        .accessibilityHidden(true)
+                    VStack(alignment: .leading, spacing: 1) {
+                        Text(disconnectTitle)
+                            .font(StrandFont.subhead).foregroundStyle(StrandPalette.statusCritical)
+                        Text(disconnectDetail)
+                            .font(StrandFont.footnote).foregroundStyle(StrandPalette.textTertiary)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .multilineTextAlignment(.leading)
+                    }
+                    Spacer(minLength: 8)
+                    Image(systemName: "chevron.right")
+                        .font(.system(size: 13, weight: .semibold))
+                        .foregroundStyle(StrandPalette.textTertiary)
+                        .accessibilityHidden(true)
+                }
+            }
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(Text(disconnectTitle))
+    }
+
+    /// For ChatGPT, Disconnect is signing out, so it says so. Catalogue keys, not verbatim strings.
+    private var disconnectTitle: LocalizedStringKey {
+        coach.provider == .chatGPT ? "Sign out of ChatGPT" : "Disconnect"
+    }
+
+    private var disconnectDetail: LocalizedStringKey {
+        coach.provider == .chatGPT
+            ? "Forget this ChatGPT sign-in on this device. Your chats stay."
+            : "Forget the saved key on this device. Your chats stay."
     }
 
     /// Explicit, revocable permission for the coach to read & send the user's data. Off by default.
