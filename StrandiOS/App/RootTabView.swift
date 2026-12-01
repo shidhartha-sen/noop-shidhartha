@@ -43,12 +43,10 @@ struct RootTabView: View {
     /// A routed v5 pillar screen (Insights hub / Lab Book / fused record / Rhythm) presented as a sheet
     /// when a hub row deep-links to it via NavRouter. nil = closed.
     @State private var routedPillar: NavRouter.Destination?
-    /// The tab the wearer was on before opening Coach, which Coach's X returns them to.
-    @State private var tabBeforeCoach = 0
-    /// Coach presented over everything, zooming out of the bar's Coach accessory (iOS 26).
+    /// Coach opens as a full-screen takeover (no bar, an X to close), never as a tab: the Coach island in
+    /// `appBar` presents this cover and `selectedTab` stays on the tab the wearer came from, which is
+    /// where closing returns them.
     @State private var showCoach = false
-    /// Where that zoom starts: the Coach accessory in the tab bar.
-    @Namespace private var coachZoom
     /// Selected tab — bound so tab switches can crossfade (README §Motion: ~240ms opacity swap
     /// between tab roots, calm easing). Defaults to Today.
     @State private var selectedTab: Int = 0
@@ -89,109 +87,96 @@ struct RootTabView: View {
         }
     }
 
+    /// Hides the system tab bar everywhere, once, before the TabView builds its UIKit bar. The
+    /// per-stack `toolbar(.hidden, for: .tabBar)` alone let the system bar come back on some screens,
+    /// where it drew stacked under the app's own bar.
+    private static let hideSystemTabBar: Void = {
+        UITabBar.appearance().isHidden = true
+    }()
+
     var body: some View {
-        // The platform tab bar, fully native: iOS 26 draws it in Liquid Glass. On iOS 26 Coach is not a
-        // tab: it is the bar's bottom ACCESSORY ("Ask Coach anything"), a view the app owns inside
-        // Apple's own tab bar (above the tabs, or inline beside them when the bar is minimised). Being
-        // the app's own view, it can be the zoom transition's source, so Coach grows out of it and
-        // shrinks back into it. This is the same structure Bevel uses for its chat. Before iOS 26 there
-        // is no accessory, and Coach is an ordinary tab whose page is Coach itself.
-        tabShell
-            .tint(StrandPalette.accent)
-            .coachShellModifiers(self)
-    }
-
-    /// Tab switches through one binding: re-tapping the current tab pops or scrolls it to the top, and
-    /// opening Coach's tab (before iOS 26) remembers where the wearer came from.
-    private var tabSelection: Binding<Int> {
-        Binding(
-            get: { selectedTab },
-            set: { tag in
-                if tag == selectedTab {
-                    if tag != 3 { reselectTab(tag) }
-                } else {
-                    if tag == 3 { tabBeforeCoach = selectedTab }
-                    selectedTab = tag
-                }
-            }
-        )
-    }
-
-    /// Open Coach: zoomed out of the bar's accessory on iOS 26, its tab page before that.
-    private func openCoach() {
-        if #available(iOS 26.0, *) {
-            showCoach = true
-        } else if selectedTab != 3 {
-            tabBeforeCoach = selectedTab
-            selectedTab = 3
+        let _ = Self.hideSystemTabBar
+        // The system tab bar is hidden and the app draws its own (`appBar`), so Coach can be what it
+        // is: a button at the far right that opens a page over everything, never a tab. (As a tab, iOS
+        // selected it on tap and showed its empty page behind Coach, which was the black screen.)
+        TabView(selection: $selectedTab) {
+            tabRoot(todayTabRoot, path: $tabPaths[0], scrollSignal: scrollTop[0]).tag(0)
+            tabRoot(TrendsView(), path: $tabPaths[1], scrollSignal: scrollTop[1]).tag(1)
+            tabRoot(SleepView(), path: $tabPaths[2], scrollSignal: scrollTop[2]).tag(2)
+            // Tag 3 was Coach; the tags stay literal so `tabPaths` / `scrollTop` keep their indices.
+            moreTabRoot(path: $tabPaths[4], scrollSignal: scrollTop[4]).tag(4)
         }
-    }
-
-    /// Coach as a tab page (before iOS 26): full screen, the bar hidden, the X back to the previous tab.
-    private var coachTabRoot: some View {
-        // In a stack (its bar hidden) so the tab bar's visibility applies, as on the other tabs.
-        NavigationStack {
-            CoachView(onClose: { selectedTab = tabBeforeCoach })
-                .toolbar(.hidden, for: .navigationBar)
-                .toolbar(.hidden, for: .tabBar)
+        .tint(StrandPalette.accent)
+        .overlay(alignment: .bottom) {
+            appBar
+                // The bar stays put when the keyboard comes up, like the system bar did.
+                .ignoresSafeArea(.keyboard)
         }
+        .coachShellModifiers(self)
     }
 
-    @ViewBuilder private var tabShell: some View {
-        if #available(iOS 26.0, *) {
-            TabView(selection: tabSelection) {
-                Tab("Today", systemImage: "square.grid.2x2", value: 0) {
-                    tabRoot(todayTabRoot, path: $tabPaths[0], scrollSignal: scrollTop[0])
-                }
-                Tab("Trends", systemImage: "chart.line.uptrend.xyaxis", value: 1) {
-                    tabRoot(TrendsView(), path: $tabPaths[1], scrollSignal: scrollTop[1])
-                }
-                Tab("Sleep", systemImage: "bed.double", value: 2) {
-                    tabRoot(SleepView(), path: $tabPaths[2], scrollSignal: scrollTop[2])
-                }
-                Tab("More", systemImage: "ellipsis", value: 4) {
-                    moreTabRoot(path: $tabPaths[4], scrollSignal: scrollTop[4])
-                }
+    /// Where the Coach page zooms from: the Coach island in `appBar`.
+    @Namespace private var coachZoom
+
+    /// The app's bar: Today · Trends · Sleep · More in one glass capsule, and Coach as its own round
+    /// glass island at the far right. Liquid Glass on iOS 26, the panel surface before it.
+    /// The island is a plain button that presents Coach over everything with the zoom transition, so
+    /// the icon itself grows into the page and shrinks back into it.
+    private var appBar: some View {
+        HStack(spacing: NoopMetrics.space3) {
+            HStack(spacing: 0) {
+                barItem(0, "Today", "square.grid.2x2")
+                barItem(1, "Trends", "chart.line.uptrend.xyaxis")
+                barItem(2, "Sleep", "bed.double")
+                barItem(4, "More", "ellipsis")
             }
-            .coachAccessory(enabled: coachEnabled, namespace: coachZoom) { openCoach() }
-        } else if #available(iOS 18.0, *) {
-            TabView(selection: tabSelection) {
-                Tab("Today", systemImage: "square.grid.2x2", value: 0) {
-                    tabRoot(todayTabRoot, path: $tabPaths[0], scrollSignal: scrollTop[0])
+            .padding(.horizontal, NoopMetrics.space1)
+            .frame(height: 62)
+            .nativeLiquidGlassPanel(Capsule())
+            if coachEnabled {
+                Button {
+                    showCoach = true
+                } label: {
+                    Image(systemName: "sparkles")
+                        .font(.system(size: 22, weight: .semibold))
+                        .foregroundStyle(StrandPalette.accent)
+                        .frame(width: 62, height: 62)
+                        .contentShape(Circle())
                 }
-                Tab("Trends", systemImage: "chart.line.uptrend.xyaxis", value: 1) {
-                    tabRoot(TrendsView(), path: $tabPaths[1], scrollSignal: scrollTop[1])
-                }
-                Tab("Sleep", systemImage: "bed.double", value: 2) {
-                    tabRoot(SleepView(), path: $tabPaths[2], scrollSignal: scrollTop[2])
-                }
-                if coachEnabled {
-                    Tab("Coach", systemImage: "sparkles", value: 3) {
-                        coachTabRoot
-                    }
-                }
-                Tab("More", systemImage: "ellipsis", value: 4) {
-                    moreTabRoot(path: $tabPaths[4], scrollSignal: scrollTop[4])
-                }
-            }
-        } else {
-            // iOS 17: the classic bar, Coach in line with the others. The tags stay literal so
-            // `tabPaths` / `scrollTop` keep their indices whether or not Coach is shown.
-            TabView(selection: tabSelection) {
-                tabRoot(todayTabRoot, path: $tabPaths[0], scrollSignal: scrollTop[0])
-                    .tabItem { Label("Today", systemImage: "square.grid.2x2") }.tag(0)
-                tabRoot(TrendsView(), path: $tabPaths[1], scrollSignal: scrollTop[1])
-                    .tabItem { Label("Trends", systemImage: "chart.line.uptrend.xyaxis") }.tag(1)
-                tabRoot(SleepView(), path: $tabPaths[2], scrollSignal: scrollTop[2])
-                    .tabItem { Label("Sleep", systemImage: "bed.double") }.tag(2)
-                if coachEnabled {
-                    coachTabRoot
-                        .tabItem { Label("Coach", systemImage: "sparkles") }.tag(3)
-                }
-                moreTabRoot(path: $tabPaths[4], scrollSignal: scrollTop[4])
-                    .tabItem { Label("More", systemImage: "ellipsis") }.tag(4)
+                .tapButtonStyle(.plain)
+                .nativeLiquidGlassPanel(Circle())
+                .coachZoomSource(in: coachZoom)
+                .accessibilityLabel("Coach")
             }
         }
+        .padding(.horizontal, NoopMetrics.space5)
+        .padding(.bottom, NoopMetrics.space1)
+    }
+
+    /// One tab in the capsule: icon over label, the selected one tinted with a soft pill behind it.
+    /// Tapping the selected tab again pops it to its root or scrolls it to the top (`reselectTab`).
+    private func barItem(_ tag: Int, _ title: LocalizedStringKey, _ icon: String) -> some View {
+        let selected = selectedTab == tag
+        return Button {
+            if tag == selectedTab { reselectTab(tag) } else { selectedTab = tag }
+        } label: {
+            VStack(spacing: 3) {
+                Image(systemName: icon)
+                    .font(.system(size: 19, weight: .semibold))
+                Text(title)
+                    .font(.system(size: 10, weight: .semibold))
+                    .lineLimit(1)
+            }
+            .foregroundStyle(selected ? StrandPalette.accent : StrandPalette.textPrimary)
+            .frame(maxWidth: .infinity)
+            .frame(height: 54)
+            .background {
+                if selected { Capsule().fill(StrandPalette.textPrimary.opacity(0.08)) }
+            }
+            .contentShape(Capsule())
+        }
+        .tapButtonStyle(.plain)
+        .accessibilityAddTraits(selected ? .isSelected : [])
     }
 
     /// Everything the shell hangs off the bar (sheets, routing, the Coach cover). Split from `body` so
@@ -242,11 +227,15 @@ struct RootTabView: View {
         .sheet(item: $routedPillar) { dest in
             pillarScreen(dest)
         }
-        // Coach zooming out of the bar's Coach accessory (iOS 26), closed by its X only: the zoom's
-        // drag-to-dismiss could leave Coach shrunk part-way over the tab behind it.
+        // Coach as a full-screen takeover: no tab bar, closed by its own X (top right).
         .fullScreenCover(isPresented: $showCoach) {
             CoachView(onClose: { showCoach = false })
+                // iOS 18+: the native zoom transition, Coach growing out of its tab island to fill the
+                // screen (and shrinking back into it on close). Earlier systems slide up as before.
                 .coachZoomTransition(in: coachZoom)
+                // Closed by its X only. The zoom transition otherwise lets a drag shrink Coach back
+                // towards the tab bar part-way, which fought the chat list's own swipe and could leave
+                // the page floating over the tab behind it.
                 .interactiveDismissDisabled()
         }
         // Honour a router request: Devices keeps its dedicated sheet; the v5 pillars route through the
@@ -260,7 +249,7 @@ struct RootTabView: View {
                 routedPillar = dest
                 router.requestedDestination = nil
             case .coach:
-                // Coach opens the way its island opens it (`openCoach`).
+                // Coach opens as its full-screen takeover (the same cover its tab item presents).
                 //
                 // Guarded on the master switch, because this route is reachable with Coach OFF. A brief
                 // notification already sitting in Notification Centre still calls `openCoach()` when it is
@@ -271,7 +260,7 @@ struct RootTabView: View {
                     router.requestedDestination = nil
                     break
                 }
-                openCoach()
+                showCoach = true
                 router.requestedDestination = nil
             case .trends:
                 // Trends is a primary tab on iPhone (not a pillar sheet) — switch to it.
@@ -495,6 +484,8 @@ struct RootTabView: View {
                 .toolbar(.hidden, for: .navigationBar)
                 .tabRouteDestinations()
         }
+        // The app draws its own bar (`appBar`).
+        .toolbar(.hidden, for: .tabBar)
         // Drive this tab's root scroll-to-top on an at-root re-tap (#198 follow-up); read by ScreenScaffold
         // / LiquidTodayView inside. Only THIS tab's token changes on its reselect, so the others don't scroll.
         .environment(\.scrollToTopSignal, scrollSignal)
@@ -582,6 +573,8 @@ struct RootTabView: View {
         }
         // Scroll the More index to the top on an at-root re-tap (#198 follow-up); read by its ScreenScaffold.
         .environment(\.scrollToTopSignal, scrollSignal)
+        // The app draws its own bar (`appBar`).
+        .toolbar(.hidden, for: .tabBar)
     }
 
     /// One titled, COLLAPSIBLE group in the More index (S2): the app's overline (UPPERCASE) becomes a
@@ -819,60 +812,24 @@ private extension View {
         root.shellModifiers(self)
     }
 
-    /// Coach in the tab bar's bottom accessory (iOS 26), or nothing when Coach is off.
-    @available(iOS 26.0, *)
+    /// Marks this view as where the Coach takeover zooms from. iOS 18+.
     @ViewBuilder
-    func coachAccessory(enabled: Bool, namespace: Namespace.ID, open: @escaping () -> Void) -> some View {
-        if enabled {
-            self.tabViewBottomAccessory {
-                CoachAccessory(namespace: namespace, open: open)
-            }
+    func coachZoomSource(in namespace: Namespace.ID) -> some View {
+        if #available(iOS 18.0, *) {
+            self.matchedTransitionSource(id: "coach", in: namespace)
         } else {
             self
         }
     }
 
-    /// The native zoom transition out of the Coach accessory. iOS 26.
+    /// The native zoom transition out of the Coach island. iOS 18+; earlier systems keep the slide.
     @ViewBuilder
     func coachZoomTransition(in namespace: Namespace.ID) -> some View {
-        if #available(iOS 26.0, *) {
+        if #available(iOS 18.0, *) {
             self.navigationTransition(.zoom(sourceID: "coach", in: namespace))
         } else {
             self
         }
-    }
-}
-
-/// "Ask Coach anything" in the tab bar's accessory slot (iOS 26): a plain button the app owns, so it can
-/// be the zoom transition's source. iOS draws the slot's Liquid Glass around it.
-@available(iOS 26.0, *)
-private struct CoachAccessory: View {
-    let namespace: Namespace.ID
-    let open: () -> Void
-
-    var body: some View {
-        Button(action: open) {
-            // Laid out like Bevel's: a round, tinted badge on the left (its mascot; our sparkles), then
-            // the prompt in body-size secondary text.
-            HStack(spacing: NoopMetrics.space3) {
-                Image(systemName: "sparkles")
-                    .font(.system(size: 15, weight: .semibold))
-                    .foregroundStyle(StrandPalette.surfaceBase)
-                    .frame(width: 32, height: 32)
-                    .background(StrandPalette.accent, in: Circle())
-                Text("Ask Coach anything")
-                    .font(StrandFont.body)
-                    .foregroundStyle(StrandPalette.textSecondary)
-                    .lineLimit(1)
-                Spacer(minLength: 0)
-            }
-            .padding(.horizontal, NoopMetrics.space3)
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .contentShape(Rectangle())
-        }
-        .tapButtonStyle(.plain)
-        .matchedTransitionSource(id: "coach", in: namespace)
-        .accessibilityLabel("Coach")
     }
 }
 
