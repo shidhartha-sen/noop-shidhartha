@@ -69,6 +69,9 @@ struct ScreenScaffold<Content: View, Trailing: View>: View {
         // is width-capped), so the spurious horizontal rubber-band that caused the sideways drift is gone.
         .scrollBounceBehavior(.basedOnSize, axes: .horizontal)
         #endif
+        // Content dissolves under the status bar and the tab bar instead of being cut off. Before the
+        // background, so only the content fades.
+        .scrollEdgeFade()
         // The flat canvas, plus an optional full-bleed TOP backdrop (Today's day-cycle scene) drawn behind
         // the scroll content — edge-to-edge under the status bar. The scene is CONFINED to the header+hero
         // band (see SceneScreenBackground.height) so it fades out ABOVE the dashboard cards, which then sit

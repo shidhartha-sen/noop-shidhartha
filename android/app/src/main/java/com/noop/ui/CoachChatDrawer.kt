@@ -259,7 +259,11 @@ private fun ChatList(vm: CoachViewModel, onPicked: () -> Unit, onOpenSettings: (
             modifier = Modifier.padding(start = Metrics.space8, top = Metrics.space24, bottom = Metrics.space8),
         )
 
-        LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Metrics.space2)) {
+        // Rows dissolve under the header and above Settings instead of being cut off.
+        LazyColumn(
+            Modifier.weight(1f).scrollEdgeFade(top = 16.dp, bottom = 20.dp),
+            verticalArrangement = Arrangement.spacedBy(Metrics.space2),
+        ) {
             if (shown.isEmpty()) {
                 item {
                     Text(stringResource(R.string.coach_chats_empty), style = NoopType.subhead,

@@ -820,6 +820,8 @@ struct CoachView: View {
             }
             .listStyle(.plain)
             .scrollContentBackground(.hidden)
+            // Rows dissolve under the header and above Settings instead of being cut off.
+            .scrollEdgeFade(top: 20, bottom: 24, ignoresSafeArea: false)
             .padding(.horizontal, NoopMetrics.space2)
 
             Button {
