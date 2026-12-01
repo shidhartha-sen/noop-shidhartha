@@ -1364,11 +1364,7 @@ struct CoachView: View {
     private func attachmentThumbnail(_ attachment: CoachAttachment) -> some View {
         if attachment.kind == .image, let data = Data(base64Encoded: attachment.payload),
            let image = PlatformImage(data: data) {
-            #if os(iOS)
-            Image(uiImage: image).resizable().scaledToFill()
-            #else
-            Image(nsImage: image).resizable().scaledToFill()
-            #endif
+            Image(platformImage: image).resizable().scaledToFill()
         } else {
             Image(systemName: attachment.kind == .pdf ? "doc.richtext" : "doc.text")
                 .font(.system(size: 16, weight: .semibold))
@@ -1560,8 +1556,6 @@ private extension View {
 }
 
 #if os(iOS)
-private typealias PlatformImage = UIImage
-
 /// The system camera for the + menu's Camera: hands back the photo as JPEG data, or nil if cancelled.
 private struct CoachCameraPicker: UIViewControllerRepresentable {
     let onFinish: (Data?) -> Void
@@ -1594,8 +1588,6 @@ private struct CoachCameraPicker: UIViewControllerRepresentable {
         }
     }
 }
-#else
-private typealias PlatformImage = NSImage
 #endif
 
 /// The pre-iOS 26 stand-in for the soft scroll edge: a thin material, solid at the screen edge and
