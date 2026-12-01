@@ -852,17 +852,21 @@ private struct CoachAccessory: View {
 
     var body: some View {
         Button(action: open) {
-            HStack(spacing: NoopMetrics.space2) {
+            // Laid out like Bevel's: a round, tinted badge on the left (its mascot; our sparkles), then
+            // the prompt in body-size secondary text.
+            HStack(spacing: NoopMetrics.space3) {
                 Image(systemName: "sparkles")
-                    .font(.system(size: 17, weight: .semibold))
-                    .foregroundStyle(StrandPalette.accent)
+                    .font(.system(size: 15, weight: .semibold))
+                    .foregroundStyle(StrandPalette.surfaceBase)
+                    .frame(width: 32, height: 32)
+                    .background(StrandPalette.accent, in: Circle())
                 Text("Ask Coach anything")
-                    .font(StrandFont.subhead)
+                    .font(StrandFont.body)
                     .foregroundStyle(StrandPalette.textSecondary)
                     .lineLimit(1)
                 Spacer(minLength: 0)
             }
-            .padding(.horizontal, NoopMetrics.space4)
+            .padding(.horizontal, NoopMetrics.space3)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .contentShape(Rectangle())
         }
