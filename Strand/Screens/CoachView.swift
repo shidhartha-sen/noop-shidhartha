@@ -783,8 +783,9 @@ struct CoachView: View {
             List {
                 ForEach(filteredConversations) { chat in
                     conversationRow(chat)
-                        .listRowInsets(EdgeInsets(top: 2, leading: NoopMetrics.space2,
-                                                  bottom: 2, trailing: NoopMetrics.space2))
+                        // No row insets: a long-press lifts the whole List cell, so the cell must
+                        // BE the card, or the lifted preview shows a card inside a bigger slab.
+                        .listRowInsets(EdgeInsets())
                         .listRowBackground(Color.clear)
                         .listRowSeparator(.hidden)
                         .swipeActions(edge: .trailing, allowsFullSwipe: true) {
@@ -806,6 +807,7 @@ struct CoachView: View {
             }
             .listStyle(.plain)
             .scrollContentBackground(.hidden)
+            .padding(.horizontal, NoopMetrics.space2)
 
             Button {
                 StrandHaptic.light.play()
@@ -868,6 +870,8 @@ struct CoachView: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        // The long-press preview takes the card's rounded shape instead of a square-cornered slab.
+        .contentShape(.contextMenuPreview, RoundedRectangle(cornerRadius: 16, style: .continuous))
         .contextMenu {
             Button(role: .destructive) {
                 StrandHaptic.light.play()
