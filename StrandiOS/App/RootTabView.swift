@@ -150,7 +150,7 @@ struct RootTabView: View {
                         .frame(width: 62, height: 62)
                         .contentShape(Circle())
                 }
-                .tapButtonStyle(.plain)
+                .tapButtonStyle(BarPressStyle(shape: Circle()))
                 .nativeLiquidGlassPanel(Circle())
                 .coachZoomSource(in: coachZoom)
                 .accessibilityLabel("Coach")
@@ -189,7 +189,7 @@ struct RootTabView: View {
             }
             .contentShape(Capsule())
         }
-        .tapButtonStyle(.plain)
+        .tapButtonStyle(BarPressStyle(shape: Capsule()))
         .accessibilityAddTraits(selected ? .isSelected : [])
     }
 
@@ -858,6 +858,38 @@ private extension View {
             self.navigationTransition(.zoom(sourceID: "coach", in: namespace))
         } else {
             self
+        }
+    }
+}
+
+/// The bar's press response, the swell the system bar's glass gives under a finger: while pressed the
+/// button grows a touch and, on iOS 26, a brighter glass lens rises behind it, joining the bar's glass
+/// container. Driven only by the button's own pressed state (a `ButtonStyle`), never by an extra
+/// gesture or touch-reactive glass, so it cannot take a tap from the button; that is what made
+/// presses need a second try before.
+private struct BarPressStyle<S: Shape>: ButtonStyle {
+    let shape: S
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .background { lens(pressed: configuration.isPressed) }
+            .scaleEffect(configuration.isPressed ? 1.08 : 1)
+            .animation(.spring(response: 0.28, dampingFraction: 0.62), value: configuration.isPressed)
+    }
+
+    @ViewBuilder
+    private func lens(pressed: Bool) -> some View {
+        if pressed {
+            if #available(iOS 26.0, *) {
+                shape
+                    .fill(.clear)
+                    .glassEffect(.regular.tint(StrandPalette.textPrimary.opacity(0.08)), in: shape)
+                    .transition(.scale(scale: 0.8).combined(with: .opacity))
+            } else {
+                shape
+                    .fill(StrandPalette.textPrimary.opacity(0.10))
+                    .transition(.opacity)
+            }
         }
     }
 }
