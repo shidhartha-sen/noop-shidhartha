@@ -112,15 +112,21 @@ struct RootTabView: View {
         // the corresponding system material and safe-area behaviour from the same TabView.
         tabShell
         .tint(StrandPalette.accent)
-        // The zoom source for Coach: an invisible square where iOS 26 draws the separate Coach island
-        // (bottom right), so the takeover grows out of it. Draws nothing and takes no touches.
+        // The zoom source for Coach: a square laid exactly over where iOS 26 draws the separate Coach
+        // island (bottom right, measured from the screen edges, not the safe area), so the takeover grows
+        // out of the icon. It must actually render (a fully clear view has no layer to zoom from, and the
+        // zoom then starts from the middle of the screen), so it is filled at an invisible opacity. It
+        // takes no touches.
         .overlay(alignment: .bottomTrailing) {
-            Color.clear
-                .frame(width: 62, height: 62)
-                .padding(.trailing, 20)
+            Circle()
+                .fill(StrandPalette.surfaceBase.opacity(0.001))
+                .frame(width: 58, height: 58)
+                .padding(.trailing, 21)
+                .padding(.bottom, 22)
                 .coachZoomSource(in: coachZoom)
                 .allowsHitTesting(false)
                 .accessibilityHidden(true)
+                .ignoresSafeArea()
         }
         .coachShellModifiers(self)
     }
@@ -234,6 +240,10 @@ struct RootTabView: View {
                 // iOS 18+: the native zoom transition, Coach growing out of its tab island to fill the
                 // screen (and shrinking back into it on close). Earlier systems slide up as before.
                 .coachZoomTransition(in: coachZoom)
+                // Closed by its X only. The zoom transition otherwise lets a drag shrink Coach back
+                // towards the tab bar part-way, which fought the chat list's own swipe and could leave
+                // the page floating over the tab behind it.
+                .interactiveDismissDisabled()
         }
         // Honour a router request: Devices keeps its dedicated sheet; the v5 pillars route through the
         // shared pillar sheet. Cleared so the same tap can fire again later.
