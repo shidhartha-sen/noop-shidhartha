@@ -69,6 +69,8 @@ struct CoachView: View {
     /// When the last streaming tick fired, and how much text had arrived by then (see `streamTick`).
     @State private var lastStreamTick = Date.distantPast
     @State private var lastStreamCount = 0
+    /// The dock's height, so the ↓ can float just above it from outside the scroll view.
+    @State private var dockHeight: CGFloat = 0
     /// The + menu's pickers (Camera, Photos, Files).
     @State private var showCamera = false
     @State private var showPhotoPicker = false
@@ -955,7 +957,27 @@ struct CoachView: View {
             }
             .fadingBar(edge: .bottom) {
                 bottomDock
+                    .background {
+                        GeometryReader { g in
+                            Color.clear.preference(key: CoachDockHeightKey.self, value: g.size.height)
+                        }
+                    }
             }
+            // Scrolled up: a glass ↓ just above the dock. It lives OUTSIDE the scroll view, on the column,
+            // so a tap on it goes straight to the button even while the conversation is still gliding
+            // from a flick. (Hung off the scroll view, the first tap during that glide only stopped the
+            // scroll, and the button needed a second tap once it had come to rest.)
+            .overlay(alignment: .bottom) {
+                ZStack {
+                    if !atBottom && !coach.messages.isEmpty {
+                        jumpToLatestButton(proxy)
+                            .transition(.opacity.combined(with: .scale(scale: 0.85)))
+                    }
+                }
+                .padding(.bottom, dockHeight + NoopMetrics.space2)
+                .animation(.easeOut(duration: 0.2), value: atBottom)
+            }
+            .onPreferenceChange(CoachDockHeightKey.self) { dockHeight = $0 }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(chatBackdrop.ignoresSafeArea())
@@ -1127,19 +1149,6 @@ struct CoachView: View {
         .scrollDismissesKeyboard(.interactively)
         #endif
         .trackScrolledToBottom($atBottom)
-        // Scrolled up: a glass ↓ just above the dock. It hangs off the conversation, whose safe area
-        // already ends at the dock, so it needs no offset. (It used to be offset up out of the dock's
-        // overlay, outside the dock's bounds, where it was drawn but never received the tap.)
-        .overlay(alignment: .bottom) {
-            ZStack {
-                if !atBottom {
-                    jumpToLatestButton(proxy)
-                        .transition(.opacity.combined(with: .scale(scale: 0.85)))
-                }
-            }
-            .padding(.bottom, NoopMetrics.space2)
-            .animation(.easeOut(duration: 0.2), value: atBottom)
-        }
         .onAppear { proxy.scrollTo("bottom", anchor: .bottom) }
         .onChangeCompat(of: coach.messages.count) { _ in
             withAnimation(.easeOut(duration: 0.3)) { proxy.scrollTo("bottom", anchor: .bottom) }
@@ -1640,4 +1649,10 @@ private struct EdgeFade: View {
             .ignoresSafeArea(edges: top ? .top : .bottom)
             .allowsHitTesting(false)
     }
+}
+
+/// Reports the Coach dock's height up to the chat column (see the ↓ button).
+private struct CoachDockHeightKey: PreferenceKey {
+    static let defaultValue: CGFloat = 0
+    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) { value = max(value, nextValue()) }
 }
