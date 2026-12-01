@@ -57,6 +57,8 @@ struct CoachView: View {
     @State private var atBottom = true
     /// The chat-list drawer, and its search text.
     @State private var showDrawer = false
+    /// The top bar's "Start a new chat?" confirmation.
+    @State private var showNewChatConfirm = false
     @State private var drawerSearch = ""
     /// How far an in-progress swipe has moved the drawer from where it rests. A @GestureState, not a
     /// @State: SwiftUI resets it to 0 itself when the drag ends OR is cancelled (a scroll view taking the
@@ -154,6 +156,18 @@ struct CoachView: View {
             CoachSettingsView()
                 .environmentObject(coach)
                 .environmentObject(repo)
+        }
+        // The top bar's pencil asks first, so a stray tap does not leave the chat on screen (it stays in
+        // the chat list either way).
+        .confirmationDialog(
+            "Start a new chat?",
+            isPresented: $showNewChatConfirm,
+            titleVisibility: .visible
+        ) {
+            Button("New chat") { coach.newConversation() }
+            Button("Cancel", role: .cancel) {}
+        } message: {
+            Text("This chat stays in your chat list.")
         }
         .confirmationDialog(
             "Clear conversation?",
@@ -980,7 +994,7 @@ struct CoachView: View {
             HStack(spacing: NoopMetrics.space5) {
                 Button {
                     StrandHaptic.light.play()
-                    coach.newConversation()
+                    showNewChatConfirm = true
                 } label: {
                     Image(systemName: "square.and.pencil")
                         .font(.system(size: 17, weight: .semibold))
