@@ -116,7 +116,9 @@ enum CoachBriefScheduler {
 
     /// Set when the wearer taps the brief notification, so Coach shows the brief for THAT open only. An
     /// ordinary open of Coach never lands on a brief: it shows the chat that was open, or a new one.
-    static var briefTapPending = false
+    /// Nonisolated: the notification delegate sets it from outside the main actor, just before it routes
+    /// to Coach on the main actor, which reads and clears it. A plain flag, set once per tap.
+    nonisolated(unsafe) static var briefTapPending = false
 
     /// Coach reads this once (on appear, after a tap on the brief notification) to surface the stored brief as its
     /// first message without re-generating or re-sending anything. Returns nil (and leaves state
