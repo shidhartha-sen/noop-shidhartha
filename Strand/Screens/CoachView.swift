@@ -898,7 +898,10 @@ struct CoachView: View {
         .buttonStyle(.plain)
         .accessibilityAddTraits(isCurrent ? .isSelected : [])
         // The long-press preview takes the card's rounded shape instead of a square-cornered slab.
+        // iOS only: macOS has no context-menu preview (a right-click menu lifts nothing).
+        #if os(iOS)
         .contentShape(.contextMenuPreview, RoundedRectangle(cornerRadius: 12, style: .continuous))
+        #endif
         .contextMenu {
             Button(role: .destructive) {
                 StrandHaptic.light.play()
