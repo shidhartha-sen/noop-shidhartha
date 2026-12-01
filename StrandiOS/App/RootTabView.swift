@@ -114,7 +114,22 @@ struct RootTabView: View {
     /// glass island at the far right. Liquid Glass on iOS 26, the panel surface before it.
     /// The island is a plain button that presents Coach over everything with the zoom transition, so
     /// the icon itself grows into the page and shrinks back into it.
-    private var appBar: some View {
+    @ViewBuilder private var appBar: some View {
+        if #available(iOS 26.0, *) {
+            // One glass container, the way the system bar is built: the capsule, the selected-tab blob
+            // and the Coach island are glass shapes that blend and morph together, and the blob slides
+            // between tabs as one piece of liquid glass.
+            GlassEffectContainer(spacing: NoopMetrics.space3) { appBarContent }
+        } else {
+            appBarContent
+        }
+    }
+
+    /// For the selected-tab blob: it moves between tabs as ONE shape (glass morph on iOS 26, a matched
+    /// slide before it) instead of fading out under one tab and in under another.
+    @Namespace private var barSelection
+
+    private var appBarContent: some View {
         HStack(spacing: NoopMetrics.space3) {
             HStack(spacing: 0) {
                 barItem(0, "Today", "square.grid.2x2")
@@ -135,7 +150,7 @@ struct RootTabView: View {
                         .frame(width: 62, height: 62)
                         .contentShape(Circle())
                 }
-                .tapButtonStyle(.plain)
+                .tapButtonStyle(BarPressStyle(shape: Circle()))
                 .nativeLiquidGlassPanel(Circle())
                 .coachZoomSource(in: coachZoom)
                 .accessibilityLabel("Coach")
@@ -150,11 +165,18 @@ struct RootTabView: View {
     private func barItem(_ tag: Int, _ title: LocalizedStringKey, _ icon: String) -> some View {
         let selected = selectedTab == tag
         return Button {
-            if tag == selectedTab { reselectTab(tag) } else { selectedTab = tag }
+            if tag == selectedTab {
+                reselectTab(tag)
+            } else {
+                withAnimation(.spring(response: 0.38, dampingFraction: 0.78)) { selectedTab = tag }
+            }
         } label: {
             VStack(spacing: 3) {
+                // A fixed icon box, so every label sits on the same line (the ellipsis glyph is much
+                // shorter than the others and pulled "More" off it).
                 Image(systemName: icon)
                     .font(.system(size: 19, weight: .semibold))
+                    .frame(height: 24)
                 Text(title)
                     .font(.system(size: 10, weight: .semibold))
                     .lineLimit(1)
@@ -163,12 +185,27 @@ struct RootTabView: View {
             .frame(maxWidth: .infinity)
             .frame(height: 54)
             .background {
-                if selected { Capsule().fill(StrandPalette.textPrimary.opacity(0.08)) }
+                if selected { selectionBlob }
             }
             .contentShape(Capsule())
         }
-        .tapButtonStyle(.plain)
+        .tapButtonStyle(BarPressStyle(shape: Capsule()))
         .accessibilityAddTraits(selected ? .isSelected : [])
+    }
+
+    /// The selected tab's blob: a lighter, accent-tinted piece of Liquid Glass on iOS 26 that morphs from
+    /// tab to tab; a soft fill that slides between them before it.
+    @ViewBuilder private var selectionBlob: some View {
+        if #available(iOS 26.0, *) {
+            Capsule()
+                .fill(.clear)
+                .glassEffect(.regular.tint(StrandPalette.accent.opacity(0.16)), in: Capsule())
+                .glassEffectID("selection", in: barSelection)
+        } else {
+            Capsule()
+                .fill(StrandPalette.textPrimary.opacity(0.08))
+                .matchedGeometryEffect(id: "selection", in: barSelection)
+        }
     }
 
     /// Everything the shell hangs off the bar (sheets, routing, the Coach cover). Split from `body` so
@@ -821,6 +858,38 @@ private extension View {
             self.navigationTransition(.zoom(sourceID: "coach", in: namespace))
         } else {
             self
+        }
+    }
+}
+
+/// The bar's press response, the swell the system bar's glass gives under a finger: while pressed the
+/// button grows a touch and, on iOS 26, a brighter glass lens rises behind it, joining the bar's glass
+/// container. Driven only by the button's own pressed state (a `ButtonStyle`), never by an extra
+/// gesture or touch-reactive glass, so it cannot take a tap from the button; that is what made
+/// presses need a second try before.
+private struct BarPressStyle<S: Shape>: ButtonStyle {
+    let shape: S
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .background { lens(pressed: configuration.isPressed) }
+            .scaleEffect(configuration.isPressed ? 1.08 : 1)
+            .animation(.spring(response: 0.28, dampingFraction: 0.62), value: configuration.isPressed)
+    }
+
+    @ViewBuilder
+    private func lens(pressed: Bool) -> some View {
+        if pressed {
+            if #available(iOS 26.0, *) {
+                shape
+                    .fill(.clear)
+                    .glassEffect(.regular.tint(StrandPalette.textPrimary.opacity(0.08)), in: shape)
+                    .transition(.scale(scale: 0.8).combined(with: .opacity))
+            } else {
+                shape
+                    .fill(StrandPalette.textPrimary.opacity(0.10))
+                    .transition(.opacity)
+            }
         }
     }
 }
