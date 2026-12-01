@@ -911,7 +911,7 @@ struct CoachView: View {
             }
             // The top bar and the dock FLOAT over the conversation (safe-area insets, not stacked rows),
             // so messages scroll underneath the glass instead of being cut off by solid bands.
-            .safeAreaInset(edge: .top, spacing: 0) {
+            .fadingTopBar {
                 chatTopBar
                     .padding(.horizontal, NoopMetrics.space4)
                     .padding(.vertical, NoopMetrics.space2)
@@ -1512,6 +1512,24 @@ private enum StreamHaptics {
 #endif
 
 private extension View {
+    /// The chat's top bar, floating over the conversation with the messages blurring and fading out
+    /// as they scroll up beneath it (instead of running sharp under the buttons). iOS 26: a safe-area
+    /// BAR, which gives the scroll view the system's own soft edge effect. Elsewhere: a plain inset
+    /// over a material that fades from the top edge down to just below the bar.
+    @ViewBuilder
+    func fadingTopBar<Bar: View>(@ViewBuilder _ bar: () -> Bar) -> some View {
+        #if os(iOS)
+        if #available(iOS 26.0, *) {
+            self.safeAreaBar(edge: .top, spacing: 0, content: bar)
+                .scrollEdgeEffectStyle(.soft, for: .top)
+        } else {
+            self.safeAreaInset(edge: .top, spacing: 0) { bar().background(alignment: .top) { TopEdgeFade() } }
+        }
+        #else
+        self.safeAreaInset(edge: .top, spacing: 0) { bar().background(alignment: .top) { TopEdgeFade() } }
+        #endif
+    }
+
     /// Keeps `atBottom` true while the end of the scroll content is on screen, from the scroll view's own
     /// geometry. iOS 18
     /// and macOS 15 only; on older systems the flag stays true and the ↓ button simply never shows.
@@ -1570,3 +1588,19 @@ private struct CoachCameraPicker: UIViewControllerRepresentable {
 #else
 private typealias PlatformImage = NSImage
 #endif
+
+/// The pre-iOS 26 stand-in for the soft scroll edge: a thin material, solid at the top of the screen
+/// and fading out a little below the bar it sits behind.
+private struct TopEdgeFade: View {
+    var body: some View {
+        Rectangle()
+            .fill(.ultraThinMaterial)
+            .mask(LinearGradient(stops: [.init(color: .black, location: 0),
+                                         .init(color: .black, location: 0.55),
+                                         .init(color: .clear, location: 1)],
+                                 startPoint: .top, endPoint: .bottom))
+            .padding(.bottom, -NoopMetrics.space6)
+            .ignoresSafeArea(edges: .top)
+            .allowsHitTesting(false)
+    }
+}
