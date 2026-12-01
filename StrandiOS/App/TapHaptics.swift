@@ -1,5 +1,6 @@
 import SwiftUI
 import UIKit
+import UIKit.UIGestureRecognizerSubclass
 import StrandDesign
 
 /// App-wide tap feedback: a light haptic for every tap anywhere in the app (buttons, rows, cards,
@@ -7,9 +8,12 @@ import StrandDesign
 ///
 /// One recognizer on the window rather than a haptic in every control: SwiftUI has no global hook for
 /// "a control was tapped", and per-button calls are exactly the kind of coverage that silently misses
-/// whatever was added last. The recognizer only OBSERVES: it never cancels or delays touches and
-/// recognizes alongside every other gesture, so it cannot change what a tap does. It fires on a tap
-/// (touch down and up without travelling), never on a scroll, drag or swipe.
+/// whatever was added last. The recognizer only OBSERVES, and it never recognizes: it watches the touch
+/// and then FAILS, so it never takes part in gesture arbitration at all. (It used to be a tap
+/// recognizer that recognized alongside everything; a recognizer that succeeds can still race the
+/// control's own recognizer for the same touch, a possible cause of a button needing a second press.)
+/// It plays on a tap (touch down and up within 10 pt), never on a scroll, drag or swipe, and never on
+/// a touch UIKit cancelled.
 ///
 /// Controls that already play their own tap haptic do not double up: `StrandHaptic.play()` drops a
 /// second light/selection tap inside ~80 ms, and this goes through the same path.
@@ -29,17 +33,13 @@ final class TapHaptics: NSObject, UIGestureRecognizerDelegate {
         let id = ObjectIdentifier(window)
         guard !installed.contains(id) else { return }
         installed.insert(id)
-        let tap = UITapGestureRecognizer(target: self, action: #selector(tapped(_:)))
-        tap.cancelsTouchesInView = false
-        tap.delaysTouchesBegan = false
-        tap.delaysTouchesEnded = false
-        tap.delegate = self
-        window.addGestureRecognizer(tap)
-    }
-
-    @objc private func tapped(_ recognizer: UITapGestureRecognizer) {
-        guard recognizer.state == .ended, Self.isEnabled else { return }
-        StrandHaptic.light.play()
+        let observer = TapObserver()
+        observer.onTap = { if Self.isEnabled { StrandHaptic.light.play() } }
+        observer.cancelsTouchesInView = false
+        observer.delaysTouchesBegan = false
+        observer.delaysTouchesEnded = false
+        observer.delegate = self
+        window.addGestureRecognizer(observer)
     }
 
     // Observe only: recognize together with everything, and never make another gesture wait or fail.
@@ -56,6 +56,42 @@ final class TapHaptics: NSObject, UIGestureRecognizerDelegate {
     func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer,
                            shouldRequireFailureOf other: UIGestureRecognizer) -> Bool {
         false
+    }
+}
+
+/// Watches one touch and reports a tap, without ever recognizing: every path ends in `.failed`.
+private final class TapObserver: UIGestureRecognizer {
+    var onTap: (() -> Void)?
+    private var start: CGPoint?
+
+    override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent) {
+        if (event.allTouches?.count ?? 0) == 1, let touch = touches.first {
+            start = touch.location(in: view)
+        } else {
+            start = nil
+        }
+    }
+
+    override func touchesMoved(_ touches: Set<UITouch>, with event: UIEvent) {
+        guard let start, let touch = touches.first else { return }
+        let p = touch.location(in: view)
+        if hypot(p.x - start.x, p.y - start.y) > 10 { self.start = nil }
+    }
+
+    override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent) {
+        if start != nil { onTap?() }
+        start = nil
+        state = .failed
+    }
+
+    override func touchesCancelled(_ touches: Set<UITouch>, with event: UIEvent) {
+        start = nil
+        state = .failed
+    }
+
+    override func reset() {
+        super.reset()
+        start = nil
     }
 }
 

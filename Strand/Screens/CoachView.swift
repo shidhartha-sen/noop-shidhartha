@@ -62,12 +62,10 @@ struct CoachView: View {
     /// The top bar's "Start a new chat?" confirmation.
     @State private var showNewChatConfirm = false
     @State private var drawerSearch = ""
-    /// How far an in-progress swipe has moved the drawer from where it rests. A @GestureState, not a
-    /// @State: SwiftUI resets it to 0 itself when the drag ends OR is cancelled (a scroll view taking the
-    /// touch, a second finger). With @State only `onEnded` reset it, which a cancelled drag never calls,
-    /// so the conversation could freeze half-open over the chat list. The reset springs like the rest.
-    @GestureState(resetTransaction: Transaction(animation: .spring(response: 0.36, dampingFraction: 0.88)))
-    private var drawerDrag: CGFloat = 0
+    /// How far an in-progress swipe has moved the drawer from where it rests (positive opens, negative
+    /// closes). On iPhone it is driven by `CoachDrawerPan`, a UIKit recognizer that always reports an
+    /// end or a cancel, so it is always settled back to 0.
+    @State private var drawerDrag: CGFloat = 0
     /// When the last streaming tick fired, and how much text had arrived by then (see `streamTick`).
     @State private var lastStreamTick = Date.distantPast
     @State private var lastStreamCount = 0
@@ -109,7 +107,8 @@ struct CoachView: View {
                                 .frame(width: 44, height: 44)
                         }
                         .buttonStyle(.plain)
-                        .nativeLiquidGlassPanel(Circle(), interactive: true)
+                        .contentShape(Circle())
+                        .nativeLiquidGlassPanel(Circle())
                         .padding(.trailing, NoopMetrics.space4)
                         .padding(.top, NoopMetrics.space2)
                         .accessibilityLabel("Close")
@@ -495,13 +494,15 @@ struct CoachView: View {
 
     /// The same three actions as icons under a reply, with the reply's time on the right.
     private func replyActionRow(_ message: ChatMessage) -> some View {
-        HStack(spacing: NoopMetrics.space5) {
-            Button { StrandHaptic.light.play(); copyText(message.text) } label: { Image(systemName: "doc.on.doc") }
+        // Each icon gets a 36 pt square to hit, not just its 16 pt glyph. No extra tap gestures on these
+        // controls: a simultaneous TapGesture on a Button, ShareLink or Menu can take the first tap from
+        // it on iOS 18 and later. The app-wide tap haptic already covers the tick.
+        HStack(spacing: NoopMetrics.space2) {
+            Button { copyText(message.text) } label: { replyActionIcon("doc.on.doc") }
                 .accessibilityLabel("Copy")
-            ShareLink(item: message.text) { Image(systemName: "square.and.arrow.up") }
-                .simultaneousGesture(TapGesture().onEnded { StrandHaptic.light.play() })
+            ShareLink(item: message.text) { replyActionIcon("square.and.arrow.up") }
                 .accessibilityLabel("Share")
-            Button { StrandHaptic.light.play(); saveAdvice(message.text) } label: { Image(systemName: "square.and.pencil") }
+            Button { saveAdvice(message.text) } label: { replyActionIcon("square.and.pencil") }
                 .accessibilityLabel("Save to Journal")
             Spacer(minLength: 0)
             Text(message.date.formatted(date: .omitted, time: .shortened))
@@ -511,6 +512,13 @@ struct CoachView: View {
         .font(.system(size: 16, weight: .regular))
         .foregroundStyle(StrandPalette.textSecondary)
         .buttonStyle(.plain)
+        .padding(.leading, -NoopMetrics.space2)   // keeps the first glyph roughly under the reply text
+    }
+
+    private func replyActionIcon(_ name: String) -> some View {
+        Image(systemName: name)
+            .frame(width: 36, height: 36)
+            .contentShape(Rectangle())
     }
 
     private func copyText(_ text: String) {
@@ -644,7 +652,8 @@ struct CoachView: View {
                             .padding(.vertical, 7)
                     }
                     .buttonStyle(.plain)
-                    .nativeLiquidGlassPanel(Capsule(), interactive: true)
+                    .contentShape(Capsule())
+                    .nativeLiquidGlassPanel(Capsule())
                     .disabled(coach.sending)
                     .accessibilityLabel("Follow-up prompt: \(prompt)")
                 }
@@ -696,18 +705,11 @@ struct CoachView: View {
                                 .onTapGesture { closeDrawer() }
                         }
                     }
-                    .overlay(alignment: .leading) {
-                        if !showDrawer {
-                            // The left-edge strip a swipe right starts from. Narrow (inside the content's
-                            // 16 pt margin, so it covers no button), leaving the starter cards, the chips and
-                            // the conversation every other horizontal swipe.
-                            Color.clear
-                                .frame(width: 16)
-                                .contentShape(Rectangle())
-                                .gesture(drawerDragGesture(width: drawerWidth))
-                        }
-                    }
+                    #if os(macOS)
+                    // On the Mac a drag only closes the open list (☰ opens it), so a drag to select
+                    // text in a reply never pulls the list out.
                     .simultaneousGesture(drawerDragGesture(width: drawerWidth), including: showDrawer ? .all : .subviews)
+                    #endif
                     // The shadow is cast by a plain shape behind the conversation, not by the conversation
                     // itself: a blurred shadow of the whole live transcript is re-rendered every frame of
                     // a drag and makes the swipe stutter. A shape's shadow costs next to nothing.
@@ -720,7 +722,22 @@ struct CoachView: View {
                     }
                     .offset(x: offset)
             }
-            .animation(.spring(response: 0.36, dampingFraction: 0.88), value: showDrawer)
+            #if os(iOS)
+            // The swipe: right from anywhere to open, left to close (see CoachDrawerPan).
+            .background {
+                CoachDrawerPan(
+                    isOpen: showDrawer,
+                    onChanged: { travel in
+                        drawerDrag = showDrawer ? -travel : travel
+                    },
+                    onEnded: { travel, velocity in
+                        let flicked = velocity > 500 && travel > 24
+                        settleDrawer(open: travel > drawerWidth * 0.33 || flicked ? !showDrawer : showDrawer)
+                    },
+                    onCancelled: { settleDrawer(open: showDrawer) }
+                )
+            }
+            #endif
         }
         .background(chatBackdrop.ignoresSafeArea())
         .task(id: showDrawer) {
@@ -736,33 +753,35 @@ struct CoachView: View {
     /// conversation, a list action or the end of a swipe.
     private func setDrawer(open: Bool) {
         guard open != showDrawer else { return }
-        StrandHaptic.light.play()
+        settleDrawer(open: open)
+    }
+
+    /// Spring the drawer to `open` from wherever a swipe left it, the tick playing only if it changes.
+    private func settleDrawer(open: Bool) {
+        if open != showDrawer { StrandHaptic.light.play() }
         withAnimation(.spring(response: 0.36, dampingFraction: 0.88)) {
             showDrawer = open
+            drawerDrag = 0
         }
         if !open { drawerSearch = "" }
     }
 
-    /// Drags the drawer open (from the left-edge strip) or shut (anywhere on the conversation while it
-    /// is open). Only a mostly-horizontal drag counts, so vertical scrolling is untouched. On release it
-    /// settles to the nearer side, or the side a quick flick was heading for.
+    #if os(macOS)
+    /// The Mac's drag (a trackpad or mouse drag on the conversation): the same settle rule as the
+    /// iPhone's UIKit swipe.
     private func drawerDragGesture(width: CGFloat) -> some Gesture {
         DragGesture(minimumDistance: 10)
-            .updating($drawerDrag) { v, state, _ in
+            .onChanged { v in
                 guard abs(v.translation.width) > abs(v.translation.height) else { return }
-                state = showDrawer ? min(0, v.translation.width) : max(0, v.translation.width)
+                drawerDrag = showDrawer ? min(0, v.translation.width) : max(0, v.translation.width)
             }
             .onEnded { v in
-                guard abs(v.translation.width) > abs(v.translation.height) else { return }
-                let moved = showDrawer ? min(0, v.translation.width) : max(0, v.translation.width)
-                let flick = v.predictedEndTranslation.width
-                if showDrawer {
-                    if moved < -width * 0.35 || flick < -width * 0.6 { setDrawer(open: false) }
-                } else {
-                    if moved > width * 0.35 || flick > width * 0.6 { setDrawer(open: true) }
-                }
+                let travel = abs(drawerDrag)
+                let flick = abs(v.predictedEndTranslation.width)
+                settleDrawer(open: travel > width * 0.33 || flick > width * 0.6 ? !showDrawer : showDrawer)
             }
     }
+    #endif
 
     /// The chat list: search and New chat on top, every saved chat (newest first, the one on screen
     /// highlighted), and Settings at the bottom. Swipe a chat left (or long-press it) to delete it.
@@ -790,7 +809,8 @@ struct CoachView: View {
                         .frame(width: 48, height: 48)
                 }
                 .buttonStyle(.plain)
-                .nativeLiquidGlassPanel(Circle(), interactive: true)
+                .contentShape(Circle())
+                .nativeLiquidGlassPanel(Circle())
                 .accessibilityLabel("New chat")
             }
             .padding(.horizontal, NoopMetrics.space4)
@@ -898,7 +918,10 @@ struct CoachView: View {
         .buttonStyle(.plain)
         .accessibilityAddTraits(isCurrent ? .isSelected : [])
         // The long-press preview takes the card's rounded shape instead of a square-cornered slab.
+        // iOS only: macOS has no context-menu preview (a right-click menu lifts nothing).
+        #if os(iOS)
         .contentShape(.contextMenuPreview, RoundedRectangle(cornerRadius: 12, style: .continuous))
+        #endif
         .contextMenu {
             Button(role: .destructive) {
                 StrandHaptic.light.play()
@@ -980,7 +1003,8 @@ struct CoachView: View {
                 .frame(width: 44, height: 44)
         }
         .buttonStyle(.plain)
-        .nativeLiquidGlassPanel(Circle(), interactive: true)
+        .contentShape(Circle())
+        .nativeLiquidGlassPanel(Circle())
         .accessibilityLabel("Jump to latest")
     }
 
@@ -1006,7 +1030,8 @@ struct CoachView: View {
                     .frame(width: 44, height: 44)
             }
             .buttonStyle(.plain)
-            .nativeLiquidGlassPanel(Circle(), interactive: true)
+            .contentShape(Circle())
+            .nativeLiquidGlassPanel(Circle())
             .accessibilityLabel("Chats")
             // No "Thinking" pill here: the conversation's own typing indicator already says so.
             Spacer(minLength: 0)
@@ -1215,7 +1240,8 @@ struct CoachView: View {
         }
         .buttonStyle(.plain)
         // Liquid Glass on iOS 26 (interactive, so it reacts to the touch); the panel surface elsewhere.
-        .nativeLiquidGlassPanel(RoundedRectangle(cornerRadius: 22, style: .continuous), interactive: true)
+        .contentShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+        .nativeLiquidGlassPanel(RoundedRectangle(cornerRadius: 22, style: .continuous))
         .disabled(coach.sending)
     }
 
@@ -1279,7 +1305,8 @@ struct CoachView: View {
                 .font(.system(size: 17, weight: .semibold))
                 .foregroundStyle(StrandPalette.textPrimary)
                 .frame(width: 40, height: 40)
-                .nativeLiquidGlassPanel(Circle(), interactive: true)
+                .contentShape(Circle())
+                .nativeLiquidGlassPanel(Circle())
         }
         #if os(macOS)
         .menuStyle(.borderlessButton)
@@ -1287,7 +1314,6 @@ struct CoachView: View {
         .fixedSize()
         #endif
         .disabled(coach.sending)
-        .simultaneousGesture(TapGesture().onEnded { StrandHaptic.selection.play() })
         .accessibilityLabel("Attach or suggest")
         .photosPicker(isPresented: $showPhotoPicker, selection: $photoItem, matching: .images)
         .onChangeCompat(of: photoItem) { item in
