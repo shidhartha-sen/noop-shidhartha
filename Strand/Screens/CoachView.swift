@@ -66,8 +66,9 @@ struct CoachView: View {
     /// so the conversation could freeze half-open over the chat list. The reset springs like the rest.
     @GestureState(resetTransaction: Transaction(animation: .spring(response: 0.36, dampingFraction: 0.88)))
     private var drawerDrag: CGFloat = 0
-    /// When the last streaming tick fired, to keep them sparse (see `streamTick`).
+    /// When the last streaming tick fired, and how much text had arrived by then (see `streamTick`).
     @State private var lastStreamTick = Date.distantPast
+    @State private var lastStreamCount = 0
 
     /// Sentinel tag for the "Custom…" entry in the model Picker.
     private let customModelTag = "__custom__"
@@ -1083,21 +1084,27 @@ struct CoachView: View {
         }
         // While a reply streams in: follow it if the wearer is at the end (never yank them back down if
         // they scrolled up to reread), and give one soft tick per burst of text.
-        .onChangeCompat(of: coach.messages.last?.text.count ?? 0) { _ in
+        .onChangeCompat(of: coach.messages.last?.text.count ?? 0) { count in
             guard coach.sending else { return }
             if atBottom { proxy.scrollTo("bottom", anchor: .bottom) }
-            streamTick()
+            streamTick(count: count)
         }
     }
 
-    /// A soft tick while a reply arrives, at most every ~90 ms so a fast stream feels like a gentle
-    /// patter rather than a continuous buzz.
-    private func streamTick() {
+    /// A tick for each burst of text as the reply actually arrives, never on a timer of its own: text is
+    /// shown the moment it lands, and the haptic follows it (nothing ever waits on a haptic). Strength
+    /// follows how much text the burst brought, so a fast stream thrums and a slow one taps; bursts closer
+    /// than ~40 ms fold into the next tick, which then carries their text too.
+    private func streamTick(count: Int) {
+        if count < lastStreamCount { lastStreamCount = 0 }   // a new reply started
         let now = Date()
-        guard now.timeIntervalSince(lastStreamTick) > 0.09 else { return }
+        guard now.timeIntervalSince(lastStreamTick) > 0.04 else { return }
+        let added = count - lastStreamCount
+        guard added > 0 else { return }
         lastStreamTick = now
+        lastStreamCount = count
         #if os(iOS)
-        UIImpactFeedbackGenerator(style: .soft).impactOccurred(intensity: 0.55)
+        StreamHaptics.tick(intensity: min(0.85, 0.3 + Double(added) / 60))
         #endif
     }
 
@@ -1363,6 +1370,23 @@ struct CoachView: View {
         }
     }
 }
+
+#if os(iOS)
+/// One prepared generator for the streaming ticks, kept warm so a tick lands with the text rather than
+/// after a fresh generator spins up.
+private enum StreamHaptics {
+    private static let generator: UIImpactFeedbackGenerator = {
+        let g = UIImpactFeedbackGenerator(style: .soft)
+        g.prepare()
+        return g
+    }()
+
+    static func tick(intensity: Double) {
+        generator.impactOccurred(intensity: CGFloat(intensity))
+        generator.prepare()
+    }
+}
+#endif
 
 private extension View {
     /// Keeps `atBottom` true while the end of the scroll content is on screen, from the scroll view's own
