@@ -86,8 +86,18 @@ struct RootTabView: View {
             get: { selectedTab },
             set: { tag in
                 if tag == 3 {
-                    // Coach: present the takeover; the selection never moves to its tag.
+                    // Coach: present the takeover; the selection stays on the tab the wearer came from.
+                    // Refusing the write is not enough on iOS 26, whose search-role tab marks itself
+                    // selected anyway and left a blank Coach tab behind the cover. So the selection
+                    // visits 3 and is put straight back, with no animation, which re-syncs the bar.
+                    let back = selectedTab
+                    var quiet = Transaction()
+                    quiet.disablesAnimations = true
+                    withTransaction(quiet) { selectedTab = 3 }
                     showCoach = true
+                    DispatchQueue.main.async {
+                        withTransaction(quiet) { selectedTab = back }
+                    }
                 } else if tag == selectedTab {
                     reselectTab(tag)
                 } else {
@@ -112,21 +122,17 @@ struct RootTabView: View {
         // the corresponding system material and safe-area behaviour from the same TabView.
         tabShell
         .tint(StrandPalette.accent)
-        // The zoom source for Coach: a square laid exactly over where iOS 26 draws the separate Coach
-        // island (bottom right, measured from the screen edges, not the safe area), so the takeover grows
-        // out of the icon. It must actually render (a fully clear view has no layer to zoom from, and the
-        // zoom then starts from the middle of the screen), so it is filled at an invisible opacity. It
-        // takes no touches.
+        // iOS 26: our own Coach island, laid exactly over the one the system draws for the search-role
+        // tab (which stays underneath only to hold the space in the bar). It is the button that opens
+        // Coach AND the view the zoom transition morphs, so the icon itself grows into the page and
+        // shrinks back into it. Not drawn while the bar can minimise on scroll, since the system
+        // island would then move out from under it.
         .overlay(alignment: .bottomTrailing) {
-            Circle()
-                .fill(StrandPalette.surfaceBase.opacity(0.001))
-                .frame(width: 58, height: 58)
-                .padding(.trailing, 21)
-                .padding(.bottom, 22)
-                .coachZoomSource(in: coachZoom)
-                .allowsHitTesting(false)
-                .accessibilityHidden(true)
-                .ignoresSafeArea()
+            if coachEnabled && !bottomBarAutoHide {
+                CoachIslandButton(namespace: coachZoom) {
+                    showCoach = true
+                }
+            }
         }
         .coachShellModifiers(self)
     }
@@ -817,6 +823,33 @@ private struct QuickActionSheet: View {
             .contentShape(Rectangle())
         }
         .tapButtonStyle(.plain)
+    }
+}
+
+/// The Coach tab island (iOS 26): a glass circle with the sparkles, the same size and place as the
+/// system island it covers (58 pt, 21 pt in from the right and 22 pt up from the bottom of the screen,
+/// matching where iOS 26 puts it). Earlier systems draw nothing here and keep the system tab.
+private struct CoachIslandButton: View {
+    let namespace: Namespace.ID
+    let open: () -> Void
+
+    var body: some View {
+        if #available(iOS 26.0, *) {
+            Button(action: open) {
+                Image(systemName: "sparkles")
+                    .font(.system(size: 22, weight: .semibold))
+                    .foregroundStyle(StrandPalette.accent)
+                    .frame(width: 58, height: 58)
+                    .contentShape(Circle())
+            }
+            .tapButtonStyle(.plain)
+            .glassEffect(.regular, in: Circle())
+            .coachZoomSource(in: namespace)
+            .padding(.trailing, 21)
+            .padding(.bottom, 22)
+            .ignoresSafeArea()
+            .accessibilityLabel("Coach")
+        }
     }
 }
 
