@@ -883,11 +883,20 @@ struct CoachView: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, NoopMetrics.space3)
             .padding(.vertical, NoopMetrics.space3 - 2)
-            .background(isCurrent ? StrandPalette.surfaceInset : StrandPalette.surfaceInset.opacity(0),
-                        in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+            // The open chat stays highlighted (a raised card with a hairline edge), not only while
+            // pressed. The inset tone used before was too close to the drawer's backdrop to read.
+            .background {
+                if isCurrent {
+                    RoundedRectangle(cornerRadius: 12, style: .continuous)
+                        .fill(StrandPalette.cardFlat)
+                        .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous)
+                            .strokeBorder(StrandPalette.hairline, lineWidth: 1))
+                }
+            }
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        .accessibilityAddTraits(isCurrent ? .isSelected : [])
         // The long-press preview takes the card's rounded shape instead of a square-cornered slab.
         .contentShape(.contextMenuPreview, RoundedRectangle(cornerRadius: 12, style: .continuous))
         .contextMenu {
