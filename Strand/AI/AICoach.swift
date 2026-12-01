@@ -844,11 +844,16 @@ final class AICoachEngine: ObservableObject {
     /// boundary retires only a chat the app reopened by itself, never one the wearer picked.
     func openConversation(_ id: String) async {
         guard id != conversationId || messages.isEmpty else { return }
-        // The chat whose reply is still streaming comes back from memory, with the reply so far.
+        // The chat whose reply is still streaming comes back from memory, with the reply so far; one
+        // whose save is still being written comes back from that copy, so a reply that has just
+        // finished off screen is always there when the wearer returns.
         if let held = offscreenReply, held.id == id {
             leaveChatOnScreen()
             offscreenReply = nil
             messages = held.messages
+        } else if let saving = unsavedChats[id] {
+            leaveChatOnScreen()
+            messages = saving
         } else {
             guard let store = await repo.storeHandle(),
                   let rows = try? await store.coachMessages(conversationId: id) else { return }
@@ -867,6 +872,7 @@ final class AICoachEngine: ObservableObject {
         if id == replyingConversationId { stopReply() }
         if id == conversationId { startFreshConversation() }
         if offscreenReply?.id == id { offscreenReply = nil }
+        unsavedChats[id] = nil
         conversations.removeAll { $0.id == id }
         try? await repo.storeHandle()?.deleteCoachConversation(id)
         await refreshConversations()
@@ -920,10 +926,15 @@ final class AICoachEngine: ObservableObject {
         }
     }
 
+    /// Chats whose latest copy is still being written to the store, by id.
+    private var unsavedChats: [String: [ChatMessage]] = [:]
+
     /// Replace the stored copy of chat `id` with `snapshot`.
     private func persist(_ snapshot: [ChatMessage], as id: String) {
         let providerId = provider.rawValue
+        unsavedChats[id] = snapshot
         Task {
+            defer { if unsavedChats[id] == snapshot { unsavedChats[id] = nil } }
             guard let store = await repo.storeHandle() else { return }
             let rows = snapshot.enumerated().map { index, m in
                 CoachMessageRow(id: m.id.uuidString, role: m.role.rawValue, text: m.text,
