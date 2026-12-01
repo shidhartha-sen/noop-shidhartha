@@ -2882,4 +2882,6 @@
     <string name="coach_chatgpt_usage_settings">ChatGPT-Nutzungseinstellungen öffnen</string>
     <string name="coach_chatgpt_privacy">Nur deine Frage und eine kurze Zusammenfassung deiner Metriken werden über deinen ChatGPT-Plan an OpenAI gesendet, mit ausgeschalteter Speicherung (store), und erst nach der Anmeldung.</string>
     <string name="coach_chatgpt_signed_in_as">Bei ChatGPT angemeldet als %1$s</string>
+    <string name="haptics_taps_label">Tipp-Feedback</string>
+    <string name="haptics_taps_help">Ein leichtes haptisches Feedback auf deinem Telefon bei jedem Tippen in der App.</string>
 </resources>

@@ -340,6 +340,8 @@ object ChatGptPlan {
         object Completed : StreamEvent()
         data class Failed(val code: String, val message: String) : StreamEvent()
         data class Incomplete(val reason: String) : StreamEvent()
+        /** A finished tool call, run on the device and answered in the next request. */
+        data class FunctionCall(val callId: String, val name: String, val arguments: String) : StreamEvent()
         object Other : StreamEvent()
     }
 
@@ -371,9 +373,25 @@ object ChatGptPlan {
                 val details = (obj.opt("response") as? JSONObject)?.opt("incomplete_details") as? JSONObject
                 StreamEvent.Incomplete(details?.opt("reason") as? String ?: "")
             }
+            "response.output_item.done" -> {
+                val item = obj.opt("item") as? JSONObject ?: return StreamEvent.Other
+                if (item.opt("type") as? String != "function_call") return StreamEvent.Other
+                val callId = (item.opt("call_id") as? String)?.takeIf { it.isNotEmpty() } ?: return StreamEvent.Other
+                val name = (item.opt("name") as? String)?.takeIf { it.isNotEmpty() } ?: return StreamEvent.Other
+                StreamEvent.FunctionCall(callId, name, item.opt("arguments") as? String ?: "")
+            }
             else -> StreamEvent.Other
         }
     }
+
+    // MARK: - Coach tools (Swift twin: the same constants in `ChatGPTPlan`)
+
+    const val TOOL_TIME_NAME = "get_current_time"
+    const val TOOL_TIME_DESCRIPTION = "Returns the current local date, time and time zone on the user's device."
+    const val TOOL_DATA_NAME = "get_health_data"
+    const val TOOL_DATA_DESCRIPTION = "Returns a summary of the user's recent wearable data (charge, rest, sleep, HRV, resting heart rate, stress and workouts), or a note if they have not allowed the coach to read it."
+    /** Appended to the coach's instructions when the tools are offered. */
+    const val TOOL_INSTRUCTIONS = "You can look things up with two tools. Call get_current_time only when the answer depends on today's date or the time of day, and get_health_data only when it depends on the user's own metrics, sleep or workouts. Otherwise answer without them, and never mention calling them. Earlier replies in this conversation were written at their own times, with the data available then: if the time or the data has changed since, just use the new values, without pointing out, apologising for or correcting what an earlier reply said."
 
     // MARK: - Errors
 

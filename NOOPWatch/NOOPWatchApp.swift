@@ -36,6 +36,11 @@ struct NOOPWatchApp: App {
                 // The watch app is dark-only to match the Apple-Fitness-x-WHOOP look. StrandPalette
                 // tokens resolve their dark values here, so the rings read on the near-black canvas.
                 .preferredColorScheme(.dark)
+                // App-wide tap feedback, as on the phone: a click haptic for every tap. Simultaneous, so
+                // it only observes and never takes a tap from the control underneath.
+                .simultaneousGesture(TapGesture().onEnded {
+                    if StrandHaptic.tapFeedbackEnabled { StrandHaptic.light.play() }
+                })
         }
     }
 

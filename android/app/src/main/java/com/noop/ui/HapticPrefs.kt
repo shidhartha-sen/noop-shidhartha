@@ -25,6 +25,9 @@ object HapticPrefs {
     const val INTERVALS = "haptics.intervals"
     const val LIVE_SESSION = "haptics.liveSession"
     const val WORKOUT = "haptics.workout"
+    /** App-wide tap feedback: a light haptic for every tap in the app (MainActivity.dispatchTouchEvent).
+     *  Same key and default-on as the Apple `StrandHaptic.tapFeedbackKey`. */
+    const val TAPS = "haptics.taps"
 
     /** Whether an in-session cue may fire. DEFAULT-ON: an unset key reads true, so no migration is needed —
      *  a fresh install buzzes as the features always did, and turning a cue off is an explicit user choice. */

@@ -117,7 +117,11 @@ The AI Coach sends requests directly to the provider you choose:
   resulting tokens are stored in the Keychain (Apple) or an encrypted preferences file (Android),
   never in a backup. Coach requests then go to OpenAI's public Responses API with `store` set to
   false; they count toward your plan's limits, and you can cap NOOP's share in ChatGPT's usage
-  settings. Besides those requests, NOOP contacts `auth.openai.com` only to sign in, to refresh
+  settings. In a chat, the current time and your data summary are not sent up front: the model is
+  offered two lookups (`get_current_time`, `get_health_data`) that NOOP answers on the device, so
+  they are sent only when a question needs them, and the data lookup still returns only a note
+  unless data consent is on. The morning brief, which always needs the data, sends it with the
+  request as the other providers do. Besides those requests, NOOP contacts `auth.openai.com` only to sign in, to refresh
   the hourly access token, and to revoke the session when you disconnect. On first sign-in NOOP
   registers itself with OpenAI under the name "NOOP" and a random per-install identifier, which
   identifies the installation, not you.

@@ -165,6 +165,8 @@ class ChatGptPlanTest {
             "{\"type\":\"error\",\"error\":{\"code\":\"c2\",\"message\":\"m2\"}}",
             "{\"type\":\"response.incomplete\",\"response\":{\"incomplete_details\":{\"reason\":\"max_output_tokens\"}}}",
             "{\"type\":\"response.created\"}",
+            "{\"type\":\"response.output_item.done\",\"item\":{\"type\":\"function_call\",\"call_id\":\"call_1\",\"name\":\"get_current_time\",\"arguments\":\"{}\"}}",
+            "{\"type\":\"response.output_item.done\",\"item\":{\"type\":\"message\"}}",
             "[DONE]",
         )
         for (e in evs) {
@@ -173,6 +175,7 @@ class ChatGptPlanTest {
                 ChatGptPlan.StreamEvent.Completed -> "completed"
                 is ChatGptPlan.StreamEvent.Failed -> "failed:" + ev.code + ":" + ev.message
                 is ChatGptPlan.StreamEvent.Incomplete -> "incomplete:" + ev.reason
+                is ChatGptPlan.StreamEvent.FunctionCall -> "call:" + ev.callId + ":" + ev.name + ":" + ev.arguments
                 ChatGptPlan.StreamEvent.Other -> "other"
             }
             out.add("ev|$r")
@@ -275,6 +278,8 @@ ev|failed:unknown_error:
 ev|failed:c1:m1
 ev|failed:c2:m2
 ev|incomplete:max_output_tokens
+ev|other
+ev|call:call_1:get_current_time:{}
 ev|other
 ev|other
 cls|planLimit

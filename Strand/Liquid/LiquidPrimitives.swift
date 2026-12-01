@@ -494,28 +494,44 @@ struct LiquidThread: View {
 extension View {
     /// A light selection/impact haptic, available only where `sensoryFeedback` is (iOS 17 / macOS 14);
     /// a no-op below that so the liquid primitives still compile on the macOS 13 deployment target.
+    ///
+    /// On iOS it plays through `StrandHaptic`, so a tick caused by a tap does not double the app-wide tap
+    /// feedback (a second light tap inside ~80 ms is dropped).
     @ViewBuilder func liquidTapHaptic(trigger: some Equatable) -> some View {
-        if #available(iOS 17.0, macOS 14.0, *) {
+        #if os(iOS)
+        self.onChangeCompat(of: trigger) { _ in StrandHaptic.light.play() }
+        #else
+        if #available(macOS 14.0, *) {
             self.sensoryFeedback(.impact(weight: .light), trigger: trigger)
         } else {
             self
         }
+        #endif
     }
 
-    /// A selection tick (e.g. the WHOOP-style day change), guarded so it compiles on macOS 13.
+    /// A selection tick (e.g. the WHOOP-style day change, a tab change), guarded so it compiles on
+    /// macOS 13. On iOS it plays through `StrandHaptic`, so a tab tapped in the tab bar gives one tick
+    /// rather than this plus the app-wide tap feedback.
     @ViewBuilder func liquidSelectionHaptic(trigger: some Equatable) -> some View {
-        if #available(iOS 17.0, macOS 14.0, *) {
+        #if os(iOS)
+        self.onChangeCompat(of: trigger) { _ in StrandHaptic.selection.play() }
+        #else
+        if #available(macOS 14.0, *) {
             self.sensoryFeedback(.selection, trigger: trigger)
         } else {
             self
         }
+        #endif
     }
 
     /// A light tap the moment a press lands (`pressed` turns true), never on release. Guarded for the
-    /// macOS 13 target; macOS has no haptics, so it is a no-op there.
+    /// macOS 13 target; macOS has no haptics, so it is a no-op there. With the app-wide tap feedback on
+    /// (iOS), the tap is played on release by `TapHaptics` instead, so a press does not buzz twice.
     @ViewBuilder func liquidPressHaptic(pressed: Bool) -> some View {
         if #available(iOS 17.0, macOS 14.0, *) {
-            self.sensoryFeedback(.impact(weight: .light), trigger: pressed) { _, isPressed in isPressed }
+            self.sensoryFeedback(.impact(weight: .light), trigger: pressed) { _, isPressed in
+                isPressed && !StrandHaptic.tapFeedbackEnabled
+            }
         } else {
             self
         }

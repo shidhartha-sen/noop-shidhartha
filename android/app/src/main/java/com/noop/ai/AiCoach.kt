@@ -113,7 +113,7 @@ class AiCoach(
         require(history.last().role == "user") { "The last message must be your question." }
 
         // Include the user's data ONLY with explicit consent; otherwise a note, never their numbers.
-        val groundedFull = if (consent) {
+        val context = if (consent) {
             // Merged read, NOT raw days(): a live-strap user's scores live under "my-whoop-noop"
             // and a raw read misses them, the coach then claimed it had no data. (#124)
             val days = runCatching { repo.daysMerged(activeStrapId()) }.getOrDefault(emptyList())
@@ -131,26 +131,29 @@ class AiCoach(
             // failing the send. Matches where Swift appends it in `buildFullContext`.
             val workouts = runCatching { recentWorkoutsBlock(ctx) }.getOrNull()
             val full = buildString {
-                // The current time rides every request, consent or not: it is the device's clock, not
-                // the wearer's data, and without it "last night" and "tonight" are guesses.
-                append(clockLine()).append("\n\n")
                 append(buildContext(days))
                 if (!workouts.isNullOrBlank()) append("\n\n").append(workouts)
                 if (!stress.isNullOrBlank()) append("\n\n").append(stress)
                 if (!signals.isNullOrBlank()) append("\n\n").append(signals)
             }
-            injectContext(history, full)
+            full
         } else {
-            injectContext(history, clockLine() + "\n\n" + NO_CONSENT_NOTE)
+            NO_CONSENT_NOTE
         }
+        // The conversation goes out exactly as it was written; nothing is spliced into the wearer's turns.
+        val groundedFull = history
 
-        // Resolve the system prompt fresh (user override or the built-in default) so an edit in the
-        // Coach settings takes effect on this very send.
-        val systemPrompt = resolveSystemPrompt(ctx)
+        // The system instructions for this request: the coach's own (user override or the built-in
+        // default, resolved fresh so an edit takes effect on this very send), then the per-reply context:
+        // the device's current time and the data summary (or no-consent note). Putting these in the system
+        // instructions, the way chat apps carry the current date, means a changed time or a fresh score
+        // never looks to the model like a contradiction with its own earlier replies. Swift twin:
+        // `AICoachEngine.requestSystemPrompt`.
+        val systemPrompt = CoachClock.systemPrompt(resolveSystemPrompt(ctx), clockLine(), context)
 
         // Slide a window over a long conversation so the history can't crowd out the reply on a
-        // small local context window (e.g. Ollama's 2048-token default). The first user turn carries
-        // the data context, so it is always kept; the middle is dropped, the recent tail retained.
+        // small local context window (e.g. Ollama's 2048-token default). The opening question is always
+        // kept; the middle is dropped, the recent tail retained.
         // K13: summarize the dropped middle so the model retains context continuity (best-effort).
         val grounded = trimmedHistory(groundedFull, MAX_HISTORY_TURNS)
         val groundedWithSummary = injectDroppedSummary(grounded, groundedFull)
@@ -174,7 +177,7 @@ class AiCoach(
                 )
             // Plan usage only streams, so the one-shot path (the scheduled brief) collects it.
             AiProvider.CHATGPT -> buildString {
-                callChatGptStream(model, key!!, groundedWithSummary, systemPrompt) { append(it) }
+                callChatGptStream(model, key!!, groundedWithSummary, systemPrompt, onDelta = { append(it) })
             }
         }
     }
@@ -211,7 +214,7 @@ class AiCoach(
         require(history.isNotEmpty()) { "Ask a question first." }
         require(history.last().role == "user") { "The last message must be your question." }
 
-        val groundedFull = if (consent) {
+        val context = if (consent) {
             val days = runCatching { repo.daysMerged(activeStrapId()) }.getOrDefault(emptyList())
             val stress = runCatching { stressLineToday() }.getOrNull()
             val signals = if (includeSignals) runCatching { buildSignalsContext() }.getOrNull() else null
@@ -220,20 +223,18 @@ class AiCoach(
             // failing the send. Matches where Swift appends it in `buildFullContext`.
             val workouts = runCatching { recentWorkoutsBlock(ctx) }.getOrNull()
             val full = buildString {
-                // The current time rides every request, consent or not: it is the device's clock, not
-                // the wearer's data, and without it "last night" and "tonight" are guesses.
-                append(clockLine()).append("\n\n")
                 append(buildContext(days))
                 if (!workouts.isNullOrBlank()) append("\n\n").append(workouts)
                 if (!stress.isNullOrBlank()) append("\n\n").append(stress)
                 if (!signals.isNullOrBlank()) append("\n\n").append(signals)
             }
-            injectContext(history, full)
+            full
         } else {
-            injectContext(history, clockLine() + "\n\n" + NO_CONSENT_NOTE)
+            NO_CONSENT_NOTE
         }
-
-        val systemPrompt = resolveSystemPrompt(ctx)
+        val groundedFull = history
+        // See `chat`: the time and the data context travel in the system instructions.
+        val systemPrompt = CoachClock.systemPrompt(resolveSystemPrompt(ctx), clockLine(), context)
         val grounded = trimmedHistory(groundedFull, MAX_HISTORY_TURNS)
         val groundedWithSummary = injectDroppedSummary(grounded, groundedFull)
 
@@ -248,8 +249,14 @@ class AiCoach(
                 callOpenAiCompatibleStream(
                     provider, customChatUrl(customBaseUrl), model, key, groundedWithSummary, systemPrompt, onDelta, customAuthHeader,
                 )
+            // On demand: no time or data up front. The model is offered get_current_time / get_health_data,
+            // answered on the device, so they leave the phone only when the question needs them.
             AiProvider.CHATGPT ->
-                callChatGptStream(model, key!!, groundedWithSummary, systemPrompt, onDelta)
+                callChatGptStream(
+                    model, key!!, groundedWithSummary,
+                    resolveSystemPrompt(ctx) + "\n\n" + ChatGptPlan.TOOL_INSTRUCTIONS,
+                    onDelta, tools = toolHandler(context),
+                )
         }
     }
 
@@ -685,20 +692,6 @@ class AiCoach(
             .sortedBy { it.markerKey }
     }
 
-    /**
-     * Prepend [context] to the first user message so the model is grounded in real numbers.
-     * Returns a copy of [history]; the original list is not mutated.
-     */
-    private fun injectContext(history: List<ChatMsg>, context: String): List<ChatMsg> {
-        val firstUserIdx = history.indexOfFirst { it.role == "user" }
-        if (firstUserIdx < 0) return history
-        return history.mapIndexed { i, m ->
-            if (i == firstUserIdx) {
-                m.copy(text = "$context\n\n---\n\nMy question: ${m.text}")
-            } else m
-        }
-    }
-
     // ---------------------------------------------------------------------------------------
     // OpenAI-compatible, POST {base}/chat/completions
     //   Used for OpenAI itself and the Custom (local LLM) provider. [key] may be null/blank for a
@@ -1027,19 +1020,69 @@ class AiCoach(
         history: List<ChatMsg>,
         systemPrompt: String,
         onDelta: (String) -> Unit,
+        tools: ((name: String, arguments: String) -> String)? = null,
     ) {
         if (model.isBlank()) {
             throw Exception("Pick a ChatGPT model first. Tap Refresh to load the models your plan offers.")
         }
-        val input = JSONArray()
-        for (m in history) input.put(JSONObject().put("role", m.role).put("content", m.text))
-        val body = JSONObject()
-            .put("model", model)
-            .put("instructions", systemPrompt)
-            .put("input", input)
-            .put("store", false)
-            .put("stream", true)
-            .toString()
+        // Tool calls and their results from earlier rounds of THIS turn, resent after the history each
+        // round (stateless: `store: false`, no `previous_response_id`). The call items carry `call_id`
+        // only, never an item `id`, which would point at a stored reasoning item that does not exist.
+        val toolItems = mutableListOf<JSONObject>()
+        for (round in 0..MAX_TOOL_ROUNDS) {
+            val input = JSONArray()
+            for (m in history) input.put(JSONObject().put("role", m.role).put("content", m.text))
+            for (item in toolItems) input.put(item)
+            val body = JSONObject()
+                .put("model", model)
+                .put("instructions", systemPrompt)
+                .put("input", input)
+                .put("store", false)
+                .put("stream", true)
+            // Offered until the last round, which must produce the answer.
+            if (tools != null && round < MAX_TOOL_ROUNDS) body.put("tools", chatGptToolDefinitions())
+            val calls = streamChatGptOnce(accessToken, body.toString(), onDelta)
+            if (tools == null || calls.isEmpty()) return
+            for (call in calls) {
+                toolItems.add(
+                    JSONObject().put("type", "function_call").put("call_id", call.callId)
+                        .put("name", call.name).put("arguments", call.arguments)
+                )
+                toolItems.add(
+                    JSONObject().put("type", "function_call_output").put("call_id", call.callId)
+                        .put("output", tools(call.name, call.arguments))
+                )
+            }
+        }
+    }
+
+    /** The two coach tools in Responses-API form; parameterless, so the schema is an empty object. */
+    private fun chatGptToolDefinitions(): JSONArray {
+        val out = JSONArray()
+        for ((name, description) in listOf(
+            ChatGptPlan.TOOL_TIME_NAME to ChatGptPlan.TOOL_TIME_DESCRIPTION,
+            ChatGptPlan.TOOL_DATA_NAME to ChatGptPlan.TOOL_DATA_DESCRIPTION,
+        )) {
+            out.put(
+                JSONObject().put("type", "function").put("name", name).put("description", description)
+                    .put(
+                        "parameters",
+                        JSONObject().put("type", "object").put("properties", JSONObject())
+                            .put("additionalProperties", false),
+                    )
+                    .put("strict", true)
+            )
+        }
+        return out
+    }
+
+    /** One streamed Responses request: text deltas to [onDelta]; returns the tool calls the model made
+     *  (empty when it answered). Only `response.completed` counts as success. */
+    private fun streamChatGptOnce(
+        accessToken: String,
+        body: String,
+        onDelta: (String) -> Unit,
+    ): List<ChatGptPlan.StreamEvent.FunctionCall> {
         val request = Request.Builder().url(AiProvider.CHATGPT.endpoint)
             .addHeader("Authorization", "Bearer $accessToken")
             .addHeader("Content-Type", "application/json")
@@ -1057,12 +1100,14 @@ class AiCoach(
                 val source = resp.body?.source()
                     ?: throw Exception("The provider returned an empty streaming response.")
                 var completed = false
+                val calls = mutableListOf<ChatGptPlan.StreamEvent.FunctionCall>()
                 while (!source.exhausted()) {
                     val line = source.readUtf8Line() ?: break
                     val payload = SseDeltas.dataPayload(fromLine = line) ?: continue
                     when (val ev = ChatGptPlan.streamEvent(payload)) {
                         is ChatGptPlan.StreamEvent.Delta -> onDelta(ev.text)
                         ChatGptPlan.StreamEvent.Completed -> completed = true
+                        is ChatGptPlan.StreamEvent.FunctionCall -> calls.add(ev)
                         // A usage limit can arrive here, after streaming has started.
                         is ChatGptPlan.StreamEvent.Failed ->
                             throw ChatGptAuth.planException(ChatGptPlan.classify(ev.code, 0), ev.message)
@@ -1074,6 +1119,7 @@ class AiCoach(
                     }
                 }
                 if (!completed) throw Exception("Network problem: the reply stopped before it finished.")
+                return calls
             }
         } catch (e: java.net.UnknownHostException) {
             throw Exception("No internet connection. The coach needs a connection to reach the provider.")
@@ -1083,6 +1129,16 @@ class AiCoach(
             throw Exception("A secure connection to the provider could not be established.")
         } catch (e: java.io.IOException) {
             throw Exception(e.message.orEmpty().ifBlank { "A network error occurred while streaming the reply." })
+        }
+    }
+
+    /** Answers the coach tools on the device. [context] is the data summary already built for this turn
+     *  (or the no-consent note). Swift twin: `AICoachEngine.toolHandler`. */
+    private fun toolHandler(context: String): (String, String) -> String = { name, _ ->
+        when (name) {
+            ChatGptPlan.TOOL_TIME_NAME -> clockLine()
+            ChatGptPlan.TOOL_DATA_NAME -> context
+            else -> "Unknown tool: $name."
         }
     }
 
@@ -1453,6 +1509,10 @@ class AiCoach(
          * context window (e.g. Ollama's 2048-token default). High enough that normal chats go in full.
          */
         const val MAX_HISTORY_TURNS = 10
+
+        /** At most this many ChatGPT tool rounds before the model must answer with what it has.
+         *  Swift twin: `ChatGPTClient.maxToolRounds`. */
+        const val MAX_TOOL_ROUNDS = 3
 
         /**
          * Appended to a reply that stopped early with `finish_reason == "length"` — it reached the

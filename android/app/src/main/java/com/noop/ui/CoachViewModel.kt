@@ -403,10 +403,9 @@ class CoachViewModel(app: Application) : AndroidViewModel(app) {
     fun clearKey(ctx: Context) {
         AiKeyStore.clear(ctx)
         if (_provider.value == AiProvider.CHATGPT) signOutChatGpt(ctx)
-        _messages.value = emptyList()
-        // The day belongs to the transcript, so it goes with it. Harmless if left (a stale day only ever
-        // clears an already-empty list) but it would be a field claiming something untrue.
-        conversationDay = null
+        // A fresh chat id with the empty transcript, so the next save cannot overwrite the chat being
+        // left; the day goes with the transcript.
+        startFreshConversation()
         _error.value = null
         _keyRejected.value = false
         _keyVersion.value += 1
@@ -422,8 +421,7 @@ class CoachViewModel(app: Application) : AndroidViewModel(app) {
         if (_provider.value == AiProvider.CHATGPT) signOutChatGpt(ctx)
         _customConnected.value = false
         AiKeyStore.saveCustomConnected(ctx, false)
-        _messages.value = emptyList()
-        conversationDay = null
+        startFreshConversation()
         _error.value = null
         _keyRejected.value = false
         _keyVersion.value += 1
@@ -617,18 +615,18 @@ class CoachViewModel(app: Application) : AndroidViewModel(app) {
         if (didLoadPersistedMessages) return
         didLoadPersistedMessages = true
         if (_messages.value.isNotEmpty()) return
-        val rows = runCatching { coachDao.coachMessages() }.getOrDefault(emptyList())
-        if (rows.isEmpty()) return
-        // Recover the day this transcript was last written on FROM THE ROWS. [conversationDay] lives in
-        // memory, so a process restart brought it back null, and `isStaleConversation(null, ...)` is
-        // false by design (nothing sent yet is never stale) — which meant a restored conversation from
-        // any previous day was never retired, by [send] or by anything else (#2087).
-        val lastDay = localEpochDay(rows.maxOf { it.createdAt })
-        // Retire by NOT restoring. The next append replaces the stored rows wholesale, so nothing is
-        // deleted here and a transcript is never destroyed by merely opening the screen.
+        // The most recently written chat (chat history since v43; Swift twin loads the same one).
+        val latest = runCatching { coachDao.coachConversations() }.getOrDefault(emptyList()).firstOrNull()
+            ?: return
+        // Recover the day the chat was last written on FROM THE ROWS (#2087): a chat from an earlier day
+        // is not reopened; today starts a new chat and that one stays stored.
+        val lastDay = localEpochDay(latest.updatedAt)
         if (isStaleConversation(lastDay, LocalDate.now().toEpochDay())) return
+        val rows = runCatching { coachDao.coachMessages(latest.id) }.getOrDefault(emptyList())
+        if (rows.isEmpty()) return
         _messages.value = rows.sortedBy { it.orderIndex }
             .map { ChatMsg(id = it.id, role = it.role, text = it.text) }
+        conversationId = latest.id
         conversationDay = lastDay
     }
 
@@ -649,35 +647,47 @@ class CoachViewModel(app: Application) : AndroidViewModel(app) {
      */
     fun retireStaleConversationIfNeeded() {
         if (!isStaleConversation(conversationDay, LocalDate.now().toEpochDay())) return
+        // Yesterday's chat is already saved; today starts a new one under a fresh id.
+        startFreshConversation()
+    }
+
+    /** The chat on screen. Every stored turn names its chat, so starting a new one never overwrites
+     *  an old one. Swift twin: `AICoachEngine.conversationId`. */
+    private var conversationId: String = java.util.UUID.randomUUID().toString()
+
+    /** Empty the screen into a brand-new chat id. Swift twin: `AICoachEngine.startFreshConversation`. */
+    private fun startFreshConversation() {
         _messages.value = emptyList()
+        conversationId = java.util.UUID.randomUUID().toString()
         conversationDay = null
     }
 
-    /** Replace the ENTIRE persisted conversation with the current in-memory [_messages]. Called once
+    /** Replace the persisted copy of THIS chat with the current in-memory [_messages]. Called once
      *  per completed send/brief (not per streamed chunk). Fire-and-forget; a store failure never
      *  blocks the UI — the in-memory transcript (what the user sees) is unaffected either way. */
     private fun persistMessages() {
         val snapshot = _messages.value
         val providerId = _provider.value.name
+        val id = conversationId
         viewModelScope.launch {
             val rows = snapshot.mapIndexed { index, m ->
                 CoachMessageRow(
                     id = m.id, role = m.role, text = m.text, provider = providerId,
-                    createdAt = System.currentTimeMillis() / 1000, orderIndex = index,
+                    createdAt = System.currentTimeMillis() / 1000, orderIndex = index, conversationId = id,
                 )
             }
-            runCatching { coachDao.replaceCoachMessages(rows) }
+            runCatching {
+                if (rows.isEmpty()) coachDao.deleteCoachConversation(id) else coachDao.replaceCoachMessages(rows)
+                coachDao.pruneCoachConversations(MAX_STORED_CONVERSATIONS)
+            }
         }
     }
 
-    /** The Coach toolbar's "Clear conversation" action: wipes both the in-memory transcript and the
-     *  persisted table. */
+    /** "Clear conversation": delete the chat on screen and start a new one; other chats are kept. */
     fun clearConversation() {
-        _messages.value = emptyList()
-        // Goes with the transcript, as in [clearKey] and [disconnect]: a field claiming the empty
-        // transcript belongs to some past day would not be true.
-        conversationDay = null
-        viewModelScope.launch { runCatching { coachDao.clearCoachMessages() } }
+        val id = conversationId
+        startFreshConversation()
+        viewModelScope.launch { runCatching { coachDao.deleteCoachConversation(id) } }
     }
 
     /** Dismiss the current error (e.g. when the user edits the input again). */
@@ -802,6 +812,9 @@ class CoachViewModel(app: Application) : AndroidViewModel(app) {
          * what's sent. (parity with Swift `maxStoredMessages`)
          */
         private const val MAX_STORED_MESSAGES = 40
+
+        /** How many past chats are kept on the device. Swift twin: `AICoachEngine.maxStoredConversations`. */
+        const val MAX_STORED_CONVERSATIONS = 50
 
         /** How long a pulled model catalogue is trusted before [refreshModelsIfStale] pulls again. */
         internal const val MODEL_REFRESH_INTERVAL_MS = 7L * 24 * 60 * 60 * 1000

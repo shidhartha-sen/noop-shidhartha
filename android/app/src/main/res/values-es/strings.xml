@@ -2869,4 +2869,6 @@
     <string name="coach_chatgpt_usage_settings">Abrir los ajustes de uso de ChatGPT</string>
     <string name="coach_chatgpt_privacy">Solo se envían a OpenAI tu pregunta y un breve resumen de tus métricas con tu plan de ChatGPT, con el almacenamiento (store) desactivado, y solo después de iniciar sesión.</string>
     <string name="coach_chatgpt_signed_in_as">Sesión iniciada en ChatGPT como %1$s</string>
+    <string name="haptics_taps_label">Respuesta al tocar</string>
+    <string name="haptics_taps_help">Una vibración ligera en tu teléfono con cada toque en la app.</string>
 </resources>

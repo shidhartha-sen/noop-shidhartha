@@ -2,6 +2,7 @@ import SwiftUI
 import MarkdownUI
 import StrandDesign
 import StrandAnalytics
+import WhoopStore
 
 /// Coach, the one feature in NOOP that talks to the network.
 ///
@@ -54,12 +55,13 @@ struct CoachView: View {
     @State private var showSettings = false
     /// Whether the end of the conversation is on screen (the ↓ jump button shows when it is not).
     @State private var atBottom = true
-
-    // K4: on-device voice input for the composer (iOS only). macOS gets a no-op stub via
-    // `#if os(iOS)` guards — the shared file keeps compiling for both targets.
-    #if os(iOS)
-    @StateObject private var voiceInput = CoachVoiceInput()
-    #endif
+    /// The chat-list drawer, and its search text.
+    @State private var showDrawer = false
+    @State private var drawerSearch = ""
+    /// How far an in-progress swipe has moved the drawer from where it rests (0 when not dragging).
+    @State private var drawerDrag: CGFloat = 0
+    /// When the last streaming tick fired, to keep them sparse (see `streamTick`).
+    @State private var lastStreamTick = Date.distantPast
 
     /// Sentinel tag for the "Custom…" entry in the model Picker.
     private let customModelTag = "__custom__"
@@ -83,7 +85,10 @@ struct CoachView: View {
                 }
                 .overlay(alignment: .topTrailing) {
                     if let onClose {
-                        Button(action: onClose) {
+                        Button {
+                            StrandHaptic.light.play()
+                            onClose()
+                        } label: {
                             Image(systemName: "xmark")
                                 .font(.system(size: 17, weight: .semibold))
                                 .foregroundStyle(StrandPalette.textPrimary)
@@ -466,11 +471,12 @@ struct CoachView: View {
     /// The same three actions as icons under a reply, with the reply's time on the right.
     private func replyActionRow(_ message: ChatMessage) -> some View {
         HStack(spacing: NoopMetrics.space5) {
-            Button { copyText(message.text) } label: { Image(systemName: "doc.on.doc") }
+            Button { StrandHaptic.light.play(); copyText(message.text) } label: { Image(systemName: "doc.on.doc") }
                 .accessibilityLabel("Copy")
             ShareLink(item: message.text) { Image(systemName: "square.and.arrow.up") }
+                .simultaneousGesture(TapGesture().onEnded { StrandHaptic.light.play() })
                 .accessibilityLabel("Share")
-            Button { saveAdvice(message.text) } label: { Image(systemName: "square.and.pencil") }
+            Button { StrandHaptic.light.play(); saveAdvice(message.text) } label: { Image(systemName: "square.and.pencil") }
                 .accessibilityLabel("Save to Journal")
             Spacer(minLength: 0)
             Text(message.date.formatted(date: .omitted, time: .shortened))
@@ -622,25 +628,6 @@ struct CoachView: View {
         }
     }
 
-    /// K12: A subtle token estimate shown below the composer when the draft is non-empty.
-    /// Uses the ~4 chars/token heuristic — an estimate only, not an exact tokenizer count.
-    private func tokenEstimateBar(_ tokens: Int) -> some View {
-        HStack(spacing: 4) {
-            Image(systemName: "speedometer")
-                .font(.system(size: 10))
-                .foregroundStyle(StrandPalette.textTertiary)
-            Text("~\(tokens) tokens")
-                .font(StrandFont.captionNumber)
-                .foregroundStyle(StrandPalette.textTertiary)
-            if tokens > 8000 {
-                Text("· may exceed small context windows")
-                    .font(StrandFont.captionNumber)
-                    .foregroundStyle(StrandPalette.textTertiary)
-            }
-        }
-        .padding(.top, 2)
-    }
-
     // MARK: - Chat screen
     //
     // A full-height chat on the app's own sky: a slim top bar, then either the welcome hero (today's
@@ -648,55 +635,310 @@ struct CoachView: View {
     // composer docked at the bottom. Replaces the earlier stacked-cards layout (header pill, boxed
     // transcript, chips, square composer) on both Apple platforms; the setup card above is unchanged.
 
+    /// The chat, with the chat list as a drawer on its left. It opens from the top bar's ☰ or by
+    /// swiping right from the left edge, and closes by tapping the conversation or swiping it back left.
+    /// The conversation follows the finger while dragging and springs to whichever side is nearer (or
+    /// the way it was flicked), sliding right and rounding into a card as it goes.
     private var chatScreen: some View {
-        VStack(spacing: 0) {
-            chatTopBar
-                .padding(.horizontal, NoopMetrics.space4)
-                .padding(.top, NoopMetrics.space2)
-            if coach.messages.isEmpty {
-                welcomeHero
-            } else {
-                conversation
-            }
-            VStack(spacing: NoopMetrics.space3) {
-                if let error = coach.errorText, !error.isEmpty {
-                    errorBanner(error)
-                    if coach.provider == .chatGPT && coach.chatGPTLimitHit {
-                        Link(destination: URL(string: ChatGPTPlan.usageSettingsURL)!) {
-                            Label("Open ChatGPT usage settings", systemImage: "arrow.up.right.square")
-                                .font(StrandFont.subhead)
+        GeometryReader { geo in
+            let drawerWidth = min(geo.size.width * 0.82, 360)
+            // 0 = closed, drawerWidth = open; the drag moves it between the two.
+            let offset = min(max((showDrawer ? drawerWidth : 0) + drawerDrag, 0), drawerWidth)
+            let progress = drawerWidth > 0 ? offset / drawerWidth : 0
+            ZStack(alignment: .leading) {
+                chatDrawer
+                    .frame(width: drawerWidth)
+                    .frame(maxHeight: .infinity)
+                    .opacity(progress)
+                chatColumn
+                    .clipShape(RoundedRectangle(cornerRadius: 40 * progress, style: .continuous))
+                    .overlay {
+                        if showDrawer {
+                            // Covers the conversation while the drawer is open: a tap closes it, and the
+                            // drag below (which also works here) swipes it shut.
+                            Color.black.opacity(0.001)
+                                .onTapGesture { closeDrawer() }
                         }
-                        .foregroundStyle(StrandPalette.accent)
+                    }
+                    .overlay(alignment: .leading) {
+                        if !showDrawer {
+                            // The left-edge strip a swipe right starts from. Narrow (inside the content's
+                            // 16 pt margin, so it covers no button), leaving the starter cards, the chips and
+                            // the conversation every other horizontal swipe.
+                            Color.clear
+                                .frame(width: 16)
+                                .contentShape(Rectangle())
+                                .gesture(drawerDragGesture(width: drawerWidth))
+                        }
+                    }
+                    .simultaneousGesture(drawerDragGesture(width: drawerWidth), including: showDrawer ? .all : .subviews)
+                    .shadow(color: .black.opacity(0.35 * progress), radius: 24)
+                    .offset(x: offset)
+            }
+            .animation(.spring(response: 0.36, dampingFraction: 0.88), value: showDrawer)
+        }
+        .background(chatBackdrop.ignoresSafeArea())
+        .task(id: showDrawer) {
+            if showDrawer { await coach.refreshConversations() }
+        }
+    }
+
+    private func closeDrawer() {
+        StrandHaptic.light.play()
+        showDrawer = false
+        drawerDrag = 0
+        drawerSearch = ""
+    }
+
+    /// Drags the drawer open (from the left-edge strip) or shut (anywhere on the conversation while it
+    /// is open). Only a mostly-horizontal drag counts, so vertical scrolling is untouched. On release it
+    /// settles to the nearer side, or the side a quick flick was heading for.
+    private func drawerDragGesture(width: CGFloat) -> some Gesture {
+        DragGesture(minimumDistance: 10)
+            .onChanged { v in
+                guard abs(v.translation.width) > abs(v.translation.height) else { return }
+                drawerDrag = showDrawer ? min(0, v.translation.width) : max(0, v.translation.width)
+            }
+            .onEnded { v in
+                let flick = v.predictedEndTranslation.width
+                let open: Bool
+                if showDrawer {
+                    open = !(drawerDrag < -width * 0.35 || flick < -width * 0.6)
+                } else {
+                    open = drawerDrag > width * 0.35 || flick > width * 0.6
+                }
+                withAnimation(.spring(response: 0.36, dampingFraction: 0.88)) {
+                    drawerDrag = 0
+                    if open != showDrawer {
+                        StrandHaptic.light.play()
+                        showDrawer = open
+                        if !open { drawerSearch = "" }
                     }
                 }
-                if coach.provider != .chatGPT && (coach.keyRejected || showKeyEditor) { keyRepairPanel }
-                // K7: follow-up chips after a reply; the action cards on a fresh conversation.
-                if showFollowUpChips {
-                    followUpChips
-                } else if coach.messages.isEmpty {
-                    actionCards
-                        // Let the card row run to the screen edges, like a carousel.
-                        .padding(.horizontal, -NoopMetrics.space4)
+            }
+    }
+
+    /// The chat list: search and New chat on top, every saved chat (newest first, the one on screen
+    /// highlighted), and Settings at the bottom. Swipe a chat left (or long-press it) to delete it.
+    private var chatDrawer: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(spacing: NoopMetrics.space3) {
+                HStack(spacing: NoopMetrics.space2) {
+                    Image(systemName: "magnifyingglass")
+                        .foregroundStyle(StrandPalette.textSecondary)
+                    TextField("Search", text: $drawerSearch)
+                        .textFieldStyle(.plain)
+                        .font(StrandFont.body)
+                        .foregroundStyle(StrandPalette.textPrimary)
                 }
-                composer
-                // K12: show a rough token estimate when the draft is non-empty.
-                if !draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
-                   let tokens = coach.estimatedTokens(forDraft: draft) {
-                    tokenEstimateBar(tokens)
+                .padding(.horizontal, NoopMetrics.space4)
+                .frame(height: 48)
+                .nativeLiquidGlassPanel(Capsule())
+                Button {
+                    coach.newConversation()
+                    closeDrawer()   // plays the tap
+                } label: {
+                    Image(systemName: "square.and.pencil")
+                        .font(.system(size: 18, weight: .semibold))
+                        .foregroundStyle(StrandPalette.textPrimary)
+                        .frame(width: 48, height: 48)
                 }
+                .buttonStyle(.plain)
+                .nativeLiquidGlassPanel(Circle(), interactive: true)
+                .accessibilityLabel("New chat")
             }
             .padding(.horizontal, NoopMetrics.space4)
             .padding(.top, NoopMetrics.space2)
-            #if os(iOS)
-            // The tab bar floats over the bottom of the screen; with the keyboard up it is hidden behind
-            // it, so the composer only needs to clear it while unfocused.
-            .padding(.bottom, composerFocused || onClose != nil ? NoopMetrics.space2 : NoopMetrics.tabBarClearance)
-            #else
-            .padding(.bottom, NoopMetrics.space4)
-            #endif
+
+            Text("Chats")
+                .font(StrandFont.subhead.weight(.semibold))
+                .foregroundStyle(StrandPalette.textSecondary)
+                .padding(.horizontal, NoopMetrics.space5)
+                .padding(.top, NoopMetrics.space6)
+                .padding(.bottom, NoopMetrics.space2)
+
+            // A List (not a stack in a ScrollView) for the native swipe-left-to-delete.
+            List {
+                ForEach(filteredConversations) { chat in
+                    conversationRow(chat)
+                        .listRowInsets(EdgeInsets(top: 2, leading: NoopMetrics.space2,
+                                                  bottom: 2, trailing: NoopMetrics.space2))
+                        .listRowBackground(Color.clear)
+                        .listRowSeparator(.hidden)
+                        .swipeActions(edge: .trailing, allowsFullSwipe: true) {
+                            Button(role: .destructive) {
+                                StrandHaptic.light.play()
+                                Task { await coach.deleteConversation(chat.id) }
+                            } label: {
+                                Label("Delete", systemImage: "trash")
+                            }
+                        }
+                }
+                if filteredConversations.isEmpty {
+                    Text("No chats yet")
+                        .font(StrandFont.subhead)
+                        .foregroundStyle(StrandPalette.textTertiary)
+                        .listRowBackground(Color.clear)
+                        .listRowSeparator(.hidden)
+                }
+            }
+            .listStyle(.plain)
+            .scrollContentBackground(.hidden)
+
+            Button {
+                StrandHaptic.light.play()
+                showSettings = true
+            } label: {
+                HStack(spacing: NoopMetrics.space3) {
+                    Image(systemName: "gearshape")
+                        .font(.system(size: 20, weight: .regular))
+                    Text("Settings")
+                        .font(StrandFont.rounded(18, weight: .semibold))
+                    Spacer(minLength: 0)
+                    Image(systemName: "chevron.right")
+                        .font(.system(size: 14, weight: .semibold))
+                        .foregroundStyle(StrandPalette.textTertiary)
+                }
+                .foregroundStyle(StrandPalette.textPrimary)
+                .padding(.horizontal, NoopMetrics.space5)
+                .padding(.vertical, NoopMetrics.space4)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+        }
+    }
+
+    /// Saved chats, filtered by the drawer's search (title match, case- and diacritic-insensitive).
+    private var filteredConversations: [CoachConversationSummary] {
+        let q = drawerSearch.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !q.isEmpty else { return coach.conversations }
+        return coach.conversations.filter { conversationTitle($0).localizedStandardContains(q) }
+    }
+
+    /// A chat's title is its first question; a chat that holds only a brief is titled as one.
+    private func conversationTitle(_ chat: CoachConversationSummary) -> String {
+        chat.title.isEmpty ? String(localized: "Today's brief") : chat.title
+    }
+
+    private func conversationRow(_ chat: CoachConversationSummary) -> some View {
+        let updated = Date(timeIntervalSince1970: TimeInterval(chat.updatedAt))
+        let isCurrent = chat.id == coach.conversationId
+        return Button {
+            Task { await coach.openConversation(chat.id) }
+            closeDrawer()   // plays the tap
+        } label: {
+            VStack(alignment: .leading, spacing: 3) {
+                Text(verbatim: conversationTitle(chat))
+                    .font(StrandFont.rounded(18, weight: .semibold))
+                    .foregroundStyle(StrandPalette.textPrimary)
+                    .lineLimit(1)
+                Text(Date().timeIntervalSince(updated) < 60
+                     ? String(localized: "Now")
+                     : updated.formatted(.relative(presentation: .named)))
+                    .font(StrandFont.subhead)
+                    .foregroundStyle(StrandPalette.textSecondary)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, NoopMetrics.space3)
+            .padding(.vertical, NoopMetrics.space3)
+            .background(isCurrent ? StrandPalette.surfaceInset : StrandPalette.surfaceInset.opacity(0),
+                        in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .contextMenu {
+            Button(role: .destructive) {
+                StrandHaptic.light.play()
+                Task { await coach.deleteConversation(chat.id) }
+            } label: {
+                Label("Delete", systemImage: "trash")
+            }
+        }
+    }
+
+    private var chatColumn: some View {
+        ScrollViewReader { proxy in
+            Group {
+                if coach.messages.isEmpty {
+                    welcomeHero
+                } else {
+                    conversation(proxy)
+                }
+            }
+            // The top bar and the dock FLOAT over the conversation (safe-area insets, not stacked rows),
+            // so messages scroll underneath the glass instead of being cut off by solid bands.
+            .safeAreaInset(edge: .top, spacing: 0) {
+                chatTopBar
+                    .padding(.horizontal, NoopMetrics.space4)
+                    .padding(.vertical, NoopMetrics.space2)
+            }
+            .safeAreaInset(edge: .bottom, spacing: 0) {
+                bottomDock
+                    // Scrolled up: a glass ↓ hovering just above the dock. An overlay, so showing it
+                    // never changes the dock's height (or the conversation's insets).
+                    .overlay(alignment: .top) {
+                        if !atBottom && !coach.messages.isEmpty {
+                            jumpToLatestButton(proxy)
+                                .offset(y: -56)
+                                .transition(.opacity.combined(with: .scale(scale: 0.85)))
+                        }
+                    }
+                    .animation(.easeOut(duration: 0.2), value: atBottom)
+            }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(chatBackdrop.ignoresSafeArea())
+    }
+
+    /// Errors, the chips or starter cards, and the composer, docked at the bottom over the conversation.
+    private var bottomDock: some View {
+        VStack(spacing: NoopMetrics.space3) {
+            if let error = coach.errorText, !error.isEmpty {
+                errorBanner(error)
+                if coach.provider == .chatGPT && coach.chatGPTLimitHit {
+                    Link(destination: URL(string: ChatGPTPlan.usageSettingsURL)!) {
+                        Label("Open ChatGPT usage settings", systemImage: "arrow.up.right.square")
+                            .font(StrandFont.subhead)
+                    }
+                    .foregroundStyle(StrandPalette.accent)
+                }
+            }
+            if coach.provider != .chatGPT && (coach.keyRejected || showKeyEditor) { keyRepairPanel }
+            // K7: follow-up chips after a reply; the action cards on a fresh conversation.
+            if showFollowUpChips {
+                followUpChips
+                    .padding(.horizontal, -NoopMetrics.space4)
+            } else if coach.messages.isEmpty {
+                actionCards
+                    // Let the card row run to the screen edges, like a carousel.
+                    .padding(.horizontal, -NoopMetrics.space4)
+            }
+            composer
+        }
+        .padding(.horizontal, NoopMetrics.space4)
+        .padding(.top, NoopMetrics.space2)
+        #if os(iOS)
+        // The tab bar floats over the bottom of the screen when Coach is a tab root; with the keyboard up
+        // (or as the full-screen takeover) there is no bar to clear.
+        .padding(.bottom, composerFocused || onClose != nil ? NoopMetrics.space2 : NoopMetrics.tabBarClearance)
+        #else
+        .padding(.bottom, NoopMetrics.space4)
+        #endif
+    }
+
+    private func jumpToLatestButton(_ proxy: ScrollViewProxy) -> some View {
+        Button {
+            StrandHaptic.light.play()
+            withAnimation(.easeInOut(duration: 0.4)) { proxy.scrollTo("bottom", anchor: .bottom) }
+        } label: {
+            Image(systemName: "arrow.down")
+                .font(.system(size: 17, weight: .semibold))
+                .foregroundStyle(StrandPalette.textPrimary)
+                .frame(width: 44, height: 44)
+        }
+        .buttonStyle(.plain)
+        .nativeLiquidGlassPanel(Circle(), interactive: true)
+        .accessibilityLabel("Jump to latest")
     }
 
     /// The same backdrop every liquid tab uses: the day-cycle sky (or the wearer's own background image)
@@ -708,12 +950,13 @@ struct CoachView: View {
         }
     }
 
-    /// Settings on the left (which now also holds Update key and Disconnect); on iOS a capsule on the right
-    /// with Clear conversation and, in the full-screen takeover, the X that closes it.
+    /// The chat list on the left (☰); on iOS a capsule on the right with New chat and, in the full-screen
+    /// takeover, the X that closes it.
     private var chatTopBar: some View {
         HStack(spacing: NoopMetrics.space3) {
             Button {
-                showSettings = true
+                StrandHaptic.light.play()
+                showDrawer = true
             } label: {
                 Image(systemName: "line.3.horizontal")
                     .font(.system(size: 17, weight: .semibold))
@@ -722,7 +965,7 @@ struct CoachView: View {
             }
             .buttonStyle(.plain)
             .nativeLiquidGlassPanel(Circle(), interactive: true)
-            .accessibilityLabel(String(localized: "Coach settings"))
+            .accessibilityLabel("Chats")
             Spacer(minLength: 0)
             if coach.sending {
                 StatePill("Thinking", tone: .accent, pulsing: true)
@@ -731,16 +974,20 @@ struct CoachView: View {
             #if os(iOS)
             HStack(spacing: NoopMetrics.space5) {
                 Button {
-                    showClearConfirm = true
+                    StrandHaptic.light.play()
+                    coach.newConversation()
                 } label: {
                     Image(systemName: "square.and.pencil")
                         .font(.system(size: 17, weight: .semibold))
                 }
                 .buttonStyle(.plain)
-                .disabled(coach.messages.isEmpty)
-                .accessibilityLabel("Clear conversation")
+                .disabled(coach.messages.isEmpty || coach.sending)
+                .accessibilityLabel("New chat")
                 if let onClose {
-                    Button(action: onClose) {
+                    Button {
+                        StrandHaptic.light.play()
+                        onClose()
+                    } label: {
                         Image(systemName: "xmark")
                             .font(.system(size: 17, weight: .semibold))
                     }
@@ -779,61 +1026,53 @@ struct CoachView: View {
         }
     }
 
-    /// The conversation, filling the space between the top bar and the composer.
-    private var conversation: some View {
-        ScrollViewReader { proxy in
-            ScrollView {
-                // Lazy so off-screen bubbles aren't all resident/laid-out at once; with the
-                // `maxStoredMessages` cap the transcript is already bounded, this keeps render cost flat.
-                LazyVStack(alignment: .leading, spacing: NoopMetrics.space6) {
-                    conversationDayChip
-                    ForEach(coach.messages) { message in
-                        bubble(message).id(message.id)
-                    }
-                    if coach.sending {
-                        typingIndicator.id("typing")
-                    }
-                    // Visible only when the end of the conversation is on screen; drives the ↓ button.
-                    Color.clear.frame(height: 1).id("bottom")
-                        .onAppear { atBottom = true }
-                        .onDisappear { atBottom = false }
+    /// The conversation, full height; the top bar and dock float over it. A plain VStack rather than a
+    /// lazy one: the transcript is capped (`maxStoredMessages`), and an eager stack lets the ↓ button
+    /// animate all the way to the end instead of jumping to rows that have not been laid out yet.
+    private func conversation(_ proxy: ScrollViewProxy) -> some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: NoopMetrics.space6) {
+                conversationDayChip
+                ForEach(coach.messages) { message in
+                    bubble(message).id(message.id)
                 }
-                .padding(.horizontal, NoopMetrics.space4)
-                .padding(.vertical, NoopMetrics.space3)
-                .frame(maxWidth: .infinity, alignment: .leading)
-            }
-            #if os(iOS)
-            // #697 parity: no sideways rubber-band on a vertical scroll (see ScreenScaffold).
-            .scrollBounceBehavior(.basedOnSize, axes: .horizontal)
-            .scrollDismissesKeyboard(.interactively)
-            #endif
-            .onAppear { scrollToEnd(proxy) }
-            .onChangeCompat(of: coach.messages.count) { _ in
-                scrollToEnd(proxy)
-            }
-            .onChangeCompat(of: coach.sending) { _ in
-                scrollToEnd(proxy)
-            }
-            // Scrolled up: a glass ↓ that jumps back to the newest message.
-            .overlay(alignment: .bottom) {
-                if !atBottom {
-                    Button {
-                        withAnimation(.easeOut(duration: 0.25)) { proxy.scrollTo("bottom", anchor: .bottom) }
-                    } label: {
-                        Image(systemName: "arrow.down")
-                            .font(.system(size: 16, weight: .semibold))
-                            .foregroundStyle(StrandPalette.textPrimary)
-                            .frame(width: 40, height: 40)
-                    }
-                    .buttonStyle(.plain)
-                    .nativeLiquidGlassPanel(Circle(), interactive: true)
-                    .padding(.bottom, NoopMetrics.space2)
-                    .transition(.opacity)
-                    .accessibilityLabel("Jump to latest")
+                if coach.sending {
+                    typingIndicator.id("typing")
                 }
+                Color.clear.frame(height: 1).id("bottom")
             }
+            .padding(.horizontal, NoopMetrics.space4)
+            .padding(.vertical, NoopMetrics.space3)
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        #if os(iOS)
+        // #697 parity: no sideways rubber-band on a vertical scroll (see ScreenScaffold).
+        .scrollBounceBehavior(.basedOnSize, axes: .horizontal)
+        .scrollDismissesKeyboard(.interactively)
+        #endif
+        .trackScrolledToBottom($atBottom)
+        .onAppear { proxy.scrollTo("bottom", anchor: .bottom) }
+        .onChangeCompat(of: coach.messages.count) { _ in
+            withAnimation(.easeOut(duration: 0.3)) { proxy.scrollTo("bottom", anchor: .bottom) }
+        }
+        // While a reply streams in: follow it if the wearer is at the end (never yank them back down if
+        // they scrolled up to reread), and give one soft tick per burst of text.
+        .onChangeCompat(of: coach.messages.last?.text.count ?? 0) { _ in
+            guard coach.sending else { return }
+            if atBottom { proxy.scrollTo("bottom", anchor: .bottom) }
+            streamTick()
+        }
+    }
+
+    /// A soft tick while a reply arrives, at most every ~90 ms so a fast stream feels like a gentle
+    /// patter rather than a continuous buzz.
+    private func streamTick() {
+        let now = Date()
+        guard now.timeIntervalSince(lastStreamTick) > 0.09 else { return }
+        lastStreamTick = now
+        #if os(iOS)
+        UIImpactFeedbackGenerator(style: .soft).impactOccurred(intensity: 0.55)
+        #endif
     }
 
     // MARK: - Action cards
@@ -917,8 +1156,8 @@ struct CoachView: View {
 
     // MARK: - Composer
 
-    /// A rounded pill: the question on top, then + (starters and settings), the model chip, the mic
-    /// (iOS) and a round send button.
+    /// A rounded pill: the question on top, then + (starters and settings) and a round send button. The
+    /// model is chosen in Coach settings.
     private var composer: some View {
         VStack(alignment: .leading, spacing: NoopMetrics.space3) {
             TextField("Ask Coach anything", text: $draft, axis: .vertical)
@@ -933,12 +1172,7 @@ struct CoachView: View {
                 .accessibilityLabel("Question")
             HStack(spacing: NoopMetrics.space2) {
                 composerPlusMenu
-                modelChip
                 Spacer(minLength: 0)
-                // K4: on-device voice input (iOS only). macOS compiles this section out entirely.
-                #if os(iOS)
-                micButton
-                #endif
                 sendButton
             }
         }
@@ -975,32 +1209,8 @@ struct CoachView: View {
         .fixedSize()
         #endif
         .disabled(coach.sending)
+        .simultaneousGesture(TapGesture().onEnded { StrandHaptic.selection.play() })
         .accessibilityLabel("Suggestions")
-    }
-
-    /// Which model answers, as a chip; tap to pick another from the provider's list.
-    private var modelChip: some View {
-        Menu {
-            Picker("Model", selection: $coach.model) {
-                ForEach(coach.availableModels, id: \.self) { m in
-                    Text(verbatim: m).tag(m)
-                }
-            }
-        } label: {
-            Text(verbatim: coach.model.isEmpty ? coach.provider.displayName : coach.model)
-                .font(StrandFont.rounded(15, weight: .semibold))
-                .foregroundStyle(StrandPalette.textPrimary)
-                .lineLimit(1)
-                .padding(.horizontal, NoopMetrics.space4)
-                .frame(height: 40)
-                .nativeLiquidGlassPanel(Capsule(), interactive: true)
-        }
-        #if os(macOS)
-        .menuStyle(.borderlessButton)
-        .menuIndicator(.hidden)
-        .fixedSize()
-        #endif
-        .accessibilityLabel("Model")
     }
 
     private var sendButton: some View {
@@ -1025,78 +1235,6 @@ struct CoachView: View {
         .opacity(empty && !coach.sending ? 0.45 : 1)
         .accessibilityLabel("Send")
     }
-
-    // MARK: - K4: Voice input (iOS only)
-
-    #if os(iOS)
-    /// Mic button: starts/stops on-device speech recognition. Disabled when the locale lacks
-    /// on-device support or permission is denied; tapping when permission is not yet determined
-    /// triggers the system prompt.
-    private var micButton: some View {
-        Button {
-            toggleVoice()
-        } label: {
-            Group {
-                if voiceInput.isRecording {
-                    Image(systemName: "stop.circle.fill")
-                        .font(.system(size: 18, weight: .medium))
-                        .foregroundStyle(StrandPalette.statusCritical)
-                } else {
-                    Image(systemName: "mic.fill")
-                        .font(.system(size: 15, weight: .semibold))
-                        .foregroundStyle(canUseVoice ? StrandPalette.textSecondary : StrandPalette.textTertiary)
-                }
-            }
-            .frame(width: 40, height: 40)
-        }
-        .buttonStyle(.plain)
-        .disabled(!micButtonEnabled)
-        .help(voiceInput.statusMessage ?? "Ask out loud")
-        .accessibilityLabel(voiceInput.isRecording ? "Stop voice input" : "Voice input")
-        .accessibilityHint(voiceInput.statusMessage ?? "Transcribes your question on-device")
-        .task {
-            // Pre-check on appear so the button reflects the right state without a tap.
-            if voiceInput.authorization == .notDetermined {
-                voiceInput.requestAuthorization { _ in }
-            }
-        }
-    }
-
-    /// Whether the mic button is tappable: not while sending, and only if voice is either
-    /// already usable or permission hasn't been asked yet (first tap triggers the prompt).
-    private var canUseVoice: Bool { voiceInput.canUseVoice }
-    private var micButtonEnabled: Bool {
-        !coach.sending && (canUseVoice || voiceInput.authorization == .notDetermined)
-    }
-
-    private func toggleVoice() {
-        if voiceInput.isRecording {
-            voiceInput.stopTranscribing { finalText in
-                let trimmed = finalText.trimmingCharacters(in: .whitespacesAndNewlines)
-                if !trimmed.isEmpty {
-                    // Append to the draft (not replace) so a user can speak into existing text.
-                    draft = draft.isEmpty ? trimmed : "\(draft) \(trimmed)"
-                }
-            }
-        } else {
-            // First tap with undetermined permission triggers the system prompt; if granted,
-            // start transcribing immediately on the next tap. If already authorized, start now.
-            if voiceInput.authorization == .notDetermined {
-                voiceInput.requestAuthorization { state in
-                    if state == .authorized {
-                        voiceInput.startTranscribing { partial in
-                            draft = partial
-                        }
-                    }
-                }
-            } else {
-                voiceInput.startTranscribing { partial in
-                    draft = partial
-                }
-            }
-        }
-    }
-    #endif
 
     private var privacyFootnote: some View {
         Group {
@@ -1162,18 +1300,16 @@ struct CoachView: View {
     private func send(_ text: String) {
         let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty, !coach.sending else { return }
+        StrandHaptic.light.play()
         draft = ""
         composerFocused = false
         Task { await coach.send(trimmed) }
     }
 
-    /// K14: Trigger a subtle haptic when the Coach reply arrives. On iOS, a light impact feedback.
-    /// macOS doesn't have an equivalent simple API, so it's a no-op there.
+    /// K14: a firmer landing when a reply finishes (the stream itself ticks softly, see `streamTick`).
+    /// No-op on macOS.
     private func triggerReplyHaptic() {
-        #if os(iOS)
-        let generator = UIImpactFeedbackGenerator(style: .light)
-        generator.impactOccurred()
-        #endif
+        StrandHaptic.commit.play()
     }
 
     /// K8: Save a coach reply to the journal as a note, so it appears alongside other journal
@@ -1198,6 +1334,24 @@ struct CoachView: View {
             } else if let last = coach.messages.last {
                 proxy.scrollTo(last.id, anchor: .bottom)
             }
+        }
+    }
+}
+
+private extension View {
+    /// Keeps `atBottom` true while the end of the scroll content is on screen, from the scroll view's own
+    /// geometry (insets included, so content under the floating dock does not count as visible). iOS 18
+    /// and macOS 15 only; on older systems the flag stays true and the ↓ button simply never shows.
+    @ViewBuilder
+    func trackScrolledToBottom(_ atBottom: Binding<Bool>) -> some View {
+        if #available(iOS 18.0, macOS 15.0, *) {
+            self.onScrollGeometryChange(for: Bool.self) { g in
+                g.contentOffset.y + g.containerSize.height - g.contentInsets.bottom >= g.contentSize.height - 48
+            } action: { _, isAtBottom in
+                atBottom.wrappedValue = isAtBottom
+            }
+        } else {
+            self
         }
     }
 }

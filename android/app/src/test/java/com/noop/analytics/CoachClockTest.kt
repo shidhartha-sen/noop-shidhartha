@@ -31,21 +31,22 @@ class CoachClockTest {
             val (y, m, dd) = CoachClock.civil(d)
             out.add("$d=$y-$m-$dd")
         }
+        out.add(CoachClock.systemPrompt("You are a coach.", "Current date and time: X.", "DATA"))
         return out.joinToString("\n")
     }
 
     private companion object {
         /** Swift oracle stdout, verbatim. */
         val EXPECTED = """
-Current time: Monday, 30 November 2026, 13:24 (America/Chicago, UTC-06:00). Use this for today, tonight, last night and how long ago things happened.
-Current time: Thursday, 1 January 1970, 00:00 (UTC, UTC+00:00). Use this for today, tonight, last night and how long ago things happened.
-Current time: Wednesday, 31 December 1969, 23:59 (UTC, UTC+00:00). Use this for today, tonight, last night and how long ago things happened.
-Current time: Tuesday, 29 February 2000, 05:30 (Asia/Kolkata, UTC+05:30). Use this for today, tonight, last night and how long ago things happened.
-Current time: Thursday, 29 February 2024, 00:00 (Europe/Lisbon, UTC+00:00). Use this for today, tonight, last night and how long ago things happened.
-Current time: Friday, 1 January 2100, 13:59 (Pacific/Kiritimati, UTC+14:00). Use this for today, tonight, last night and how long ago things happened.
-Current time: Tuesday, 31 December 1968, 20:30 (America/St_Johns, UTC-03:30). Use this for today, tonight, last night and how long ago things happened.
-Current time: Tuesday, 14 November 2023, 23:13 (UTC+01:00). Use this for today, tonight, last night and how long ago things happened.
-Current time: Friday, 31 December 9999, 23:59 (UTC, UTC+00:00). Use this for today, tonight, last night and how long ago things happened.
+Current date and time: Monday, 30 November 2026, 13:24 (America/Chicago, UTC-06:00).
+Current date and time: Thursday, 1 January 1970, 00:00 (UTC, UTC+00:00).
+Current date and time: Wednesday, 31 December 1969, 23:59 (UTC, UTC+00:00).
+Current date and time: Tuesday, 29 February 2000, 05:30 (Asia/Kolkata, UTC+05:30).
+Current date and time: Thursday, 29 February 2024, 00:00 (Europe/Lisbon, UTC+00:00).
+Current date and time: Friday, 1 January 2100, 13:59 (Pacific/Kiritimati, UTC+14:00).
+Current date and time: Tuesday, 31 December 1968, 20:30 (America/St_Johns, UTC-03:30).
+Current date and time: Tuesday, 14 November 2023, 23:13 (UTC+01:00).
+Current date and time: Friday, 31 December 9999, 23:59 (UTC, UTC+00:00).
 -719468=0-3-1
 -1=1969-12-31
 0=1970-1-1
@@ -53,6 +54,14 @@ Current time: Friday, 31 December 9999, 23:59 (UTC, UTC+00:00). Use this for tod
 10957=2000-1-1
 20787=2026-11-30
 2932896=9999-12-31
+You are a coach.
+
+## Context for this reply
+This section is refreshed every time the user sends a message. Earlier messages in the conversation were written at their own times, with the data available then, so differences from earlier replies are expected: do not point them out, apologise for them or correct them. Mention the date or time only when the user's question depends on it.
+
+Current date and time: X.
+
+DATA
 """.trimIndent()
     }
 }

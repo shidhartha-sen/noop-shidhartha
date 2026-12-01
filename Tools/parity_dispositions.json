@@ -400,6 +400,14 @@
     {
       "type": "platform_specific",
       "kind": "add-unpaired-function",
+      "identity": "kotlin\u0000android/app/src/main/java/com/noop/data/WhoopDatabase.kt::migrate/1#41",
+      "identity_sha256": "adaa74b3e05b17f100a3b6f0e11995f084ed0bdea2f6246e68ba823d84a3d1b1",
+      "platform": "kotlin",
+      "rationale": "Room Migration.migrate override of MIGRATION_42_43, which gives each stored Coach turn a conversationId for chat history. GRDB registers each migration as a closure (`v49-coach-conversations`), so there is no Swift function to pair with; the two run the same two statements and are paired by the migration identifiers pinned in schema_oracle.json and by the resulting coachMessage shape, which both suites compare against that oracle."
+    },
+    {
+      "type": "platform_specific",
+      "kind": "add-unpaired-function",
       "identity": "kotlin\u0000android/app/src/main/java/com/noop/data/WhoopRepository.kt::equals/1#1",
       "identity_sha256": "f9252ca90c84703c36280e281fe97e66813a7f897729c6bdd8ed56d321e1a05a",
       "platform": "kotlin",
