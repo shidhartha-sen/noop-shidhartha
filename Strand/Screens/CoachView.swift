@@ -628,6 +628,9 @@ struct CoachView: View {
                     .accessibilityLabel("Follow-up prompt: \(prompt)")
                 }
             }
+            // The row runs edge to edge (a carousel), so the first chip is inset to line up with the
+            // composer and the replies, the same as the starter cards.
+            .padding(.horizontal, NoopMetrics.space4)
             .padding(.vertical, 1)
         }
     }
