@@ -80,6 +80,9 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.graphicsLayer
@@ -1378,6 +1381,9 @@ fun ScreenScaffold(
     val column: @Composable () -> Unit = {
         Column(
             modifier = columnModifier
+                // Content dissolves at the ends instead of being cut off (after the background, so only
+                // the content fades). Swift twin: `scrollEdgeFade()` on ScreenScaffold.
+                .scrollEdgeFade()
                 .verticalScroll(rememberScrollState())
                 // #1836: the bar's height is added to the CONTENT's bottom padding, not to the screen's
                 // layout. That distinction is the whole overlay: the screen reaches the bottom edge so its
@@ -1548,7 +1554,7 @@ fun LazyScreenScaffold(
         }
     val list: @Composable () -> Unit = {
         LazyColumn(
-            modifier = listModifier,
+            modifier = listModifier.scrollEdgeFade(),
             state = listState,
             contentPadding = PaddingValues(start = 28.dp, top = topPadding, end = 28.dp, bottom = 28.dp),
             // #765: the shared inter-card spacing token by default (Today/Explore + the eager screens share
@@ -1697,3 +1703,28 @@ fun BackupFailureDialog(message: String, onDismiss: () -> Unit) {
         },
     )
 }
+
+/**
+ * Soft scroll edges: the content fades out over [top] and [bottom] at the ends of its space instead of
+ * being cut off by a hard line. Apply it after any background on the same chain, so only the content
+ * fades. Swift twin: `View.scrollEdgeFade` (StrandDesign/ScrollEdgeFade.swift).
+ */
+internal fun Modifier.scrollEdgeFade(top: Dp = 24.dp, bottom: Dp = 40.dp): Modifier =
+    this
+        .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
+        .drawWithContent {
+            drawContent()
+            val h = size.height
+            if (h <= 0f) return@drawWithContent
+            val t = (top.toPx() / h).coerceIn(0f, 0.5f)
+            val b = (bottom.toPx() / h).coerceIn(0f, 0.5f)
+            drawRect(
+                brush = Brush.verticalGradient(
+                    0f to Color.Transparent,
+                    t to Color.Black,
+                    (1f - b) to Color.Black,
+                    1f to Color.Transparent,
+                ),
+                blendMode = BlendMode.DstIn,
+            )
+        }
