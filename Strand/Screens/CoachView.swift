@@ -702,7 +702,16 @@ struct CoachView: View {
                         }
                     }
                     .simultaneousGesture(drawerDragGesture(width: drawerWidth), including: showDrawer ? .all : .subviews)
-                    .shadow(color: .black.opacity(0.35 * progress), radius: 24)
+                    // The shadow is cast by a plain shape behind the conversation, not by the conversation
+                    // itself: a blurred shadow of the whole live transcript is re-rendered every frame of
+                    // a drag and makes the swipe stutter. A shape's shadow costs next to nothing.
+                    .background {
+                        if progress > 0 {
+                            RoundedRectangle(cornerRadius: 40 * progress, style: .continuous)
+                                .fill(StrandPalette.surfaceBase)
+                                .shadow(color: .black.opacity(0.35 * progress), radius: 24)
+                        }
+                    }
                     .offset(x: offset)
             }
             .animation(.spring(response: 0.36, dampingFraction: 0.88), value: showDrawer)
