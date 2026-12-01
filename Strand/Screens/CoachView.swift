@@ -1552,7 +1552,9 @@ private extension View {
     func fadingBar<Bar: View>(edge: VerticalEdge, @ViewBuilder _ bar: () -> Bar) -> some View {
         #if os(iOS)
         if #available(iOS 26.0, *) {
-            self.safeAreaBar(edge: edge, spacing: 0, content: bar)
+            // The system's soft edge alone is too faint to read as a fade on the sky backdrop, so the
+            // same explicit fade as everywhere else sits behind the bar as well.
+            self.safeAreaBar(edge: edge, spacing: 0) { bar().background { EdgeFade(edge: edge) } }
                 .scrollEdgeEffectStyle(.soft, for: edge == .top ? .top : .bottom)
         } else {
             self.safeAreaInset(edge: edge, spacing: 0) { bar().background { EdgeFade(edge: edge) } }
@@ -1617,20 +1619,24 @@ private struct CoachCameraPicker: UIViewControllerRepresentable {
 }
 #endif
 
-/// The pre-iOS 26 stand-in for the soft scroll edge: a thin material, solid at the screen edge and
-/// fading out a little past the bar it sits behind.
+/// The fade behind a floating bar: messages scrolling under it blur and darken towards the screen
+/// edge, so text never runs sharp under the buttons (the look of a progressive blur). A material that
+/// is solid at the edge and fades out a little past the bar, plus a wash of the canvas colour over it.
 private struct EdgeFade: View {
     let edge: VerticalEdge
 
     var body: some View {
         let top = edge == .top
-        Rectangle()
-            .fill(.ultraThinMaterial)
-            .mask(LinearGradient(stops: [.init(color: .black, location: 0),
-                                         .init(color: .black, location: 0.55),
-                                         .init(color: .clear, location: 1)],
-                                 startPoint: top ? .top : .bottom, endPoint: top ? .bottom : .top))
-            .padding(top ? .bottom : .top, -NoopMetrics.space6)
+        let fade = LinearGradient(stops: [.init(color: .black, location: 0),
+                                          .init(color: .black, location: 0.45),
+                                          .init(color: .clear, location: 1)],
+                                  startPoint: top ? .top : .bottom, endPoint: top ? .bottom : .top)
+        ZStack {
+            Rectangle().fill(.regularMaterial)
+            Rectangle().fill(StrandPalette.surfaceBase.opacity(0.55))
+        }
+            .mask(fade)
+            .padding(top ? .bottom : .top, -NoopMetrics.space6 * 2)
             .ignoresSafeArea(edges: top ? .top : .bottom)
             .allowsHitTesting(false)
     }
