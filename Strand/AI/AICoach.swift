@@ -204,13 +204,13 @@ final class AICoachEngine: ObservableObject {
     /// new one or close Coach, and the reply keeps arriving into ITS chat (see `offscreenReply`).
     @Published private(set) var replyingConversationId: String?
 
-    /// A reply is streaming into the chat on screen (the typing indicator, the stop button).
+    /// A reply is streaming into the chat on screen (the typing indicator, the busy send button).
     var sending: Bool { replyingConversationId != nil && replyingConversationId == conversationId }
 
     /// A reply is streaming somewhere, on screen or not. A second question waits for it.
     var replyInFlight: Bool { replyingConversationId != nil }
 
-    /// The running reply, so Stop can cancel it.
+    /// The running reply's task. Never cancelled by the wearer: a reply always runs to the end.
     private var replyTask: Task<Void, Never>?
 
     /// The chat the wearer left while its reply was still streaming: the reply keeps landing here and
@@ -869,7 +869,6 @@ final class AICoachEngine: ObservableObject {
 
     /// Delete a past chat. Deleting the one on screen also starts a new chat.
     func deleteConversation(_ id: String) async {
-        if id == replyingConversationId { stopReply() }
         if id == conversationId { startFreshConversation() }
         if offscreenReply?.id == id { offscreenReply = nil }
         unsavedChats[id] = nil
@@ -912,12 +911,8 @@ final class AICoachEngine: ObservableObject {
         }
     }
 
-    /// Stop the reply that is streaming. What has arrived so far is kept.
-    func stopReply() {
-        replyTask?.cancel()
-    }
-
-    /// Ask from the composer: runs `send` as its own task, so Stop can cancel it.
+    /// Ask from the composer: runs `send` as its own task, not the screen's, so closing Coach or moving
+    /// to another chat never cuts the reply short.
     func ask(_ text: String) {
         guard replyTask == nil, replyingConversationId == nil else { return }
         replyTask = Task {
@@ -1053,7 +1048,7 @@ final class AICoachEngine: ObservableObject {
         // Saved now as well as at the end, so a brand-new chat is already in the chat list (and can be
         // reopened) while its reply is still on the way.
         persistMessages()
-        // K2: persist once the turn is fully settled (success, mid-stream error, stop, or empty-stream
+        // K2: persist once the turn is fully settled (success, mid-stream error, or empty-stream
         // removal) — not per streamed chunk, so a long reply doesn't hammer the store. Into its own
         // chat, wherever the screen is by then.
         defer {
@@ -1104,11 +1099,11 @@ final class AICoachEngine: ObservableObject {
                 else { list.remove(at: i) }
             }
         }
-        // What is kept when the reply stops early: the text so far (marked unless the wearer pressed
-        // Stop), or nothing if no text arrived.
-        func keepPartial(stopped: Bool) {
+        // What is kept when the reply fails part-way: the text so far, marked as interrupted, or
+        // nothing if no text arrived.
+        func keepPartial() {
             let partial = accumulated.trimmingCharacters(in: .whitespacesAndNewlines)
-            setReply(partial.isEmpty ? nil : stopped ? partial : partial + "\n\n*(stream interrupted)*")
+            setReply(partial.isEmpty ? nil : partial + "\n\n*(stream interrupted)*")
         }
 
         do {
@@ -1122,8 +1117,7 @@ final class AICoachEngine: ObservableObject {
             setReply(clean.isEmpty ? "(no reply)" : clean)
         } catch let e as AICoachError {
             // Mid-stream error: keep the partial text + an interrupted marker (PRD K1 acceptance).
-            if Task.isCancelled { keepPartial(stopped: true); return }
-            keepPartial(stopped: false)
+            keepPartial()
             // The error is shown only on the reply's own chat.
             guard chat == conversationId else { return }
             errorText = e.errorDescription
@@ -1131,8 +1125,7 @@ final class AICoachEngine: ObservableObject {
             if case .badKey = e { keyRejected = true } else { keyRejected = false }
             handleSignInRequired(e)
         } catch {
-            if Task.isCancelled || error is CancellationError { keepPartial(stopped: true); return }
-            keepPartial(stopped: false)
+            keepPartial()
             guard chat == conversationId else { return }
             errorText = AICoachError.network(error.localizedDescription).errorDescription
             keyRejected = false

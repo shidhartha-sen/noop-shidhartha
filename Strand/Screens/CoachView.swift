@@ -1385,25 +1385,32 @@ struct CoachView: View {
         }
     }
 
-    /// Send, or Stop while this chat's reply streams in (what has arrived is kept). While a reply
-    /// streams into ANOTHER chat, a new question waits for it, so Send stays dimmed here.
+    /// Send. There is no Stop: a reply always runs to the end, in its own chat, wherever the wearer
+    /// goes meanwhile. While a reply is on its way (here or in another chat) the next question waits
+    /// for it, so Send shows a spinner here, or stays dimmed in another chat.
     private var sendButton: some View {
         let empty = draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-        let stopping = coach.sending
+        let busy = coach.replyInFlight
         return Button {
-            if stopping { coach.stopReply() } else { send(draft) }
+            send(draft)
         } label: {
-            Image(systemName: stopping ? "stop.fill" : "arrow.up")
-                .font(.system(size: stopping ? 14 : 17, weight: .bold))
-                .foregroundStyle(StrandPalette.surfaceBase)
-                .frame(width: 44, height: 44)
-                .background(StrandPalette.textPrimary, in: Circle())
-                .contentShape(Circle())
+            Group {
+                if coach.sending {
+                    ProgressView().controlSize(.small).tint(StrandPalette.surfaceBase)
+                } else {
+                    Image(systemName: "arrow.up")
+                        .font(.system(size: 17, weight: .bold))
+                }
+            }
+            .foregroundStyle(StrandPalette.surfaceBase)
+            .frame(width: 44, height: 44)
+            .background(StrandPalette.textPrimary, in: Circle())
+            .contentShape(Circle())
         }
         .tapButtonStyle(.plain)
-        .disabled(!stopping && (empty || coach.replyInFlight))
-        .opacity(!stopping && (empty || coach.replyInFlight) ? 0.45 : 1)
-        .accessibilityLabel(stopping ? "Stop" : "Send")
+        .disabled(empty || busy)
+        .opacity((empty || busy) && !coach.sending ? 0.45 : 1)
+        .accessibilityLabel("Send")
     }
 
     private var privacyFootnote: some View {
