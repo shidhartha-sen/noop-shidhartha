@@ -208,15 +208,17 @@ struct CoachView: View {
             guard let prompt = coach.pendingPrompt, !prompt.isEmpty else { return }
             coach.pendingPrompt = nil
             guard coach.isConfigured else { return }
-            await coach.send(prompt)
+            // Its own task (not this view's), so closing Coach does not cancel the reply.
+            coach.ask(prompt)
         }
         // K15: persist the composer draft so it survives an app relaunch.
         .onChangeCompat(of: draft) { newValue in
             UserDefaults.standard.set(newValue, forKey: Self.draftKey)
         }
-        // K14: haptic feedback when a reply arrives (sending goes true → false).
-        .onChangeCompat(of: coach.sending) { isSending in
-            if !isSending && !coach.messages.isEmpty {
+        // K14: haptic feedback when a reply lands in the chat on screen. Keyed on the reply itself, not
+        // on `sending`, which also goes false when the wearer simply moves to another chat.
+        .onChangeCompat(of: coach.replyingConversationId) { [previous = coach.replyingConversationId] id in
+            if id == nil, previous == coach.conversationId, !coach.messages.isEmpty {
                 triggerReplyHaptic()
             }
         }
@@ -654,7 +656,7 @@ struct CoachView: View {
                     .buttonStyle(.plain)
                     .contentShape(Capsule())
                     .nativeLiquidGlassPanel(Capsule())
-                    .disabled(coach.sending)
+                    .disabled(coach.replyInFlight)
                     .accessibilityLabel("Follow-up prompt: \(prompt)")
                 }
             }
@@ -894,7 +896,10 @@ struct CoachView: View {
                     .font(StrandFont.rounded(16, weight: .semibold))
                     .foregroundStyle(StrandPalette.textPrimary)
                     .lineLimit(1)
-                Text(Date().timeIntervalSince(updated) < 60
+                // A chat whose reply is still streaming (the wearer moved away from it) says so.
+                Text(chat.id == coach.replyingConversationId
+                     ? String(localized: "Replying…")
+                     : Date().timeIntervalSince(updated) < 60
                      ? String(localized: "Now")
                      : updated.formatted(.relative(presentation: .named)))
                     .font(StrandFont.footnote)
@@ -1050,7 +1055,7 @@ struct CoachView: View {
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .disabled(coach.messages.isEmpty || coach.sending)
+                .disabled(coach.messages.isEmpty)
                 .accessibilityLabel("New chat")
                 if let onClose {
                     Button {
@@ -1242,7 +1247,7 @@ struct CoachView: View {
         // Liquid Glass on iOS 26 (interactive, so it reacts to the touch); the panel surface elsewhere.
         .contentShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
         .nativeLiquidGlassPanel(RoundedRectangle(cornerRadius: 22, style: .continuous))
-        .disabled(coach.sending)
+        .disabled(coach.replyInFlight)
     }
 
     // MARK: - Composer
@@ -1313,7 +1318,6 @@ struct CoachView: View {
         .menuIndicator(.hidden)
         .fixedSize()
         #endif
-        .disabled(coach.sending)
         .accessibilityLabel("Attach or suggest")
         .photosPicker(isPresented: $showPhotoPicker, selection: $photoItem, matching: .images)
         .onChangeCompat(of: photoItem) { item in
@@ -1400,27 +1404,25 @@ struct CoachView: View {
         }
     }
 
+    /// Send, or Stop while this chat's reply streams in (what has arrived is kept). While a reply
+    /// streams into ANOTHER chat, a new question waits for it, so Send stays dimmed here.
     private var sendButton: some View {
         let empty = draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        let stopping = coach.sending
         return Button {
-            send(draft)
+            if stopping { coach.stopReply() } else { send(draft) }
         } label: {
-            Group {
-                if coach.sending {
-                    ProgressView().controlSize(.small).tint(StrandPalette.surfaceBase)
-                } else {
-                    Image(systemName: "arrow.up")
-                        .font(.system(size: 17, weight: .bold))
-                }
-            }
-            .foregroundStyle(StrandPalette.surfaceBase)
-            .frame(width: 44, height: 44)
-            .background(StrandPalette.textPrimary, in: Circle())
+            Image(systemName: stopping ? "stop.fill" : "arrow.up")
+                .font(.system(size: stopping ? 14 : 17, weight: .bold))
+                .foregroundStyle(StrandPalette.surfaceBase)
+                .frame(width: 44, height: 44)
+                .background(StrandPalette.textPrimary, in: Circle())
+                .contentShape(Circle())
         }
         .buttonStyle(.plain)
-        .disabled(coach.sending || empty)
-        .opacity(empty && !coach.sending ? 0.45 : 1)
-        .accessibilityLabel("Send")
+        .disabled(!stopping && (empty || coach.replyInFlight))
+        .opacity(!stopping && (empty || coach.replyInFlight) ? 0.45 : 1)
+        .accessibilityLabel(stopping ? "Stop" : "Send")
     }
 
     private var privacyFootnote: some View {
@@ -1486,11 +1488,10 @@ struct CoachView: View {
 
     private func send(_ text: String) {
         let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !trimmed.isEmpty, !coach.sending else { return }
-        StrandHaptic.light.play()
+        guard !trimmed.isEmpty, !coach.replyInFlight else { return }
         draft = ""
         composerFocused = false
-        Task { await coach.send(trimmed) }
+        coach.ask(trimmed)
     }
 
     /// K14: a firmer landing when a reply finishes (the stream itself ticks softly, see `streamTick`).
