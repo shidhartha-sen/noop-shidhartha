@@ -131,7 +131,7 @@ struct LabBookView: View {
                             .font(.system(size: 16, weight: .regular))
                             .foregroundStyle(StrandPalette.textTertiary)
                     }
-                    .buttonStyle(.plain)
+                    .tapButtonStyle(.plain)
                     .accessibilityLabel("What Lab Book is (and isn't)")
                 }
                 Text("It's a notebook, not a lab. NOOP lines up the numbers you enter. It doesn't test, read, or judge them. Not medical advice.")
@@ -142,7 +142,7 @@ struct LabBookView: View {
                 } label: {
                     Label("Add a reading", systemImage: "plus")
                 }
-                .buttonStyle(.noopPrimary)
+                .tapButtonStyle(.noopPrimary)
                 .accessibilityLabel("Add a marker reading")
             }
         }
@@ -190,7 +190,7 @@ struct LabBookView: View {
                     } label: {
                         Label(csvImporting ? "Importing…" : "Choose CSV…", systemImage: "tray.and.arrow.down")
                     }
-                    .buttonStyle(.noopPrimary)
+                    .tapButtonStyle(.noopPrimary)
                     .disabled(csvImporting)
                     .accessibilityLabel("Choose a markers CSV file to import")
                     if csvImporting { ProgressView().controlSize(.small) }
@@ -402,7 +402,7 @@ struct LabBookView: View {
         }
         // Liquid press language: the settle-inward LiquidPressStyle the Today / batch-1 rows use, so
         // opening a marker's detail feels physical (replaces the flat .plain style).
-        .buttonStyle(LiquidPressStyle())
+        .tapButtonStyle(LiquidPressStyle())
         .accessibilityElement(children: .combine)
         .accessibilityLabel("\(displayName(for: key)), latest \(latestLabel(latest, key: key)), \(series.count) readings")
     }
@@ -416,7 +416,7 @@ struct LabBookView: View {
                 .foregroundStyle(StrandPalette.textTertiary)
                 .fixedSize(horizontal: false, vertical: true)
             Button("Read the full note") { showingDisclaimer = true }
-                .buttonStyle(.plain)
+                .tapButtonStyle(.plain)
                 .font(StrandFont.footnote)
                 .foregroundStyle(StrandPalette.accent)
                 .accessibilityLabel("Read the full Lab Book note")
@@ -878,7 +878,7 @@ private struct MarkerDetailView: View {
                     .font(.system(size: 13))
                     .foregroundStyle(StrandPalette.statusCritical)
             }
-            .buttonStyle(.plain)
+            .tapButtonStyle(.plain)
             .accessibilityLabel("Delete this reading")
         }
         .padding(.vertical, 9)
@@ -1016,7 +1016,7 @@ private struct LabBookDisclaimerView: View {
                 bullet(String(localized: "Your records never leave \(Platform.deviceNounPhrase). There's no account, no cloud, no NOOP server. Because NOOP is an independent app you run yourself (not a healthcare provider), it isn't \"HIPAA-covered,\" and that protection doesn't apply here; the safety comes from the data being local-only and yours."))
                 bullet(String(localized: "Always rely on your doctor, pharmacist, or a qualified professional to interpret results and make decisions. If a number worries you, talk to them, not to an app."))
                 Button("Got it") { dismiss() }
-                    .buttonStyle(.noopPrimary)
+                    .tapButtonStyle(.noopPrimary)
                     .padding(.top, 4)
             }
         }

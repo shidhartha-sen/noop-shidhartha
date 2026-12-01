@@ -46,8 +46,8 @@ struct AutomationsView: View {
     @AppStorage(HapticPrefs.intervals) private var intervalsHaptic = true
     @AppStorage(HapticPrefs.liveSession) private var liveSessionHaptic = true
     @AppStorage(HapticPrefs.workout) private var workoutHaptic = true
-    /// A light haptic on every tap (iPhone, `TapHaptics`) or click (Force Touch trackpad, `ClickHaptics`)
-    /// in the app. Default ON.
+    /// A light haptic when a button's action runs (`tapButtonStyle`): on the iPhone, or on a Force Touch
+    /// trackpad. Default ON.
     @AppStorage(StrandHaptic.tapFeedbackKey) private var tapHaptics = true
 
     var body: some View {
@@ -123,11 +123,11 @@ struct AutomationsView: View {
                 rowDivider
                 #if os(iOS)
                 ToggleRow(label: String(localized: "Tap feedback"),
-                          help: String(localized: "A light haptic on your iPhone for every tap in the app."),
+                          help: String(localized: "A light haptic on your iPhone when a button you press does something."),
                           isOn: $tapHaptics)
                 #else
                 ToggleRow(label: String(localized: "Click feedback"),
-                          help: String(localized: "A light haptic on a Force Touch trackpad for every click in the app."),
+                          help: String(localized: "A light haptic on a Force Touch trackpad when a button you click does something."),
                           isOn: $tapHaptics)
                 #endif
             }
@@ -156,7 +156,7 @@ struct AutomationsView: View {
                     Button {
                         model.runMacAction(behavior.doubleTapAction, shortcut: behavior.doubleTapShortcut)
                     } label: { Label("Test action", systemImage: "play.fill") }
-                    .buttonStyle(.bordered).tint(StrandPalette.accent)
+                    .tapButtonStyle(.bordered).tint(StrandPalette.accent)
                     .disabled(behavior.doubleTapAction == .none)
                     Spacer()
                     // Live-observing leaf: re-renders on its own when the strap's bond state flips, so a
@@ -181,7 +181,7 @@ struct AutomationsView: View {
                     model.moments.removeAll()
                     UserDefaults.standard.removeObject(forKey: "moments")
                 }
-                .buttonStyle(.plain).font(StrandFont.caption).foregroundStyle(StrandPalette.accent)
+                .tapButtonStyle(.plain).font(StrandFont.caption).foregroundStyle(StrandPalette.accent)
             }
             ForEach(Array(model.moments.suffix(5).reversed().enumerated()), id: \.offset) { _, d in
                 Text(Self.momentFormatter.string(from: d))
@@ -405,7 +405,7 @@ struct AutomationsView: View {
                         Button {
                             router.openRhythm()
                         } label: { Label("Open", systemImage: "waveform.path") }
-                        .buttonStyle(.bordered).tint(StrandPalette.accent)
+                        .tapButtonStyle(.bordered).tint(StrandPalette.accent)
                     }
                     .frame(minHeight: 42).padding(.vertical, 4)
                 }

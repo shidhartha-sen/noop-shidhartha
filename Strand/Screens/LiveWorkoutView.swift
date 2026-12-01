@@ -469,7 +469,7 @@ private extension View {
     func nativeLiquidGlassWorkoutControl() -> some View {
         self.nativeLiquidGlassButtonChrome(controlSize: .large) {
             self
-                .buttonStyle(LiquidPressStyle())
+                .tapButtonStyle(LiquidPressStyle())
                 .background(.ultraThinMaterial, in: Circle())
                 .overlay(Circle().strokeBorder(.white.opacity(0.16), lineWidth: 0.8))
         }

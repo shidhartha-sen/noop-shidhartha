@@ -142,7 +142,7 @@ struct HowNoopWorksView: View {
                     .font(.system(size: 22))
                     .foregroundStyle(StrandPalette.textTertiary)
             }
-            .buttonStyle(.plain)
+            .tapButtonStyle(.plain)
             .accessibilityLabel("Close")
         }
         .padding(20)
@@ -154,7 +154,7 @@ struct HowNoopWorksView: View {
             Button(action: onClose) {
                 Text("Got it").frame(minWidth: 120).padding(.vertical, 4)
             }
-            .buttonStyle(.borderedProminent)
+            .tapButtonStyle(.borderedProminent)
             .tint(StrandPalette.accent)
             .keyboardShortcut(.defaultAction)
         }

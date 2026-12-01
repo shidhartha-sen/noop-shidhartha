@@ -60,7 +60,7 @@ struct UpdatesInboxView: View {
                     .font(.system(size: 22))
                     .foregroundStyle(StrandPalette.textTertiary)
             }
-            .buttonStyle(.plain)
+            .tapButtonStyle(.plain)
             .accessibilityLabel("Close")
         }
         .padding(20)
@@ -139,7 +139,7 @@ struct UpdatesInboxView: View {
                 Label("Clear all", systemImage: "trash")
                     .font(StrandFont.subhead)
             }
-            .buttonStyle(.plain)
+            .tapButtonStyle(.plain)
             .foregroundStyle(StrandPalette.textSecondary)
             .disabled(updateStore.items.isEmpty)
 
@@ -151,7 +151,7 @@ struct UpdatesInboxView: View {
             } label: {
                 Text("Mark all read").frame(minWidth: 120).padding(.vertical, 4)
             }
-            .buttonStyle(.borderedProminent)
+            .tapButtonStyle(.borderedProminent)
             .tint(StrandPalette.accent)
             .disabled(updateStore.unreadCount == 0)
         }
@@ -229,7 +229,7 @@ private struct UpdateRow: View {
                         Label("Restore to Today", systemImage: "arrow.uturn.up")
                             .font(StrandFont.subhead)
                     }
-                    .buttonStyle(.plain)
+                    .tapButtonStyle(.plain)
                     .foregroundStyle(StrandPalette.accent)
                 }
             }

@@ -322,7 +322,7 @@ struct InsightsView: View {
             }
         }
         // Liquid tap response: the same physical settle-inward every tappable liquid card gets.
-        .buttonStyle(LiquidPressStyle())
+        .tapButtonStyle(LiquidPressStyle())
         .accessibilityElement(children: .combine)
         .accessibilityLabel("What moves you. Ranked patterns in your own data, and your dose-response.")
     }
@@ -689,20 +689,20 @@ struct InsightsView: View {
                 Button { Task { await markExperimentToday(true) } } label: {
                     Label("Mark done today", systemImage: "checkmark.circle.fill")
                 }
-                .buttonStyle(NoopButtonStyle(.primary))
+                .tapButtonStyle(NoopButtonStyle(.primary))
                 .disabled(snapshot.loggedToday)
 
                 Button { Task { await markExperimentToday(false) } } label: {
                     Label("Skip today", systemImage: "xmark.circle")
                 }
-                .buttonStyle(NoopButtonStyle(.secondary))
+                .tapButtonStyle(NoopButtonStyle(.secondary))
 
                 Spacer(minLength: 8)
 
                 Button(role: .destructive) { endExperiment() } label: {
                     Label("End", systemImage: "stop.circle")
                 }
-                .buttonStyle(NoopButtonStyle(.destructive))
+                .tapButtonStyle(NoopButtonStyle(.destructive))
                 .help("End the experiment plan. Journal and metric history stay untouched.")
             }
         }

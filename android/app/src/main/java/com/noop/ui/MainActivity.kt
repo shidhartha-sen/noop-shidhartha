@@ -8,6 +8,8 @@ import android.os.Build
 import android.os.Bundle
 import android.view.HapticFeedbackConstants
 import android.view.MotionEvent
+import android.view.View
+import android.view.ViewGroup
 import android.view.ViewConfiguration
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -29,6 +31,11 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.platform.ViewRootForTest
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getAllSemanticsNodes
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -72,11 +79,14 @@ class MainActivity : ComponentActivity() {
             // the UI simply reflects connection state. No blocking here.
         }
 
-    // App-wide tap feedback (Settings > Automations > Haptics, default on): a light haptic for every tap
-    // anywhere in the activity. Observed here, before any view sees the event, and passed on unchanged,
-    // so it cannot alter what a tap does. A touch that travels past the touch slop, a second finger or a
-    // long press is not a tap and gets nothing. performHapticFeedback also honours the system's own
-    // touch-feedback setting. Apple twins: TapHaptics (iOS) / ClickHaptics (macOS).
+    // App-wide tap feedback (Settings > Automations > Haptics, default on): a light haptic when a tap lands
+    // on something that DOES something (a button, a clickable row or card, a switch), never for a tap on
+    // text, empty space or a card with no action. Observed here, before any view sees the event, and
+    // passed on unchanged, so it cannot alter what a tap does. Whether the tap hits a control is read
+    // from Compose's semantics (a node under the finger with an enabled click action). A touch that
+    // travels past the touch slop, a second finger or a long press is not a tap and gets nothing.
+    // performHapticFeedback also honours the system's own touch-feedback setting. Apple twin:
+    // `tapButtonStyle` (the haptic plays when a button's action runs).
     private var tapDownX = 0f
     private var tapDownY = 0f
     private var tapDownAt = 0L
@@ -97,12 +107,38 @@ class MainActivity : ComponentActivity() {
             MotionEvent.ACTION_POINTER_DOWN, MotionEvent.ACTION_CANCEL -> tapCancelled = true
             MotionEvent.ACTION_UP -> {
                 val quick = ev.eventTime - tapDownAt < ViewConfiguration.getLongPressTimeout()
-                if (!tapCancelled && quick && HapticPrefs.enabled(this, HapticPrefs.TAPS)) {
+                if (!tapCancelled && quick && HapticPrefs.enabled(this, HapticPrefs.TAPS) &&
+                    tapHitsControl(ev.x, ev.y)
+                ) {
                     window.decorView.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
                 }
             }
         }
         return super.dispatchTouchEvent(ev)
+    }
+
+    /** True when the point (window coordinates) is over an enabled clickable Compose node.
+     *  Best-effort: any failure reads as "no control", so no haptic. */
+    private fun tapHitsControl(x: Float, y: Float): Boolean = runCatching {
+        val root = composeRoot(window.decorView)
+        if (root != null) {
+            val point = Offset(x, y)
+            root.semanticsOwner.getAllSemanticsNodes(mergingEnabled = true).any { node ->
+                node.config.contains(SemanticsActions.OnClick) &&
+                    !node.config.contains(SemanticsProperties.Disabled) &&
+                    node.boundsInWindow.contains(point)
+            }
+        } else {
+            false
+        }
+    }.getOrDefault(false)
+
+    private fun composeRoot(view: View): ViewRootForTest? {
+        if (view is ViewRootForTest) return view
+        if (view is ViewGroup) {
+            for (i in 0 until view.childCount) composeRoot(view.getChildAt(i))?.let { return it }
+        }
+        return null
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {

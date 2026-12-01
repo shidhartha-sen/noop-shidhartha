@@ -95,7 +95,7 @@ struct WatchWorkoutView: View {
                     .frame(maxWidth: .infinity)
             }
             .tint(StrandPalette.effortColor)
-            .buttonStyle(.borderedProminent)
+            .tapButtonStyle(.borderedProminent)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
@@ -237,7 +237,7 @@ struct WatchWorkoutView: View {
                 }
                 .accessibilityLabel("Resume")
                 .tint(StrandPalette.effortColor)
-                .buttonStyle(.borderedProminent)
+                .tapButtonStyle(.borderedProminent)
             } else {
                 Button {
                     workout.pause()
@@ -249,7 +249,7 @@ struct WatchWorkoutView: View {
                 }
                 .accessibilityLabel("Pause")
                 .tint(StrandPalette.surfaceRaised)
-                .buttonStyle(.bordered)
+                .tapButtonStyle(.bordered)
             }
 
             Button(role: .destructive) {
@@ -262,7 +262,7 @@ struct WatchWorkoutView: View {
             }
             .accessibilityLabel("End workout")
             .tint(StrandPalette.statusCritical)
-            .buttonStyle(.borderedProminent)
+            .tapButtonStyle(.borderedProminent)
             .disabled(workout.phase == .ending)
         }
     }

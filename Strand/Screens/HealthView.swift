@@ -890,7 +890,7 @@ private struct FitnessAgeSection: View {
             }
             .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .tapButtonStyle(.plain)
         .accessibilityHint("Opens Settings to add your waist measurement")
     }
 
@@ -945,7 +945,7 @@ private struct FitnessAgeSection: View {
                 }
                 .contentShape(Rectangle())
             }
-            .buttonStyle(LiquidPressStyle())
+            .tapButtonStyle(LiquidPressStyle())
             .accessibilityElement(children: .ignore)
             // The spoken label carries the bound too, so a screen reader is not told a floored reading is exact.
             .accessibilityLabel("Fitness Age \(bound)\(shown), \(ageDeltaLine(years: years, younger: younger, bound: bound)). Tap to see the trend.")
@@ -991,7 +991,7 @@ private struct FitnessAgeSection: View {
                 }
                 .contentShape(Rectangle())
             }
-            .buttonStyle(LiquidPressStyle())
+            .tapButtonStyle(LiquidPressStyle())
             // Whole-string key per variant (never a stitched Hide/Show fragment).
             .accessibilityLabel(showReadiness
                 ? "How accurate is this? Hide the data behind your Fitness Age"
@@ -1083,7 +1083,7 @@ private struct ReadinessChecklistCard: View {
                                     .font(StrandFont.subhead)
                                     .foregroundStyle(StrandPalette.accent)
                             }
-                            .buttonStyle(.plain)
+                            .tapButtonStyle(.plain)
                             .accessibilityLabel("Refresh Fitness Age now")
                         }
                     }
@@ -1153,7 +1153,7 @@ private struct ReadinessChecklistCard: View {
                         .font(StrandFont.footnote.weight(.semibold))
                         .foregroundStyle(StrandPalette.accent)
                 }
-                .buttonStyle(.plain)
+                .tapButtonStyle(.plain)
                 .accessibilityLabel("\(item.label): \(item.detail). Fix in Settings.")
             }
         }
@@ -1595,7 +1595,7 @@ private struct HealthHubLinksSection: View {
             }
         }
         // Liquid press response — every tappable liquid card settles inward on touch (matches Today).
-        .buttonStyle(LiquidPressStyle())
+        .tapButtonStyle(LiquidPressStyle())
         .accessibilityElement(children: .combine)
         .accessibilityLabel("\(title). \(subtitle)")
     }

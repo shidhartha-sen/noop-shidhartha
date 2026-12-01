@@ -156,7 +156,7 @@ struct JournalLogCard: View {
                             .foregroundStyle(StrandPalette.textTertiary)
                     }
                 }
-                .buttonStyle(.plain)
+                .tapButtonStyle(.plain)
                 .accessibilityLabel("\(group.title), \(groupItems.count) items, \(collapsed ? "collapsed" : "expanded")")
 
                 if !collapsed {
@@ -210,7 +210,7 @@ struct JournalLogCard: View {
                         .font(StrandFont.footnote)
                         .foregroundStyle(StrandPalette.textTertiary)
                 }
-                .buttonStyle(.plain)
+                .tapButtonStyle(.plain)
                 .accessibilityLabel("Clear \(item.display)")
             }
         }
@@ -226,7 +226,7 @@ struct JournalLogCard: View {
                 .font(StrandFont.body)
                 .foregroundStyle(StrandPalette.textSecondary)
         }
-        .buttonStyle(.plain)
+        .tapButtonStyle(.plain)
         .accessibilityLabel(symbol == "plus" ? "Increase" : "Decrease")
     }
 
@@ -277,7 +277,7 @@ struct JournalLogCard: View {
                 .font(StrandFont.body)
                 .foregroundStyle(StrandPalette.statusCritical)
         }
-        .buttonStyle(.plain)
+        .tapButtonStyle(.plain)
         .help(item.custom ? "Delete this custom item" : "Hide this item")
         .accessibilityLabel(item.custom ? "Delete \(item.display)" : "Hide \(item.display)")
     }
@@ -300,13 +300,13 @@ struct JournalLogCard: View {
                 .fixedSize(horizontal: false, vertical: true)
             HStack {
                 Button("Cancel") { renaming = nil }
-                    .buttonStyle(.bordered)
+                    .tapButtonStyle(.bordered)
                 Spacer()
                 Button("Save") {
                     catalog.rename(item.canonical, to: renameDraft)
                     renaming = nil
                 }
-                .buttonStyle(.borderedProminent)
+                .tapButtonStyle(.borderedProminent)
             }
         }
         .padding(NoopMetrics.space4)
@@ -331,7 +331,7 @@ struct JournalLogCard: View {
                                       group: customGroup)
                     customDraft = ""
                 }
-                .buttonStyle(.bordered)
+                .tapButtonStyle(.bordered)
                 .disabled(customDraft.trimmingCharacters(in: .whitespaces).isEmpty)
             }
             Picker("Group", selection: $customGroup) {
@@ -399,7 +399,7 @@ struct JournalLogCard: View {
                 .overlay(Capsule().stroke(selected ? StrandPalette.restColor : StrandPalette.hairline,
                                           lineWidth: 1))
         }
-        .buttonStyle(.plain)
+        .tapButtonStyle(.plain)
     }
 }
 

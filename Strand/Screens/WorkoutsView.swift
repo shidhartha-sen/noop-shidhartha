@@ -1462,7 +1462,7 @@ struct WorkoutsView: View {
           .frame(height: RowMetrics.rowHeight)
           .contentShape(Rectangle())
         }
-        .buttonStyle(LiquidPressStyle())
+        .tapButtonStyle(LiquidPressStyle())
         // Visible per-row actions affordance (#1/#318): the ••• menu sits on top of the row at the trailing
         // edge (over its reserved column) so relabel/edit/dismiss stay discoverable and tappable. Hidden in
         // selection mode (the toolbar owns the actions there).
@@ -1536,7 +1536,7 @@ struct WorkoutsView: View {
             .frame(minHeight: 56)
             .contentShape(Rectangle())
         }
-        .buttonStyle(LiquidPressStyle())
+        .tapButtonStyle(LiquidPressStyle())
         // Visible per-row ••• actions (#1/#318), layered at the trailing edge over its reserved column.
         .overlay(alignment: .trailing) {
             if !selectionMode {

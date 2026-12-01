@@ -1311,7 +1311,7 @@ struct TodayView: View {
                     .contentTransition(.opacity)
                     .contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
+            .tapButtonStyle(.plain)
             .layoutPriority(1)
             .accessibilityLabel("\(dayNavLabel). Swipe or tap to change day")
             .popover(isPresented: $showDayPicker) {
@@ -1358,7 +1358,7 @@ struct TodayView: View {
                         }
                         .contentShape(Circle())
                 }
-                .buttonStyle(.plain)
+                .tapButtonStyle(.plain)
                 .accessibilityLabel("Updates")
                 // Quick-action + (the accented primary, gold, same 36 size as the rest).
                 Button { router.requestQuickActions() } label: {
@@ -1369,7 +1369,7 @@ struct TodayView: View {
                         .background(Circle().fill(StrandPalette.accent))
                         .contentShape(Circle())
                 }
-                .buttonStyle(.plain)
+                .tapButtonStyle(.plain)
                 .accessibilityLabel("Quick actions")
                 .accessibilityHint("Start a workout, log your journal, or breathe")
                 // Menu (Settings), the avatar, same 36 size.
@@ -1377,7 +1377,7 @@ struct TodayView: View {
                     ProfileAvatarView(imageData: profile.avatarImageData, size: 36)
                         .contentShape(Circle())
                 }
-                .buttonStyle(.plain)
+                .tapButtonStyle(.plain)
                 .accessibilityLabel("Menu and settings")
             }
         }
@@ -1439,7 +1439,7 @@ struct TodayView: View {
                 }
                 .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .tapButtonStyle(.plain)
         .accessibilityLabel(updateStore.unreadCount > 0
                             ? "Updates, \(updateStore.unreadCount) unread"
                             : "Updates")
@@ -1713,7 +1713,7 @@ struct TodayView: View {
                 .padding(8)
                 .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .tapButtonStyle(.plain)
         .accessibilityLabel("Dismiss to Updates")
     }
 
@@ -2004,7 +2004,7 @@ struct TodayView: View {
                 }
             }
         }
-        .buttonStyle(.plain)
+        .tapButtonStyle(.plain)
         .accessibilityLabel("Start a live session. Beta. Silent strap coaching against today's Charge.")
     }
 
@@ -2228,7 +2228,7 @@ struct TodayView: View {
                         .background(NoopPanelSurface(cornerRadius: 14))
                         .contentShape(Rectangle())
                     }
-                    .buttonStyle(.plain)
+                    .tapButtonStyle(.plain)
                     .accessibilityLabel("How Charge is calculated. The method behind the score.")
                 }
                 .padding(NoopMetrics.screenPadding)
@@ -2373,7 +2373,7 @@ struct TodayView: View {
                 )
                 .contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
+            .tapButtonStyle(.plain)
             .accessibilityLabel("Synthesis. \(status)")
             .accessibilityHint("Collapse")
         } else {
@@ -2400,7 +2400,7 @@ struct TodayView: View {
                     .contentShape(Rectangle())
                 }
             }
-            .buttonStyle(.plain)
+            .tapButtonStyle(.plain)
             .accessibilityLabel("Synthesis. \(status)")
             .accessibilityHint("Expand for the full read")
         }
@@ -2424,7 +2424,7 @@ struct TodayView: View {
                 .overlay(Capsule(style: .continuous).stroke(readinessColor(readiness.level).opacity(0.32), lineWidth: 1))
                 .contentShape(Capsule())
         }
-        .buttonStyle(.plain)
+        .tapButtonStyle(.plain)
         .accessibilityLabel("Readiness: \(word)")
         .accessibilityHint("See your full readiness")
     }
@@ -2452,7 +2452,7 @@ struct TodayView: View {
                             .font(StrandFont.overline)
                             .tracking(StrandFont.overlineTracking)
                     }
-                    .buttonStyle(.plain)
+                    .tapButtonStyle(.plain)
                     .foregroundStyle(StrandPalette.accent)
                     .accessibilityLabel("Customise your cards")
                     .help("Choose which cards show and reorder them")
@@ -2490,7 +2490,7 @@ struct TodayView: View {
                 ForEach(cards) { card in
                     if let route = card.route {
                         NavigationLink(value: route) { hostedCard(for: card) }
-                            .buttonStyle(.plain)
+                            .tapButtonStyle(.plain)
                     } else {
                         hostedCard(for: card)
                     }
@@ -2804,7 +2804,7 @@ struct TodayView: View {
         NavigationLink(value: route) {
             pinnedCardRowBody(icon: icon, tint: tint, title: title, subtitle: subtitle, value: value)
         }
-        .buttonStyle(.plain)
+        .tapButtonStyle(.plain)
     }
 
     /// The same row, but it runs `action` instead of pushing a route (#1862).
@@ -2817,7 +2817,7 @@ struct TodayView: View {
         Button(action: action) {
             pinnedCardRowBody(icon: icon, tint: tint, title: title, subtitle: subtitle, value: value)
         }
-        .buttonStyle(.plain)
+        .tapButtonStyle(.plain)
     }
 
     @ViewBuilder
@@ -3026,7 +3026,7 @@ struct TodayView: View {
         Group {
             if let route {
                 NavigationLink(value: route) { metricRowBody(icon, label, value, unit, tint, linked: true) }
-                    .buttonStyle(LiquidPressStyle())
+                    .tapButtonStyle(LiquidPressStyle())
             } else {
                 metricRowBody(icon, label, value, unit, tint, linked: false)
             }
@@ -3305,14 +3305,14 @@ struct TodayView: View {
                 NavigationLink(value: detailRoute) {
                     ring().contentShape(Rectangle())
                 }
-                .buttonStyle(.plain)
+                .tapButtonStyle(.plain)
                 .accessibilityLabel(Self.domainDetailAccessibilityLabel(domain))
                 .accessibilityAddTraits(.isButton)
             } else if let onOpenBreakdown {
                 Button(action: onOpenBreakdown) {
                     ring().contentShape(Rectangle())
                 }
-                .buttonStyle(.plain)
+                .tapButtonStyle(.plain)
                 .accessibilityLabel(Self.domainLabel(domain))
                 .accessibilityHint("See what shaped your Charge")
                 .accessibilityAddTraits(.isButton)
@@ -3349,7 +3349,7 @@ struct TodayView: View {
                 .foregroundStyle(StrandPalette.textSecondary)
                 .contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
+            .tapButtonStyle(.plain)
             .accessibilityLabel(onOpenBreakdown == nil ? Self.domainGuideAccessibilityLabel(domain)
                                                         : "See what shaped your Charge")
             // Component 4, the real per-day source under the ring (only when this score has a value for
@@ -3703,7 +3703,7 @@ struct TodayView: View {
                 Button("Reset") { resetHrZoom() }
                     .font(StrandFont.footnote)
                     .foregroundStyle(StrandPalette.accent)
-                    .buttonStyle(.plain)
+                    .tapButtonStyle(.plain)
             }
         }
         .font(StrandFont.footnote)
@@ -3819,7 +3819,7 @@ struct TodayView: View {
                     Label(String(localized: "Edit").uppercased(), systemImage: "slider.horizontal.3")   // #492/#563: uppercase to match
                         .font(StrandFont.footnote)
                 }
-                .buttonStyle(.plain)
+                .tapButtonStyle(.plain)
                 .foregroundStyle(StrandPalette.accent)
                 .accessibilityLabel("Edit Key Metrics")
                 .help("Choose which Key Metrics show and reorder them")
@@ -3883,7 +3883,7 @@ struct TodayView: View {
             .padding(.vertical, 8)
             .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .tapButtonStyle(.plain)
         .accessibilityLabel(metricsExpanded
                             ? String(localized: "Show fewer metrics")
                             : String(localized: "Show all metrics, \(hidden) more"))
@@ -4202,7 +4202,7 @@ struct TodayView: View {
                         }
                         // The Workouts list's own rows use this, not .plain: it is the iOS twin of
                         // Android's liquidPress, so the tile settles inward on press on both platforms.
-                        .buttonStyle(LiquidPressStyle())
+                        .tapButtonStyle(LiquidPressStyle())
                     }
                 }
             }
@@ -4233,7 +4233,7 @@ struct TodayView: View {
                             }
                             .contentShape(Rectangle())
                         }
-                        .buttonStyle(.plain)
+                        .tapButtonStyle(.plain)
                         .accessibilityLabel("Hide data source detail")
                         Divider().overlay(StrandPalette.hairline)
                         sourceRow(
@@ -4314,7 +4314,7 @@ struct TodayView: View {
                 .contentShape(Rectangle())
             }
         }
-        .buttonStyle(.plain)
+        .tapButtonStyle(.plain)
         .accessibilityLabel("Data sources")
         .accessibilityHint("Show what NOOP is synced from")
     }
@@ -4366,7 +4366,7 @@ struct TodayView: View {
                 .padding(8)
                 .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .tapButtonStyle(.plain)
         .accessibilityLabel("How \(section.displayName) is calculated")
         .help("How this score is calculated")
     }
@@ -4384,7 +4384,7 @@ struct TodayView: View {
                 .padding(8)
                 .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .tapButtonStyle(.plain)
         .accessibilityLabel("Calibrate steps estimate")
         .help("Calibrate the steps estimate")
     }
@@ -5602,7 +5602,7 @@ private struct RecordingStatusLight: View {
                 }
                 .contentShape(Circle())
         }
-        .buttonStyle(.plain)
+        .tapButtonStyle(.plain)
         .disabled(state == nil && !syncing)
         .accessibilityLabel(syncing ? syncingAccessibilityLabel
             : (state?.accessibilityText ?? String(localized: "Recording status, not shown for a past day")))

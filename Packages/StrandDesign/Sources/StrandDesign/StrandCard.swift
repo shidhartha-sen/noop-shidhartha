@@ -142,7 +142,7 @@ public extension View {
 // double-bounce. Exposed two ways — a ButtonStyle for Button/NavigationLink-as-card (the
 // `.plain` replacement), and a `.strandPressable()` modifier for `.onTapGesture`-driven cards.
 
-/// Drop-in replacement for `.buttonStyle(.plain)` on full-card Buttons / NavigationLinks:
+/// Drop-in replacement for `.tapButtonStyle(.plain)` on full-card Buttons / NavigationLinks:
 /// a subtle press-down scale + hairline-strong edge.
 public struct StrandPressableButtonStyle: ButtonStyle {
     public var cornerRadius: CGFloat

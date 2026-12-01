@@ -160,7 +160,7 @@ struct HydrationView: View {
                             .fill(StrandPalette.surfaceInset))
                         .contentShape(Rectangle())
                 }
-                .buttonStyle(.plain)
+                .tapButtonStyle(.plain)
                 .accessibilityLabel("Set custom container size")
             }
             Text("Sip \(HydrationGoal.sipML) ml · Cup \(HydrationGoal.cupML) ml · Bottle \(HydrationGoal.bottleML) ml")
@@ -257,7 +257,7 @@ struct HydrationView: View {
                 .contentShape(Rectangle())
             }
             // Liquid tap response: the same physical settle-inward every tappable liquid row gets.
-            .buttonStyle(LiquidPressStyle())
+            .tapButtonStyle(LiquidPressStyle())
             .accessibilityLabel("Logged \(entry.amountMl) millilitres at \(Self.entryTimeFmt.string(from: entry.loggedAt))")
             .accessibilityHint("Tap to edit the amount")
             Button(role: .destructive) {
@@ -269,7 +269,7 @@ struct HydrationView: View {
                     .frame(width: 36, height: 36)
                     .contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
+            .tapButtonStyle(.plain)
             .accessibilityLabel("Delete the \(entry.amountMl) millilitre drink logged at \(Self.entryTimeFmt.string(from: entry.loggedAt))")
         }
     }

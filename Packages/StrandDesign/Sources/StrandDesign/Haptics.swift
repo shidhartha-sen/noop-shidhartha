@@ -3,6 +3,8 @@ import SwiftUI
 import WatchKit
 #elseif canImport(UIKit)
 import UIKit
+#elseif canImport(AppKit)
+import AppKit
 #endif
 
 // MARK: - Strand Haptics (the tactile sibling of the Motion tokens)
@@ -49,9 +51,9 @@ public enum StrandHaptic {
 
     /// Fire this haptic now. No-op on macOS.
     ///
-    /// A `.light` or `.selection` tap within ~80 ms of another one is dropped: the app-wide tap feedback
-    /// (iOS `TapHaptics`) plays a tap for every touch, and a control that also plays its own would
-    /// otherwise buzz twice for one press. Whichever comes first plays; the stronger kinds always play.
+    /// A `.light` or `.selection` tap within ~80 ms of another one is dropped: a button's action haptic
+    /// (`actionTap`, from `tapButtonStyle`) and a light tap its action plays itself would otherwise buzz
+    /// twice for one press. Whichever comes first plays; the stronger kinds always play.
     public func play() {
         #if os(watchOS)
         fire()
@@ -63,12 +65,23 @@ public enum StrandHaptic {
         #endif
     }
 
-    /// The "Tap feedback" setting: a light haptic for every tap/click in the app (iOS `TapHaptics`,
-    /// macOS `ClickHaptics`). Default ON: an unset key reads as on. Android twin: `NoopPrefs.tapFeedback`.
+    /// The "Tap feedback" setting: a light haptic when a button's action runs (`actionTap`, through
+    /// `tapButtonStyle`). Default ON: an unset key reads as on. Android twin: `NoopPrefs.tapFeedback`.
     public static let tapFeedbackKey = "haptics.taps"
 
     public static var tapFeedbackEnabled: Bool {
         (UserDefaults.standard.object(forKey: tapFeedbackKey) as? Bool) ?? true
+    }
+
+    /// The tap for a press that DID something: a button's action ran. A light tap on iPhone and Watch,
+    /// the Force Touch trackpad's generic tap on a Mac. Nothing when "Tap feedback" is off.
+    public static func actionTap() {
+        guard tapFeedbackEnabled else { return }
+        #if os(macOS)
+        NSHapticFeedbackManager.defaultPerformer.perform(.generic, performanceTime: .now)
+        #else
+        StrandHaptic.light.play()
+        #endif
     }
 
     #if canImport(UIKit) && !os(watchOS)

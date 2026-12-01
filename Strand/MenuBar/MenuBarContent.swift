@@ -352,7 +352,7 @@ public struct MenuBarContent: View {
                     .stroke(toneColor(tone).opacity(0.26), lineWidth: 1)
             )
         }
-        .buttonStyle(.plain)
+        .tapButtonStyle(.plain)
         .accessibilityLabel(title)
     }
 }

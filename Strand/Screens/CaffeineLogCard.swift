@@ -291,7 +291,7 @@ struct CaffeineLogCard: View {
                             .font(StrandFont.body)
                             .foregroundStyle(StrandPalette.statusCritical)
                     }
-                    .buttonStyle(.plain)
+                    .tapButtonStyle(.plain)
                     .accessibilityLabel("Remove caffeine intake at \(Self.timeFormatter.string(from: intake.at))")
                 }
             }
@@ -329,7 +329,7 @@ struct CaffeineLogCard: View {
                 .overlay(Capsule().stroke(selected ? StrandPalette.accent : StrandPalette.hairline,
                                           lineWidth: 1))
         }
-        .buttonStyle(.plain)
+        .tapButtonStyle(.plain)
     }
 
     /// #1821: routed through AppClock so the Clock format setting reaches this label. Was a `static

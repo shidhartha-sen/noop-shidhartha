@@ -163,7 +163,7 @@ struct FullDayChartView: View {
             Button { stepDay(-1) } label: {
                 Image(systemName: "chevron.left").font(StrandFont.headline.weight(.semibold))
             }
-            .buttonStyle(.plain)
+            .tapButtonStyle(.plain)
             .foregroundStyle(StrandPalette.accent)
             .accessibilityLabel("Previous day")
 
@@ -177,7 +177,7 @@ struct FullDayChartView: View {
             Button { stepDay(1) } label: {
                 Image(systemName: "chevron.right").font(StrandFont.headline.weight(.semibold))
             }
-            .buttonStyle(.plain)
+            .tapButtonStyle(.plain)
             .foregroundStyle(isOnLatestDay ? StrandPalette.textTertiary : StrandPalette.accent)
             .disabled(isOnLatestDay)
             .accessibilityLabel("Next day")
@@ -338,7 +338,7 @@ struct FullDayChartView: View {
                 Button("Reset") { withAnimation(StrandMotion.interactive) { zoomDomain = nil } }
                     .font(StrandFont.footnote)
                     .foregroundStyle(StrandPalette.accent)
-                    .buttonStyle(.plain)
+                    .tapButtonStyle(.plain)
             }
         }
         .font(StrandFont.footnote)

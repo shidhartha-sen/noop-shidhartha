@@ -87,7 +87,7 @@ struct LiftSessionExerciseSheet: View {
                             Text("Used before").strandOverline()
                             ForEach(suggestions, id: \.id) { row in
                                 Button { adopt(row) } label: { LiftExerciseSuggestionLabel(row: row) }
-                                    .buttonStyle(.plain)
+                                    .tapButtonStyle(.plain)
                             }
                         }
                     }
@@ -99,12 +99,12 @@ struct LiftSessionExerciseSheet: View {
     private var footer: some View {
         HStack {
             Button("Cancel") { dismiss() }
-                .buttonStyle(.plain)
+                .tapButtonStyle(.plain)
                 .font(StrandFont.body)
                 .foregroundStyle(StrandPalette.textSecondary)
             Spacer()
             Button("Add to session") { Task { await add() } }
-                .buttonStyle(.noopPrimary)
+                .tapButtonStyle(.noopPrimary)
                 .frame(maxWidth: 200)
                 .disabled(!canAdd)
                 .opacity(canAdd ? 1 : NoopButtonMetrics.disabledOpacity)

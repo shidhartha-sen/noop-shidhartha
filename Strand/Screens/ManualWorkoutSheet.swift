@@ -312,7 +312,7 @@ struct ManualWorkoutSheet: View {
             .contentShape(Rectangle())
             .padding(.horizontal, 12).padding(.vertical, 8)
         }
-        .buttonStyle(.plain)
+        .tapButtonStyle(.plain)
         .accessibilityLabel("Pick \(name)")
     }
 

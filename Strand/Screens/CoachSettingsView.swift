@@ -46,7 +46,7 @@ struct CoachSettingsView: View {
                        topBackground: liquidScaffoldSky(),
                        trailing: {
                            Button("Done") { dismiss() }
-                               .buttonStyle(.plain)
+                               .tapButtonStyle(.plain)
                                .font(StrandFont.subhead)
                                .foregroundStyle(StrandPalette.accent)
                                .accessibilityLabel("Close coach settings")
@@ -92,7 +92,7 @@ struct CoachSettingsView: View {
                             .font(StrandFont.footnote)
                             .labelStyle(.titleAndIcon)
                     }
-                    .buttonStyle(.plain)
+                    .tapButtonStyle(.plain)
                     .foregroundStyle(StrandPalette.accent)
                     .disabled(!coach.hasKey)
                     .accessibilityLabel("Refresh models from provider")
@@ -203,7 +203,7 @@ struct CoachSettingsView: View {
                 }
             }
         }
-        .buttonStyle(.plain)
+        .tapButtonStyle(.plain)
         .accessibilityLabel(Text(disconnectTitle))
     }
 
@@ -329,7 +329,7 @@ struct CoachSettingsView: View {
                             .accessibilityHidden(true)
                     }
                 }
-                .buttonStyle(.plain)
+                .tapButtonStyle(.plain)
                 .accessibilityLabel(promptExpanded ? "Collapse coach instructions" : "Edit coach instructions")
 
                 if promptExpanded {
@@ -357,7 +357,7 @@ struct CoachSettingsView: View {
                                 .font(StrandFont.footnote)
                                 .labelStyle(.titleAndIcon)
                         }
-                        .buttonStyle(.plain)
+                        .tapButtonStyle(.plain)
                         .foregroundStyle(StrandPalette.accent)
                         .disabled(!coach.hasCustomSystemPrompt)
                         .accessibilityLabel("Reset coach instructions to default")

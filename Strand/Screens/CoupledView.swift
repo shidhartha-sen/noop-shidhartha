@@ -203,7 +203,7 @@ struct CoupledView: View {
                 .contentShape(Rectangle())
             }
         }
-        .buttonStyle(LiquidPressStyle())
+        .tapButtonStyle(LiquidPressStyle())
         .accessibilityElement(children: .combine)
         .accessibilityLabel(heroAccessibilityLabel)
         .accessibilityHint("See what shaped your Charge")
@@ -455,7 +455,7 @@ struct CoupledView: View {
                 .contentShape(Rectangle())
             }
         }
-        .buttonStyle(LiquidPressStyle())
+        .tapButtonStyle(LiquidPressStyle())
         .accessibilityElement(children: .combine)
         .accessibilityLabel(sleepAccessibilityLabel)
         .accessibilityHint("Open Sleep")
@@ -596,7 +596,7 @@ struct CoupledView: View {
                         .background(NoopPanelSurface(cornerRadius: 14))
                         .contentShape(Rectangle())
                     }
-                    .buttonStyle(.plain)
+                    .tapButtonStyle(.plain)
                     .accessibilityLabel("How Charge is calculated. The method behind the score.")
                 }
                 .padding(NoopMetrics.screenPadding)

@@ -161,7 +161,7 @@ struct LiftSessionView: View {
                                   style: StrokeStyle(lineWidth: 1, dash: [5, 4])))
             .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .tapButtonStyle(.plain)
         .disabled(!canAdd)
     }
 
@@ -246,7 +246,7 @@ struct LiftSessionView: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
+            .tapButtonStyle(.plain)
             .disabled(!canAdd)
             .accessibilityLabel(String(localized: "Add a set to \(item.exercise)"))
 
@@ -262,7 +262,7 @@ struct LiftSessionView: View {
                     .frame(width: Self.tickColumnWidth)
                     .contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
+            .tapButtonStyle(.plain)
             .disabled(!canRemove)
             .accessibilityLabel(String(localized: "Remove the last set from \(item.exercise)"))
         }
@@ -322,7 +322,7 @@ struct LiftSessionView: View {
                     .frame(width: Self.setColumnWidth, alignment: .center)
                     .contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
+            .tapButtonStyle(.plain)
             .accessibilityLabel(isWarmup(slot)
                                 ? String(localized: "Warm-up set — tap to make it a working set")
                                 : String(localized: "Set \(slot.setIndex) — tap to mark it a warm-up"))
@@ -348,7 +348,7 @@ struct LiftSessionView: View {
                                      ? StrandPalette.textTertiary
                                      : StrandPalette.statusPositive)
             }
-            .buttonStyle(.plain)
+            .tapButtonStyle(.plain)
             .frame(width: Self.tickColumnWidth)
             .accessibilityLabel(recorded == nil
                                 ? String(localized: "Start this set")
@@ -543,7 +543,7 @@ struct LiftSessionView: View {
                     Image(systemName: "arrow.uturn.backward")
                         .font(.system(size: 15, weight: .semibold))
                 }
-                .buttonStyle(.plain)
+                .tapButtonStyle(.plain)
                 .foregroundStyle(engine.canUndo ? StrandPalette.textSecondary : StrandPalette.textTertiary)
                 .disabled(!engine.canUndo)
                 .accessibilityLabel("Undo")
@@ -553,7 +553,7 @@ struct LiftSessionView: View {
                 Button { session.advance() } label: {
                     Text(actionLabel(engine)).frame(maxWidth: .infinity)
                 }
-                .buttonStyle(.noopPrimary)
+                .tapButtonStyle(.noopPrimary)
 
                 Button {
                     unfinishedChoice = nil
@@ -563,7 +563,7 @@ struct LiftSessionView: View {
                 } label: {
                     Text("Finish")
                 }
-                .buttonStyle(NoopButtonStyle(.secondary))
+                .tapButtonStyle(NoopButtonStyle(.secondary))
             }
         }
         .padding(.horizontal, NoopMetrics.screenPadding)
@@ -663,7 +663,7 @@ struct LiftSessionView: View {
                 // One way to save. Session RPE above is optional, so an empty field is simply no rating;
                 // a separate "Skip" saved exactly the same way and read as a second choice.
                 Button("Save session") { Task { await save() } }
-                    .buttonStyle(.noopPrimary)
+                    .tapButtonStyle(.noopPrimary)
                     .disabled(saving || !answered)
                     .opacity(saving || !answered ? NoopButtonMetrics.disabledOpacity : 1)
                 if !answered {
@@ -681,7 +681,7 @@ struct LiftSessionView: View {
                     Label("Discard session", systemImage: "trash")
                         .frame(maxWidth: .infinity)
                 }
-                .buttonStyle(.plain)
+                .tapButtonStyle(.plain)
                 .font(StrandFont.body)
                 .foregroundStyle(StrandPalette.statusCritical)
                 .padding(.top, 4)

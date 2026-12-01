@@ -78,7 +78,7 @@ struct RollingStepsAverageCard: View {
             .padding(14)
             .background(NoopPanelSurface(tint: StrandPalette.metricCyan, cornerRadius: 20))
         }
-        .buttonStyle(.plain)
+        .tapButtonStyle(.plain)
         .task(id: "\(day)|\(repo.refreshSeq)") {
             guard let start = RollingStepsAverage.startDay(ending: day) else { return }
             let readings = await repo.resolvedSteps(from: start, to: day)

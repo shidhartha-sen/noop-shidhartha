@@ -143,7 +143,7 @@ struct LiftProgramItemSheet: View {
                                     } label: {
                                         LiftExerciseSuggestionLabel(row: row)
                                     }
-                                    .buttonStyle(.plain)
+                                    .tapButtonStyle(.plain)
 
                                     // A typo becomes a permanent picker entry otherwise. Forgetting a
                                     // name is safe by construction: every logged set SNAPSHOTS its
@@ -155,7 +155,7 @@ struct LiftProgramItemSheet: View {
                                             .font(.system(size: 12, weight: .semibold))
                                             .foregroundStyle(StrandPalette.textTertiary)
                                     }
-                                    .buttonStyle(.plain)
+                                    .tapButtonStyle(.plain)
                                     .accessibilityLabel("Forget this exercise")
                                 }
                             }
@@ -243,12 +243,12 @@ struct LiftProgramItemSheet: View {
     private var footer: some View {
         HStack {
             Button("Cancel") { dismiss() }
-                .buttonStyle(.plain)
+                .tapButtonStyle(.plain)
                 .font(StrandFont.body)
                 .foregroundStyle(StrandPalette.textSecondary)
             Spacer()
             Button("Save") { Task { await save() } }
-                .buttonStyle(.noopPrimary)
+                .tapButtonStyle(.noopPrimary)
                 .frame(maxWidth: 160)
                 .disabled(!canSave)
                 .opacity(canSave ? 1 : NoopButtonMetrics.disabledOpacity)

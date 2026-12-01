@@ -268,7 +268,7 @@ struct WatchBreatheView: View {
                                 .fill(len == sessionLength ? StrandPalette.restColor.opacity(0.22) : StrandPalette.surfaceRaised)
                         )
                 }
-                .buttonStyle(.plain)
+                .tapButtonStyle(.plain)
                 .disabled(running)
             }
         }
@@ -297,7 +297,7 @@ struct WatchBreatheView: View {
                                                   lineWidth: 1)
                             )
                     }
-                    .buttonStyle(.plain)
+                    .tapButtonStyle(.plain)
                 }
             }
         }
@@ -340,7 +340,7 @@ struct WatchBreatheView: View {
             )
             .foregroundStyle(running ? StrandPalette.statusCritical : StrandPalette.restBright)
         }
-        .buttonStyle(.plain)
+        .tapButtonStyle(.plain)
         .accessibilityLabel(running ? String(localized: "Stop session") : String(localized: "Start session"))
     }
 

@@ -583,7 +583,7 @@ struct LiquidTodayView: View {
                     .contentShape(Rectangle())
                     .frame(maxWidth: .infinity, alignment: .leading)
                 }
-                .buttonStyle(.plain)
+                .tapButtonStyle(.plain)
                 .accessibilityLabel("\(dayTitle). Tap to pick a day, swipe to change day.")
                 .popover(isPresented: $showDayPicker) {
                     DatePicker("", selection: dayPickerBinding, in: ...Repository.logicalDay(Date()),
@@ -693,7 +693,7 @@ struct LiquidTodayView: View {
             .padding(.vertical, 11)
             .background(NoopPanelSurface(cornerRadius: 18, surfaceOpacity: cardOpacity))
         }
-        .buttonStyle(LiquidPressStyle())
+        .tapButtonStyle(LiquidPressStyle())
         .accessibilityLabel("Start a live session. Beta. Silent strap coaching against today's Charge.")
     }
 
@@ -763,7 +763,7 @@ struct LiquidTodayView: View {
                                  animated: dataLoaded)
                 }
             }
-            .buttonStyle(LiquidPressStyle())
+            .tapButtonStyle(LiquidPressStyle())
             .accessibilityHint("Opens the full-day heart rate timeline")
             .background {
                 GeometryReader { geometry in
@@ -789,7 +789,7 @@ struct LiquidTodayView: View {
                     Text(String(localized: "Edit").uppercased()).font(StrandFont.overlineScaled(11)).tracking(1.0)
                         .foregroundStyle(StrandPalette.accent)
                 }
-                .buttonStyle(.plain)
+                .tapButtonStyle(.plain)
             }
             .padding(.horizontal, 2)
             .padding(.top, 4)
@@ -837,7 +837,7 @@ struct LiquidTodayView: View {
                 ForEach(cards) { card in
                     if let route = card.route {
                         NavigationLink(value: route) { hostedCard(for: card) }
-                            .buttonStyle(.plain)
+                            .tapButtonStyle(.plain)
                     } else {
                         hostedCard(for: card)
                     }
@@ -1118,7 +1118,7 @@ struct LiquidTodayView: View {
         NavigationLink(value: route) {
             cardLinkBody(title: title, sub: sub, value: value, tint: tint, frac: frac)
         }
-        .buttonStyle(LiquidPressStyle())
+        .tapButtonStyle(LiquidPressStyle())
     }
 
     /// The same row, running `action` instead of pushing (#1862). Coach is the one dashboard card that
@@ -1129,7 +1129,7 @@ struct LiquidTodayView: View {
         Button(action: action) {
             cardLinkBody(title: title, sub: sub, value: value, tint: tint, frac: frac)
         }
-        .buttonStyle(LiquidPressStyle())
+        .tapButtonStyle(LiquidPressStyle())
     }
 
     @ViewBuilder
@@ -1247,7 +1247,7 @@ struct LiquidTodayView: View {
                     }
                 }
             }
-            .buttonStyle(LiquidPressStyle())
+            .tapButtonStyle(LiquidPressStyle())
         }
     }
 
@@ -1294,7 +1294,7 @@ struct LiquidTodayView: View {
         Group {
             if let route {
                 NavigationLink(value: route) { vitalRowBody(label, value, tint, frac, linked: true) }
-                    .buttonStyle(LiquidPressStyle())
+                    .tapButtonStyle(LiquidPressStyle())
             } else {
                 vitalRowBody(label, value, tint, frac, linked: false)
             }
@@ -1363,7 +1363,7 @@ struct LiquidTodayView: View {
                         .tracking(1.0)
                         .foregroundStyle(StrandPalette.accent)
                 }
-                .buttonStyle(.plain)
+                .tapButtonStyle(.plain)
                 .accessibilityLabel("Edit Key Metrics")
             }
             // #430 parity: the grid honours the Key-Metrics editor (selection + order, all ten metrics)
@@ -1383,7 +1383,7 @@ struct LiquidTodayView: View {
             NavigationLink(value: TabRoute.metricExplorer) {
                 LiquidFullWidthNavigationAction("Show all metrics")
             }
-            .buttonStyle(LiquidPressStyle())
+            .tapButtonStyle(LiquidPressStyle())
         }
     }
 
@@ -1548,7 +1548,7 @@ struct LiquidTodayView: View {
         return Group {
             if let metric = destination {
                 NavigationLink { MetricDetailView(metric: metric) } label: { tile }
-                    .buttonStyle(.plain)
+                    .tapButtonStyle(.plain)
             } else {
                 tile
             }
@@ -1562,7 +1562,7 @@ struct LiquidTodayView: View {
             sectionHead("LAST WORKOUTS", trailing: "\(workouts.count) total")
             if let w = workouts.first {
                 NavigationLink(value: TabRoute.workouts) { workoutCard(w) }
-                    .buttonStyle(LiquidPressStyle())
+                    .tapButtonStyle(LiquidPressStyle())
             } else {
                 card {
                     Text("No workouts yet")
@@ -1615,7 +1615,7 @@ struct LiquidTodayView: View {
                     }
                 }
             }
-            .buttonStyle(LiquidPressStyle())
+            .tapButtonStyle(LiquidPressStyle())
         }
     }
 
@@ -2281,7 +2281,7 @@ private struct HeroScoreCell: View {
         )
         if let detailRoute {
             NavigationLink(value: detailRoute) { gauge }
-                .buttonStyle(LiquidPressStyle())
+                .tapButtonStyle(LiquidPressStyle())
                 // The ring is what shows the NUMBER, so its spoken label carries the number too. Without
                 // this a VoiceOver user hears only the metric name on the element displaying the value,
                 // while the label below it reads the score, which is backwards.
@@ -2316,7 +2316,7 @@ private struct HeroScoreCell: View {
                 // panel surfaces alike (was onDark* when the hero fill was pinned dark).
                 .foregroundStyle(StrandPalette.textSecondary)
             }
-            .buttonStyle(.plain)
+            .tapButtonStyle(.plain)
             .accessibilityLabel(Text("\(label), \(spokenScore). See how it is scored."))
         }
         .frame(maxWidth: .infinity)
@@ -3062,7 +3062,7 @@ private extension View {
     func nativeLiquidGlassHeaderButton() -> some View {
         self.nativeLiquidGlassButtonChrome(controlSize: .small) {
             self
-                .buttonStyle(LiquidPressStyle())
+                .tapButtonStyle(LiquidPressStyle())
                 .background(.ultraThinMaterial, in: Circle())
                 .overlay(Circle().strokeBorder(.white.opacity(0.16), lineWidth: 0.8))
         }
@@ -3081,18 +3081,18 @@ private extension View {
         #if os(iOS)
         if #available(iOS 26.0, *) {
             self
-                .buttonStyle(.plain)
+                .tapButtonStyle(.plain)
                 .padding(NoopMetrics.syncIndicatorGlassPadding)
                 .glassEffect(.regular.interactive(), in: Capsule())
         } else {
             self
-                .buttonStyle(LiquidPressStyle())
+                .tapButtonStyle(LiquidPressStyle())
                 .background(.ultraThinMaterial, in: Capsule())
                 .overlay(Capsule().strokeBorder(.white.opacity(0.16), lineWidth: 0.8))
         }
         #else
         self
-            .buttonStyle(LiquidPressStyle())
+            .tapButtonStyle(LiquidPressStyle())
             .background(.ultraThinMaterial, in: Capsule())
             .overlay(Capsule().strokeBorder(.white.opacity(0.16), lineWidth: 0.8))
         #endif

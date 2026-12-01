@@ -148,7 +148,7 @@ public struct OnboardingWizard: View {
                     .font(StrandFont.subhead)
                     .foregroundStyle(StrandPalette.textSecondary)
                 }
-                .buttonStyle(.plain)
+                .tapButtonStyle(.plain)
                 .accessibilityLabel("Back")
             }
 
@@ -572,7 +572,7 @@ private struct ScanStep: View {
                     Button(action: { startScan() }) {
                         Label(scanning ? "Scanning…" : "Scan", systemImage: "dot.radiowaves.left.and.right")
                     }
-                    .buttonStyle(SecondaryButtonStyle())
+                    .tapButtonStyle(SecondaryButtonStyle())
                     .disabled(scanning)
 
                     DisclosureToggle(open: $showHelp, label: String(localized: "Don't see it?"))
@@ -657,7 +657,7 @@ private struct ScanStep: View {
                 Button(action: retry) {
                     Label("Try again", systemImage: "arrow.clockwise")
                 }
-                .buttonStyle(SecondaryButtonStyle())
+                .tapButtonStyle(SecondaryButtonStyle())
                 .padding(.top, 2)
             }
         }
@@ -1336,7 +1336,7 @@ private struct DisclosureToggle: View {
             .font(StrandFont.subhead)
             .foregroundStyle(StrandPalette.accent)
         }
-        .buttonStyle(.plain)
+        .tapButtonStyle(.plain)
     }
 }
 
@@ -1361,7 +1361,7 @@ private struct ImportActionButton: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .buttonStyle(SecondaryButtonStyle())
+        .tapButtonStyle(SecondaryButtonStyle())
         .disabled(disabled)
         .opacity(disabled ? 0.55 : 1)
     }
@@ -1382,7 +1382,7 @@ private struct PrimaryButton: View {
                 }
             }
         }
-        .buttonStyle(PrimaryButtonStyle())
+        .tapButtonStyle(PrimaryButtonStyle())
     }
 }
 

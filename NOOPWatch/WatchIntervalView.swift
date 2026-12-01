@@ -224,7 +224,7 @@ struct WatchIntervalView: View {
             .accessibilityLabel("Reset")
             .disabled(isCleanStart)
         }
-        .buttonStyle(.borderedProminent)
+        .tapButtonStyle(.borderedProminent)
         .controlSize(.small)
     }
 

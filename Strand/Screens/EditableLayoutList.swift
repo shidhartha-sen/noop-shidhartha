@@ -203,7 +203,7 @@ private struct EditableLayoutRow: View {
 
             if let configurationLabel {
                 Button(configurationLabel, action: onConfigure)
-                    .buttonStyle(.plain)
+                    .tapButtonStyle(.plain)
                     .font(StrandFont.caption.weight(.semibold))
                     .foregroundStyle(StrandPalette.accent)
                     .accessibilityLabel(String(localized: "Edit \(title)"))
@@ -214,7 +214,7 @@ private struct EditableLayoutRow: View {
                     .font(StrandFont.title2)
                     .foregroundStyle(isVisible ? StrandPalette.textSecondary : StrandPalette.accent)
             }
-            .buttonStyle(.plain)
+            .tapButtonStyle(.plain)
             .disabled(isVisible && !canHide)
             .accessibilityLabel(visibilityLabel)
         }

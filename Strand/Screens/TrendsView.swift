@@ -436,7 +436,7 @@ struct TrendsView: View {
             Button { stepWeek(-1) } label: {
                 Image(systemName: "chevron.left").font(StrandFont.headline.weight(.semibold))
             }
-            .buttonStyle(.plain)
+            .tapButtonStyle(.plain)
             .foregroundStyle(atOldest ? StrandPalette.textTertiary : StrandPalette.accent)
             .disabled(atOldest)
             .accessibilityLabel("Previous week")
@@ -460,7 +460,7 @@ struct TrendsView: View {
             Button { stepWeek(1) } label: {
                 Image(systemName: "chevron.right").font(StrandFont.headline.weight(.semibold))
             }
-            .buttonStyle(.plain)
+            .tapButtonStyle(.plain)
             .foregroundStyle(atNewest ? StrandPalette.textTertiary : StrandPalette.accent)
             .disabled(atNewest)
             .accessibilityLabel("Next week")
@@ -656,7 +656,7 @@ struct TrendsView: View {
         // own rich labels (title + chart series + footer stats) are surfaced by the link's button element,
         // with a hint that a tap opens the detail.
         NavigationLink(value: TabRoute.metric("recovery")) { card }
-            .buttonStyle(LiquidPressStyle())
+            .tapButtonStyle(LiquidPressStyle())
             .accessibilityHint(Text(String(localized: "Opens the full Recovery metric.")))
     }
 
@@ -766,7 +766,7 @@ struct TrendsView: View {
         // Each small-multiple taps through to its own metric detail (like Today's cards / Explore's rows),
         // with the liquid press settle. The chart itself is left uncluttered — no vessel over it (task).
         NavigationLink(value: TabRoute.metric(metricKey)) { card }
-            .buttonStyle(LiquidPressStyle())
+            .tapButtonStyle(LiquidPressStyle())
             .accessibilityHint(Text(String(localized: "Opens the full \(accessibilityTitle) metric.")))
     }
 

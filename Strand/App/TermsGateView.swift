@@ -89,7 +89,7 @@ struct TermsGateView: View {
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 9)
                 }
-                .buttonStyle(.borderedProminent)
+                .tapButtonStyle(.borderedProminent)
                 .tint(StrandPalette.accent)
                 .disabled(!allChecked)
                 .keyboardShortcut(.defaultAction)

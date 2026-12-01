@@ -106,7 +106,7 @@ struct CoachView: View {
                                 .foregroundStyle(StrandPalette.textPrimary)
                                 .frame(width: 44, height: 44)
                         }
-                        .buttonStyle(.plain)
+                        .tapButtonStyle(.plain)
                         .contentShape(Circle())
                         .nativeLiquidGlassPanel(Circle())
                         .padding(.trailing, NoopMetrics.space4)
@@ -363,7 +363,7 @@ struct CoachView: View {
                         .font(StrandFont.footnote)
                         .labelStyle(.titleAndIcon)
                 }
-                .buttonStyle(.plain)
+                .tapButtonStyle(.plain)
                 .foregroundStyle(StrandPalette.accent)
                 .disabled(!coach.hasKey)
                 .help("Fetch the available models from \(coach.provider.displayName) using your saved key")
@@ -397,7 +397,7 @@ struct CoachView: View {
                         .accessibilityLabel("Custom model id")
 
                     Button("Use", action: applyCustomModel)
-                        .buttonStyle(NoopButtonStyle(.secondary))
+                        .tapButtonStyle(NoopButtonStyle(.secondary))
                         .disabled(customModelDraft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                         .accessibilityLabel("Use custom model")
                 }
@@ -513,7 +513,7 @@ struct CoachView: View {
         }
         .font(.system(size: 16, weight: .regular))
         .foregroundStyle(StrandPalette.textSecondary)
-        .buttonStyle(.plain)
+        .tapButtonStyle(.plain)
         .padding(.leading, -NoopMetrics.space2)   // keeps the first glyph roughly under the reply text
     }
 
@@ -653,7 +653,7 @@ struct CoachView: View {
                             .padding(.horizontal, 12)
                             .padding(.vertical, 7)
                     }
-                    .buttonStyle(.plain)
+                    .tapButtonStyle(.plain)
                     .contentShape(Capsule())
                     .nativeLiquidGlassPanel(Capsule())
                     .disabled(coach.replyInFlight)
@@ -810,7 +810,7 @@ struct CoachView: View {
                         .foregroundStyle(StrandPalette.textPrimary)
                         .frame(width: 48, height: 48)
                 }
-                .buttonStyle(.plain)
+                .tapButtonStyle(.plain)
                 .contentShape(Circle())
                 .nativeLiquidGlassPanel(Circle())
                 .accessibilityLabel("New chat")
@@ -867,7 +867,7 @@ struct CoachView: View {
                 .padding(.vertical, NoopMetrics.space4)
                 .contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
+            .tapButtonStyle(.plain)
         }
     }
 
@@ -920,7 +920,7 @@ struct CoachView: View {
             }
             .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .tapButtonStyle(.plain)
         .accessibilityAddTraits(isCurrent ? .isSelected : [])
         // The long-press preview takes the card's rounded shape instead of a square-cornered slab.
         // iOS only: macOS has no context-menu preview (a right-click menu lifts nothing).
@@ -1007,7 +1007,7 @@ struct CoachView: View {
                 .foregroundStyle(StrandPalette.textPrimary)
                 .frame(width: 44, height: 44)
         }
-        .buttonStyle(.plain)
+        .tapButtonStyle(.plain)
         .contentShape(Circle())
         .nativeLiquidGlassPanel(Circle())
         .accessibilityLabel("Jump to latest")
@@ -1034,7 +1034,7 @@ struct CoachView: View {
                     .foregroundStyle(StrandPalette.textPrimary)
                     .frame(width: 44, height: 44)
             }
-            .buttonStyle(.plain)
+            .tapButtonStyle(.plain)
             .contentShape(Circle())
             .nativeLiquidGlassPanel(Circle())
             .accessibilityLabel("Chats")
@@ -1054,7 +1054,7 @@ struct CoachView: View {
                         .frame(width: 44, height: 44)
                         .contentShape(Rectangle())
                 }
-                .buttonStyle(.plain)
+                .tapButtonStyle(.plain)
                 .disabled(coach.messages.isEmpty)
                 .accessibilityLabel("New chat")
                 if let onClose {
@@ -1067,7 +1067,7 @@ struct CoachView: View {
                             .frame(width: 44, height: 44)
                             .contentShape(Rectangle())
                     }
-                    .buttonStyle(.plain)
+                    .tapButtonStyle(.plain)
                     .accessibilityLabel("Close")
                 }
             }
@@ -1243,7 +1243,7 @@ struct CoachView: View {
             .padding(.horizontal, NoopMetrics.space4)
             .padding(.vertical, NoopMetrics.space3)
         }
-        .buttonStyle(.plain)
+        .tapButtonStyle(.plain)
         // Liquid Glass on iOS 26 (interactive, so it reacts to the touch); the panel surface elsewhere.
         .contentShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
         .nativeLiquidGlassPanel(RoundedRectangle(cornerRadius: 22, style: .continuous))
@@ -1382,7 +1382,7 @@ struct CoachView: View {
                     .frame(width: 28, height: 28)
                     .contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
+            .tapButtonStyle(.plain)
             .accessibilityLabel("Remove attachment")
         }
         .padding(NoopMetrics.space1)
@@ -1419,7 +1419,7 @@ struct CoachView: View {
                 .background(StrandPalette.textPrimary, in: Circle())
                 .contentShape(Circle())
         }
-        .buttonStyle(.plain)
+        .tapButtonStyle(.plain)
         .disabled(!stopping && (empty || coach.replyInFlight))
         .opacity(!stopping && (empty || coach.replyInFlight) ? 0.45 : 1)
         .accessibilityLabel(stopping ? "Stop" : "Send")

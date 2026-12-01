@@ -248,7 +248,7 @@ struct WorkoutSelectionCard: View {
             }
             .contentShape(RoundedRectangle(cornerRadius: 28, style: .continuous))
         }
-        .buttonStyle(LiquidPressStyle())
+        .tapButtonStyle(LiquidPressStyle())
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(accessibilityLabelText))
         .accessibilityHint(Text("Double tap to \(actionVerb.lowercased())"))
@@ -352,7 +352,7 @@ private extension View {
     func nativeLiquidGlassWorkoutSelectionControl(capsule: Bool = false) -> some View {
         self.nativeLiquidGlassButtonChrome(controlSize: .regular, capsule: capsule) {
             self
-                .buttonStyle(LiquidPressStyle())
+                .tapButtonStyle(LiquidPressStyle())
                 .background {
                     if capsule {
                         Capsule().fill(.ultraThinMaterial)

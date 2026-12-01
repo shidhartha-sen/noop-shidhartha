@@ -238,7 +238,7 @@ struct TestCentreView: View {
                 } label: {
                     Label("Open raw-data collector", systemImage: "waveform.path.ecg")
                 }
-                .buttonStyle(NoopButtonStyle(.primary, fullWidth: true))
+                .tapButtonStyle(NoopButtonStyle(.primary, fullWidth: true))
                 Text(live.connected ? "WHOOP 5/MG connected." : "Connect your WHOOP 5/MG to start a raw-data session.")
                     .font(StrandFont.caption)
                     .foregroundStyle(live.connected ? StrandPalette.textSecondary : StrandPalette.statusWarning)
@@ -331,7 +331,7 @@ struct TestCentreView: View {
                         .foregroundStyle(StrandPalette.textSecondary)
                     Spacer()
                     Button("Copy") { PlatformPasteboard.copy(live.exportableLogText()) }
-                        .buttonStyle(.plain).font(StrandFont.mono).foregroundStyle(StrandPalette.accent)
+                        .tapButtonStyle(.plain).font(StrandFont.mono).foregroundStyle(StrandPalette.accent)
                     Button("Save…") {
                         Task {
                             let extra = await DebugDataDiagnostics.dynamicLines(repo: model.repo)
@@ -339,7 +339,7 @@ struct TestCentreView: View {
                                                   suggestedName: FileExport.timestampedName("noop-strap-log", ext: "txt"))
                         }
                     }
-                    .buttonStyle(.plain).font(StrandFont.mono).foregroundStyle(StrandPalette.accent)
+                    .tapButtonStyle(.plain).font(StrandFont.mono).foregroundStyle(StrandPalette.accent)
                 }
                 Text("Grab this when you report a bug. It tells me what the app saw.")
                     .font(StrandFont.caption).foregroundStyle(StrandPalette.textTertiary)
@@ -647,7 +647,7 @@ struct TestCentreView: View {
                         Label("Copy report.txt", systemImage: "doc.on.clipboard")
                             .font(StrandFont.subhead)
                     }
-                    .buttonStyle(.bordered)
+                    .tapButtonStyle(.bordered)
                     .accessibilityLabel("Copy the redacted report to the clipboard")
                 }
 
@@ -977,7 +977,7 @@ private struct TestModeRow: View {
                 // describes what the tap does: it builds a redacted bundle and hands it to the share
                 // sheet. Nothing is sent anywhere.
                 Button("Share") { report.start(mode: mode, live: live, repo: model.repo) }
-                    .buttonStyle(.plain).font(StrandFont.mono).foregroundStyle(StrandPalette.accent)
+                    .tapButtonStyle(.plain).font(StrandFont.mono).foregroundStyle(StrandPalette.accent)
             }
         }
         .onAppear {

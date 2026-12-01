@@ -313,7 +313,7 @@ struct WorkoutDetailView: View {
                 } label: {
                     Label("Export route", systemImage: "square.and.arrow.up")
                 }
-                .buttonStyle(NoopButtonStyle(.secondary, fullWidth: true))
+                .tapButtonStyle(NoopButtonStyle(.secondary, fullWidth: true))
                 .confirmationDialog("Export route", isPresented: $showRouteExport, titleVisibility: .visible) {
                     Button("GPX — Strava, Garmin, most apps") { exportRoute(.gpx) }
                     Button("FIT — Garmin Connect") { exportRoute(.fit) }

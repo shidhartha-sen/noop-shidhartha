@@ -1460,7 +1460,7 @@ struct HomeStressCard: View {
                     .font(StrandFont.footnote.weight(.semibold))
                     .foregroundStyle(StrandPalette.accent)
                 }
-                .buttonStyle(LiquidPressStyle())
+                .tapButtonStyle(LiquidPressStyle())
             }
         }
     }
@@ -1550,7 +1550,7 @@ struct HomeStressCard: View {
                 Button("Reset") { resetZoom() }
                     .font(StrandFont.footnote.weight(.semibold))
                     .foregroundStyle(StrandPalette.accent)
-                    .buttonStyle(LiquidPressStyle())
+                    .tapButtonStyle(LiquidPressStyle())
             }
         }
     }

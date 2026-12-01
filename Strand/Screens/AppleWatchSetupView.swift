@@ -84,7 +84,7 @@ struct AppleWatchSetupView: View {
                     .font(.system(size: 22))
                     .foregroundStyle(StrandPalette.textTertiary)
             }
-            .buttonStyle(.plain)
+            .tapButtonStyle(.plain)
             .accessibilityLabel("Close")
         }
         .padding(20)
@@ -100,7 +100,7 @@ struct AppleWatchSetupView: View {
                 } label: {
                     Text("Continue").frame(minWidth: 120).padding(.vertical, 4)
                 }
-                .buttonStyle(.borderedProminent)
+                .tapButtonStyle(.borderedProminent)
                 .tint(StrandPalette.accent)
                 .keyboardShortcut(.defaultAction)
                 .accessibilityHint("Goes to the Apple Health permission step")
@@ -111,7 +111,7 @@ struct AppleWatchSetupView: View {
                 Button("Back") {
                     withAnimation(.easeInOut(duration: 0.2)) { step = .intro }
                 }
-                .buttonStyle(.bordered)
+                .tapButtonStyle(.bordered)
                 .tint(StrandPalette.accent)
                 Spacer()
                 #if os(iOS)
@@ -121,17 +121,17 @@ struct AppleWatchSetupView: View {
                     } label: {
                         Text("Done").frame(minWidth: 120).padding(.vertical, 4)
                     }
-                    .buttonStyle(.borderedProminent)
+                    .tapButtonStyle(.borderedProminent)
                     .tint(StrandPalette.accent)
                     .keyboardShortcut(.defaultAction)
                 } else {
                     Button("Not now") { onClose() }
-                        .buttonStyle(.plain)
+                        .tapButtonStyle(.plain)
                         .foregroundStyle(StrandPalette.textTertiary)
                 }
                 #else
                 Button("Close") { onClose() }
-                    .buttonStyle(.bordered)
+                    .tapButtonStyle(.bordered)
                     .tint(StrandPalette.accent)
                 #endif
             }
@@ -288,7 +288,7 @@ struct AppleWatchSetupView: View {
                     } label: {
                         Label("Allow Apple Health access", systemImage: "heart.fill")
                     }
-                    .buttonStyle(NoopButtonStyle(.primary, fullWidth: true))
+                    .tapButtonStyle(NoopButtonStyle(.primary, fullWidth: true))
                     .accessibilityHint("Shows the Apple Health permission sheet")
                     if health.auth == .denied {
                         Text("If you don't see the prompt, turn NOOP on under Settings › Health › Data Access & Devices.")

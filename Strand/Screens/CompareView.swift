@@ -703,7 +703,7 @@ private struct FlowChips: View {
                             .font(.system(size: 9, weight: .bold))
                             .foregroundStyle(StrandPalette.textTertiary)
                     }
-                    .buttonStyle(.plain)
+                    .tapButtonStyle(.plain)
                     .accessibilityLabel("Remove \(metric.title)")
                 }
                 .padding(.horizontal, 11)

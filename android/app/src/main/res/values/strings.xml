@@ -2899,5 +2899,5 @@
     <string name="coach_chatgpt_privacy">Only your question and a short metrics summary are sent to OpenAI on your ChatGPT plan, with store set to off, and only after you sign in.</string>
     <string name="coach_chatgpt_signed_in_as">Signed in to ChatGPT as %1$s</string>
     <string name="haptics_taps_label">Tap feedback</string>
-    <string name="haptics_taps_help">A light haptic on your phone for every tap in the app.</string>
+    <string name="haptics_taps_help">A light haptic on your phone when something you tap does something.</string>
 </resources>
