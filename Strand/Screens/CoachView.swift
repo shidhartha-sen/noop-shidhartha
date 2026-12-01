@@ -986,13 +986,17 @@ struct CoachView: View {
             Spacer(minLength: 0)
             // iOS only: macOS carries Clear conversation and Disconnect in the window toolbar (#2206).
             #if os(iOS)
-            HStack(spacing: NoopMetrics.space5) {
+            // Each button's tap area is the full 44 pt half of the capsule, not just its glyph: with the
+            // glyph alone, a tap anywhere else on the glass (most of it) did nothing.
+            HStack(spacing: 0) {
                 Button {
                     StrandHaptic.light.play()
                     showNewChatConfirm = true
                 } label: {
                     Image(systemName: "square.and.pencil")
                         .font(.system(size: 17, weight: .semibold))
+                        .frame(width: 44, height: 44)
+                        .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
                 .disabled(coach.messages.isEmpty || coach.sending)
@@ -1004,13 +1008,15 @@ struct CoachView: View {
                     } label: {
                         Image(systemName: "xmark")
                             .font(.system(size: 17, weight: .semibold))
+                            .frame(width: 44, height: 44)
+                            .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel("Close")
                 }
             }
             .foregroundStyle(StrandPalette.textPrimary)
-            .padding(.horizontal, NoopMetrics.space4)
+            .padding(.horizontal, NoopMetrics.space1)
             .frame(height: 44)
             .nativeLiquidGlassPanel(Capsule())
             #endif
