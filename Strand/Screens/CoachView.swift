@@ -970,10 +970,8 @@ struct CoachView: View {
             .buttonStyle(.plain)
             .nativeLiquidGlassPanel(Circle(), interactive: true)
             .accessibilityLabel("Chats")
+            // No "Thinking" pill here: the conversation's own typing indicator already says so.
             Spacer(minLength: 0)
-            if coach.sending {
-                StatePill("Thinking", tone: .accent, pulsing: true)
-            }
             // iOS only: macOS carries Clear conversation and Disconnect in the window toolbar (#2206).
             #if os(iOS)
             HStack(spacing: NoopMetrics.space5) {
