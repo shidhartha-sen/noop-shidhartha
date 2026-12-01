@@ -2848,4 +2848,5 @@
     <string name="coach_chats_brief_title">今日简报</string>
     <string name="coach_chats_delete">删除</string>
     <string name="coach_chats_settings">设置</string>
+    <string name="coach_chats_replying">正在回复…</string>
 </resources>

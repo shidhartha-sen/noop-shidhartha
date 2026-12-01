@@ -509,7 +509,8 @@ class CoachViewModel(app: Application) : AndroidViewModel(app) {
      */
     fun send(ctx: Context, text: String) {
         val question = text.trim()
-        if (question.isEmpty() || _sending.value) return
+        // One reply at a time: a question asked while any chat's reply streams waits for it.
+        if (question.isEmpty() || replyingConversationId != null) return
 
         // The master switch, checked at the EGRESS rather than only on the routes in. Every way into this
         // screen is gated, but "gated everywhere I thought of" is what #2254 already got wrong once: a
@@ -536,12 +537,22 @@ class CoachViewModel(app: Application) : AndroidViewModel(app) {
         val appCtx = ctx.applicationContext
         _error.value = null
         appendMessage(ChatMsg(role = "user", text = question))
-        _sending.value = true
+        // The reply belongs to THIS chat even if the wearer moves to another one while it streams.
+        val chat = conversationId
+        replyingConversationId = chat
+        val history = _messages.value
+        // Saved now as well, so a brand-new chat is already in the chat list while its reply is on the way.
+        persistMessages()
 
         // K1: append a placeholder assistant message, then mutate its text as chunks arrive.
         val placeholderId = java.util.UUID.randomUUID().toString()
         appendMessage(ChatMsg(id = placeholderId, role = "assistant", text = ""))
         var accumulated = ""
+        // Set the reply's text by its id, in its own chat, wherever the screen is; null removes it.
+        fun setReply(text: String?) = editChat(chat) { list ->
+            if (text == null) list.filterNot { it.id == placeholderId }
+            else list.map { if (it.id == placeholderId) ChatMsg(id = placeholderId, role = "assistant", text = text) else it }
+        }
 
         viewModelScope.launch {
             try {
@@ -553,7 +564,7 @@ class CoachViewModel(app: Application) : AndroidViewModel(app) {
                 _consent.value = consentNow
                 aiCoach.chatStream(
                     ctx = appCtx,
-                    history = _messages.value.dropLast(1), // exclude the placeholder
+                    history = history, // the reply's own chat, as it was asked (no placeholder)
                     provider = _provider.value,
                     model = _model.value,
                     consent = consentNow,
@@ -563,41 +574,40 @@ class CoachViewModel(app: Application) : AndroidViewModel(app) {
                 ) { delta ->
                     accumulated += delta
                     // Replace the placeholder's text with the accumulated stream so far.
-                    _messages.value = _messages.value.map { msg ->
-                        if (msg.id == placeholderId) ChatMsg(id = placeholderId, role = "assistant", text = accumulated)
-                        else msg
-                    }
+                    setReply(accumulated)
                 }
                 // Finalize: trim whitespace. If the stream produced nothing, show "(no reply)".
                 val clean = accumulated.trim()
-                _messages.value = _messages.value.map { msg ->
-                    if (msg.id == placeholderId) {
-                        ChatMsg(id = placeholderId, role = "assistant",
-                                text = if (clean.isEmpty()) getApplication<Application>().getString(R.string.coach_no_reply) else clean)
-                    } else msg
-                }
+                setReply(if (clean.isEmpty()) getApplication<Application>().getString(R.string.coach_no_reply) else clean)
             } catch (e: Exception) {
                 val partial = accumulated.trim()
-                if (partial.isNotEmpty()) {
-                    _messages.value = _messages.value.map { msg ->
-                        if (msg.id == placeholderId) {
-                            ChatMsg(id = placeholderId, role = "assistant",
-                                    text = getApplication<Application>().getString(R.string.coach_stream_interrupted, partial))
-                        } else msg
-                    }
-                } else {
-                    // No text received at all — remove the empty placeholder.
-                    _messages.value = _messages.value.filterNot { it.id == placeholderId }
+                // The text so far, marked as interrupted; or, with no text at all, no reply turn.
+                setReply(
+                    if (partial.isNotEmpty()) getApplication<Application>().getString(R.string.coach_stream_interrupted, partial)
+                    else null,
+                )
+                // The error is shown only on the reply's own chat.
+                if (chat == conversationId) {
+                    _error.value = e.message ?: "Something went wrong. Please try again."
+                    // Typed, never text-matched: the message is localized and the type is not.
+                    _keyRejected.value = e is AiKeyRejectedException
                 }
-                _error.value = e.message ?: "Something went wrong. Please try again."
-                // Typed, never text-matched: the message is localized and the type is not.
-                _keyRejected.value = e is AiKeyRejectedException
                 noteChatGptFailure(appCtx, e)
             } finally {
-                _sending.value = false
+                replyingConversationId = null
                 // K2: persist once the turn is fully settled (success, mid-stream error, or empty-
                 // stream removal) — not per streamed chunk, so a long reply doesn't hammer the store.
-                persistMessages()
+                // Into its own chat, wherever the screen is by then.
+                if (chat == conversationId) {
+                    persistMessages()
+                } else {
+                    offscreenReply?.let { (heldId, held) ->
+                        if (heldId == chat) {
+                            persist(held, chat)
+                            offscreenReply = null
+                        }
+                    }
+                }
             }
         }
     }
@@ -658,7 +668,51 @@ class CoachViewModel(app: Application) : AndroidViewModel(app) {
         set(value) {
             field = value
             _currentConversationId.value = value
+            _sending.value = replyingConversationId != null && replyingConversationId == value
         }
+
+    /** The chat a reply is streaming into, null when none is. One reply at a time, but the wearer is
+     *  never held on that chat: they can switch chats, start a new one or leave Coach, and the reply
+     *  keeps landing in ITS chat ([offscreenReply]) and is saved there when it ends. There is no Stop:
+     *  a reply always runs to the end. Swift twin: `AICoachEngine.replyingConversationId`. */
+    private var replyingConversationId: String? = null
+        set(value) {
+            field = value
+            _replyInFlight.value = value != null
+            _replyingChat.value = value
+            _sending.value = value != null && value == conversationId
+        }
+
+    private val _replyInFlight = MutableStateFlow(false)
+
+    /** A reply is streaming somewhere, on screen or not; the next question waits for it. */
+    val replyInFlight: StateFlow<Boolean> = _replyInFlight.asStateFlow()
+
+    private val _replyingChat = MutableStateFlow<String?>(null)
+
+    /** The chat a reply is streaming into, for the chat list's "Replying…". */
+    val replyingChat: StateFlow<String?> = _replyingChat.asStateFlow()
+
+    /** The chat the wearer left while its reply was still streaming: the reply keeps landing here and
+     *  is saved when it ends. Opening that chat again takes it back mid-stream. */
+    private var offscreenReply: Pair<String, List<ChatMsg>>? = null
+
+    /** Chats whose latest copy is still being written to the store, by id. */
+    private val unsavedChats = mutableMapOf<String, List<ChatMsg>>()
+
+    /** Before the screen moves to another chat: hold a still-replying chat off screen. */
+    private fun leaveChatOnScreen() {
+        if (replyingConversationId == conversationId) offscreenReply = conversationId to _messages.value
+    }
+
+    /** Apply [edit] to chat [id]'s messages, on screen or held off screen; nothing if neither. */
+    private fun editChat(id: String, edit: (List<ChatMsg>) -> List<ChatMsg>) {
+        if (id == conversationId) {
+            _messages.value = edit(_messages.value)
+        } else {
+            offscreenReply?.let { (heldId, held) -> if (heldId == id) offscreenReply = heldId to edit(held) }
+        }
+    }
 
     private val _currentConversationId = MutableStateFlow(conversationId)
 
@@ -679,34 +733,52 @@ class CoachViewModel(app: Application) : AndroidViewModel(app) {
         runCatching { coachDao.coachConversations() }.onSuccess { _conversations.value = it }
     }
 
-    /** Start a new, empty chat; the one on screen is already saved and stays in the list. Not while a
-     *  reply is streaming in (it writes into the chat on screen). Swift twin: `newConversation`. */
+    /** Start a new, empty chat; the one on screen is already saved and stays in the list. Allowed while
+     *  a reply streams: it keeps landing in its own chat. Swift twin: `newConversation`. */
     fun newConversation() {
-        if (_sending.value) return
         startFreshConversation()
     }
 
     /** Open a stored chat from the list, whatever day it is from. Swift twin: `openConversation`. */
     fun openConversation(id: String) {
-        if (_sending.value || id == conversationId) return
+        if (id == conversationId) return
+        // The chat whose reply is still streaming comes back from memory with the reply so far; one
+        // still being saved comes back from that copy, so a just-finished reply is always there.
+        offscreenReply?.let { (heldId, held) ->
+            if (heldId == id) {
+                leaveChatOnScreen()
+                offscreenReply = null
+                showChat(id, held)
+                return
+            }
+        }
+        unsavedChats[id]?.let { saving ->
+            leaveChatOnScreen()
+            showChat(id, saving)
+            return
+        }
         viewModelScope.launch {
             val rows = runCatching { coachDao.coachMessages(id) }.getOrDefault(emptyList())
-            if (rows.isEmpty() || _sending.value) return@launch
-            _messages.value = rows.sortedBy { it.orderIndex }
-                .map { ChatMsg(id = it.id, role = it.role, text = it.text) }
-            conversationId = id
-            conversationDay = null
-            _error.value = null
+            if (rows.isEmpty()) return@launch
+            leaveChatOnScreen()
+            showChat(id, rows.sortedBy { it.orderIndex }.map { ChatMsg(id = it.id, role = it.role, text = it.text) })
         }
+    }
+
+    private fun showChat(id: String, messages: List<ChatMsg>) {
+        _messages.value = messages
+        conversationId = id
+        conversationDay = null
+        _error.value = null
     }
 
     /** Delete a stored chat; deleting the one on screen also starts a new chat. Swift twin:
      *  `deleteConversation`. */
     fun deleteConversation(id: String) {
-        if (id == conversationId) {
-            if (_sending.value) return
-            startFreshConversation()
-        }
+        if (id == conversationId) startFreshConversation()
+        // A reply still on its way to this chat finishes into nothing: it is never saved back.
+        if (offscreenReply?.first == id) offscreenReply = null
+        unsavedChats.remove(id)
         _conversations.value = _conversations.value.filterNot { it.id == id }
         viewModelScope.launch {
             runCatching { coachDao.deleteCoachConversation(id) }
@@ -716,6 +788,7 @@ class CoachViewModel(app: Application) : AndroidViewModel(app) {
 
     /** Empty the screen into a brand-new chat id. Swift twin: `AICoachEngine.startFreshConversation`. */
     private fun startFreshConversation() {
+        leaveChatOnScreen()
         _messages.value = emptyList()
         conversationId = java.util.UUID.randomUUID().toString()
         conversationDay = null
@@ -725,9 +798,13 @@ class CoachViewModel(app: Application) : AndroidViewModel(app) {
      *  per completed send/brief (not per streamed chunk). Fire-and-forget; a store failure never
      *  blocks the UI — the in-memory transcript (what the user sees) is unaffected either way. */
     private fun persistMessages() {
-        val snapshot = _messages.value
+        persist(_messages.value, conversationId)
+    }
+
+    /** Replace the stored copy of chat [id] with [snapshot]. Swift twin: `AICoachEngine.persist`. */
+    private fun persist(snapshot: List<ChatMsg>, id: String) {
         val providerId = _provider.value.name
-        val id = conversationId
+        unsavedChats[id] = snapshot
         viewModelScope.launch {
             val rows = snapshot.mapIndexed { index, m ->
                 CoachMessageRow(
@@ -739,6 +816,7 @@ class CoachViewModel(app: Application) : AndroidViewModel(app) {
                 if (rows.isEmpty()) coachDao.deleteCoachConversation(id) else coachDao.replaceCoachMessages(rows)
                 coachDao.pruneCoachConversations(MAX_STORED_CONVERSATIONS)
             }
+            if (unsavedChats[id] == snapshot) unsavedChats.remove(id)
             reloadConversations()
         }
     }

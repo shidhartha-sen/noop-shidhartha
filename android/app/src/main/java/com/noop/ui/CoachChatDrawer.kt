@@ -196,7 +196,7 @@ internal fun CoachChatDrawer(
 private fun ChatList(vm: CoachViewModel, onPicked: () -> Unit, onOpenSettings: () -> Unit) {
     val conversations by vm.conversations.collectAsStateWithLifecycle()
     val current by vm.currentConversationId.collectAsStateWithLifecycle()
-    val sending by vm.sending.collectAsStateWithLifecycle()
+    val replyingChat by vm.replyingChat.collectAsStateWithLifecycle()
     var search by remember { mutableStateOf("") }
     val briefTitle = stringResource(R.string.coach_chats_brief_title)
     fun titleOf(chat: CoachConversationSummary) = chat.title.ifEmpty { briefTitle }
@@ -241,7 +241,7 @@ private fun ChatList(vm: CoachViewModel, onPicked: () -> Unit, onOpenSettings: (
                     .size(44.dp)
                     .clip(RoundedCornerShape(Metrics.cornerPill))
                     .background(Palette.surfaceInset)
-                    .clickable(enabled = !sending) {
+                    .clickable {
                         vm.newConversation()
                         onPicked()
                     },
@@ -283,7 +283,6 @@ private fun ChatList(vm: CoachViewModel, onPicked: () -> Unit, onOpenSettings: (
                                 },
                             )
                             .combinedClickable(
-                                enabled = !sending,
                                 onClick = {
                                     vm.openConversation(chat.id)
                                     onPicked()
@@ -295,7 +294,9 @@ private fun ChatList(vm: CoachViewModel, onPicked: () -> Unit, onOpenSettings: (
                         Text(titleOf(chat), style = NoopType.body.copy(fontWeight = FontWeight.SemiBold),
                             color = Palette.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         Text(
-                            DateUtils.getRelativeTimeSpanString(chat.updatedAt * 1000).toString(),
+                            // A chat whose reply is still on its way (the wearer moved away) says so.
+                            if (chat.id == replyingChat) stringResource(R.string.coach_chats_replying)
+                            else DateUtils.getRelativeTimeSpanString(chat.updatedAt * 1000).toString(),
                             style = NoopType.caption,
                             color = Palette.textSecondary,
                         )

@@ -321,6 +321,9 @@ private fun CoachChat(vm: CoachViewModel, onOpenSettings: () -> Unit, onOpenChat
     val context = LocalContext.current
     val messages by vm.messages.collectAsStateWithLifecycle()
     val sending by vm.sending.collectAsStateWithLifecycle()
+    val replyInFlight by vm.replyInFlight.collectAsStateWithLifecycle()
+    val replyingChat by vm.replyingChat.collectAsStateWithLifecycle()
+    val currentChat by vm.currentConversationId.collectAsStateWithLifecycle()
     val error by vm.error.collectAsStateWithLifecycle()
     // Also controls the editor's rejection hint when the wearer opens Update key manually.
     val keyRejected by vm.keyRejected.collectAsStateWithLifecycle()
@@ -346,10 +349,13 @@ private fun CoachChat(vm: CoachViewModel, onOpenSettings: () -> Unit, onOpenChat
         if (messages.isEmpty()) vm.refreshSuggestions()
     }
 
-    // K14: vibrate when a reply arrives (sending goes true → false with messages present).
-    var wasSending by remember { mutableStateOf(false) }
-    LaunchedEffect(sending) {
-        if (wasSending && !sending && messages.isNotEmpty()) {
+    // K14: vibrate when a reply lands in the chat on screen. Keyed on the reply itself ending, not on
+    // `sending`, which also goes false when the wearer simply moves to another chat.
+    var lastReplyingChat by remember { mutableStateOf<String?>(null) }
+    LaunchedEffect(replyingChat) {
+        val landedHere = lastReplyingChat != null && replyingChat == null && lastReplyingChat == currentChat
+        lastReplyingChat = replyingChat
+        if (landedHere && messages.isNotEmpty()) {
             val vibrator = context.getSystemService(android.content.Context.VIBRATOR_SERVICE)
                 as android.os.Vibrator
             if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
@@ -361,7 +367,6 @@ private fun CoachChat(vm: CoachViewModel, onOpenSettings: () -> Unit, onOpenChat
                 vibrator.vibrate(50)
             }
         }
-        wasSending = sending
     }
 
     // K2 + K5 ordering matters and both gate on an EMPTY transcript, so this is ONE coroutine,
@@ -573,6 +578,9 @@ private fun CoachChat(vm: CoachViewModel, onOpenSettings: () -> Unit, onOpenChat
                 if (error != null) vm.clearError()
             },
             sending = sending,
+            // While any chat's reply is on its way the next question waits for it (no Stop: a reply
+            // always runs to the end). Typing is never blocked.
+            canSend = !replyInFlight,
             onSend = {
                 vm.send(context, input)
                 input = ""
@@ -1006,6 +1014,7 @@ private fun MicComposerRow(
     input: String,
     onInputChange: (String) -> Unit,
     sending: Boolean,
+    canSend: Boolean,
     onSend: () -> Unit,
 ) {
     val context = LocalContext.current
@@ -1069,7 +1078,6 @@ private fun MicComposerRow(
             textStyle = NoopType.body,
             singleLine = false,
             maxLines = 4,
-            enabled = !sending,
             colors = coachFieldColors(),
             shape = RoundedCornerShape(14.dp),
         )
@@ -1080,7 +1088,7 @@ private fun MicComposerRow(
         if (voiceInput.isAvailable()) {
             MicButton(
                 isRecording = isRecording,
-                enabled = !sending,
+                enabled = true,
                 statusMessage = voiceStatus,
                 onClick = {
                     voiceStatus = null
@@ -1100,7 +1108,7 @@ private fun MicComposerRow(
         }
 
         SendButton(
-            enabled = input.isNotBlank() && !sending,
+            enabled = input.isNotBlank() && canSend,
             sending = sending,
             onClick = onSend,
         )

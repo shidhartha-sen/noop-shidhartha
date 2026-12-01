@@ -2877,4 +2877,5 @@
     <string name="coach_chats_brief_title">Le point du jour</string>
     <string name="coach_chats_delete">Supprimer</string>
     <string name="coach_chats_settings">Réglages</string>
+    <string name="coach_chats_replying">Réponse en cours…</string>
 </resources>

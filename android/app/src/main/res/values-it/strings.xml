@@ -2846,4 +2846,5 @@
     <string name="coach_chats_brief_title">Il punto di oggi</string>
     <string name="coach_chats_delete">Elimina</string>
     <string name="coach_chats_settings">Impostazioni</string>
+    <string name="coach_chats_replying">Sta rispondendo…</string>
 </resources>
