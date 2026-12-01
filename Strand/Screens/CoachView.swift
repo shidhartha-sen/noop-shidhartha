@@ -187,24 +187,19 @@ struct CoachView: View {
         } message: {
             Text("This deletes the saved conversation from this device. Coach history is your own notes, not medical advice.")
         }
-        // K2 + K5 ordering matters and every step gates on an EMPTY transcript, so this is ONE `.task`
-        // running sequentially (separate `.task`s can interleave at their await points on the same
-        // actor): restore whatever the prior launch persisted, THEN surface a brief the scheduled
-        // notification already generated (if any), THEN the interactive first-open brief — so
-        // `startBriefIfNeeded` only ever runs over the network when BOTH of the above left the
-        // transcript genuinely empty.
+        // Opening Coach shows the chat that was open last time, or a new empty one, never a brief. The one
+        // exception is a tap on the morning-brief notification: that open shows the brief, in a chat of
+        // its own, so it never lands inside the chat that was open. (The brief is otherwise generated on
+        // request in Coach settings; nothing is sent over the network just because Coach opened.)
+        // One sequential `.task`, so the restore finishes before the brief check reads the transcript.
         .task {
             await coach.loadPersistedMessagesIfNeeded()
-            coach.retireStaleConversationIfNeeded()
-            // Gated on the transcript BEFORE consuming. `consumeStoredBrief()` clears the unconsumed
-            // flag, and `surfaceScheduledBrief` then drops the text if a transcript exists, so a brief
-            // that arrived on a day with a conversation already open was consumed and thrown away, gone
-            // for good. Android checked first and so only ever failed to SHOW it (#2087).
-            if coach.messages.isEmpty, let stored = CoachBriefScheduler.consumeStoredBrief() {
+            if CoachBriefScheduler.briefTapPending, let stored = CoachBriefScheduler.consumeStoredBrief() {
+                if !coach.messages.isEmpty { coach.newConversation() }
                 coach.surfaceScheduledBrief(stored)
             }
+            CoachBriefScheduler.briefTapPending = false
             CoachBriefScheduler.activateIfEnabled { await coach.generateBrief() }
-            await coach.startBriefIfNeeded()
         }
         // #1862: a question handed over by the Today launcher sheet. Cleared BEFORE sending so a view
         // rebuild mid-flight cannot send it twice, and gated on `isConfigured` so an unconfigured handoff
@@ -225,12 +220,6 @@ struct CoachView: View {
             if !isSending && !coach.messages.isEmpty {
                 triggerReplyHaptic()
             }
-        }
-        // A consent toggle AFTER the initial load re-checks the brief (the original `.task(id:)`
-        // behaviour); the guard inside `startBriefIfNeeded` (messages.isEmpty) keeps this a no-op once
-        // a conversation exists.
-        .onChangeCompat(of: coach.dataConsent) { _ in
-            Task { await coach.startBriefIfNeeded() }
         }
     }
 

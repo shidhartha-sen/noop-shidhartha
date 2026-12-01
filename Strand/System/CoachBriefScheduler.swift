@@ -114,10 +114,15 @@ enum CoachBriefScheduler {
     /// successful generation; cleared by `consumeStoredBrief()`.
     static var hasUnconsumedBrief: Bool { UserDefaults.standard.bool(forKey: K.hasUnconsumed) }
 
-    /// Coach reads this once (on appear, with an empty transcript) to surface the stored brief as its
+    /// Set when the wearer taps the brief notification, so Coach shows the brief for THAT open only. An
+    /// ordinary open of Coach never lands on a brief: it shows the chat that was open, or a new one.
+    static var briefTapPending = false
+
+    /// Coach reads this once (on appear, after a tap on the brief notification) to surface the stored brief as its
     /// first message without re-generating or re-sending anything. Returns nil (and leaves state
     /// untouched) when there's nothing unconsumed, so a normal open is unaffected.
     static func consumeStoredBrief() -> String? {
+        briefTapPending = false
         guard hasUnconsumedBrief, let text = storedBrief else { return nil }
         UserDefaults.standard.set(false, forKey: K.hasUnconsumed)
         return text

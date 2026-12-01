@@ -775,29 +775,33 @@ final class AICoachEngine: ObservableObject {
     static let maxStoredConversations = 50
 
     /// The chat on screen. Every stored turn names its chat, so past chats stay in the chat list.
-    @Published private(set) var conversationId: String = UUID().uuidString
+    @Published private(set) var conversationId: String = UUID().uuidString {
+        didSet { UserDefaults.standard.set(conversationId, forKey: Self.openConversationKey) }
+    }
+    /// The chat that was on screen, so the next launch opens the same one (or the same new, empty chat).
+    private static let openConversationKey = "coach.openConversationId"
     /// Every stored chat, most recent first, for the chat list.
     @Published private(set) var conversations: [CoachConversationSummary] = []
 
-    /// Load the most recent chat persisted by a PRIOR launch (PRD-K2), so relaunching doesn't lose it,
-    /// and the chat list. Called from the Coach screen's `.task` rather than `init`. Best-effort: a store
+    /// Reopen the chat that was on screen at the end of a PRIOR launch (PRD-K2), so relaunching lands
+    /// where the wearer left off, and load the chat list. Called from the Coach screen's `.task` rather than `init`. Best-effort: a store
     /// failure just leaves the transcript empty — never crashes.
     func loadPersistedMessagesIfNeeded() async {
         guard !didLoadPersistedMessages else { return }
         didLoadPersistedMessages = true
         await refreshConversations()
-        guard messages.isEmpty, let store = await repo.storeHandle(),
-              let latest = conversations.first else { return }
-        // Recover the day the chat was last written on FROM THE ROWS (#2087): a chat from an earlier day
-        // is not reopened automatically; today starts a new chat and that one stays in the list.
-        let lastDay = Self.localEpochDay(Date(timeIntervalSince1970: TimeInterval(latest.updatedAt)))
-        guard !Self.isStaleConversation(lastEpochDay: lastDay, todayEpochDay: Self.localEpochDay()) else {
+        guard messages.isEmpty, let store = await repo.storeHandle() else { return }
+        // Reopen the chat that was on screen, whatever day it is from. A chat that was still new and
+        // empty has no rows, so it opens empty again. Before this was recorded, fall back to the newest.
+        let saved = UserDefaults.standard.string(forKey: Self.openConversationKey)
+        guard let id = saved ?? conversations.first?.id else { return }
+        guard let rows = try? await store.coachMessages(conversationId: id), !rows.isEmpty else {
+            conversationId = id
             return
         }
-        guard let rows = try? await store.coachMessages(conversationId: latest.id), !rows.isEmpty else { return }
         messages = Self.chatMessages(rows)
-        conversationId = latest.id
-        conversationDay = lastDay
+        conversationId = id
+        conversationDay = nil
     }
 
     private static func chatMessages(_ rows: [CoachMessageRow]) -> [ChatMessage] {
@@ -954,15 +958,11 @@ final class AICoachEngine: ObservableObject {
         guard CoachBriefScheduler.coachMasterEnabled else { return }
         guard let key = await credential() else { return }
 
-        // A transcript from an earlier local day is retired before the new turn is appended (#1542,
-        // Kotlin twin merged first). `messages` outlives a night — the engine is held for the app's
-        // lifetime — so without this the coach answers TODAY's question inside YESTERDAY's
-        // conversation. The DATA was never stale: buildFullContext() re-reads on every send. It is the
-        // assistant's own earlier turns stating yesterday's figures, and the model staying consistent
-        // with them, which reads as "the coach only talks about my imported data" after a night of
-        // fresh strap data.
-        //
-        // Placed AFTER the guards on purpose: a send that never happens must not wipe a transcript.
+        // No day boundary here any more (#1542 retired yesterday's chat on the first send of a new day).
+        // With the chat list the wearer chooses the chat: the one on screen is continued whatever day it
+        // is from, and New chat starts a fresh one. The data is never stale either way: the context is
+        // re-read on every send, and the system prompt says earlier replies were written at their own
+        // times.
         // An attachment the provider cannot read stops the send with the reason, and stays attached so
         // the wearer can switch provider or remove it.
         let attachment = pendingAttachment
@@ -970,8 +970,6 @@ final class AICoachEngine: ObservableObject {
             errorText = reason
             return
         }
-        retireStaleConversationIfNeeded()
-        conversationDay = Self.localEpochDay()
 
         errorText = nil
         pendingAttachment = nil
