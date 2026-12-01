@@ -58,8 +58,12 @@ struct CoachView: View {
     /// The chat-list drawer, and its search text.
     @State private var showDrawer = false
     @State private var drawerSearch = ""
-    /// How far an in-progress swipe has moved the drawer from where it rests (0 when not dragging).
-    @State private var drawerDrag: CGFloat = 0
+    /// How far an in-progress swipe has moved the drawer from where it rests. A @GestureState, not a
+    /// @State: SwiftUI resets it to 0 itself when the drag ends OR is cancelled (a scroll view taking the
+    /// touch, a second finger). With @State only `onEnded` reset it, which a cancelled drag never calls,
+    /// so the conversation could freeze half-open over the chat list. The reset springs like the rest.
+    @GestureState(resetTransaction: Transaction(animation: .spring(response: 0.36, dampingFraction: 0.88)))
+    private var drawerDrag: CGFloat = 0
     /// When the last streaming tick fired, to keep them sparse (see `streamTick`).
     @State private var lastStreamTick = Date.distantPast
 
@@ -684,10 +688,18 @@ struct CoachView: View {
     }
 
     private func closeDrawer() {
+        setDrawer(open: false)
+    }
+
+    /// Open or close the chat list with the same spring and tick, whether from ☰, a tap on the
+    /// conversation, a list action or the end of a swipe.
+    private func setDrawer(open: Bool) {
+        guard open != showDrawer else { return }
         StrandHaptic.light.play()
-        showDrawer = false
-        drawerDrag = 0
-        drawerSearch = ""
+        withAnimation(.spring(response: 0.36, dampingFraction: 0.88)) {
+            showDrawer = open
+        }
+        if !open { drawerSearch = "" }
     }
 
     /// Drags the drawer open (from the left-edge strip) or shut (anywhere on the conversation while it
@@ -695,25 +707,18 @@ struct CoachView: View {
     /// settles to the nearer side, or the side a quick flick was heading for.
     private func drawerDragGesture(width: CGFloat) -> some Gesture {
         DragGesture(minimumDistance: 10)
-            .onChanged { v in
+            .updating($drawerDrag) { v, state, _ in
                 guard abs(v.translation.width) > abs(v.translation.height) else { return }
-                drawerDrag = showDrawer ? min(0, v.translation.width) : max(0, v.translation.width)
+                state = showDrawer ? min(0, v.translation.width) : max(0, v.translation.width)
             }
             .onEnded { v in
+                guard abs(v.translation.width) > abs(v.translation.height) else { return }
+                let moved = showDrawer ? min(0, v.translation.width) : max(0, v.translation.width)
                 let flick = v.predictedEndTranslation.width
-                let open: Bool
                 if showDrawer {
-                    open = !(drawerDrag < -width * 0.35 || flick < -width * 0.6)
+                    if moved < -width * 0.35 || flick < -width * 0.6 { setDrawer(open: false) }
                 } else {
-                    open = drawerDrag > width * 0.35 || flick > width * 0.6
-                }
-                withAnimation(.spring(response: 0.36, dampingFraction: 0.88)) {
-                    drawerDrag = 0
-                    if open != showDrawer {
-                        StrandHaptic.light.play()
-                        showDrawer = open
-                        if !open { drawerSearch = "" }
-                    }
+                    if moved > width * 0.35 || flick > width * 0.6 { setDrawer(open: true) }
                 }
             }
     }
@@ -955,8 +960,7 @@ struct CoachView: View {
     private var chatTopBar: some View {
         HStack(spacing: NoopMetrics.space3) {
             Button {
-                StrandHaptic.light.play()
-                showDrawer = true
+                setDrawer(open: !showDrawer)
             } label: {
                 Image(systemName: "line.3.horizontal")
                     .font(.system(size: 17, weight: .semibold))
