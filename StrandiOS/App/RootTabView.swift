@@ -45,6 +45,10 @@ struct RootTabView: View {
     @State private var routedPillar: NavRouter.Destination?
     /// The tab the wearer was on before opening Coach, which Coach's X returns them to.
     @State private var tabBeforeCoach = 0
+    /// Coach presented over everything, zooming out of its island (iOS 26).
+    @State private var showCoach = false
+    /// Where that zoom starts: a rendered (but invisible) circle laid over the system's Coach island.
+    @Namespace private var coachZoom
     /// Selected tab — bound so tab switches can crossfade (README §Motion: ~240ms opacity swap
     /// between tab roots, calm easing). Defaults to Today.
     @State private var selectedTab: Int = 0
@@ -87,12 +91,30 @@ struct RootTabView: View {
 
     var body: some View {
         // The platform tab bar, fully native: iOS 26 draws it in Liquid Glass. Coach takes the SEARCH
-        // role, which iOS 26 draws as its own glass island at the far right. Its page is Coach itself,
-        // full screen (the bar hides while it is open) and closed by its X, which returns to the tab the
-        // wearer came from. (An earlier version left that page empty and showed Coach on top of it;
-        // iOS still selected the empty tab, which was the black screen.)
+        // role, which iOS 26 draws as its own glass island at the far right; tapping it zooms Coach out
+        // of the island over everything (`openCoach`). Coach's tab page is Coach itself, never an empty
+        // page, so whatever iOS selects there is no black screen.
         tabShell
             .tint(StrandPalette.accent)
+            // iOS 26: the zoom's starting point, a circle exactly over the system's Coach island (58 pt,
+            // 21 pt in from the right and 22 pt up from the bottom of the screen). It has to render to be
+            // zoomed from (a fully clear view has no layer, and the zoom then starts mid-screen), so it is
+            // filled at an invisible opacity. It takes no touches: the island underneath gets the tap.
+            .overlay(alignment: .bottomTrailing) {
+                if coachEnabled {
+                    if #available(iOS 26.0, *) {
+                        Circle()
+                            .fill(StrandPalette.surfaceBase.opacity(0.001))
+                            .frame(width: 58, height: 58)
+                            .matchedTransitionSource(id: "coach", in: coachZoom)
+                            .padding(.trailing, 21)
+                            .padding(.bottom, 22)
+                            .allowsHitTesting(false)
+                            .accessibilityHidden(true)
+                            .ignoresSafeArea()
+                    }
+                }
+            }
             .coachShellModifiers(self)
     }
 
@@ -104,12 +126,34 @@ struct RootTabView: View {
             set: { tag in
                 if tag == selectedTab {
                     if tag != 3 { reselectTab(tag) }
+                } else if tag == 3 {
+                    openCoach()
                 } else {
-                    if tag == 3 { tabBeforeCoach = selectedTab }
                     selectedTab = tag
                 }
             }
         )
+    }
+
+    /// Open Coach. iOS 26: zoom it out of the island over everything, and keep the selection on the
+    /// tab the wearer is on. iOS 26 marks the search tab selected on tap whatever the binding says, so
+    /// the selection visits Coach's tag and is put straight back (no animation), which re-syncs the
+    /// bar. Coach's own tab page is Coach too, so even a moment on it is never a blank screen.
+    /// Earlier systems simply switch to the Coach tab.
+    private func openCoach() {
+        tabBeforeCoach = selectedTab
+        if #available(iOS 26.0, *) {
+            let back = selectedTab
+            var quiet = Transaction()
+            quiet.disablesAnimations = true
+            withTransaction(quiet) { selectedTab = 3 }
+            showCoach = true
+            DispatchQueue.main.async {
+                withTransaction(quiet) { selectedTab = back }
+            }
+        } else {
+            selectedTab = 3
+        }
     }
 
     /// Coach as a tab page: full screen, the bar hidden, the X back to the previous tab.
@@ -174,6 +218,7 @@ struct RootTabView: View {
         // only in that case, so a flip made from anywhere else does not move them.
         .onChangeCompat(of: coachEnabled) { enabled in
             if !enabled && selectedTab == 3 { selectedTab = 0 }
+            if !enabled { showCoach = false }
         }
         // #1841: the same "Hide bar when scrolling" preference Android drives its own bar with. Here the
         // system owns the behaviour — iOS 26's tab bar MINIMISES to a pill on scroll down rather than
@@ -210,6 +255,13 @@ struct RootTabView: View {
         .sheet(item: $routedPillar) { dest in
             pillarScreen(dest)
         }
+        // Coach zooming out of its island (iOS 26), closed by its X only: the zoom's drag-to-dismiss
+        // could leave Coach shrunk part-way over the tab behind it.
+        .fullScreenCover(isPresented: $showCoach) {
+            CoachView(onClose: { showCoach = false })
+                .coachZoomTransition(in: coachZoom)
+                .interactiveDismissDisabled()
+        }
         // Honour a router request: Devices keeps its dedicated sheet; the v5 pillars route through the
         // shared pillar sheet. Cleared so the same tap can fire again later.
         .onChange(of: router.requestedDestination) { _, dest in
@@ -221,7 +273,7 @@ struct RootTabView: View {
                 routedPillar = dest
                 router.requestedDestination = nil
             case .coach:
-                // Coach opens as its tab page (full screen, the bar hidden), as its island does.
+                // Coach opens the way its island opens it (`openCoach`).
                 //
                 // Guarded on the master switch, because this route is reachable with Coach OFF. A brief
                 // notification already sitting in Notification Centre still calls `openCoach()` when it is
@@ -232,8 +284,7 @@ struct RootTabView: View {
                     router.requestedDestination = nil
                     break
                 }
-                if selectedTab != 3 { tabBeforeCoach = selectedTab }
-                selectedTab = 3
+                if selectedTab != 3 { openCoach() }
                 router.requestedDestination = nil
             case .trends:
                 // Trends is a primary tab on iPhone (not a pillar sheet) — switch to it.
@@ -779,6 +830,16 @@ private extension View {
     /// Hang the shell's sheets, routing and Coach cover on the tab bar (see `RootTabView.shellModifiers`).
     func coachShellModifiers(_ root: RootTabView) -> some View {
         root.shellModifiers(self)
+    }
+
+    /// The native zoom transition out of the Coach island. iOS 26 (where the island exists).
+    @ViewBuilder
+    func coachZoomTransition(in namespace: Namespace.ID) -> some View {
+        if #available(iOS 26.0, *) {
+            self.navigationTransition(.zoom(sourceID: "coach", in: namespace))
+        } else {
+            self
+        }
     }
 }
 
