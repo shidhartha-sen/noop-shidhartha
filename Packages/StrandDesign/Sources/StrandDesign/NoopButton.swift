@@ -8,7 +8,7 @@ import SwiftUI
 //
 // Two front doors:
 //   • `NoopButton("Save", kind: .primary) { … }`     — the convenience view.
-//   • `Button("Save") { … }.buttonStyle(NoopButtonStyle(.primary))`  — adopt on an
+//   • `Button("Save") { … }.tapButtonStyle(NoopButtonStyle(.primary))`  — adopt on an
 //     existing Button (e.g. a Menu/role button) without rewriting it.
 //
 // Labels are sentence-case (never ALL CAPS), single line, optical-centred with the
@@ -199,7 +199,7 @@ public struct NoopButton: View {
                 Text(title)
             }
         }
-        .buttonStyle(NoopButtonStyle(kind, fullWidth: fullWidth))
+        .tapButtonStyle(NoopButtonStyle(kind, fullWidth: fullWidth))
     }
 }
 
@@ -219,7 +219,7 @@ public struct NoopButton: View {
 
             // Adopting the style on a vanilla Button.
             Button("Adopted via NoopButtonStyle") {}
-                .buttonStyle(NoopButtonStyle(.secondary, fullWidth: true))
+                .tapButtonStyle(NoopButtonStyle(.secondary, fullWidth: true))
 
             NoopButton("Disabled", kind: .primary) {}
                 .disabled(true)

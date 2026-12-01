@@ -121,7 +121,7 @@ struct HRVSnapshotView: View {
                         .font(.system(size: 18))
                         .foregroundStyle(StrandPalette.textTertiary)
                 }
-                .buttonStyle(.plain)
+                .tapButtonStyle(.plain)
                 .accessibilityLabel("Close HRV reading")
             }
         }
@@ -256,7 +256,7 @@ struct HRVSnapshotView: View {
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 12)
             }
-            .buttonStyle(.borderedProminent)
+            .tapButtonStyle(.borderedProminent)
             .tint(phase == .capturing ? StrandPalette.statusCritical : StrandPalette.accent)
             .disabled(!bonded && phase != .capturing)
             .help(bonded
@@ -272,7 +272,7 @@ struct HRVSnapshotView: View {
                         .padding(.vertical, 12)
                         .padding(.horizontal, 8)
                 }
-                .buttonStyle(.bordered)
+                .tapButtonStyle(.bordered)
                 .tint(StrandPalette.accent)
                 .disabled(saved)
             }

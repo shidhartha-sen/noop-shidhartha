@@ -72,7 +72,7 @@ struct CoachLauncherSheet: View {
                     .background(FrostedCardSurface(cornerRadius: NoopMetrics.cardRadius))
                     .contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
+            .tapButtonStyle(.plain)
             .accessibilityLabel(Text("Suggested prompt: \(prompt)"))
         }
 
@@ -90,7 +90,7 @@ struct CoachLauncherSheet: View {
                     .font(.system(size: 26, weight: .semibold))
                     .foregroundStyle(StrandPalette.accent)
             }
-            .buttonStyle(.plain)
+            .tapButtonStyle(.plain)
             .disabled(trimmedDraft.isEmpty)
             .accessibilityLabel(Text("Send"))
         }
@@ -119,7 +119,7 @@ struct CoachLauncherSheet: View {
                 .background(FrostedCardSurface(cornerRadius: NoopMetrics.cardRadius))
                 .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .tapButtonStyle(.plain)
     }
 
     // MARK: Handoff

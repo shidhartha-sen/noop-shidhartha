@@ -649,7 +649,7 @@ struct LiveView: View {
             .background(NoopPanelSurface(cornerRadius: 18))
             .contentShape(Rectangle())
         }
-        .buttonStyle(LiquidPressStyle())
+        .tapButtonStyle(LiquidPressStyle())
         .accessibilityLabel("Manage devices")
         .accessibilityHint("Opens the Devices screen, where you pair and switch bands.")
     }
@@ -1288,9 +1288,9 @@ private struct LiveLogCard: View {
                 // Export the log so people can attach it to a bug report (issue #17 — macOS users
                 // had no way to share it). Copy → clipboard; Save… → a .txt file.
                 Button("Copy") { copyStrapLog() }
-                    .buttonStyle(.plain).font(StrandFont.mono).foregroundStyle(StrandPalette.accent)
+                    .tapButtonStyle(.plain).font(StrandFont.mono).foregroundStyle(StrandPalette.accent)
                 Button("Save…") { saveStrapLog() }
-                    .buttonStyle(.plain).font(StrandFont.mono).foregroundStyle(StrandPalette.accent)
+                    .tapButtonStyle(.plain).font(StrandFont.mono).foregroundStyle(StrandPalette.accent)
             }
             if scenePhase == .background {
                 // Same height so returning to the app does not shift the card's layout.
@@ -1312,7 +1312,7 @@ private struct LiveLogCard: View {
                 }
                 .contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
+            .tapButtonStyle(.plain)
             .accessibilityLabel("Open Test Centre")
         }
         .padding(16)

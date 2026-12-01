@@ -431,7 +431,7 @@ struct AppleHealthView: View {
                     } label: {
                         Label("Enable Apple Health", systemImage: "heart.fill")
                     }
-                    .buttonStyle(.borderedProminent)
+                    .tapButtonStyle(.borderedProminent)
                     .tint(StrandPalette.metricCyan)
                     if health.auth == .denied {
                         Text("If you don't see the prompt, enable NOOP under Settings › Health › Data Access & Devices.")
@@ -464,7 +464,7 @@ struct AppleHealthView: View {
                     } label: {
                         Label("Sync now", systemImage: "arrow.triangle.2.circlepath")
                     }
-                    .buttonStyle(.bordered)
+                    .tapButtonStyle(.bordered)
                     .tint(StrandPalette.metricCyan)
                     .disabled(health.syncing)
                 }

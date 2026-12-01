@@ -52,7 +52,7 @@ public struct NoopLiquidGlassSearchField: View {
                         .frame(width: 28, height: 28)
                         .contentShape(Circle())
                 }
-                .buttonStyle(.plain)
+                .tapButtonStyle(.plain)
                 .accessibilityLabel(Text("Clear search"))
             }
         }
@@ -97,7 +97,7 @@ public extension View {
         #if os(iOS)
         if #available(iOS 26.0, *) {
             self
-                .buttonStyle(.glass)
+                .tapButtonStyle(.glass)
                 .buttonBorderShape(capsule ? .capsule : .circle)
                 .controlSize(controlSize)
         } else {

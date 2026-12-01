@@ -553,7 +553,7 @@ public struct SegmentedPillControl<T: Hashable>: View {
                         }
                         .contentShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
                 }
-                .buttonStyle(.plain)
+                .tapButtonStyle(.plain)
                 .frame(maxWidth: equalWidth ? .infinity : nil)
                 .frame(height: 32)   // segment height; the pill fills it for an even inset
                 .disabled(!enabled)
@@ -642,7 +642,7 @@ public extension View {
 // MARK: - Buttons (Titanium & Gold) — ADDED additively, no existing API touched.
 //
 // Three house button styles for primary actions, secondary chrome and ghost/gold
-// CTAs. Drop in via `.buttonStyle(.noopPrimary)` etc. on any `Button`. All read off
+// CTAs. Drop in via `.tapButtonStyle(.noopPrimary)` etc. on any `Button`. All read off
 // the new gold tokens so they match Apple ⇄ Android. Pressed = subtle dim + scale.
 // 2026-11-29: subhead labels and 8pt vertical padding, matching the smaller NoopButton.
 

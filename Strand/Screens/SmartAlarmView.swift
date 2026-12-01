@@ -312,7 +312,7 @@ struct SmartAlarmView: View {
                         } label: {
                             Text("Check what the strap has stored")
                         }
-                        .buttonStyle(NoopButtonStyle(.secondary, fullWidth: true))
+                        .tapButtonStyle(NoopButtonStyle(.secondary, fullWidth: true))
                         Text("The answer from the strap appears in your strap log and debug export, with the raw bytes it replied with.")
                             .font(StrandFont.footnote)
                             .foregroundStyle(StrandPalette.textTertiary)
@@ -623,7 +623,7 @@ struct SmartAlarmView: View {
                         .padding(6)
                         .contentShape(Rectangle())
                 }
-                .buttonStyle(.plain)
+                .tapButtonStyle(.plain)
                 .accessibilityLabel("Clear \(Self.weekdayName(weekday)) override, use the default wake time")
             }
             DatePicker("", selection: overrideBinding(weekday, effective: effective),

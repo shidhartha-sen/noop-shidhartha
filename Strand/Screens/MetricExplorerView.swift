@@ -539,7 +539,7 @@ struct MetricExplorerView: View {
             }
             // Liquid press language: the settle-inward LiquidPressStyle (the same physical response the
             // Today / batch-1 cards use), replacing the classic StrandPressableButtonStyle.
-            .buttonStyle(LiquidPressStyle())
+            .tapButtonStyle(LiquidPressStyle())
             #if os(iOS)
             .simultaneousGesture(TapGesture().onEnded { StrandHaptic.selection.play() })
             #endif
@@ -569,7 +569,7 @@ struct MetricExplorerView: View {
                                     // Full-row press-down feedback in the liquid language — the settle-inward
                                     // LiquidPressStyle (a transform, so it works edge-to-edge with dividers
                                     // between, no corner radius to match). Matches Today's tappable rows.
-                                    .buttonStyle(LiquidPressStyle())
+                                    .tapButtonStyle(LiquidPressStyle())
                                     #if os(iOS)
                                     // Light selection tick on tap; the simultaneousGesture leaves the
                                     // NavigationLink push intact.
@@ -1011,7 +1011,7 @@ struct MetricDetailView: View {
                                         .font(StrandFont.subhead)
                                         .foregroundStyle(StrandPalette.accent)
                                 }
-                                .buttonStyle(.plain)
+                                .tapButtonStyle(.plain)
                             }
                         }
                     } else {
@@ -1723,7 +1723,7 @@ struct MetricDetailView: View {
                                 .foregroundStyle(StrandPalette.accent)
                                 .contentShape(Rectangle())
                             }
-                            .buttonStyle(LiquidPressStyle())
+                            .tapButtonStyle(LiquidPressStyle())
                         }
                     }
                     // Slim column header naming the three columns — SAME frames as the data rows below so

@@ -59,7 +59,7 @@ public struct DayNavBar: View {
                     .frame(width: 44, height: 44)        // ≥44pt hit target (HIG); glyph stays 17pt
                     .contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
+            .tapButtonStyle(.plain)
             .accessibilityLabel(Text("Previous day", bundle: .module))
 
             // Centre accent block — the selected day's label + full date, tappable to jump.
@@ -89,7 +89,7 @@ public struct DayNavBar: View {
                 .background(blockFill, in: blockShape)
                 .overlay(blockShape.strokeBorder(StrandPalette.hairline, lineWidth: 1))
             }
-            .buttonStyle(.plain)
+            .tapButtonStyle(.plain)
             .accessibilityLabel(Text("Pick a date", bundle: .module))
             .popover(isPresented: $showingPicker) {
                 datePickerPopover
@@ -102,7 +102,7 @@ public struct DayNavBar: View {
                     .frame(width: 44, height: 44)        // ≥44pt hit target (HIG); glyph stays 17pt
                     .contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
+            .tapButtonStyle(.plain)
             .disabled(!canGoNewer)
             .accessibilityLabel(Text("Next day", bundle: .module))
             Spacer(minLength: 0)

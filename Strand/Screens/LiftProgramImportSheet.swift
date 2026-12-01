@@ -102,7 +102,7 @@ struct LiftProgramImportSheet: View {
                 Label("Choose a file", systemImage: "doc.badge.plus")
                     .frame(maxWidth: .infinity)
             }
-            .buttonStyle(.noopPrimary)
+            .tapButtonStyle(.noopPrimary)
         }
     }
 
@@ -163,7 +163,7 @@ struct LiftProgramImportSheet: View {
             } label: {
                 Label("Choose a different file", systemImage: "arrow.triangle.2.circlepath")
             }
-            .buttonStyle(NoopButtonStyle(.secondary))
+            .tapButtonStyle(NoopButtonStyle(.secondary))
         }
     }
 

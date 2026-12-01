@@ -150,7 +150,7 @@ struct LiftMusclePicker: View {
                 )
                 .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .tapButtonStyle(.plain)
         .accessibilityAddTraits(on ? [.isSelected] : [])
     }
 

@@ -592,7 +592,7 @@ private struct DevicesContent: View {
                             isActive ? StrandPalette.accent.opacity(0.45) : StrandPalette.hairline, lineWidth: 1))
                         .foregroundStyle(isActive ? StrandPalette.accent : StrandPalette.textSecondary)
                 }
-                .buttonStyle(.plain)
+                .tapButtonStyle(.plain)
                 .disabled(isActive)
             }
         }
@@ -943,7 +943,7 @@ private struct DeviceCard: View {
         Group {
             if let action = primaryAction {
                 Button(action: action) { cardContent }
-                    .buttonStyle(LiquidPressStyle())
+                    .tapButtonStyle(LiquidPressStyle())
             } else {
                 cardContent
             }

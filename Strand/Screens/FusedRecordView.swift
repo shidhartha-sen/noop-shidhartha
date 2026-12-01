@@ -306,7 +306,7 @@ private struct FusedMetricRowView: View {
                     Spacer(minLength: 0)
                 }
             }
-            .buttonStyle(.plain)
+            .tapButtonStyle(.plain)
             // Don't double-announce: the row already carries the compare hint+trait above.
             .accessibilityHidden(true)
         }
@@ -364,7 +364,7 @@ private struct ConflictCompareSheet: View {
                 }
 
                 Button("Done") { dismiss() }
-                    .buttonStyle(.noopSecondary)
+                    .tapButtonStyle(.noopSecondary)
                     .padding(.top, 4)
             }
         }

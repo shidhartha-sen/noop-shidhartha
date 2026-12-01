@@ -98,7 +98,7 @@ struct LiftSessionDetailSheet: View {
             Label("Delete session", systemImage: "trash")
                 .frame(maxWidth: .infinity)
         }
-        .buttonStyle(.plain)
+        .tapButtonStyle(.plain)
         .font(StrandFont.body)
         .foregroundStyle(StrandPalette.statusCritical)
         .padding(.top, NoopMetrics.gap)

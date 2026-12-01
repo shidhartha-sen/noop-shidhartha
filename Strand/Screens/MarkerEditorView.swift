@@ -94,7 +94,7 @@ struct MarkerEditorView: View {
                         } label: {
                             Label("Add a custom marker", systemImage: "plus")
                         }
-                        .buttonStyle(.noopGhost)
+                        .tapButtonStyle(.noopGhost)
                     }
                 }
             }
@@ -141,7 +141,7 @@ struct MarkerEditorView: View {
                     .padding(.vertical, 9)
                     .contentShape(Rectangle())
                 }
-                    .buttonStyle(.plain)
+                    .tapButtonStyle(.plain)
                     .accessibilityLabel("\(def.displayName), \(def.canonicalUnit)")
                     if idx < filteredCatalog.count - 1 {
                         Divider().overlay(StrandPalette.hairline)
@@ -170,7 +170,7 @@ struct MarkerEditorView: View {
             }
             Spacer()
             Button("Change") { reset() }
-                .buttonStyle(.plain)
+                .tapButtonStyle(.plain)
                 .font(StrandFont.caption)
                 .foregroundStyle(StrandPalette.accent)
                 .accessibilityLabel("Change marker")
@@ -202,7 +202,7 @@ struct MarkerEditorView: View {
                     .accessibilityLabel("Custom marker unit")
             }
             Button("Back to the marker list") { addingCustom = false }
-                .buttonStyle(.plain)
+                .tapButtonStyle(.plain)
                 .font(StrandFont.caption)
                 .foregroundStyle(StrandPalette.accent)
         }
@@ -334,12 +334,12 @@ struct MarkerEditorView: View {
     private var footer: some View {
         HStack {
             Button("Cancel") { dismiss() }
-                .buttonStyle(.plain)
+                .tapButtonStyle(.plain)
                 .font(StrandFont.body)
                 .foregroundStyle(StrandPalette.textSecondary)
             Spacer()
             Button("Save") { save() }
-                .buttonStyle(.noopPrimary)
+                .tapButtonStyle(.noopPrimary)
                 .frame(maxWidth: 160)
                 .disabled(drafts.isEmpty || saving)
                 .accessibilityLabel("Save reading")

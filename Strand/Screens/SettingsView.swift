@@ -550,7 +550,7 @@ struct SettingsView: View {
                     }
                     .contentShape(Rectangle())
                 }
-                .buttonStyle(LiquidPressStyle())
+                .tapButtonStyle(LiquidPressStyle())
                 .accessibilityLabel("Steps estimate calibration. \(stepsCalibrationSummary). Opens the calibration screen.")
                 Text("For a WHOOP 4.0, which sends no step count: NOOP estimates steps from motion, calibrated to your phone. Tap to see how close it is and adjust it.")
                     .font(StrandFont.footnote)
@@ -575,7 +575,7 @@ struct SettingsView: View {
                 PhotosPicker(selection: $avatarPickerItem, matching: .images) {
                     Text(hasAvatar ? "Change photo" : "Choose photo")
                 }
-                .buttonStyle(NoopButtonStyle(.secondary, fullWidth: true))
+                .tapButtonStyle(NoopButtonStyle(.secondary, fullWidth: true))
 
                 if hasAvatar {
                     Button {
@@ -583,7 +583,7 @@ struct SettingsView: View {
                     } label: {
                         Image(systemName: "trash")
                     }
-                    .buttonStyle(NoopButtonStyle(.tertiary))
+                    .tapButtonStyle(NoopButtonStyle(.tertiary))
                     .accessibilityLabel("Remove photo")
                     .accessibilityHint("Reverts to the default profile icon")
                 }
@@ -628,7 +628,7 @@ struct SettingsView: View {
                     .foregroundStyle(active ? StrandPalette.accent : StrandPalette.textTertiary)
             }
         }
-        .buttonStyle(.plain)
+        .tapButtonStyle(.plain)
     }
 
     /// Custom background image controls (#custom-background): pick from Photos or Browse the files,
@@ -644,14 +644,14 @@ struct SettingsView: View {
                 PhotosPicker(selection: $backgroundPickerItem, matching: .images) {
                     Text(hasImage ? "Replace from Photos" : "Choose from Photos")
                 }
-                .buttonStyle(NoopButtonStyle(.secondary, fullWidth: true))
+                .tapButtonStyle(NoopButtonStyle(.secondary, fullWidth: true))
 
                 Button {
                     showBackgroundFileImporter = true
                 } label: {
                     Text("Browse files")
                 }
-                .buttonStyle(NoopButtonStyle(.secondary, fullWidth: true))
+                .tapButtonStyle(NoopButtonStyle(.secondary, fullWidth: true))
             }
 
             if hasImage {
@@ -702,7 +702,7 @@ struct SettingsView: View {
                 } label: {
                     Text("Remove image")
                 }
-                .buttonStyle(NoopButtonStyle(.tertiary))
+                .tapButtonStyle(NoopButtonStyle(.tertiary))
                 .accessibilityHint("Removes the custom background and restores the day-cycle sky")
             }
 
@@ -1450,7 +1450,7 @@ struct SettingsView: View {
                         .foregroundStyle(StrandPalette.textSecondary)
                     Spacer()
                     Button("Copy") { PlatformPasteboard.copy(live.exportableLogText()) }
-                        .buttonStyle(.plain).font(StrandFont.mono).foregroundStyle(StrandPalette.accent)
+                        .tapButtonStyle(.plain).font(StrandFont.mono).foregroundStyle(StrandPalette.accent)
                     Button("Save…") {
                         Task {
                             let extra = await DebugDataDiagnostics.dynamicLines(repo: model.repo)
@@ -1458,7 +1458,7 @@ struct SettingsView: View {
                                                   suggestedName: FileExport.timestampedName("noop-strap-log", ext: "txt"))
                         }
                     }
-                    .buttonStyle(.plain).font(StrandFont.mono).foregroundStyle(StrandPalette.accent)
+                    .tapButtonStyle(.plain).font(StrandFont.mono).foregroundStyle(StrandPalette.accent)
                 }
                 Text("Grab this when you report a bug. It tells me what the app saw. (The full live log is also on the Live screen.)")
                     .font(StrandFont.caption)
@@ -1668,7 +1668,7 @@ struct SettingsView: View {
                 }
                 .contentShape(Rectangle())
             }
-            .buttonStyle(LiquidPressStyle())
+            .tapButtonStyle(LiquidPressStyle())
             .accessibilityLabel("Open Test Centre")
         }
     }
@@ -2062,7 +2062,7 @@ struct SettingsView: View {
                         Label("Export raw sensor data (CSV)", systemImage: "square.and.arrow.up")
                     }
                 }
-                .buttonStyle(NoopButtonStyle(.secondary))
+                .tapButtonStyle(NoopButtonStyle(.secondary))
                 .disabled(rawCsvBusy)
 
                 #if os(macOS)
@@ -2173,7 +2173,7 @@ struct SettingsView: View {
                     } label: {
                         backupButtonLabel(String(localized: "Export…"), systemImage: "square.and.arrow.up")
                     }
-                    .buttonStyle(NoopButtonStyle(.primary, fullWidth: true))
+                    .tapButtonStyle(NoopButtonStyle(.primary, fullWidth: true))
                     .disabled(backupBusy)
 
                     Button {
@@ -2181,7 +2181,7 @@ struct SettingsView: View {
                     } label: {
                         backupButtonLabel(String(localized: "Import…"), systemImage: "square.and.arrow.down")
                     }
-                    .buttonStyle(NoopButtonStyle(.secondary, fullWidth: true))
+                    .tapButtonStyle(NoopButtonStyle(.secondary, fullWidth: true))
                     .disabled(backupBusy)
 
                     Button {
@@ -2189,7 +2189,7 @@ struct SettingsView: View {
                     } label: {
                         backupButtonLabel(String(localized: "Export CSV…"), systemImage: "tablecells")
                     }
-                    .buttonStyle(NoopButtonStyle(.secondary, fullWidth: true))
+                    .tapButtonStyle(NoopButtonStyle(.secondary, fullWidth: true))
                     .disabled(backupBusy)
                 }
 
@@ -2246,7 +2246,7 @@ struct SettingsView: View {
                     .font(StrandFont.subhead)
                     .foregroundStyle(StrandPalette.accent)
                 }
-                .buttonStyle(LiquidPressStyle())
+                .tapButtonStyle(LiquidPressStyle())
                 .accessibilityLabel("Open Backup and Sync to a folder")
             }
         }
@@ -2390,7 +2390,7 @@ struct SettingsView: View {
                     }
                     .contentShape(Rectangle())
                 }
-                .buttonStyle(LiquidPressStyle())
+                .tapButtonStyle(LiquidPressStyle())
                 .accessibilityLabel("How NOOP works")
 
                 // How your scores work — the honest explainer for Charge / Effort / Rest and the
@@ -2419,7 +2419,7 @@ struct SettingsView: View {
                     }
                     .contentShape(Rectangle())
                 }
-                .buttonStyle(LiquidPressStyle())
+                .tapButtonStyle(LiquidPressStyle())
                 .accessibilityLabel("How your scores work")
 
                 // About Apple Watch data: the honest capability/confidence page for running NOOP off
@@ -2451,7 +2451,7 @@ struct SettingsView: View {
                     }
                     .contentShape(Rectangle())
                 }
-                .buttonStyle(LiquidPressStyle())
+                .tapButtonStyle(LiquidPressStyle())
                 .accessibilityLabel("About Apple Watch data")
 
                 // Storage (#590) — on-device space breakdown (database, leftover import Inbox, stranded
@@ -2481,7 +2481,7 @@ struct SettingsView: View {
                     }
                     .contentShape(Rectangle())
                 }
-                .buttonStyle(LiquidPressStyle())
+                .tapButtonStyle(LiquidPressStyle())
                 .accessibilityLabel("Storage")
 
                 #if os(iOS)
@@ -2511,7 +2511,7 @@ struct SettingsView: View {
                                 Label("Check for updates", systemImage: "arrow.triangle.2.circlepath")
                             }
                         }
-                        .buttonStyle(NoopButtonStyle(.secondary))
+                        .tapButtonStyle(NoopButtonStyle(.secondary))
                         .disabled(updateChecker.state == .checking)
 
                         if case .upToDate(let v) = updateChecker.state {
@@ -2694,7 +2694,7 @@ struct SettingsView: View {
             }
             .contentShape(Rectangle())
         }
-        .buttonStyle(LiquidPressStyle())
+        .tapButtonStyle(LiquidPressStyle())
         .accessibilityLabel("Diagnostics")
     }
 
@@ -2828,7 +2828,7 @@ private struct SettingsDisclosureGroup<Content: View>: View {
                 }
                 .contentShape(Rectangle())
             }
-            .buttonStyle(LiquidPressStyle())
+            .tapButtonStyle(LiquidPressStyle())
             .accessibilityLabel(title)
             .accessibilityValue(isExpanded ? "Expanded" : "Collapsed")
             .accessibilityHint("Shows the advanced settings sections")
@@ -2901,7 +2901,7 @@ private struct DiagnosticsSheet: View {
                         .font(.system(size: 20))
                         .foregroundStyle(StrandPalette.textTertiary)
                 }
-                .buttonStyle(.plain)
+                .tapButtonStyle(.plain)
                 .accessibilityLabel("Close")
             }
             .padding(20)
@@ -2946,7 +2946,7 @@ private struct DiagnosticsSheet: View {
                     Label("Copy", systemImage: "doc.on.doc")
                         .frame(minWidth: 120)
                 }
-                .buttonStyle(NoopButtonStyle(.primary))
+                .tapButtonStyle(NoopButtonStyle(.primary))
                 .disabled(lines.isEmpty)
             }
             .padding(16)
@@ -3077,7 +3077,7 @@ struct StepsCalibrationSheet: View {
                     .font(.system(size: 22))
                     .foregroundStyle(StrandPalette.textTertiary)
             }
-            .buttonStyle(.plain)
+            .tapButtonStyle(.plain)
             .accessibilityLabel("Close")
         }
         .padding(20)
@@ -3089,7 +3089,7 @@ struct StepsCalibrationSheet: View {
             Button(action: onClose) {
                 Text("Done").frame(minWidth: 120)
             }
-            .buttonStyle(NoopButtonStyle(.primary))
+            .tapButtonStyle(NoopButtonStyle(.primary))
             .keyboardShortcut(.defaultAction)
         }
         .padding(NoopMetrics.space4)

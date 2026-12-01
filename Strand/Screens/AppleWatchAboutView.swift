@@ -270,7 +270,7 @@ struct AppleWatchAboutView: View {
                 Button(action: start) {
                     Label("Set up Apple Watch", systemImage: "applewatch")
                 }
-                .buttonStyle(NoopButtonStyle(.primary, fullWidth: true))
+                .tapButtonStyle(NoopButtonStyle(.primary, fullWidth: true))
                 .accessibilityHint("Opens the Apple Watch setup and Health permission")
             }
             .frame(maxWidth: .infinity, alignment: .leading)

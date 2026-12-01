@@ -119,7 +119,7 @@ struct CycleAwarenessCard: View {
                 // sits below the awareness/privacy lines without competing with the primary actions.
                 if let onTurnOff {
                     Button("Turn off cycle awareness", action: onTurnOff)
-                        .buttonStyle(.noopGhost)
+                        .tapButtonStyle(.noopGhost)
                         .accessibilityHint("Stops reading a cycle phase from your nightly temperature. You can turn it back on here any time.")
                 }
             }
@@ -178,12 +178,12 @@ struct CycleAwarenessCard: View {
         HStack(spacing: NoopMetrics.gap) {
             if let onLogPeriod {
                 Button("Log period start", action: onLogPeriod)
-                    .buttonStyle(.noopSecondary)
+                    .tapButtonStyle(.noopSecondary)
                     .accessibilityHint("Optional. Stored only on this device.")
             }
             if let onOpenDetail {
                 Button("View detail", action: onOpenDetail)
-                    .buttonStyle(.noopGhost)
+                    .tapButtonStyle(.noopGhost)
             }
         }
     }
@@ -263,7 +263,7 @@ struct CycleAwarenessOptInCard: View {
                     .fixedSize(horizontal: false, vertical: true)
                 PrivacyNote()
                 Button("Turn on cycle awareness", action: onEnable)
-                    .buttonStyle(.noopSecondary)
+                    .tapButtonStyle(.noopSecondary)
                     .padding(.top, 2)
             }
         }
@@ -356,7 +356,7 @@ struct MenstrualCycleHomeCard: View {
                            : String(localized: "Set up cycle tracking")) {
                                 openTracker()
                             }
-                            .buttonStyle(.noopSecondary)
+                            .tapButtonStyle(.noopSecondary)
 
                             if cycleEnabled {
                                 Button(starts.contains(Repository.localDayKey(Date()))
@@ -364,7 +364,7 @@ struct MenstrualCycleHomeCard: View {
                                        : String(localized: "Log today")) {
                                     logToday()
                                 }
-                                .buttonStyle(.noopGhost)
+                                .tapButtonStyle(.noopGhost)
                                 .disabled(starts.contains(Repository.localDayKey(Date())))
                             }
                         }
@@ -551,7 +551,7 @@ struct CycleTrackerView: View {
                         await model.refreshV5Signals()
                     }
                 }
-                .buttonStyle(.noopSecondary)
+                .tapButtonStyle(.noopSecondary)
                 .disabled(alreadyLogged)
                 Text("This optional date anchors cycle day 1 and is checked against your nightly temperature pattern.")
                     .font(StrandFont.footnote)
@@ -568,7 +568,7 @@ struct CycleTrackerView: View {
                     Spacer()
                     if !starts.isEmpty {
                         Button("Delete all") { confirmDeleteAll = true }
-                            .buttonStyle(.noopGhost)
+                            .tapButtonStyle(.noopGhost)
                             .foregroundStyle(StrandPalette.statusCritical)
                     }
                 }
@@ -595,7 +595,7 @@ struct CycleTrackerView: View {
                                 Label("Delete \(prettyDay(day))", systemImage: "trash")
                                     .labelStyle(.iconOnly)
                             }
-                            .buttonStyle(.noopGhost)
+                            .tapButtonStyle(.noopGhost)
                             .foregroundStyle(StrandPalette.statusCritical)
                         }
                         if day != starts.first { Divider().overlay(StrandPalette.hairline) }
@@ -664,7 +664,7 @@ struct BodyClockCard: View {
                     Button(plan == nil
                            ? String(localized: "Plan a trip or shift")
                            : String(localized: "View the full plan"), action: onOpenPlanner)
-                        .buttonStyle(.noopGhost)
+                        .tapButtonStyle(.noopGhost)
                         .padding(.top, 2)
                 }
             }

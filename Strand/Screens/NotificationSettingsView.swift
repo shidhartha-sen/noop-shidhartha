@@ -61,7 +61,7 @@ struct NotificationSettingsView: View {
                     } label: {
                         Label("Test buzz", systemImage: "waveform.path")
                     }
-                    .buttonStyle(NoopButtonStyle(.secondary))
+                    .tapButtonStyle(NoopButtonStyle(.secondary))
                     .disabled(!live.bonded)
                     .help(live.bonded ? "Fire a test buzz now" : "Connect your strap to test")
                     .accessibilityHint(live.bonded ? "Fires a test buzz on your strap" : "Connect your strap to enable")
@@ -217,7 +217,7 @@ struct NotificationSettingsView: View {
                 .font(.system(size: 11))
                 .frame(width: 24, height: 24)
         }
-        .buttonStyle(.bordered)
+        .tapButtonStyle(.bordered)
         .tint(StrandPalette.accent)
         .disabled(!live.bonded)
         .help(live.bonded ? "Test \(app.name) buzz" : "Connect your strap to test")

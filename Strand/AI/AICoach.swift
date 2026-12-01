@@ -199,7 +199,23 @@ final class AICoachEngine: ObservableObject {
     /// Local day the current transcript was last written on; nil while it is empty. Drives the day
     /// boundary in `send` — see `isStaleConversation`. Kotlin twin: `CoachViewModel.conversationDay`.
     private var conversationDay: Int?
-    @Published var sending = false
+    /// The chat a reply is streaming into, nil when none is. One reply at a time, but the wearer is
+    /// never held on that chat while it streams: they can open the chat list, switch chats, start a
+    /// new one or close Coach, and the reply keeps arriving into ITS chat (see `offscreenReply`).
+    @Published private(set) var replyingConversationId: String?
+
+    /// A reply is streaming into the chat on screen (the typing indicator, the busy send button).
+    var sending: Bool { replyingConversationId != nil && replyingConversationId == conversationId }
+
+    /// A reply is streaming somewhere, on screen or not. A second question waits for it.
+    var replyInFlight: Bool { replyingConversationId != nil }
+
+    /// The running reply's task. Never cancelled by the wearer: a reply always runs to the end.
+    private var replyTask: Task<Void, Never>?
+
+    /// The chat the wearer left while its reply was still streaming: the reply keeps landing here and
+    /// it is saved when the reply ends. Opening that chat again takes it back from here, mid-stream.
+    private var offscreenReply: (id: String, messages: [ChatMessage])?
     @Published var errorText: String?
 
     /// Whether the last failure was the provider turning the stored key away, as opposed to a rate
@@ -821,17 +837,29 @@ final class AICoachEngine: ObservableObject {
 
     /// Start a new, empty chat. The one on screen is already saved and stays in the list.
     func newConversation() {
-        guard !sending else { return }
         startFreshConversation()
     }
 
     /// Open a past chat from the list. Continuing it is allowed whatever day it is from: the day
     /// boundary retires only a chat the app reopened by itself, never one the wearer picked.
     func openConversation(_ id: String) async {
-        guard !sending, id != conversationId || messages.isEmpty,
-              let store = await repo.storeHandle(),
-              let rows = try? await store.coachMessages(conversationId: id) else { return }
-        messages = Self.chatMessages(rows)
+        guard id != conversationId || messages.isEmpty else { return }
+        // The chat whose reply is still streaming comes back from memory, with the reply so far; one
+        // whose save is still being written comes back from that copy, so a reply that has just
+        // finished off screen is always there when the wearer returns.
+        if let held = offscreenReply, held.id == id {
+            leaveChatOnScreen()
+            offscreenReply = nil
+            messages = held.messages
+        } else if let saving = unsavedChats[id] {
+            leaveChatOnScreen()
+            messages = saving
+        } else {
+            guard let store = await repo.storeHandle(),
+                  let rows = try? await store.coachMessages(conversationId: id) else { return }
+            leaveChatOnScreen()
+            messages = Self.chatMessages(rows)
+        }
         conversationId = id
         conversationDay = nil
         droppedSummary = nil
@@ -842,6 +870,8 @@ final class AICoachEngine: ObservableObject {
     /// Delete a past chat. Deleting the one on screen also starts a new chat.
     func deleteConversation(_ id: String) async {
         if id == conversationId { startFreshConversation() }
+        if offscreenReply?.id == id { offscreenReply = nil }
+        unsavedChats[id] = nil
         conversations.removeAll { $0.id == id }
         try? await repo.storeHandle()?.deleteCoachConversation(id)
         await refreshConversations()
@@ -850,6 +880,7 @@ final class AICoachEngine: ObservableObject {
     /// Empty the screen into a brand-new chat id. Shared by New chat, the day boundary, Disconnect and
     /// Clear key, so none of them can overwrite a stored chat by reusing its id.
     private func startFreshConversation() {
+        leaveChatOnScreen()
         messages = []
         conversationId = UUID().uuidString
         conversationDay = nil
@@ -861,10 +892,44 @@ final class AICoachEngine: ObservableObject {
     /// Replace the persisted copy of THIS chat with the in-memory `messages`. Called once per completed
     /// send/brief (not per streamed chunk). Fire-and-forget; a store failure never blocks the UI.
     private func persistMessages() {
-        let snapshot = messages
+        persist(messages, as: conversationId)
+    }
+
+    /// Before the screen moves to another chat: if a reply is still streaming into the one leaving, hold
+    /// it in `offscreenReply` so the reply keeps landing there.
+    private func leaveChatOnScreen() {
+        if replyingConversationId == conversationId { offscreenReply = (conversationId, messages) }
+    }
+
+    /// Apply `edit` to the messages of chat `id`, on screen or held off screen. Nothing if neither.
+    private func editChat(_ id: String, _ edit: (inout [ChatMessage]) -> Void) {
+        if id == conversationId {
+            edit(&messages)
+        } else if var held = offscreenReply, held.id == id {
+            edit(&held.messages)
+            offscreenReply = held
+        }
+    }
+
+    /// Ask from the composer: runs `send` as its own task, not the screen's, so closing Coach or moving
+    /// to another chat never cuts the reply short.
+    func ask(_ text: String) {
+        guard replyTask == nil, replyingConversationId == nil else { return }
+        replyTask = Task {
+            await self.send(text)
+            self.replyTask = nil
+        }
+    }
+
+    /// Chats whose latest copy is still being written to the store, by id.
+    private var unsavedChats: [String: [ChatMessage]] = [:]
+
+    /// Replace the stored copy of chat `id` with `snapshot`.
+    private func persist(_ snapshot: [ChatMessage], as id: String) {
         let providerId = provider.rawValue
-        let id = conversationId
+        unsavedChats[id] = snapshot
         Task {
+            defer { if unsavedChats[id] == snapshot { unsavedChats[id] = nil } }
             guard let store = await repo.storeHandle() else { return }
             let rows = snapshot.enumerated().map { index, m in
                 CoachMessageRow(id: m.id.uuidString, role: m.role.rawValue, text: m.text,
@@ -956,6 +1021,8 @@ final class AICoachEngine: ObservableObject {
         // screen when the switch goes off, and that path passes no tab. Refusing here makes "the AI is off"
         // true however the screen was reached.
         guard CoachBriefScheduler.coachMasterEnabled else { return }
+        // One reply at a time: a question asked while another chat's reply streams waits for it.
+        guard replyingConversationId == nil else { return }
         guard let key = await credential() else { return }
 
         // No day boundary here any more (#1542 retired yesterday's chat on the first send of a new day).
@@ -971,13 +1038,28 @@ final class AICoachEngine: ObservableObject {
             return
         }
 
+        guard replyingConversationId == nil else { return }
         errorText = nil
         pendingAttachment = nil
         appendMessage(ChatMessage(role: .user, text: trimmed, attachmentName: attachment?.name))
-        sending = true
+        // The reply belongs to THIS chat even if the wearer moves to another one while it streams.
+        let chat = conversationId
+        replyingConversationId = chat
+        // Saved now as well as at the end, so a brand-new chat is already in the chat list (and can be
+        // reopened) while its reply is still on the way.
+        persistMessages()
         // K2: persist once the turn is fully settled (success, mid-stream error, or empty-stream
-        // removal) — not per streamed chunk, so a long reply doesn't hammer the store.
-        defer { sending = false; persistMessages() }
+        // removal) — not per streamed chunk, so a long reply doesn't hammer the store. Into its own
+        // chat, wherever the screen is by then.
+        defer {
+            replyingConversationId = nil
+            if chat == conversationId {
+                persistMessages()
+            } else if let held = offscreenReply, held.id == chat {
+                persist(held.messages, as: chat)
+                offscreenReply = nil
+            }
+        }
 
         // Build the data context once and prepend it to the FIRST user turn we send. We send the
         // full running history so follow-ups stay coherent; the context only needs to ride the
@@ -989,8 +1071,12 @@ final class AICoachEngine: ObservableObject {
         let context = dataConsent ? await buildFullContext() : noConsentNote
         // K13: if the conversation overflows the sliding window, summarize the dropped middle so
         // the model retains context continuity. Best-effort; failure degrades to the old gap.
-        await summarizeDroppedMiddleIfNeeded(key: key)
-        var wire = wireMessages()
+        if chat == conversationId { await summarizeDroppedMiddleIfNeeded(key: key) }
+        // The history of the reply's own chat (the wearer may have moved during the awaits above).
+        let history = chat == conversationId ? messages : (offscreenReply?.id == chat ? offscreenReply?.messages ?? [] : [])
+        // As written: the data context and the clock go in the system instructions
+        // (`requestSystemPrompt`), never into these turns.
+        let wire: [(role: ChatMessage.Role, content: String)] = windowedMessages(history).map { ($0.role, $0.text) }
 
         // K11: If a chart image is pending and the provider is Gemini, attach it to the last
         // user turn as inline_data. Non-Gemini providers can't accept images, so the image is
@@ -1003,55 +1089,44 @@ final class AICoachEngine: ObservableObject {
         // each update (SwiftUI binds to `messages`). On error mid-stream, keep the partial text and
         // append a "(stream interrupted)" marker — never a crash.
         let placeholder = ChatMessage(role: .assistant, text: "")
-        appendMessage(placeholder)
+        if chat == conversationId { appendMessage(placeholder) } else { editChat(chat) { $0.append(placeholder) } }
         var accumulated = ""
+        // Set the reply's text by its id, in its own chat, wherever the screen is; nil removes it.
+        func setReply(_ text: String?) {
+            editChat(chat) { list in
+                guard let i = list.lastIndex(where: { $0.id == placeholder.id }) else { return }
+                if let text { list[i] = ChatMessage(id: placeholder.id, role: .assistant, text: text) }
+                else { list.remove(at: i) }
+            }
+        }
+        // What is kept when the reply fails part-way: the text so far, marked as interrupted, or
+        // nothing if no text arrived.
+        func keepPartial() {
+            let partial = accumulated.trimmingCharacters(in: .whitespacesAndNewlines)
+            setReply(partial.isEmpty ? nil : partial + "\n\n*(stream interrupted)*")
+        }
 
         do {
             try await streamProvider(key: key, messages: wire, context: context, onDemand: true,
                                      inlineImage: imageBase64, attachment: attachment) { delta in
                 accumulated += delta
-                // Replace the last message's text with the accumulated stream so far.
-                if let lastIdx = self.messages.indices.last,
-                   self.messages[lastIdx].role == .assistant {
-                    self.messages[lastIdx] = ChatMessage(
-                        id: placeholder.id, role: .assistant, text: accumulated
-                    )
-                }
+                setReply(accumulated)
             }
             // Finalize: trim whitespace. If the stream produced nothing, show "(no reply)".
             let clean = accumulated.trimmingCharacters(in: .whitespacesAndNewlines)
-            if let lastIdx = messages.indices.last, messages[lastIdx].role == .assistant {
-                messages[lastIdx] = ChatMessage(
-                    id: placeholder.id, role: .assistant,
-                    text: clean.isEmpty ? "(no reply)" : clean
-                )
-            }
+            setReply(clean.isEmpty ? "(no reply)" : clean)
         } catch let e as AICoachError {
             // Mid-stream error: keep the partial text + an interrupted marker (PRD K1 acceptance).
-            let partial = accumulated.trimmingCharacters(in: .whitespacesAndNewlines)
-            if !partial.isEmpty, let lastIdx = messages.indices.last, messages[lastIdx].role == .assistant {
-                messages[lastIdx] = ChatMessage(
-                    id: placeholder.id, role: .assistant,
-                    text: partial + "\n\n*(stream interrupted)*"
-                )
-            } else if let lastIdx = messages.indices.last, messages[lastIdx].role == .assistant {
-                // No text received at all — remove the empty placeholder.
-                messages.remove(at: lastIdx)
-            }
+            keepPartial()
+            // The error is shown only on the reply's own chat.
+            guard chat == conversationId else { return }
             errorText = e.errorDescription
             // Typed, never text-matched: the message is localized and the case is not.
             if case .badKey = e { keyRejected = true } else { keyRejected = false }
             handleSignInRequired(e)
         } catch {
-            let partial = accumulated.trimmingCharacters(in: .whitespacesAndNewlines)
-            if !partial.isEmpty, let lastIdx = messages.indices.last, messages[lastIdx].role == .assistant {
-                messages[lastIdx] = ChatMessage(
-                    id: placeholder.id, role: .assistant,
-                    text: partial + "\n\n*(stream interrupted)*"
-                )
-            } else if let lastIdx = messages.indices.last, messages[lastIdx].role == .assistant {
-                messages.remove(at: lastIdx)
-            }
+            keepPartial()
+            guard chat == conversationId else { return }
             errorText = AICoachError.network(error.localizedDescription).errorDescription
             keyRejected = false
         }
@@ -1061,11 +1136,11 @@ final class AICoachEngine: ObservableObject {
     /// prescription + one recovery tip, without the user typing. Requires a key + data consent.
     /// K1: streams the brief the same way `send` does.
     func startBriefIfNeeded() async {
-        guard isConfigured, dataConsent, messages.isEmpty, !sending else { return }
-        // `sending` goes up BEFORE the credential await (a ChatGPT token may refresh there), so a second
-        // call arriving during that await sees it and backs off instead of starting a second brief.
-        sending = true
-        defer { sending = false; persistMessages() }
+        guard isConfigured, dataConsent, messages.isEmpty, replyingConversationId == nil else { return }
+        // The reply flag goes up BEFORE the credential await (a ChatGPT token may refresh there), so a
+        // second call arriving during that await sees it and backs off instead of starting a second brief.
+        replyingConversationId = conversationId
+        defer { replyingConversationId = nil; persistMessages() }
         guard let key = await credential(silent: true), messages.isEmpty else { return }
         errorText = nil
 
@@ -1388,6 +1463,11 @@ final class AICoachEngine: ObservableObject {
     private var droppedSummaryKey: [String] = []
 
     private func windowedMessages() -> [ChatMessage] {
+        windowedMessages(messages)
+    }
+
+    /// The window over `messages`, a given chat's history.
+    private func windowedMessages(_ messages: [ChatMessage]) -> [ChatMessage] {
         guard messages.count > Self.maxHistoryMessages + 1,
               let firstUser = messages.firstIndex(where: { $0.role == .user }) else { return messages }
         let recentStart = messages.count - Self.maxHistoryMessages
@@ -1439,11 +1519,6 @@ final class AICoachEngine: ObservableObject {
         }
     }
 
-    /// The chat as `(role, content)` pairs, exactly as it was written. The data context and the clock
-    /// go in the system instructions (`requestSystemPrompt`), never into these turns.
-    private func wireMessages() -> [(role: ChatMessage.Role, content: String)] {
-        windowedMessages().map { ($0.role, $0.text) }
-    }
 
     // MARK: - Context builder
 

@@ -138,7 +138,7 @@ struct LiftSessionEditSheet: View {
                     .frame(width: LiftSessionView.setColumnWidth, alignment: .center)
                     .contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
+            .tapButtonStyle(.plain)
             .accessibilityLabel(warmup
                                 ? String(localized: "Warm-up set — tap to make it a working set")
                                 : String(localized: "Set \(position + 1) — tap to mark it a warm-up"))
@@ -166,7 +166,7 @@ struct LiftSessionEditSheet: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
+            .tapButtonStyle(.plain)
             .disabled(!canAdd)
             .accessibilityLabel(String(localized: "Add a set to \(group.name)"))
 
@@ -177,7 +177,7 @@ struct LiftSessionEditSheet: View {
                                                : StrandPalette.textTertiary.opacity(0.4))
                     .contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
+            .tapButtonStyle(.plain)
             .disabled(!canRemove)
             .accessibilityLabel(String(localized: "Remove the last set from \(group.name)"))
         }
@@ -255,12 +255,12 @@ struct LiftSessionEditSheet: View {
     private var footer: some View {
         HStack {
             Button("Cancel") { dismiss() }
-                .buttonStyle(.plain)
+                .tapButtonStyle(.plain)
                 .font(StrandFont.body)
                 .foregroundStyle(StrandPalette.textSecondary)
             Spacer()
             Button("Save changes") { Task { await save() } }
-                .buttonStyle(.noopPrimary)
+                .tapButtonStyle(.noopPrimary)
                 .frame(maxWidth: 180)
                 .disabled(saving || !hasChanges)
                 .opacity(saving || !hasChanges ? NoopButtonMetrics.disabledOpacity : 1)

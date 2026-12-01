@@ -2765,5 +2765,13 @@
     <string name="coach_chatgpt_privacy">В OpenAI в рамках вашего плана ChatGPT отправляются только ваш вопрос и краткая сводка показателей, с отключённым хранением (store), и только после входа.</string>
     <string name="coach_chatgpt_signed_in_as">Вход в ChatGPT выполнен как %1$s</string>
     <string name="haptics_taps_label">Отклик на касания</string>
-    <string name="haptics_taps_help">Лёгкий тактильный отклик телефона на каждое касание в приложении.</string>
+    <string name="haptics_taps_help">Лёгкий тактильный отклик телефона, когда нажатый элемент что-то делает.</string>
+    <string name="coach_chats">Чаты</string>
+    <string name="coach_chats_search">Поиск</string>
+    <string name="coach_chats_new">Новый чат</string>
+    <string name="coach_chats_empty">Чатов пока нет</string>
+    <string name="coach_chats_brief_title">Сводка на сегодня</string>
+    <string name="coach_chats_delete">Удалить</string>
+    <string name="coach_chats_settings">Настройки</string>
+    <string name="coach_chats_replying">Отвечает…</string>
 </resources>

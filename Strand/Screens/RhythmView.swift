@@ -163,13 +163,13 @@ struct RhythmConsentGate: View {
                     Button(action: onAccept) {
                         Text("Turn on Rhythm")
                     }
-                    .buttonStyle(.noopPrimary)
+                    .tapButtonStyle(.noopPrimary)
                     .disabled(!checked)
                     .keyboardShortcut(.defaultAction)
 
                     if let onCancel {
                         Button("Not now", action: onCancel)
-                            .buttonStyle(.noopGhost)
+                            .tapButtonStyle(.noopGhost)
                     }
                 }
                 .padding(26)
@@ -368,7 +368,7 @@ struct RhythmView: View {
                     .font(.system(size: 18))
                     .foregroundStyle(StrandPalette.textTertiary)
             }
-            .buttonStyle(.plain)
+            .tapButtonStyle(.plain)
             .accessibilityLabel("Close Rhythm")
         }
     }

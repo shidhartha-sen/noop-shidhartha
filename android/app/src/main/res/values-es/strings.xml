@@ -2870,5 +2870,13 @@
     <string name="coach_chatgpt_privacy">Solo se envían a OpenAI tu pregunta y un breve resumen de tus métricas con tu plan de ChatGPT, con el almacenamiento (store) desactivado, y solo después de iniciar sesión.</string>
     <string name="coach_chatgpt_signed_in_as">Sesión iniciada en ChatGPT como %1$s</string>
     <string name="haptics_taps_label">Respuesta al tocar</string>
-    <string name="haptics_taps_help">Una vibración ligera en tu teléfono con cada toque en la app.</string>
+    <string name="haptics_taps_help">Una vibración ligera en tu teléfono cuando algo que tocas hace algo.</string>
+    <string name="coach_chats">Chats</string>
+    <string name="coach_chats_search">Buscar</string>
+    <string name="coach_chats_new">Nuevo chat</string>
+    <string name="coach_chats_empty">Aún no hay chats</string>
+    <string name="coach_chats_brief_title">Resumen de hoy</string>
+    <string name="coach_chats_delete">Eliminar</string>
+    <string name="coach_chats_settings">Ajustes</string>
+    <string name="coach_chats_replying">Respondiendo…</string>
 </resources>

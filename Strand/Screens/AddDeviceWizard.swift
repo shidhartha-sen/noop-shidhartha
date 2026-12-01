@@ -255,7 +255,7 @@ struct AddDeviceWizard: View {
                         .font(StrandFont.headline)
                         .foregroundStyle(StrandPalette.textSecondary)
                 }
-                .buttonStyle(.plain)
+                .tapButtonStyle(.plain)
                 .accessibilityLabel("Back")
             }
             VStack(alignment: .leading, spacing: 2) {
@@ -272,7 +272,7 @@ struct AddDeviceWizard: View {
                     .font(.system(size: 20))
                     .foregroundStyle(StrandPalette.textTertiary)
             }
-            .buttonStyle(.plain)
+            .tapButtonStyle(.plain)
             .accessibilityLabel("Close")
         }
         .padding(20)
@@ -399,7 +399,7 @@ struct AddDeviceWizard: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .frostedCardSurface(cornerRadius: 14)
         }
-        .buttonStyle(.plain)
+        .tapButtonStyle(.plain)
         .accessibilityLabel("\(title). \(subtitle)")
     }
 
@@ -459,7 +459,7 @@ struct AddDeviceWizard: View {
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 6)
                 }
-                .buttonStyle(.borderedProminent)
+                .tapButtonStyle(.borderedProminent)
                 .tint(StrandPalette.accent)
                 .accessibilityLabel("Scan for \(typeTitle(type))")
             }
@@ -604,7 +604,7 @@ struct AddDeviceWizard: View {
             .background(StrandPalette.statusCritical.opacity(0.10),
                         in: RoundedRectangle(cornerRadius: 12, style: .continuous))
         }
-        .buttonStyle(.plain)
+        .tapButtonStyle(.plain)
         .accessibilityLabel("I understand this disconnects the ring from Oura and that NOOP cannot undo it for me.")
         .accessibilityAddTraits(ouraConsented ? [.isSelected] : [])
 
@@ -617,7 +617,7 @@ struct AddDeviceWizard: View {
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 6)
         }
-        .buttonStyle(.borderedProminent)
+        .tapButtonStyle(.borderedProminent)
         .tint(StrandPalette.accent)
         .disabled(!ouraConsented)
         .accessibilityHint("Continue to get your ring ready")
@@ -628,7 +628,7 @@ struct AddDeviceWizard: View {
             onClose()   // routes to the existing Data Sources / file-import lane
         }
         .font(StrandFont.subhead)
-        .buttonStyle(.plain)
+        .tapButtonStyle(.plain)
         .foregroundStyle(StrandPalette.accent)
         .accessibilityLabel("Keep the Oura app instead, import a file")
 
@@ -637,7 +637,7 @@ struct AddDeviceWizard: View {
             ouraAdvancedKeyMode = true
         }
         .font(StrandFont.footnote)
-        .buttonStyle(.plain)
+        .tapButtonStyle(.plain)
         .foregroundStyle(StrandPalette.accent)
         .accessibilityLabel("Advanced. I already have my ring's key.")
     }
@@ -698,7 +698,7 @@ struct AddDeviceWizard: View {
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 6)
         }
-        .buttonStyle(.borderedProminent)
+        .tapButtonStyle(.borderedProminent)
         .tint(StrandPalette.accent)
         .accessibilityLabel("Scan for your Oura ring")
     }
@@ -756,7 +756,7 @@ struct AddDeviceWizard: View {
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 6)
         }
-        .buttonStyle(.borderedProminent)
+        .tapButtonStyle(.borderedProminent)
         .tint(StrandPalette.accent)
         .disabled(ouraKeyBytes == nil)
         .accessibilityLabel("Scan for your Oura ring")
@@ -766,7 +766,7 @@ struct AddDeviceWizard: View {
             ouraKeyDraft = ""
         }
         .font(StrandFont.footnote)
-        .buttonStyle(.plain)
+        .tapButtonStyle(.plain)
         .foregroundStyle(StrandPalette.accent)
     }
 
@@ -855,7 +855,7 @@ struct AddDeviceWizard: View {
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 6)
                 }
-                .buttonStyle(.borderedProminent)
+                .tapButtonStyle(.borderedProminent)
                 .tint(StrandPalette.accent)
                 .accessibilityLabel("Connect to this ring")
                 Text("Both NOOP and the Oura app can use a ring you own by key, but only one can hold the Bluetooth link at a time.")
@@ -875,7 +875,7 @@ struct AddDeviceWizard: View {
                         .background(StrandPalette.statusCritical.opacity(0.16),
                                     in: RoundedRectangle(cornerRadius: 12, style: .continuous))
                 }
-                .buttonStyle(.plain)
+                .tapButtonStyle(.plain)
                 .accessibilityLabel("Take over this ring")
             }
         }
@@ -929,7 +929,7 @@ struct AddDeviceWizard: View {
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 6)
                 }
-                .buttonStyle(.borderedProminent)
+                .tapButtonStyle(.borderedProminent)
                 .tint(StrandPalette.accent)
                 .accessibilityLabel("Try again")
 
@@ -945,7 +945,7 @@ struct AddDeviceWizard: View {
                         .background(StrandPalette.surfaceInset,
                                     in: RoundedRectangle(cornerRadius: 12, style: .continuous))
                 }
-                .buttonStyle(.plain)
+                .tapButtonStyle(.plain)
                 .accessibilityLabel("Use file import")
             }
         }
@@ -1138,7 +1138,7 @@ struct AddDeviceWizard: View {
                 .accessibilityLabel("Device name")
 
             Button("Add") { askMakeActive = true }
-                .buttonStyle(.borderedProminent)
+                .tapButtonStyle(.borderedProminent)
                 .tint(StrandPalette.accent)
                 .frame(maxWidth: .infinity)
                 .disabled(nameDraft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
@@ -1626,7 +1626,7 @@ private struct OuraPickList: View {
                             .fixedSize(horizontal: false, vertical: true)
                     }
                     Button("Use file import") { onUseImport() }
-                        .buttonStyle(.borderedProminent)
+                        .tapButtonStyle(.borderedProminent)
                         .tint(StrandPalette.accent)
                         .accessibilityLabel("Use file import for Oura")
                 }
@@ -1667,7 +1667,7 @@ private struct ScanStatusBar: View {
             Spacer()
             Button("Rescan", action: onRescan)
                 .font(StrandFont.subhead)
-                .buttonStyle(.plain)
+                .tapButtonStyle(.plain)
                 .foregroundStyle(StrandPalette.accent)
         }
     }
@@ -1727,7 +1727,7 @@ private struct DiscoveredRow: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .frostedCardSurface(cornerRadius: 12)
         }
-        .buttonStyle(.plain)
+        .tapButtonStyle(.plain)
         .accessibilityLabel("\(name), signal \(SignalBars.level(for: rssi)) of 4")
     }
 }

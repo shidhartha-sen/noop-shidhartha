@@ -60,7 +60,7 @@ struct AutoWorkoutCard: View {
                             .foregroundStyle(StrandPalette.textTertiary)
                             .padding(NoopMetrics.space1)
                     }
-                    .buttonStyle(.plain)
+                    .tapButtonStyle(.plain)
                     .accessibilityLabel("Dismiss this workout suggestion")
                 }
 
@@ -75,12 +75,12 @@ struct AutoWorkoutCard: View {
                     } label: {
                         Label("Save it", systemImage: "checkmark")
                     }
-                    .buttonStyle(.borderedProminent)
+                    .tapButtonStyle(.borderedProminent)
                     .tint(StrandPalette.accent)
                     .disabled(saving)
 
                     Button("Not a workout") { dismiss(w) }
-                        .buttonStyle(.bordered)
+                        .tapButtonStyle(.bordered)
                         .disabled(saving)
                     Spacer()
                 }

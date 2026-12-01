@@ -2886,5 +2886,13 @@
     <string name="coach_chatgpt_privacy">Do OpenAI w ramach Twojego planu ChatGPT wysyłane są tylko Twoje pytanie i krótkie podsumowanie danych, z wyłączonym przechowywaniem (store), i dopiero po zalogowaniu.</string>
     <string name="coach_chatgpt_signed_in_as">Zalogowano do ChatGPT jako %1$s</string>
     <string name="haptics_taps_label">Wibracja przy dotknięciu</string>
-    <string name="haptics_taps_help">Lekka wibracja telefonu przy każdym dotknięciu w aplikacji.</string>
+    <string name="haptics_taps_help">Lekka wibracja telefonu, gdy dotknięty element coś robi.</string>
+    <string name="coach_chats">Czaty</string>
+    <string name="coach_chats_search">Szukaj</string>
+    <string name="coach_chats_new">Nowy czat</string>
+    <string name="coach_chats_empty">Brak czatów</string>
+    <string name="coach_chats_brief_title">Dzisiejsze podsumowanie</string>
+    <string name="coach_chats_delete">Usuń</string>
+    <string name="coach_chats_settings">Ustawienia</string>
+    <string name="coach_chats_replying">Odpowiada…</string>
 </resources>

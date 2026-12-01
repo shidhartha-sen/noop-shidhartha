@@ -2869,5 +2869,13 @@
     <string name="coach_chatgpt_privacy">Seules votre question et une brève synthèse de vos métriques sont envoyées à OpenAI via votre forfait ChatGPT, avec le stockage (store) désactivé, et seulement après votre connexion.</string>
     <string name="coach_chatgpt_signed_in_as">Connecté à ChatGPT en tant que %1$s</string>
     <string name="haptics_taps_label">Retour au toucher</string>
-    <string name="haptics_taps_help">Un léger retour haptique sur votre téléphone à chaque toucher dans l\'app.</string>
+    <string name="haptics_taps_help">Un léger retour haptique sur votre téléphone quand un élément touché déclenche une action.</string>
+    <string name="coach_chats">Discussions</string>
+    <string name="coach_chats_search">Rechercher</string>
+    <string name="coach_chats_new">Nouvelle discussion</string>
+    <string name="coach_chats_empty">Aucune discussion pour l\'instant</string>
+    <string name="coach_chats_brief_title">Le point du jour</string>
+    <string name="coach_chats_delete">Supprimer</string>
+    <string name="coach_chats_settings">Réglages</string>
+    <string name="coach_chats_replying">Réponse en cours…</string>
 </resources>

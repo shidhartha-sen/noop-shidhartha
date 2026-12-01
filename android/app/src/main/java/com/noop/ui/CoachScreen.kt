@@ -25,6 +25,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material.icons.filled.Refresh
@@ -95,6 +96,26 @@ fun CoachScreen(vm: CoachViewModel = viewModel(), onOpenSettings: () -> Unit = {
     val showDayCycleBackground = remember { NoopPrefs.showDayCycleBackground(context) }
     val skyBehindCards = remember { NoopPrefs.skyBehindCards(context) }
 
+    // Signed in: the chat list sits under the conversation as a ChatGPT-style push drawer (swipe right
+    // from anywhere, or ☰). Before that there is nothing to list, so setup shows on its own.
+    if (configured) {
+        CoachChatDrawer(vm = vm, onOpenSettings = onOpenSettings) { openChats ->
+            CoachScaffold(configured, vm, onOpenSettings, openChats, showDayCycleBackground, skyBehindCards)
+        }
+    } else {
+        CoachScaffold(configured, vm, onOpenSettings, {}, showDayCycleBackground, skyBehindCards)
+    }
+}
+
+@Composable
+private fun CoachScaffold(
+    configured: Boolean,
+    vm: CoachViewModel,
+    onOpenSettings: () -> Unit,
+    onOpenChats: () -> Unit,
+    showDayCycleBackground: Boolean,
+    skyBehindCards: Boolean,
+) {
     ScreenScaffold(
         title = uiString(R.string.l10n_coach_screen_coach_b32c9ad3),
         subtitle = "Ask about your recovery, strain, sleep and HRV, grounded in your own numbers.",
@@ -109,7 +130,7 @@ fun CoachScreen(vm: CoachViewModel = viewModel(), onOpenSettings: () -> Unit = {
         if (!configured) {
             CoachSetup(vm = vm)
         } else {
-            CoachChat(vm = vm, onOpenSettings = onOpenSettings)
+            CoachChat(vm = vm, onOpenSettings = onOpenSettings, onOpenChats = onOpenChats)
         }
     }
 }
@@ -296,10 +317,13 @@ private fun CoachSetup(vm: CoachViewModel) {
 // MARK: - Chat (key saved)
 
 @Composable
-private fun CoachChat(vm: CoachViewModel, onOpenSettings: () -> Unit) {
+private fun CoachChat(vm: CoachViewModel, onOpenSettings: () -> Unit, onOpenChats: () -> Unit) {
     val context = LocalContext.current
     val messages by vm.messages.collectAsStateWithLifecycle()
     val sending by vm.sending.collectAsStateWithLifecycle()
+    val replyInFlight by vm.replyInFlight.collectAsStateWithLifecycle()
+    val replyingChat by vm.replyingChat.collectAsStateWithLifecycle()
+    val currentChat by vm.currentConversationId.collectAsStateWithLifecycle()
     val error by vm.error.collectAsStateWithLifecycle()
     // Also controls the editor's rejection hint when the wearer opens Update key manually.
     val keyRejected by vm.keyRejected.collectAsStateWithLifecycle()
@@ -325,10 +349,13 @@ private fun CoachChat(vm: CoachViewModel, onOpenSettings: () -> Unit) {
         if (messages.isEmpty()) vm.refreshSuggestions()
     }
 
-    // K14: vibrate when a reply arrives (sending goes true → false with messages present).
-    var wasSending by remember { mutableStateOf(false) }
-    LaunchedEffect(sending) {
-        if (wasSending && !sending && messages.isNotEmpty()) {
+    // K14: vibrate when a reply lands in the chat on screen. Keyed on the reply itself ending, not on
+    // `sending`, which also goes false when the wearer simply moves to another chat.
+    var lastReplyingChat by remember { mutableStateOf<String?>(null) }
+    LaunchedEffect(replyingChat) {
+        val landedHere = lastReplyingChat != null && replyingChat == null && lastReplyingChat == currentChat
+        lastReplyingChat = replyingChat
+        if (landedHere && messages.isNotEmpty()) {
             val vibrator = context.getSystemService(android.content.Context.VIBRATOR_SERVICE)
                 as android.os.Vibrator
             if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
@@ -340,7 +367,6 @@ private fun CoachChat(vm: CoachViewModel, onOpenSettings: () -> Unit) {
                 vibrator.vibrate(50)
             }
         }
-        wasSending = sending
     }
 
     // K2 + K5 ordering matters and both gate on an EMPTY transcript, so this is ONE coroutine,
@@ -371,6 +397,20 @@ private fun CoachChat(vm: CoachViewModel, onOpenSettings: () -> Unit) {
         // cards: see CoachSettingsScreen's own note on the two Gemini/signals opt-ins.
         NoopCard(padding = 14.dp, tint = Palette.chargeColor) {
             Row(verticalAlignment = Alignment.CenterVertically) {
+                // ☰: the chat list (also a swipe right from anywhere on the screen).
+                val chatsInteraction = remember { MutableInteractionSource() }
+                Icon(
+                    Icons.Filled.Menu,
+                    contentDescription = uiString(R.string.coach_chats),
+                    tint = Palette.textPrimary,
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(50))
+                        .liquidPress(chatsInteraction)
+                        .clickable(interactionSource = chatsInteraction, indication = null) { onOpenChats() }
+                        .padding(6.dp)
+                        .size(20.dp),
+                )
+                Spacer(Modifier.width(8.dp))
                 // The pill takes the flexible space (ellipsizing a long model id); the actions
                 // keep their intrinsic single-line width so they can never be squeezed into a vertical
                 // stack (#1074).
@@ -538,6 +578,9 @@ private fun CoachChat(vm: CoachViewModel, onOpenSettings: () -> Unit) {
                 if (error != null) vm.clearError()
             },
             sending = sending,
+            // While any chat's reply is on its way the next question waits for it (no Stop: a reply
+            // always runs to the end). Typing is never blocked.
+            canSend = !replyInFlight,
             onSend = {
                 vm.send(context, input)
                 input = ""
@@ -971,6 +1014,7 @@ private fun MicComposerRow(
     input: String,
     onInputChange: (String) -> Unit,
     sending: Boolean,
+    canSend: Boolean,
     onSend: () -> Unit,
 ) {
     val context = LocalContext.current
@@ -1034,7 +1078,6 @@ private fun MicComposerRow(
             textStyle = NoopType.body,
             singleLine = false,
             maxLines = 4,
-            enabled = !sending,
             colors = coachFieldColors(),
             shape = RoundedCornerShape(14.dp),
         )
@@ -1045,7 +1088,7 @@ private fun MicComposerRow(
         if (voiceInput.isAvailable()) {
             MicButton(
                 isRecording = isRecording,
-                enabled = !sending,
+                enabled = true,
                 statusMessage = voiceStatus,
                 onClick = {
                     voiceStatus = null
@@ -1065,7 +1108,7 @@ private fun MicComposerRow(
         }
 
         SendButton(
-            enabled = input.isNotBlank() && !sending,
+            enabled = input.isNotBlank() && canSend,
             sending = sending,
             onClick = onSend,
         )

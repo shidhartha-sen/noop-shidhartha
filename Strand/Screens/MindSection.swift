@@ -107,7 +107,7 @@ struct MindSection: View {
                     lineWidth: selected ? 1.5 : 1))
         }
         // Liquid tap response: the same physical settle-inward every tappable liquid control gets.
-        .buttonStyle(LiquidPressStyle())
+        .tapButtonStyle(LiquidPressStyle())
         .accessibilityLabel("\(MoodStore.label(for: value)), mood \(value) of 5")
         .accessibilityAddTraits(selected ? .isSelected : [])
     }
@@ -128,7 +128,7 @@ struct MindSection: View {
             .accessibilityLabel("Today's mood: \(MoodStore.label(for: mood)), \(mood) of 5")
             Spacer()
             Button("Edit") { editing = true }
-                .buttonStyle(.plain)
+                .tapButtonStyle(.plain)
                 .font(StrandFont.caption)
                 .foregroundStyle(StrandPalette.restBright)
                 .accessibilityLabel("Edit today's mood")

@@ -129,7 +129,7 @@ struct LiftProgramEditorSheet: View {
             } label: {
                 Label("Add exercise", systemImage: "plus")
             }
-            .buttonStyle(NoopButtonStyle(.secondary))
+            .tapButtonStyle(NoopButtonStyle(.secondary))
         }
     }
 
@@ -156,7 +156,7 @@ struct LiftProgramEditorSheet: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .contentShape(Rectangle())
                 }
-                .buttonStyle(.plain)
+                .tapButtonStyle(.plain)
 
                 VStack(spacing: NoopMetrics.rowSpacing) {
                     Button {
@@ -183,7 +183,7 @@ struct LiftProgramEditorSheet: View {
                     .accessibilityLabel("Remove exercise")
                 }
                 .font(.system(size: 12, weight: .semibold))
-                .buttonStyle(.plain)
+                .tapButtonStyle(.plain)
                 .foregroundStyle(StrandPalette.textSecondary)
             }
         }
@@ -220,7 +220,7 @@ struct LiftProgramEditorSheet: View {
             } label: {
                 Label("Delete program", systemImage: "trash")
             }
-            .buttonStyle(NoopButtonStyle(.secondary))
+            .tapButtonStyle(NoopButtonStyle(.secondary))
             .confirmationDialog("Delete this program?",
                                 isPresented: $confirmingDelete,
                                 titleVisibility: .visible) {
@@ -237,12 +237,12 @@ struct LiftProgramEditorSheet: View {
     private var footer: some View {
         HStack {
             Button("Cancel") { dismiss() }
-                .buttonStyle(.plain)
+                .tapButtonStyle(.plain)
                 .font(StrandFont.body)
                 .foregroundStyle(StrandPalette.textSecondary)
             Spacer()
             Button("Save") { Task { await save() } }
-                .buttonStyle(.noopPrimary)
+                .tapButtonStyle(.noopPrimary)
                 .frame(maxWidth: 160)
                 .disabled(!canSave)
                 .opacity(canSave ? 1 : NoopButtonMetrics.disabledOpacity)

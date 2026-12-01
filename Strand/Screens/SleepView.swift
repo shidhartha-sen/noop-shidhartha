@@ -337,7 +337,7 @@ struct SleepView: View {
         // The settle-inward every tappable liquid card gets (`InsightsView.whatMovesYouLink`,
         // `LabBookView`, `TodayView`). `.plain` would leave an edge tap with no feedback at all, where
         // Android's `Modifier.clickable` ripples.
-        .buttonStyle(LiquidPressStyle())
+        .tapButtonStyle(LiquidPressStyle())
     }
 
     // MARK: - 0. REST HERO — scenic backdrop + sleep-performance gauge (Bevel)
@@ -408,7 +408,7 @@ struct SleepView: View {
             } label: {
                 Text("Undo").font(StrandFont.footnote.weight(.semibold))
             }
-            .buttonStyle(LiquidPressStyle())
+            .tapButtonStyle(LiquidPressStyle())
             .foregroundStyle(StrandPalette.restColor)
             .accessibilityLabel("Undo sleep deletion")
         }
@@ -519,7 +519,7 @@ struct SleepView: View {
                     .font(StrandFont.footnote)
                     .foregroundStyle(StrandPalette.textTertiary)
             }
-            .buttonStyle(.plain)
+            .tapButtonStyle(.plain)
         }
     }
 
@@ -719,7 +719,7 @@ struct SleepView: View {
                             .font(StrandFont.subhead)
                             .foregroundStyle(StrandPalette.restColor)
                     }
-                    .buttonStyle(LiquidPressStyle())
+                    .tapButtonStyle(LiquidPressStyle())
                     .accessibilityLabel("Add a nap")
                 }
                 // Daily split (#518): only meaningful once the day has a nap; a single-night day reads
@@ -794,7 +794,7 @@ struct SleepView: View {
                     .frame(minWidth: 44, minHeight: 44)
                     .contentShape(Rectangle())
             }
-            .buttonStyle(LiquidPressStyle())
+            .tapButtonStyle(LiquidPressStyle())
             .help("Why this is logged as a nap")
             .accessibilityLabel("Why this is logged as a nap")
             .popover(isPresented: Binding(
@@ -815,7 +815,7 @@ struct SleepView: View {
                     .frame(minWidth: 44, minHeight: 44)
                     .contentShape(Rectangle())
             }
-            .buttonStyle(LiquidPressStyle())
+            .tapButtonStyle(LiquidPressStyle())
             .help("Edit nap times")
             .accessibilityLabel(isEdited ? "Edit nap times (edited)" : "Edit nap times")
         }
@@ -1230,7 +1230,7 @@ struct SleepView: View {
                     .frame(minHeight: NoopMetrics.compactMetadataMinHeight)
                     .contentShape(Rectangle())
                 }
-                .buttonStyle(LiquidPressStyle())
+                .tapButtonStyle(LiquidPressStyle())
                 .help("Why this is your main sleep")
                 .accessibilityLabel("Why this is your main sleep")
                 .popover(isPresented: $showMainSleepWhy, arrowEdge: .bottom) {
@@ -1313,7 +1313,7 @@ struct SleepView: View {
                     .font(StrandFont.headline)
                     .foregroundStyle(StrandPalette.restColor)
             }
-            .buttonStyle(LiquidPressStyle())
+            .tapButtonStyle(LiquidPressStyle())
             .help("Edit sleep times")
             .accessibilityLabel(isEdited ? "Edit sleep times (edited)" : "Edit sleep times")
         }
@@ -2010,7 +2010,7 @@ struct SleepView: View {
                         .font(StrandFont.headline)
                         .foregroundStyle(nightOffset >= lastIndex ? StrandPalette.textTertiary : StrandPalette.accent)
                 }
-                .buttonStyle(LiquidPressStyle())
+                .tapButtonStyle(LiquidPressStyle())
                 .disabled(nightOffset >= lastIndex)
                 .accessibilityLabel("Previous night")
 
@@ -2046,7 +2046,7 @@ struct SleepView: View {
                         .font(StrandFont.headline)
                         .foregroundStyle(nightOffset == 0 ? StrandPalette.textTertiary : StrandPalette.accent)
                 }
-                .buttonStyle(LiquidPressStyle())
+                .tapButtonStyle(LiquidPressStyle())
                 .disabled(nightOffset == 0)
                 .accessibilityLabel("Next night")
             }
@@ -2829,14 +2829,14 @@ private struct SleepTimeEditor: View {
                         .font(StrandFont.subhead)
                         .foregroundStyle(StrandPalette.statusCritical)
                 }
-                .buttonStyle(.plain)
+                .tapButtonStyle(.plain)
                 .disabled(saving)
                 .accessibilityLabel(deleteLabel)
             }
 
             HStack(spacing: NoopMetrics.gap) {
                 Button("Cancel") { dismiss() }
-                    .buttonStyle(.noopGhost)
+                    .tapButtonStyle(.noopGhost)
                     .disabled(saving)
                 Spacer()
                 Button(saving ? "Saving…" : "Save") {
@@ -2852,7 +2852,7 @@ private struct SleepTimeEditor: View {
                         commit(start: window.start, end: window.end)
                     }
                 }
-                .buttonStyle(.noopPrimary)
+                .tapButtonStyle(.noopPrimary)
                 .disabled(saving || !canSave)
                 .opacity(canSave ? 1 : 0.55)
             }

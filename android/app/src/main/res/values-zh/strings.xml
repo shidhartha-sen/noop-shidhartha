@@ -2840,5 +2840,13 @@
     <string name="coach_chatgpt_privacy">只有你的问题和简短的指标摘要会通过你的 ChatGPT 套餐发送给 OpenAI，并关闭存储（store），且仅在你登录之后。</string>
     <string name="coach_chatgpt_signed_in_as">已登录 ChatGPT：%1$s</string>
     <string name="haptics_taps_label">轻点反馈</string>
-    <string name="haptics_taps_help">在应用中每次轻点时，手机都会给出轻微的触感反馈。</string>
+    <string name="haptics_taps_help">当你点按的内容执行操作时，手机会给出轻微的触感反馈。</string>
+    <string name="coach_chats">聊天</string>
+    <string name="coach_chats_search">搜索</string>
+    <string name="coach_chats_new">新聊天</string>
+    <string name="coach_chats_empty">还没有聊天</string>
+    <string name="coach_chats_brief_title">今日简报</string>
+    <string name="coach_chats_delete">删除</string>
+    <string name="coach_chats_settings">设置</string>
+    <string name="coach_chats_replying">正在回复…</string>
 </resources>

@@ -120,7 +120,7 @@ struct LiftLogView: View {
                 } label: {
                     Label("New program", systemImage: "plus")
                 }
-                .buttonStyle(NoopButtonStyle(.secondary))
+                .tapButtonStyle(NoopButtonStyle(.secondary))
 
                 // Filling a dozen exercise lines by hand on a phone is the most tedious thing in the
                 // feature; a spreadsheet on a computer does it in a couple of minutes.
@@ -129,7 +129,7 @@ struct LiftLogView: View {
                 } label: {
                     Label("Import", systemImage: "tablecells")
                 }
-                .buttonStyle(NoopButtonStyle(.secondary))
+                .tapButtonStyle(NoopButtonStyle(.secondary))
             }
         }
     }
@@ -171,10 +171,10 @@ struct LiftLogView: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .contentShape(Rectangle())
                 }
-                .buttonStyle(.plain)
+                .tapButtonStyle(.plain)
 
                 Button(session.isActive ? "Running" : "Start") { Task { await start(program) } }
-                    .buttonStyle(.noopPrimary)
+                    .tapButtonStyle(.noopPrimary)
                     .frame(maxWidth: 110)
                     .accessibilityLabel("Start this program")
             }
@@ -329,7 +329,7 @@ struct LiftLogView: View {
                     } label: {
                         historyRow(session)
                     }
-                    .buttonStyle(.plain)
+                    .tapButtonStyle(.plain)
                 }
             }
         }

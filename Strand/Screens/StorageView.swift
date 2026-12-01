@@ -96,7 +96,7 @@ struct StorageView: View {
                         Text(cleaning ? "Cleaning up…" : "Clean up now")
                     }
                 }
-                .buttonStyle(NoopButtonStyle(.primary, fullWidth: true))
+                .tapButtonStyle(NoopButtonStyle(.primary, fullWidth: true))
                 .disabled(cleaning || reclaimable == 0)
                 .accessibilityLabel("Clean up leftover import files")
             }
