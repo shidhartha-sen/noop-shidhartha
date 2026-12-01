@@ -911,12 +911,12 @@ struct CoachView: View {
             }
             // The top bar and the dock FLOAT over the conversation (safe-area insets, not stacked rows),
             // so messages scroll underneath the glass instead of being cut off by solid bands.
-            .fadingTopBar {
+            .fadingBar(edge: .top) {
                 chatTopBar
                     .padding(.horizontal, NoopMetrics.space4)
                     .padding(.vertical, NoopMetrics.space2)
             }
-            .safeAreaInset(edge: .bottom, spacing: 0) {
+            .fadingBar(edge: .bottom) {
                 bottomDock
             }
         }
@@ -1512,21 +1512,21 @@ private enum StreamHaptics {
 #endif
 
 private extension View {
-    /// The chat's top bar, floating over the conversation with the messages blurring and fading out
-    /// as they scroll up beneath it (instead of running sharp under the buttons). iOS 26: a safe-area
-    /// BAR, which gives the scroll view the system's own soft edge effect. Elsewhere: a plain inset
-    /// over a material that fades from the top edge down to just below the bar.
+    /// A bar floating over the conversation (the top bar, the dock), with the messages blurring and
+    /// fading out as they scroll beneath it instead of running sharp under the buttons. iOS 26: a
+    /// safe-area BAR, which gives the scroll view the system's own soft edge effect. Elsewhere: a plain
+    /// inset over a material that fades from the screen edge to just past the bar.
     @ViewBuilder
-    func fadingTopBar<Bar: View>(@ViewBuilder _ bar: () -> Bar) -> some View {
+    func fadingBar<Bar: View>(edge: VerticalEdge, @ViewBuilder _ bar: () -> Bar) -> some View {
         #if os(iOS)
         if #available(iOS 26.0, *) {
-            self.safeAreaBar(edge: .top, spacing: 0, content: bar)
-                .scrollEdgeEffectStyle(.soft, for: .top)
+            self.safeAreaBar(edge: edge, spacing: 0, content: bar)
+                .scrollEdgeEffectStyle(.soft, for: edge == .top ? .top : .bottom)
         } else {
-            self.safeAreaInset(edge: .top, spacing: 0) { bar().background(alignment: .top) { TopEdgeFade() } }
+            self.safeAreaInset(edge: edge, spacing: 0) { bar().background { EdgeFade(edge: edge) } }
         }
         #else
-        self.safeAreaInset(edge: .top, spacing: 0) { bar().background(alignment: .top) { TopEdgeFade() } }
+        self.safeAreaInset(edge: edge, spacing: 0) { bar().background { EdgeFade(edge: edge) } }
         #endif
     }
 
@@ -1589,18 +1589,21 @@ private struct CoachCameraPicker: UIViewControllerRepresentable {
 private typealias PlatformImage = NSImage
 #endif
 
-/// The pre-iOS 26 stand-in for the soft scroll edge: a thin material, solid at the top of the screen
-/// and fading out a little below the bar it sits behind.
-private struct TopEdgeFade: View {
+/// The pre-iOS 26 stand-in for the soft scroll edge: a thin material, solid at the screen edge and
+/// fading out a little past the bar it sits behind.
+private struct EdgeFade: View {
+    let edge: VerticalEdge
+
     var body: some View {
+        let top = edge == .top
         Rectangle()
             .fill(.ultraThinMaterial)
             .mask(LinearGradient(stops: [.init(color: .black, location: 0),
                                          .init(color: .black, location: 0.55),
                                          .init(color: .clear, location: 1)],
-                                 startPoint: .top, endPoint: .bottom))
-            .padding(.bottom, -NoopMetrics.space6)
-            .ignoresSafeArea(edges: .top)
+                                 startPoint: top ? .top : .bottom, endPoint: top ? .bottom : .top))
+            .padding(top ? .bottom : .top, -NoopMetrics.space6)
+            .ignoresSafeArea(edges: top ? .top : .bottom)
             .allowsHitTesting(false)
     }
 }
