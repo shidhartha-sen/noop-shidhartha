@@ -668,10 +668,18 @@ struct CoachView: View {
             let offset = min(max((showDrawer ? drawerWidth : 0) + drawerDrag, 0), drawerWidth)
             let progress = drawerWidth > 0 ? offset / drawerWidth : 0
             ZStack(alignment: .leading) {
-                chatDrawer
-                    .frame(width: drawerWidth)
-                    .frame(maxHeight: .infinity)
-                    .opacity(progress)
+                // Only in the hierarchy while it shows (open, or being dragged open). Kept there at zero
+                // opacity, its list and search field (UIKit views underneath) still took the touches
+                // meant for plain buttons on top of it: the top bar and the ↓ did nothing, while the
+                // dock's UIKit-backed controls (field, + menu, chips) and the send button, which sits
+                // past the drawer's right edge, kept working.
+                if progress > 0 {
+                    chatDrawer
+                        .frame(width: drawerWidth)
+                        .frame(maxHeight: .infinity)
+                        .opacity(progress)
+                        .allowsHitTesting(showDrawer)
+                }
                 chatColumn
                     .clipShape(RoundedRectangle(cornerRadius: 40 * progress, style: .continuous))
                     .overlay {
@@ -852,27 +860,28 @@ struct CoachView: View {
             Task { await coach.openConversation(chat.id) }
             closeDrawer()   // plays the tap
         } label: {
-            VStack(alignment: .leading, spacing: 3) {
+            // Compact type so more chats fit in the list.
+            VStack(alignment: .leading, spacing: 2) {
                 Text(verbatim: conversationTitle(chat))
-                    .font(StrandFont.rounded(18, weight: .semibold))
+                    .font(StrandFont.rounded(15, weight: .semibold))
                     .foregroundStyle(StrandPalette.textPrimary)
                     .lineLimit(1)
                 Text(Date().timeIntervalSince(updated) < 60
                      ? String(localized: "Now")
                      : updated.formatted(.relative(presentation: .named)))
-                    .font(StrandFont.subhead)
+                    .font(StrandFont.footnote)
                     .foregroundStyle(StrandPalette.textSecondary)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, NoopMetrics.space3)
-            .padding(.vertical, NoopMetrics.space3)
+            .padding(.vertical, NoopMetrics.space2)
             .background(isCurrent ? StrandPalette.surfaceInset : StrandPalette.surfaceInset.opacity(0),
-                        in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                        in: RoundedRectangle(cornerRadius: 12, style: .continuous))
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         // The long-press preview takes the card's rounded shape instead of a square-cornered slab.
-        .contentShape(.contextMenuPreview, RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .contentShape(.contextMenuPreview, RoundedRectangle(cornerRadius: 12, style: .continuous))
         .contextMenu {
             Button(role: .destructive) {
                 StrandHaptic.light.play()
@@ -1396,13 +1405,16 @@ private enum StreamHaptics {
 
 private extension View {
     /// Keeps `atBottom` true while the end of the scroll content is on screen, from the scroll view's own
-    /// geometry (insets included, so content under the floating dock does not count as visible). iOS 18
+    /// geometry. iOS 18
     /// and macOS 15 only; on older systems the flag stays true and the ↓ button simply never shows.
     @ViewBuilder
     func trackScrolledToBottom(_ atBottom: Binding<Bool>) -> some View {
         if #available(iOS 18.0, macOS 15.0, *) {
+            // The visible rect (which reaches under the floating dock) against the content's end: a
+            // little lenient by the dock's height, but it holds whatever the insets report, where the
+            // offset-and-insets sum left the ↓ showing at the very bottom.
             self.onScrollGeometryChange(for: Bool.self) { g in
-                g.contentOffset.y + g.containerSize.height - g.contentInsets.bottom >= g.contentSize.height - 48
+                g.visibleRect.maxY >= g.contentSize.height - 24
             } action: { _, isAtBottom in
                 atBottom.wrappedValue = isAtBottom
             }
