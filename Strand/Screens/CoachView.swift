@@ -868,10 +868,10 @@ struct CoachView: View {
             Task { await coach.openConversation(chat.id) }
             closeDrawer()   // plays the tap
         } label: {
-            // Compact type so more chats fit in the list.
-            VStack(alignment: .leading, spacing: 2) {
+            // A little smaller than body type so more chats fit, without crowding them.
+            VStack(alignment: .leading, spacing: 3) {
                 Text(verbatim: conversationTitle(chat))
-                    .font(StrandFont.rounded(15, weight: .semibold))
+                    .font(StrandFont.rounded(16, weight: .semibold))
                     .foregroundStyle(StrandPalette.textPrimary)
                     .lineLimit(1)
                 Text(Date().timeIntervalSince(updated) < 60
@@ -882,7 +882,7 @@ struct CoachView: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, NoopMetrics.space3)
-            .padding(.vertical, NoopMetrics.space2)
+            .padding(.vertical, NoopMetrics.space3 - 2)
             .background(isCurrent ? StrandPalette.surfaceInset : StrandPalette.surfaceInset.opacity(0),
                         in: RoundedRectangle(cornerRadius: 12, style: .continuous))
             .contentShape(Rectangle())
