@@ -17,7 +17,7 @@ struct JournalLogCard: View {
     @EnvironmentObject var repo: Repository
     /// The journal catalog is single-user state owned here (UserDefaults-backed), so hosting the card
     /// needs no app-level injection.
-    @StateObject private var catalog = JournalCatalogStore()
+    @StateObject private var catalog: JournalCatalogStore
 
     /// Distinct imported question strings (from InsightsView's load), adopted into the catalog so
     /// logged answers and imported history group under the same behaviour.
@@ -29,21 +29,32 @@ struct JournalLogCard: View {
     @Binding var dayOffset: Int            // -1 = tomorrow, 0 = today, 1 = yesterday
     let onChanged: () -> Void              // parent re-runs load() after a write
 
+    /// Called when the wearer taps Done in edit mode, for a host that shows this card only to edit
+    /// (the Journal page). Nil keeps the card's own logging view after Done.
+    let onDone: (() -> Void)?
+
+    /// `catalog` lets a host share its own store, so edits made here show there at once; nil makes the
+    /// card its own. `startEditing` opens the card already in edit mode.
     init(importedQuestions: [String], answers: [String: Bool],
          numericAnswers: [String: Double] = [:], dayOffset: Binding<Int>,
+         catalog: JournalCatalogStore? = nil, startEditing: Bool = false,
+         onDone: (() -> Void)? = nil,
          onChanged: @escaping () -> Void) {
         self.importedQuestions = importedQuestions
         self.answers = answers
         self.numericAnswers = numericAnswers
         self._dayOffset = dayOffset
+        self.onDone = onDone
         self.onChanged = onChanged
+        self._catalog = StateObject(wrappedValue: catalog ?? JournalCatalogStore())
+        self._editing = State(initialValue: startEditing)
     }
 
     @State private var customDraft = ""
     @State private var customIsNumeric = false
     @State private var customGroup: JournalGroup = .other
     /// Edit mode: swaps the answer controls for rename/group/convert/remove and reveals hidden items.
-    @State private var editing = false
+    @State private var editing: Bool
     /// Collapsed groups (persisted per group).
     @AppStorage("journal.collapsedGroups") private var collapsedGroupsRaw = ""
     /// The item being renamed (drives the rename sheet).
@@ -83,7 +94,10 @@ struct JournalLogCard: View {
                 SectionHeader("Journal", overline: "Log")
                 Spacer()
                 if editing {
-                    pillButton("Done", selected: true) { editing = false }
+                    pillButton("Done", selected: true) {
+                        editing = false
+                        onDone?()
+                    }
                 } else {
                     pillButton("Edit", selected: false) { editing = true }
                 }

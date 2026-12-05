@@ -226,12 +226,18 @@ struct InsightsView: View {
                     // + alcohol/caffeine dose-response. Reachable as its own destination too; this is the
                     // honest in-Insights entry point.
                     whatMovesYouLink
-                    // Native logging, always reachable: the account-free way into Insights.
+                    // Native logging, always reachable: the account-free way into Insights. On iPhone it
+                    // is its own Journal page (a daily checklist), linked from here; the Mac keeps the
+                    // inline card.
+                    #if os(iOS)
+                    journalLink
+                    #else
                     JournalLogCard(importedQuestions: importedQuestions,
                                    answers: dayAnswers,
                                    numericAnswers: dayNumeric,
                                    dayOffset: $journalDayOffset,
                                    onChanged: { Task { await load() } })
+                    #endif
                     // Mind, daily mood check-in + mood↔body correlations.
                     // Self-contained (owns its own load/state); sits with the
                     // journal card so the two daily-logging surfaces read as one
@@ -293,6 +299,41 @@ struct InsightsView: View {
     }
 
     /// The deep-link row into the v5 "What moves you" hub.
+    #if os(iOS)
+    /// The way to the Journal page (iPhone), styled like the other link cards here.
+    private var journalLink: some View {
+        NavigationLink {
+            JournalView(showsInsightsLink: false)
+        } label: {
+            NoopCard(tint: StrandPalette.restColor) {
+                HStack(spacing: 12) {
+                    Image(systemName: "book.closed.fill")
+                        .font(.system(size: 16, weight: .semibold))
+                        .foregroundStyle(StrandPalette.accent)
+                        .frame(width: 30, height: 30)
+                        .background(StrandPalette.accent.opacity(0.14), in: RoundedRectangle(cornerRadius: 9, style: .continuous))
+                        .accessibilityHidden(true)
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text("JOURNAL \u{203A}")
+                            .font(StrandFont.overline).tracking(StrandFont.overlineTracking)
+                            .foregroundStyle(StrandPalette.textPrimary)
+                        Text("Log today's habits: what you ate, drank and did, and how you slept.")
+                            .font(StrandFont.footnote).foregroundStyle(StrandPalette.textTertiary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    Spacer(minLength: 8)
+                    Image(systemName: "chevron.right")
+                        .font(.system(size: 12, weight: .semibold))
+                        .foregroundStyle(StrandPalette.accent)
+                        .accessibilityHidden(true)
+                }
+            }
+        }
+        .tapButtonStyle(LiquidPressStyle())
+        .accessibilityElement(children: .combine)
+    }
+    #endif
+
     private var whatMovesYouLink: some View {
         Button { router.openInsightsHub() } label: {
             NoopCard(tint: StrandPalette.chargeColor) {
