@@ -502,7 +502,7 @@ extension View {
         self.onChangeCompat(of: trigger) { _ in StrandHaptic.light.play() }
         #else
         if #available(macOS 14.0, *) {
-            self.sensoryFeedback(.impact(weight: .light), trigger: trigger)
+            self.sensoryFeedback(.impact(weight: .medium), trigger: trigger)
         } else {
             self
         }
@@ -524,10 +524,10 @@ extension View {
         #endif
     }
 
-    /// A firmer medium impact (e.g. the pull-to-refresh release), guarded for the macOS 13 target.
+    /// A firm heavy impact (e.g. the pull-to-refresh release), guarded for the macOS 13 target.
     @ViewBuilder func liquidMediumHaptic(trigger: some Equatable) -> some View {
         if #available(iOS 17.0, macOS 14.0, *) {
-            self.sensoryFeedback(.impact(weight: .medium), trigger: trigger)
+            self.sensoryFeedback(.impact(weight: .heavy), trigger: trigger)
         } else {
             self
         }

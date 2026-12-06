@@ -57,12 +57,12 @@ struct RootTabView: View {
     /// root view alive, so an at-root re-tap keeps scroll position and never re-runs `.task`
     /// (#198; the #197 resetID/`.id()` rebuild reset both). Requires the tab roots' first-hop
     /// links to push `TabRoute`/`MoreDestination` VALUES — closure-destination links bypass the path.
-    @State private var tabPaths: [NavigationPath] = Array(repeating: NavigationPath(), count: 5)
+    @State private var tabPaths: [NavigationPath] = Array(repeating: NavigationPath(), count: 6)
     /// One scroll-to-top token per tab. Bumped when the user re-taps the active tab while it's ALREADY
     /// at its root — the other half of the iOS convention #197/#198 left unserved (an at-root re-tap was
     /// a no-op). Threaded into each tab's root via `\.scrollToTopSignal`; ScreenScaffold / LiquidTodayView
     /// scroll to their top anchor when their tab's token changes.
-    @State private var scrollTop: [Int] = Array(repeating: 0, count: 5)
+    @State private var scrollTop: [Int] = Array(repeating: 0, count: 6)
     /// Which More-tab groups are expanded (S2). Insights + Body stay open at rest; Data + App collapse to
     /// just their header until tapped. Persisted (#860 item 2): the user's open/closed choice must SURVIVE
     /// leaving and re-entering the More tab (and relaunch), not reset to the seed every visit. Backed by an
@@ -148,6 +148,11 @@ struct RootTabView: View {
                 }
                 Tab("Sleep", systemImage: "bed.double", value: 2) {
                     tabRoot(SleepView(), path: $tabPaths[2], scrollSignal: scrollTop[2])
+                }
+                // Journal is the fourth tab on iOS 26, where Coach lives in the accessory rather than the
+                // bar. Tag 5 (not 3) keeps Coach's tag and the per-tab paths stable across versions.
+                Tab("Journal", systemImage: "book.closed", value: 5) {
+                    tabRoot(JournalView(), path: $tabPaths[5], scrollSignal: scrollTop[5])
                 }
                 Tab("More", systemImage: "ellipsis", value: 4) {
                     moreTabRoot(path: $tabPaths[4], scrollSignal: scrollTop[4])
@@ -289,9 +294,14 @@ struct RootTabView: View {
                 withAnimation(.timingCurve(0.22, 1, 0.36, 1, duration: 0.24)) { selectedTab = 0 }
                 router.requestedDestination = nil
             case .journal:
-                // The #627 Today journal widget opens the journal through the quick-action Journal sheet
-                // (InsightsView), matching the FAB's "Log journal" action. Calm sheet easing.
-                withAnimation(Self.sheetEase) { quickAction = .journal }
+                // The #627 Today journal widget opens the journal: its tab on iOS 26, otherwise the
+                // quick-action Journal sheet, matching the FAB's "Log journal" action.
+                if #available(iOS 26.0, *) {
+                    tabPaths[5] = NavigationPath()
+                    withAnimation(.timingCurve(0.22, 1, 0.36, 1, duration: 0.24)) { selectedTab = 5 }
+                } else {
+                    withAnimation(Self.sheetEase) { quickAction = .journal }
+                }
                 router.requestedDestination = nil
             case nil:
                 break
@@ -381,7 +391,7 @@ struct RootTabView: View {
                 case .liveSession: LiquidTodayView()
                 // .journal opens through the quick-action Journal sheet (handled above); this keeps the
                 // switch exhaustive and falls back to the journal's Insights host if it ever reaches here.
-                case .journal: InsightsView()
+                case .journal: JournalView()
                 // .coach switches to the Coach tab (handled above — the morning-brief tap-through and the
                 // #1862 launcher both arrive that way, the launcher's question riding on
                 // `AICoachEngine.pendingPrompt`); this keeps the switch exhaustive and falls back to Coach if
@@ -432,7 +442,7 @@ struct RootTabView: View {
         case .workout:
             quickScreen(WorkoutsView())
         case .journal:
-            quickScreen(InsightsView())
+            quickScreen(JournalView())
         case .breathe:
             quickScreen(BreathingView())
         }
@@ -515,6 +525,12 @@ struct RootTabView: View {
                     MoreRow("What Moves You", "wand.and.sparkles", .insightsHub)
                     MoreRow("Intelligence", "brain.head.profile", .intelligence)
                     // K3: Coach promoted to a top-level tab — no longer listed under More.
+                    // Journal is a tab of its own on iOS 26; before that the bar has no room for it.
+                    if #available(iOS 26.0, *) {
+                        EmptyView()
+                    } else {
+                        MoreRow("Journal", "book.closed.fill", .journal)
+                    }
                     MoreRow("Insights", "lightbulb.fill", .insights)
                     MoreRow("Explore", "square.grid.2x2.fill", .explore)
                     MoreRow("Compare", "rectangle.split.2x1.fill", .compare)
@@ -644,7 +660,7 @@ struct RootTabView: View {
 /// per-screen chrome the old inline links applied lives at the single `navigationDestination(for:)`
 /// registration in `moreTab`.
 private enum MoreDestination: Hashable {
-    case insightsHub, intelligence, coach, insights, explore, compare
+    case insightsHub, intelligence, coach, insights, journal, explore, compare
     case live, workouts, liftLog, health, labBook, stress, breathe, intervals, rhythm
     case fusedRecord, appleHealth, miBand, dataSources, backupSync, shortcutsExport, noopLimitations
     case alarms, automations, testCentre, siriShortcuts, powerSaving, settings
@@ -655,6 +671,7 @@ private enum MoreDestination: Hashable {
         case .intelligence:    IntelligenceView()
         case .coach:           CoachView()
         case .insights:        InsightsView()
+        case .journal:         JournalView()
         case .explore:         MetricExplorerView()
         case .compare:         CompareView()
         case .live:            LiveView()
@@ -852,14 +869,13 @@ private struct CoachAccessory: View {
 
     var body: some View {
         Button(action: open) {
-            // Laid out like Bevel's: a round, tinted badge on the left (its mascot; our sparkles), then
-            // the prompt in body-size secondary text.
+            // The sparkles on their own, in the accent blue and a little larger (no badge behind them),
+            // then the prompt in body-size secondary text.
             HStack(spacing: NoopMetrics.space3) {
                 Image(systemName: "sparkles")
-                    .font(.system(size: 15, weight: .semibold))
-                    .foregroundStyle(StrandPalette.surfaceBase)
+                    .font(.system(size: 22, weight: .semibold))
+                    .foregroundStyle(StrandPalette.accent)
                     .frame(width: 32, height: 32)
-                    .background(StrandPalette.accent, in: Circle())
                 Text("Ask Coach anything")
                     .font(StrandFont.body)
                     .foregroundStyle(StrandPalette.textSecondary)

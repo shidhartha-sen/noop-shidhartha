@@ -893,7 +893,6 @@ fun SleepScreen(
                 },
                 onPickNightDate = onPickNightDate,
                 napBlocks = night?.napBlocks ?: emptyList(),
-                habitualMidsleepSec = habitualMidsleep,
                 motionEpochs = night?.groupMotion ?: emptyList(),
                 groupStages = night?.groupStages,
                 groupInBedMin = night?.groupInBedMin,
@@ -1353,10 +1352,6 @@ private fun Hero(
     onAddNap: (Long, Long) -> Unit = { _, _ -> },
     onPickNightDate: ((LocalDate) -> Unit)? = null,
     napBlocks: List<SleepSession> = emptyList(),
-    // The LEARNED habitual midsleep the engine threaded into the daily total, passed to the main-night
-    // selector so the "why this is your main sleep" reason matches the block the hero shows — for a
-    // shift/late sleeper too. null = cold-start band. Mirrors iOS SleepView.habitualMidsleepSec. (C1)
-    habitualMidsleepSec: Long? = null,
     // Per-epoch MOTION for the main-night GROUP (#407), laid in group order by `selectNight`. Empty → honest
     // empty state. Drawn UNDER the hypnogram on the same timeline. Mirrors iOS SleepView.Night.motionEpochs.
     motionEpochs: List<Double> = emptyList(),
@@ -1584,7 +1579,6 @@ private fun Hero(
                 naps = napBlocks,
                 onEditNapTimes = onUpdateTimes,
                 onDeleteNap = onDeleteSession,
-                habitualMidsleepSec = habitualMidsleepSec,
                 activeIsOura = activeIsOura,
             )
         }
@@ -1609,9 +1603,6 @@ private fun NapsCard(
     naps: List<SleepSession>,
     onEditNapTimes: (SleepSession, Long, Long) -> Unit,
     onDeleteNap: (SleepSession) -> Unit,
-    // The LEARNED habitual midsleep, fed to the main-night selector so the "why this is your main sleep"
-    // reason matches the block the hero shows. null = cold-start band. Mirrors iOS SleepView. (C1)
-    habitualMidsleepSec: Long? = null,
     // Active strap is an Oura ring → a computed night's provenance reads "Oura" not "On-device" (C4).
     activeIsOura: Boolean = false,
 ) {
@@ -1642,11 +1633,10 @@ private fun NapsCard(
                     }
                 }
             }
-            // Provenance (C4) + the "why this is your main sleep" explainer (C1). The badge names the REAL
-            // per-day merge winner; the info affordance reveals the foundation reason for the pick. Mirrors
-            // iOS SleepView.mainSleepFooter. (spec 2026-06-20 C1/C4)
+            // Provenance (C4): the badge names the REAL per-day merge winner. Mirrors iOS
+            // SleepView.mainSleepFooter. (spec 2026-06-20 C4)
             Box(Modifier.fillMaxWidth().height(Metrics.divider).background(Palette.hairline))
-            MainSleepFooter(main = main, naps = naps, habitualMidsleepSec = habitualMidsleepSec, activeIsOura = activeIsOura)
+            MainSleepFooter(main = main, activeIsOura = activeIsOura)
         }
     }
 }
@@ -1847,21 +1837,14 @@ private fun SleepPartialNote(coverage: Double) {
 }
 
 /**
- * The Naps card footer: the night's provenance badge (the REAL per-day merge winner) next to a tappable
- * "Why this sleep?" affordance that reveals the foundation [SleepStageTotals.MainNightReason] copy inline,
- * so the pick is explainable on the spot. The reason words + the provenance wording are IDENTICAL to iOS
- * SleepView.mainSleepFooter/whyPopover. Compose has no anchored popover idiom here, so the reveal is an
- * inline disclosure — the COPY and LOGIC match Swift exactly, only the reveal chrome differs.
- * (spec 2026-06-20 C1/C4)
+ * The Naps card footer: the night's provenance badge (the REAL per-day merge winner). The provenance
+ * wording is IDENTICAL to iOS SleepView.mainSleepFooter. (spec 2026-06-20 C4)
  */
 @Composable
 private fun MainSleepFooter(
     main: SleepSession,
-    naps: List<SleepSession>,
-    habitualMidsleepSec: Long?,
     activeIsOura: Boolean = false,
 ) {
-    val reason = mainSleepReasonText(listOf(main) + naps, habitualMidsleepSec)
     // C4 — the real merge winner, the SAME wording the By-Day badge uses ("Oura" / "On-device" / "Whoop" /
     // "Apple Health"), keyed on the main block's source. A persisted Oura night already carries the ring id
     // (→ "Oura" from daySourceBadge); a night that merely COMPUTED under a live Oura strap reads "On-device"
@@ -1869,61 +1852,8 @@ private fun MainSleepFooter(
     val base = daySourceBadge(main.deviceId)
     val (sourceText, sourceTint) =
         if (base.first == "On-device" && activeIsOura) "Oura" to Palette.restColor else base
-    var showWhy by remember(main.startTs) { mutableStateOf(false) }
-    Column(verticalArrangement = Arrangement.spacedBy(Metrics.space10)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            SourceBadge(text = sourceText, tint = sourceTint)
-            Spacer(Modifier.weight(1f))
-            if (reason != null) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(5.dp),
-                    modifier = Modifier
-                        .clickable { showWhy = !showWhy }
-                        .semantics { contentDescription = uiString(R.string.l10n_sleep_screen_why_this_is_your_main_sleep_71efd756) },
-                ) {
-                    Icon(
-                        Icons.Filled.Info,
-                        contentDescription = null,
-                        tint = Palette.restColor,
-                        modifier = Modifier.size(16.dp),
-                    )
-                    Text(uiString(R.string.l10n_sleep_screen_why_this_sleep_ab42b016), style = NoopType.footnote, color = Palette.restColor)
-                }
-            }
-        }
-        if (showWhy && reason != null) {
-            Text(uiString(R.string.l10n_sleep_screen_about_your_main_sleep_1da8a640), style = NoopType.subhead, color = Palette.textPrimary)
-            Text(reason, style = NoopType.footnote, color = Palette.textSecondary)
-        }
-    }
-}
-
-/**
- * The verbatim "why this is your main sleep" reason for the day's [blocks], with {DUR} filled as "Xh Ym"
- * from the chosen block's asleep duration — driven entirely by the foundation [SleepStageTotals.MainNightReason]
- * so the explainer states exactly what the selector decided (never a re-derived guess). Resolved via the
- * SAME [SleepStageTotals.mainNightSelection] API the analytics pick uses, with the SAME learned habitual
- * the hero used, so the words match the block the hero shows. null only when the day has no blocks. The
- * copy is byte-identical to iOS SleepView.mainSleepReasonText. (spec 2026-06-20 C1)
- */
-internal fun mainSleepReasonText(blocks: List<SleepSession>, habitualMidsleepSec: Long?): String? {
-    val sel = SleepStageTotals.mainNightSelection(
-        blocks.map { SleepStageTotals.NightBlock(it.effectiveStartTs, it.endTs) },
-        uiTzOffsetSec(),
-        habitualMidsleepSec,
-    ) ?: return null
-    // Round to whole minutes for "Xh Ym", matching Swift durationText(sel.asleepMinutes).
-    val dur = durationText(sel.asleepSec / 60.0)
-    return when (sel.reason) {
-        SleepStageTotals.MainNightReason.onlyBlock ->
-            "This is your only sleep block today."
-        SleepStageTotals.MainNightReason.longest ->
-            "Picked as your main sleep because it was your longest block ($dur)."
-        SleepStageTotals.MainNightReason.longestNearUsual ->
-            "Picked as your main sleep because it was your longest block ($dur), near your usual bedtime."
-        SleepStageTotals.MainNightReason.alignedToUsual ->
-            "Picked as your main sleep because it started near your usual sleep time."
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        SourceBadge(text = sourceText, tint = sourceTint)
     }
 }
 

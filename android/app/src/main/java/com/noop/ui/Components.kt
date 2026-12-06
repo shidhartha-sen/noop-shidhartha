@@ -143,13 +143,9 @@ fun Modifier.frostedCardSurface(
     // live-preview. Content drawn above the surface is unaffected, so numbers/labels stay readable.
     val op = CardAppearance.opacity
     this
-        // Elevation idiom: DARK is flat (the hairline + hue carry the edge). LIGHT raises the white card
-        // off the warm-paper canvas with a soft drop shadow — the hairline alone is too faint on paper.
-        .then(
-            if (Palette.isLight)
-                Modifier.shadow(elevation = (6f * op).dp, shape = RoundedCornerShape(cornerRadius), clip = false)
-            else Modifier
-        )
+        // Elevation idiom: every lit card carries a soft drop shadow under its highlight rim, so it reads
+        // as lifted off the canvas in both themes (mirrors NoopPanelSurface's resting shadow on Apple).
+        .shadow(elevation = (6f * op).dp, shape = RoundedCornerShape(cornerRadius), clip = false)
         .drawBehind {
             // 2026-11-28 reference look: a lit glass card. A vertical ramp cardTop -> cardFlat (22%) ->
             // cardBottom, a 1dp inner top highlight, and the cardEdge line. `tint`/`washStrength` stay in the
@@ -304,7 +300,22 @@ enum class StrandTone(val color: Color) {
     Accent(Palette.accent),
     Positive(Palette.statusPositive),
     Warning(Palette.statusWarning),
-    Critical(Palette.statusCritical),
+    Critical(Palette.statusCritical);
+
+    /** A pill's solid fill: success / warning / failure carry their colour; neutral and accent pills sit
+     *  on the plain lifted pill surface. Twin of Swift `StrandTone.pillFill`. */
+    val pillFill: Color
+        get() = when (this) {
+            Positive, Warning, Critical -> color
+            Neutral, Accent -> Palette.pillFill
+        }
+
+    /** A pill's text and dot colour: white on a coloured fill, primary text otherwise. */
+    val pillForeground: Color
+        get() = when (this) {
+            Positive, Warning, Critical -> Palette.onDarkPrimary
+            Neutral, Accent -> Palette.textPrimary
+        }
 }
 
 // MARK: - ConnectionDot — tiny status dot with optional breathing pulse halo
@@ -315,7 +326,10 @@ fun ConnectionDot(
     pulsing: Boolean = false,
     size: Dp = 9.dp,
     modifier: Modifier = Modifier,
+    /** Draws the dot in this colour instead of the tone's (a pill's plain dot). */
+    tint: Color? = null,
 ) {
+    val dotColor = tint ?: tone.color
     Box(
         modifier = modifier.size(size),
         contentAlignment = Alignment.Center,
@@ -330,13 +344,13 @@ fun ConnectionDot(
         // to stop. A still dot still reads as live — the colour carries that. (#909)
         val renderStill = rememberPoseStill()
         if (pulsing && !renderStill) {
-            PulsingDotHalo(tone = tone, size = size)
+            PulsingDotHalo(color = dotColor, size = size)
         }
         Box(
             modifier = Modifier
                 .size(size)
                 .clip(CircleShape)
-                .background(tone.color),
+                .background(dotColor),
         )
     }
 }
@@ -344,7 +358,7 @@ fun ConnectionDot(
 /** The breathing halo behind a LIVE [ConnectionDot]. Isolated so the infinite transition only exists while
  *  the dot is actually pulsing (a still dot creates no animation subscription — the scroll-jank fix). */
 @Composable
-private fun PulsingDotHalo(tone: StrandTone, size: Dp) {
+private fun PulsingDotHalo(color: Color, size: Dp) {
     val transition = rememberInfiniteTransition(label = "dot")
     val scale by transition.animateFloat(
         initialValue = 1.0f,
@@ -368,7 +382,7 @@ private fun PulsingDotHalo(tone: StrandTone, size: Dp) {
         modifier = Modifier
             .size(size)
             .drawBehind {
-                drawCircleScaled(tone.color, scale, haloAlpha)
+                drawCircleScaled(color, scale, haloAlpha)
             },
     )
 }
@@ -401,19 +415,20 @@ fun StatePill(
     val shape = RoundedCornerShape(50)
     Row(
         modifier = modifier
+            // One pill style app-wide (2026-12): a solid fill, no border, dot and text in one plain
+            // colour. Twin of Swift StatePill.
             .clip(shape)
-            .background(tone.color.copy(alpha = 0.12f))
-            .border(1.dp, tone.color.copy(alpha = 0.32f), shape)
+            .background(tone.pillFill)
             .padding(horizontal = 10.dp, vertical = 5.dp)
             .semantics { contentDescription = title },
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        if (showsDot) ConnectionDot(tone = tone, pulsing = pulsing, size = 7.dp)
+        if (showsDot) ConnectionDot(tone = tone, pulsing = pulsing, size = 7.dp, tint = tone.pillForeground)
         // A pill is a single line: ellipsize a long title (e.g. a long custom model id) instead of
         // wrapping it, so it can't eat a whole Row and squeeze a sibling control to nothing (#1074).
         Text(
-            title, style = NoopType.overline.copy(letterSpacing = 0.4.sp), color = tone.color,
+            title, style = NoopType.overline.copy(letterSpacing = 0.4.sp), color = tone.pillForeground,
             maxLines = 1, overflow = TextOverflow.Ellipsis,
         )
     }
@@ -434,16 +449,16 @@ fun SourceBadge(text: String, tint: Color = Palette.accent, modifier: Modifier =
             // Preserve the canonical compact height at the default font scale, but grow instead of clipping
             // when Android's font scaling makes the single-line label taller.
             .heightIn(min = Metrics.sourceBadgeHeight)
+            // The app-wide pill style: solid lifted fill, no border, primary text (Swift twin).
             .clip(shape)
-            .background(tint.copy(alpha = 0.14f))
-            .border(1.dp, tint.copy(alpha = 0.30f), shape)
+            .background(Palette.pillFill)
             .padding(horizontal = Metrics.space8),
         contentAlignment = Alignment.Center,
     ) {
         Text(
             text = text.uppercase(),
             style = NoopType.overline.copy(fontSize = 10.sp, letterSpacing = 0.5.sp),
-            color = tint,
+            color = Palette.textPrimary,
             maxLines = 1,                      // #74: e.g. "ON-DEVICE" stays on one line, never wraps the hero
             overflow = TextOverflow.Ellipsis,
         )

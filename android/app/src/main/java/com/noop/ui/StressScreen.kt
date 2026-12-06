@@ -1017,7 +1017,7 @@ private fun Modifier.stressZoomGestures(
                             val frac = (event.calculateCentroid().x / size.width.coerceAtLeast(1)).coerceIn(0f, 1f)
                             val next = zoomedWindow(base, zoomChange, frac, bounds, minSpan = 2 * 3600L)
                             if (current() == null && next != bounds) {
-                                haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                haptics.performHapticFeedback(HapticFeedbackType.LongPress)
                             }
                             onChange(if (next == bounds) null else next)
                         }
@@ -1037,7 +1037,7 @@ private fun Modifier.stressZoomGestures(
         .pointerInput(bounds) {
             detectTapGestures(onDoubleTap = {
                 if (current() != null) {
-                    haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                    haptics.performHapticFeedback(HapticFeedbackType.LongPress)
                     onChange(null)
                 }
             })

@@ -30,6 +30,7 @@
     <string name="nav_coach">ИИ-тренер</string>
     <string name="nav_insights_hub">Что вами движет</string>
     <string name="nav_insights">Выводы</string>
+    <string name="nav_journal">Дневник</string>
     <string name="nav_explore">Обзор</string>
     <string name="nav_compare">Сравнить</string>
     <string name="nav_health">Здоровье</string>
@@ -2774,4 +2775,25 @@
     <string name="coach_chats_delete">Удалить</string>
     <string name="coach_chats_settings">Настройки</string>
     <string name="coach_chats_replying">Отвечает…</string>
+    <string name="journal_link_body">Отметьте сегодняшние привычки: что вы ели, пили и делали и как спали.</string>
+    <string name="journal_link_title">ДНЕВНИК ›</string>
+    <string name="journal_entries_note">Ответы относятся к ночи и дню перед этим утром, чтобы записанные и импортированные дни совпадали. Они питают ваши выводы.</string>
+    <string name="journal_copy_yesterday">Скопировать записи за вчера</string>
+    <string name="journal_copy_yesterday_note">Копируются только ответы да/нет</string>
+    <string name="journal_edit_items">Изменить пункты дневника</string>
+    <string name="journal_entries_today">Записи за сегодня</string>
+    <string name="journal_entries_tomorrow">Записи на завтра</string>
+    <string name="journal_entries_yesterday">Записи за вчера</string>
+    <string name="journal_entries_for">Записи за %1$s</string>
+    <string name="journal_previous_week">Предыдущая неделя</string>
+    <string name="journal_next_week">Следующая неделя</string>
+    <string name="journal_answer_unanswered">Без ответа</string>
+    <string name="journal_answer_yes">Да</string>
+    <string name="journal_answer_no">Нет</string>
+    <string name="journal_decrease">Уменьшить</string>
+    <string name="journal_increase">Увеличить</string>
+    <string name="journal_clear">Сбросить</string>
+    <string name="journal_save">Сохранить</string>
+    <string name="journal_value_with_unit">%1$s %2$s</string>
+    <string name="settings_version_label">v%1$s</string>
 </resources>

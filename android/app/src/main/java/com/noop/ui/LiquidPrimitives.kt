@@ -127,10 +127,9 @@ fun LiquidVessel(
                     interactionSource = remember { MutableInteractionSource() },
                 ) {
                     sim.splash(12)
-                    // A LIGHT tap impact, matching iOS `.sensoryFeedback(.impact(weight: .light))`. Compose's
-                    // HapticFeedbackType on this BOM only offers LongPress (heavy) / TextHandleMove, so route a
-                    // light KEYBOARD_TAP through the platform view — the closest available light-impact tick.
-                    view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
+                    // A firm tap impact, matching iOS's medium impact: LONG_PRESS is the platform's heavy
+                    // click, the closest Android has to a firm single tap.
+                    view.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
                     // Last: the splash and the tick are local feedback, and the action may navigate away.
                     onTap?.invoke()
                 },
@@ -288,7 +287,7 @@ fun Modifier.liquidPress(interactionSource: InteractionSource): Modifier = compo
     // A light tick as the card settles in, so every tappable card answers the finger as well as the eye.
     val pressView = LocalView.current
     LaunchedEffect(pressed) {
-        if (pressed) pressView.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
+        if (pressed) pressView.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
     }
     val scale by animateFloatAsState(
         targetValue = if (pressed) 0.975f else 1f,

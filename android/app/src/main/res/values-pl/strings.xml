@@ -26,6 +26,7 @@
     <string name="nav_coach">Trener</string>
     <string name="nav_insights_hub">Co Cię porusza</string>
     <string name="nav_insights">Spostrzeżenia</string>
+    <string name="nav_journal">Dziennik</string>
     <string name="nav_explore">Badać</string>
     <string name="nav_compare">Porównywać</string>
     <string name="nav_health">Zdrowie</string>
@@ -2895,4 +2896,25 @@
     <string name="coach_chats_delete">Usuń</string>
     <string name="coach_chats_settings">Ustawienia</string>
     <string name="coach_chats_replying">Odpowiada…</string>
+    <string name="journal_link_body">Zapisz dzisiejsze nawyki: co jadłeś, piłeś i robiłeś oraz jak spałeś.</string>
+    <string name="journal_link_title">DZIENNIK ›</string>
+    <string name="journal_entries_note">Odpowiedzi dotyczą nocy i dnia przed tym porankiem, aby zapisane i zaimportowane dni się zgadzały. Zasilają Twoje analizy.</string>
+    <string name="journal_copy_yesterday">Skopiuj wpisy z wczoraj</string>
+    <string name="journal_copy_yesterday_note">Kopiowane są tylko odpowiedzi tak/nie</string>
+    <string name="journal_edit_items">Edytuj elementy dziennika</string>
+    <string name="journal_entries_today">Dzisiejsze wpisy</string>
+    <string name="journal_entries_tomorrow">Wpisy na jutro</string>
+    <string name="journal_entries_yesterday">Wczorajsze wpisy</string>
+    <string name="journal_entries_for">Wpisy z %1$s</string>
+    <string name="journal_previous_week">Poprzedni tydzień</string>
+    <string name="journal_next_week">Przyszły tydzień</string>
+    <string name="journal_answer_unanswered">Bez odpowiedzi</string>
+    <string name="journal_answer_yes">Tak</string>
+    <string name="journal_answer_no">Nie</string>
+    <string name="journal_decrease">Zmniejsz</string>
+    <string name="journal_increase">Zwiększ</string>
+    <string name="journal_clear">Wyczyść</string>
+    <string name="journal_save">Zapisz</string>
+    <string name="journal_value_with_unit">%1$s %2$s</string>
+    <string name="settings_version_label">v%1$s</string>
 </resources>

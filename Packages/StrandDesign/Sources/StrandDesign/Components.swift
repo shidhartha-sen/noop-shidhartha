@@ -596,11 +596,12 @@ public struct SourceBadge: View {
         // `.frame(height:)` centres its content by default, so the label sits mid-capsule for free. Noted
         // because the Android twin pinned the same 18 with `heightIn` applied to the label itself, which
         // top-aligns — same number, different render. That one is matched to this, not the reverse.
+        // The app-wide pill style: a solid lifted fill, no border, primary text. `tint` is kept for
+        // source compatibility and no longer colours the badge.
         Text(text).textCase(.uppercase).font(.system(size: 10, weight: .semibold, design: .rounded)).tracking(0.5)
             .padding(.horizontal, 9).frame(height: NoopMetrics.sourceBadgeHeight)
-            .background(tint.opacity(0.16), in: Capsule(style: .continuous))
-            .foregroundStyle(tint)
-            .overlay(Capsule(style: .continuous).strokeBorder(tint.opacity(0.34), lineWidth: 1))
+            .background(NoopVisualStyle.pillFill, in: Capsule(style: .continuous))
+            .foregroundStyle(StrandPalette.textPrimary)
     }
 }
 
@@ -763,17 +764,17 @@ public struct ScoreStatePill: View {
         self.state = state; self.text = text
     }
     public var body: some View {
-        let hue = state.color
-        return HStack(spacing: 6) {
-            PulseDot(color: hue, pulsing: state.pulsing, size: 7)
+        // The app-wide pill style: a solid lifted fill, no border, dot and text in the primary text
+        // colour (a lifecycle state is information, not success or failure).
+        HStack(spacing: 6) {
+            PulseDot(color: StrandPalette.textPrimary, pulsing: state.pulsing, size: 7)
             Text(text ?? state.label)
                 .font(StrandFont.overline)
                 .tracking(0.4)
-                .foregroundStyle(hue)
+                .foregroundStyle(StrandPalette.textPrimary)
         }
         .padding(.horizontal, 10).padding(.vertical, 5)
-        .background(Capsule(style: .continuous).fill(hue.opacity(0.12)))
-        .overlay(Capsule(style: .continuous).stroke(hue.opacity(0.32), lineWidth: 1))
+        .background(Capsule(style: .continuous).fill(NoopVisualStyle.pillFill))
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(text ?? state.label)
     }

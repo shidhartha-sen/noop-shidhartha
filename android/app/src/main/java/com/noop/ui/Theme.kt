@@ -81,6 +81,8 @@ object Palette {
     // Light-on-dark text for a GENUINELY-always-dark surface (twin of StrandPalette.onDarkSecondary). The
     // theme-aware hero no longer uses this; kept for any always-dark chrome.
     val onDarkSecondary = Color(0xFFC8CFD8)
+    // White text/icons on a solid status-coloured pill (twin of StrandPalette.onDarkPrimary).
+    val onDarkPrimary = Color(0xFFF4F6F8)
 
     // Glow.
     val glowAmbient get() = active.glowAmbient

@@ -23,6 +23,23 @@ public enum StrandTone: Sendable {
         case .critical: return StrandPalette.statusCritical
         }
     }
+
+    /// A pill's solid fill. Only the tones that MEAN something (success, warning, failure) carry
+    /// their colour; neutral and accent pills sit on the plain lifted pill surface, like a card.
+    public var pillFill: Color {
+        switch self {
+        case .positive, .warning, .critical: return color
+        case .neutral, .accent: return NoopVisualStyle.pillFill
+        }
+    }
+
+    /// A pill's text and icon colour: white on a coloured fill, the primary text colour otherwise.
+    public var pillForeground: Color {
+        switch self {
+        case .positive, .warning, .critical: return StrandPalette.onDarkPrimary
+        case .neutral, .accent: return StrandPalette.textPrimary
+        }
+    }
 }
 
 public struct StatePill: View {
@@ -41,25 +58,21 @@ public struct StatePill: View {
     }
 
     public var body: some View {
+        // One pill style app-wide (2026-12): a solid fill and no border; the dot and text in one
+        // plain colour. Success / warning / failure pills are solid green / amber / red with white;
+        // every other pill sits on the lifted pill surface with primary text.
         HStack(spacing: 6) {
             if showsDot {
-                ConnectionDot(tone: tone, pulsing: pulsing, size: 7)
+                ConnectionDot(tone: tone, pulsing: pulsing, size: 7, tint: tone.pillForeground)
             }
             Text(title)
                 .font(StrandFont.overline)
                 .tracking(0.4)
-                .foregroundStyle(tone.color)
+                .foregroundStyle(tone.pillForeground)
         }
         .padding(.horizontal, 10)
         .padding(.vertical, 5)
-        .background(
-            Capsule(style: .continuous)
-                .fill(tone.color.opacity(0.12))
-        )
-        .overlay(
-            Capsule(style: .continuous)
-                .stroke(tone.color.opacity(0.28), lineWidth: 1)
-        )
+        .background(Capsule(style: .continuous).fill(tone.pillFill))
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(title)
     }
@@ -74,6 +87,10 @@ public struct ConnectionDot: View {
     public var tone: StrandTone
     public var pulsing: Bool
     public var size: CGFloat
+    /// Draws the dot in this colour instead of the tone's (a pill's plain dot).
+    public var tint: Color?
+
+    private var dotColor: Color { tint ?? tone.color }
 
     @State private var animate = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -84,10 +101,11 @@ public struct ConnectionDot: View {
     private var poseStill: Bool { motion.poseStill(reduceMotion) }
     @Environment(\.colorScheme) private var scheme
 
-    public init(tone: StrandTone = .positive, pulsing: Bool = false, size: CGFloat = 9) {
+    public init(tone: StrandTone = .positive, pulsing: Bool = false, size: CGFloat = 9, tint: Color? = nil) {
         self.tone = tone
         self.pulsing = pulsing
         self.size = size
+        self.tint = tint
     }
 
     public var body: some View {
@@ -97,7 +115,7 @@ public struct ConnectionDot: View {
             // mode stays ring-free (the resting dot + its shadow carry the live state there).
             if pulsing && scheme == .dark {
                 Circle()
-                    .fill(tone.color)
+                    .fill(dotColor)
                     .frame(width: size, height: size)
                     .scaleEffect(animate ? 2.4 : 1.0)
                     .opacity(animate ? 0.0 : 0.5)
@@ -107,9 +125,9 @@ public struct ConnectionDot: View {
                     // same without it; the resting dot's shadow still carries the "live" glow.
             }
             Circle()
-                .fill(tone.color)
+                .fill(dotColor)
                 .frame(width: size, height: size)
-                .shadow(color: tone.color.opacity(0.8), radius: pulsing ? 4 : 2)
+                .shadow(color: dotColor.opacity(0.8), radius: pulsing ? 4 : 2)
         }
         .frame(width: size, height: size)
         // Honour the quiet-motion gate (system Reduce Motion, Low Power Mode, or the in-app

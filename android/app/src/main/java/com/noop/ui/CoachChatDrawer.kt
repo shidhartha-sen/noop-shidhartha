@@ -116,7 +116,7 @@ internal fun CoachChatDrawer(
     LaunchedEffect(state) {
         snapshotFlow { state.currentValue }.distinctUntilChanged().drop(1).collect { value ->
             if (HapticPrefs.enabled(context, HapticPrefs.TAPS)) {
-                view.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
+                view.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
             }
             if (value == ChatDrawerValue.Open) vm.refreshConversations()
         }

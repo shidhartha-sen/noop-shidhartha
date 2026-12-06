@@ -2965,7 +2965,7 @@ private fun LiquidWordmark() {
                 indication = null,
             ) {
                 egg += 1
-                view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
+                view.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
             }
             .graphicsLayer {
                 rotationZ = animRot
@@ -3046,7 +3046,7 @@ private fun ScoreHeroRow(
         for (t in RollHaptics.tickTimesMs(RollHaptics.ROLL_DURATION_MS)) {
             delay((t - elapsed).toLong())
             elapsed = t
-            haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+            haptics.performHapticFeedback(HapticFeedbackType.LongPress)
         }
         delay((RollHaptics.ROLL_DURATION_MS - elapsed).toLong())
         haptics.performHapticFeedback(HapticFeedbackType.LongPress)

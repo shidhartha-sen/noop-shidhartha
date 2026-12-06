@@ -516,15 +516,11 @@ fun BreatheScreen(viewModel: AppViewModel) {
 
         // Status row.
         Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            StatePill(
-                if (running) "Session live" else "Ready",
-                tone = if (running) StrandTone.Accent else StrandTone.Neutral,
-                pulsing = running,
-            )
-            Spacer(Modifier.width(8.dp))
-            if (live.bonded) {
-                StatePill("Haptics on", tone = StrandTone.Positive)
-            } else {
+            if (running) {
+                StatePill("Session live", tone = StrandTone.Accent, pulsing = true)
+                Spacer(Modifier.width(8.dp))
+            }
+            if (!live.bonded) {
                 StatePill("Visual only", tone = StrandTone.Warning)
             }
             Spacer(Modifier.weight(1f))
@@ -1029,7 +1025,6 @@ private fun StressCheckInCard(onBreatheNow: () -> Unit) {
                     modifier = Modifier.size(16.dp).padding(end = 8.dp))
                 Overline("Stress check-in")
                 Spacer(Modifier.weight(1f))
-                StatePill("Passive", tone = StrandTone.Neutral)
             }
             Text(
                 uiString(R.string.l10n_breathe_screen_your_hrv_dipped_while_you_were_231d3c7a),
@@ -1142,8 +1137,7 @@ private fun ResonanceMode(
                 Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Overline("Find your resonance pace")
                     Spacer(Modifier.weight(1f))
-                    StatePill(if (live.bonded) "Haptics on" else "Visual only",
-                        tone = if (live.bonded) StrandTone.Positive else StrandTone.Warning)
+                    if (!live.bonded) StatePill("Visual only", tone = StrandTone.Warning)
                 }
                 Text(
                     uiString(R.string.l10n_breathe_screen_everyone_has_a_breathing_pace_usually_ad6ea0b4),
@@ -1363,8 +1357,7 @@ private fun CalmMode(viewModel: AppViewModel, live: com.noop.ble.LiveState, bpm:
                 Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Overline("Calm me")
                     Spacer(Modifier.weight(1f))
-                    StatePill(if (canRun) "Ready" else "Strap needed",
-                        tone = if (canRun) StrandTone.Neutral else StrandTone.Warning)
+                    if (!canRun) StatePill("Strap needed", tone = StrandTone.Warning)
                 }
                 Text(
                     uiString(R.string.l10n_breathe_screen_the_strap_buzzes_a_gentle_rhythm_eb5c6a65),

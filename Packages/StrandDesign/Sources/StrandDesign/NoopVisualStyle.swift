@@ -90,7 +90,9 @@ public struct NoopPanelSurface: View {
                     lineWidth: 1
                 )
             )
-            .shadow(color: .black.opacity(elevated ? 0.34 : 0), radius: elevated ? 14 : 0, x: 0, y: elevated ? 6 : 0)
+            // Every lit card carries a soft resting drop shadow under its highlight rim so it reads as
+            // lifted off the canvas; an `elevated` surface (a floating tooltip) gets the deeper one.
+            .shadow(color: .black.opacity(elevated ? 0.34 : 0.22), radius: elevated ? 14 : 8, x: 0, y: elevated ? 6 : 4)
             .opacity(surfaceOpacity)
     }
 }

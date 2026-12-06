@@ -27,7 +27,7 @@ fun HapticSwitch(
         checked = checked,
         onCheckedChange = onCheckedChange?.let { change ->
             { value: Boolean ->
-                haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                 change(value)
             }
         },

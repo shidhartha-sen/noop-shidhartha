@@ -110,7 +110,7 @@ class MainActivity : ComponentActivity() {
                 if (!tapCancelled && quick && HapticPrefs.enabled(this, HapticPrefs.TAPS) &&
                     tapHitsControl(ev.x, ev.y)
                 ) {
-                    window.decorView.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
+                    window.decorView.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
                 }
             }
         }

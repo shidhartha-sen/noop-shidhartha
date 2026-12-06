@@ -933,8 +933,8 @@ fun SettingsScreen(
         // (SharedPreferences is not observable; `mutate` bumps `rev` after each write).
         @Suppress("UNUSED_VARIABLE") val tick = rev
 
-        // 2026-11-28: Settings reads larger and airier than the dashboards. The text grows one step on
-        // top of the wearer's own font size (so Accessibility sizes still apply), and the cards sit a
+        // 2026-11-28: Settings reads larger and airier than the dashboards. The text is scaled to
+        // Apple Settings row size (17 sp body) on top of the wearer's own font size (so Accessibility sizes still apply), and the cards sit a
         // section gap apart instead of the shared row rhythm. The screen title above is left alone.
         val baseDensity = LocalDensity.current
         CompositionLocalProvider(
@@ -3784,7 +3784,7 @@ fun SettingsScreen(
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
                     Text("NOOP", style = NoopType.title2, color = Palette.textPrimary)
-                    StatePill("v${BuildConfig.VERSION_NAME}", tone = StrandTone.Neutral, showsDot = false)
+                    Text(uiString(R.string.settings_version_label, BuildConfig.VERSION_NAME), style = NoopType.subhead, color = Palette.textSecondary)
                 }
 
                 // Project home — NOOP's code, releases, issues and wiki live on GitHub.

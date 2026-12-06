@@ -109,7 +109,6 @@ struct SleepView: View {
     /// True while the hero's "why this is your main sleep" popover is open. The reason text comes
     /// straight from the foundation `MainNightReason` for the displayed night's blocks — never
     /// re-derived here — so the explainer says exactly what the selector decided. (spec 2026-06-20 C1)
-    @State private var showMainSleepWhy = false
     /// The stable detected key of the nap whose "why this is a nap" popover is open, or nil. Keyed by
     /// the nap's own `startTs` so one popover shows at a time even with several nap rows. (C1)
     @State private var napWhyStartTs: Int?
@@ -1198,51 +1197,26 @@ struct SleepView: View {
                     wakeEditButton(night)
                 }
                 .frame(maxWidth: .infinity)
-                // Provenance (C4) + the "why this is your main sleep" explainer (C1). The badge names the
-                // REAL per-day merge winner; the info button reveals the foundation reason for the pick.
+                // Provenance (C4): the badge names the REAL per-day merge winner.
                 Divider().overlay(StrandPalette.hairline)
                 mainSleepFooter(night)
             }
         }
     }
 
-    /// The hero's footer: the night's provenance badge (the real merge winner) next to a tappable "why
-    /// this is your main sleep" affordance. Tapping reveals the foundation `MainNightReason` copy in a
-    /// popover, so the pick is explainable on the spot without leaving the hero. (spec 2026-06-20 C1/C4)
+    /// The hero's footer: the night's provenance badge (the real merge winner). (spec 2026-06-20 C4)
     @ViewBuilder
     private func mainSleepFooter(_ night: Night) -> some View {
         HStack(spacing: 10) {
             // C4 — provenance. Dynamic String into the badge slot, so wrap in "\()" (the
             // String vs LocalizedStringKey SwiftUI footgun) to show it verbatim, not as a lookup key.
             SourceBadge("\(nightSource(night))", tint: StrandPalette.restColor)
-            Spacer(minLength: 8)
-            if mainSleepReasonText(night) != nil {
-                Button { showMainSleepWhy.toggle() } label: {
-                    HStack(spacing: 5) {
-                        Image(systemName: "info.circle")
-                        Text("Why this sleep?")
-                    }
-                    .font(StrandFont.footnote)
-                    .foregroundStyle(StrandPalette.restColor)
-                    // This is a compact metadata footer inside an already surfaced card. A forced
-                    // 44-point label made the WHOOP / Why row look vertically padded despite having
-                    // only one line of content.
-                    .frame(minHeight: NoopMetrics.compactMetadataMinHeight)
-                    .contentShape(Rectangle())
-                }
-                .tapButtonStyle(LiquidPressStyle())
-                .help("Why this is your main sleep")
-                .accessibilityLabel("Why this is your main sleep")
-                .popover(isPresented: $showMainSleepWhy, arrowEdge: .bottom) {
-                    whyPopover(text: mainSleepReasonText(night) ?? "", napSuffix: false)
-                }
-            }
         }
     }
 
-    /// A compact explainer popover: the verbatim foundation reason text, with the nap suffix appended for a
-    /// nap row. Plain English, no jargon, no em-dashes (the words come straight from `mainSleepReasonText`
-    /// and the spec's nap-row suffix). Sized for both macOS and iOS. (spec 2026-06-20 C1)
+    /// A compact explainer popover for a nap row: why it is logged as a nap, and how to fix it if not.
+    /// Plain English, no jargon, no em-dashes. Sized for both macOS and iOS, and kept a real popover on
+    /// iPhone (which would otherwise present it as a near-empty full-screen sheet). (spec 2026-06-20 C1)
     @ViewBuilder
     private func whyPopover(text: String, napSuffix: Bool) -> some View {
         VStack(alignment: .leading, spacing: NoopMetrics.space2) {
@@ -1271,6 +1245,9 @@ struct SleepView: View {
         .frame(width: 260)
         .background(NoopPanelSurface(cornerRadius: NoopVisualStyle.compactRadius, elevated: true))
         .accessibilityElement(children: .combine)
+        #if os(iOS)
+        .presentationCompactAdaptation(.popover)
+        #endif
     }
 
     private func sleepTime(icon: String, label: LocalizedStringKey, value: String) -> some View {
@@ -1873,30 +1850,6 @@ struct SleepView: View {
     static func isNap(_ s: CachedSleepSession, main: CachedSleepSession?) -> Bool {
         guard let main else { return false }
         return s.startTs != main.startTs
-    }
-
-    // MARK: - Why-this-is-your-main-sleep explainer (COMPONENT 1, spec 2026-06-20)
-
-    /// The verbatim reason copy for the displayed night, with {DUR} filled as "Xh Ym" from the chosen
-    /// block's asleep duration — driven entirely by the foundation `MainNightReason`, so the explainer
-    /// states exactly what the selector decided (never a re-derived guess). Resolved over the day's blocks
-    /// via the same `mainNightSelection` API the analytics pick uses, with the SAME learned habitual the
-    /// hero used, so the words match the block the hero shows. nil only when the day has no blocks. (C1)
-    private func mainSleepReasonText(_ night: Night) -> String? {
-        guard let sel = SleepStageTotals.mainNightSelection(
-            night.sourceBlocks.map { SleepStageTotals.NightBlock(start: $0.effectiveStartTs, end: $0.endTs) },
-            offsetSec: SleepView.tzOffsetSec, habitualMidsleepSec: habitualMidsleepSec) else { return nil }
-        let dur = durationText(sel.asleepMinutes)
-        switch sel.reason {
-        case .onlyBlock:
-            return String(localized: "This is your only sleep block today.")
-        case .longest:
-            return String(localized: "Picked as your main sleep because it was your longest block (\(dur)).")
-        case .longestNearUsual:
-            return String(localized: "Picked as your main sleep because it was your longest block (\(dur)), near your usual bedtime.")
-        case .alignedToUsual:
-            return String(localized: "Picked as your main sleep because it started near your usual sleep time.")
-        }
     }
 
     // `mergeDay` / `nightOnsetTs` / the fragment-level `isPreOnsetAwakeStub(_:)` moved to

@@ -245,9 +245,6 @@ struct SettingsView: View {
     /// cannot disagree about what "unset" means.
     @AppStorage(UpdateWatch.Keys.enabled) private var autoCheckUpdates = UpdateAvailability.defaultEnabled
     @Environment(\.openURL) private var openURL
-    /// The wearer's text size. Settings renders one step above it (see `SettingsTextScale`).
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-
     /// Whether the "Advanced" disclosure (Recovery, Test Centre, experimental probes, Backup &
     /// restore) is expanded. Default FALSE so a first-run user lands on the handful of everyday
     /// sections (profile, units, appearance, strap, features) instead of the full wall of 11 cards
@@ -262,9 +259,8 @@ struct SettingsView: View {
                        // a fixed, full-bleed time-of-day sky behind the scroll content (it does not scroll).
                        // Settings' own frosted cards sit on the dark canvas below the sky band, unchanged.
                        topBackground: liquidScaffoldSky()) {
-            // 2026-11-28: Settings reads larger and airier than the dashboards: cards a little further
-            // apart, and text one Dynamic Type step above the wearer's own size (the screen title above
-            // is left alone).
+            // Settings reads airier than the dashboards: cards a little further apart, rows at Apple
+            // Settings size (17 pt body, about 52 pt tall, hairline dividers).
             VStack(alignment: .leading, spacing: NoopMetrics.sectionSpacing + NoopMetrics.space2) {
                 // Everyday sections stay expanded (S3): the ones a first-run user actually needs.
                 profileCard.staggeredAppear(index: 0)
@@ -300,7 +296,6 @@ struct SettingsView: View {
                 // About stays expanded at the foot (version, links and the help sheets people return to).
                 aboutCard.staggeredAppear(index: 7)
             }
-            .dynamicTypeSize(SettingsTextScale.oneStepUp(from: dynamicTypeSize))
         }
         .alert(backupAlertTitle, isPresented: $showBackupAlert) {
             Button("OK", role: .cancel) { }
@@ -2356,7 +2351,9 @@ struct SettingsView: View {
                     Text("NOOP")
                         .font(StrandFont.title2)
                         .foregroundStyle(StrandPalette.textPrimary)
-                    StatePill("v\(bundleVersionString)", tone: .neutral, showsDot: false)
+                    Text("v\(bundleVersionString)")
+                        .font(StrandFont.subhead)
+                        .foregroundStyle(StrandPalette.textSecondary)
                     Spacer()
                     NoopButton("What's new", systemImage: "sparkles", kind: .secondary) {
                         showWhatsNew = true
@@ -2774,10 +2771,10 @@ struct SettingsView: View {
     // MARK: - Shared bits
 
     private var rowDivider: some View {
+        // A hairline between rows, as in Apple's grouped lists; the rows carry their own height.
         Rectangle()
             .fill(StrandPalette.hairline)
-            .frame(height: 1)
-            .padding(.vertical, 4)
+            .frame(height: 0.5)
     }
 }
 
@@ -2858,6 +2855,7 @@ private struct SettingsSection<Content: View>: View {
                     Text("Settings").strandOverline()
                     HStack(spacing: NoopMetrics.space2 + 2) {
                         Image(systemName: icon)
+                            .font(.title2)
                             .foregroundStyle(StrandPalette.accent)
                             .accessibilityHidden(true)
                         Text(title)
@@ -3424,18 +3422,6 @@ struct StepsCalibrationSheet: View {
     }
 }
 
-// MARK: - Settings text scale
-
-/// Settings renders its text one Dynamic Type step above the wearer's own size, so it reads larger
-/// than the dashboards while still following Accessibility sizes. The largest size stays where it is.
-enum SettingsTextScale {
-    static func oneStepUp(from size: DynamicTypeSize) -> DynamicTypeSize {
-        let all = DynamicTypeSize.allCases
-        guard let i = all.firstIndex(of: size), all.index(after: i) < all.endIndex else { return size }
-        return all[all.index(after: i)]
-    }
-}
-
 // MARK: - Two-column form row
 
 /// Label on the left, control on the right — the two-column form feel.
@@ -3452,7 +3438,8 @@ private struct FormRow<Control: View>: View {
             control()
                 .layoutPriority(1)
         }
-        .frame(minHeight: 44)
+        // Apple Settings row metrics: body text (17 pt at the default size) in a row about 52 pt tall.
+        .frame(minHeight: 52)
         .padding(.vertical, NoopMetrics.space1)
     }
 }

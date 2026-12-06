@@ -125,7 +125,7 @@ struct IntervalTimerView: View {
         .sensoryFeedback(trigger: hapticTick) { _, _ in
             switch lastHaptic {
             case .work: return .impact(weight: .heavy)      // strong cue into WORK
-            case .rest: return .impact(weight: .light)      // soft cue into REST
+            case .rest: return .impact(weight: .medium)     // firm cue into REST
             case .tick: return .selection                   // 3-2-1 countdown tick
             case .done: return .success                     // session complete
             }
@@ -137,9 +137,7 @@ struct IntervalTimerView: View {
 
     private var statusRow: some View {
         HStack(spacing: 10) {
-            if live.bonded {
-                StatePill("Buzz cues on", tone: .positive)
-            } else {
+            if !live.bonded {
                 StatePill("Connect strap for buzz cues", tone: .warning)
             }
             Spacer()
@@ -147,8 +145,6 @@ struct IntervalTimerView: View {
                 StatePill("Running", tone: .accent, pulsing: true)
             } else if isFinished {
                 StatePill("Complete", tone: .positive)
-            } else {
-                StatePill("Paused", tone: .neutral, showsDot: false)
             }
         }
     }

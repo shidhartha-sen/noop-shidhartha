@@ -35,7 +35,8 @@ fun rangeStatusIconTint(status: RangeStatus): Color =
 fun RangeStatusPill(text: String, status: RangeStatus, modifier: Modifier = Modifier) {
     Row(
         modifier = modifier
-            .background(Palette.pillFill, RoundedCornerShape(50))
+            // The app-wide pill style: solid green inside the range, amber outside, white icon + text.
+            .background(rangeStatusIconTint(status), RoundedCornerShape(50))
             .padding(horizontal = 9.dp, vertical = 4.dp)
             .semantics(mergeDescendants = true) { contentDescription = text },
         horizontalArrangement = Arrangement.spacedBy(5.dp),
@@ -44,9 +45,9 @@ fun RangeStatusPill(text: String, status: RangeStatus, modifier: Modifier = Modi
         Icon(
             imageVector = if (status == RangeStatus.Within) Icons.Rounded.Check else Icons.Rounded.Warning,
             contentDescription = null,
-            tint = rangeStatusIconTint(status),
+            tint = Palette.onDarkPrimary,
             modifier = Modifier.size(13.dp),
         )
-        Text(text, style = NoopType.caption, color = Palette.textSecondary, maxLines = 1)
+        Text(text, style = NoopType.caption, color = Palette.onDarkPrimary, maxLines = 1)
     }
 }
