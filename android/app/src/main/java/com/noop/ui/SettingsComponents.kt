@@ -98,10 +98,9 @@ internal fun SettingsDisclosureGroup(
 
 /**
  * How much larger Settings text renders than the rest of the app, multiplied onto the wearer's own font
- * scale. About two Dynamic Type steps, the same bump the iOS Settings screen takes, so Settings reads
- * at Apple-Settings size.
+ * scale. Brings the 15 sp body up to 17 sp, the Apple Settings row size the iOS screen uses.
  */
-internal const val SETTINGS_TEXT_SCALE = 1.2f
+internal const val SETTINGS_TEXT_SCALE = 1.13f
 
 /**
  * A grouped settings card: a "Settings" overline + icon + title header, an explanatory blurb, then
@@ -187,8 +186,8 @@ internal fun SettingsFormRow(label: String, control: @Composable () -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .heightIn(min = 56.dp)
-            .padding(vertical = Metrics.space8),
+            .heightIn(min = 52.dp)
+            .padding(vertical = Metrics.space4),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(16.dp),
     ) {
@@ -209,8 +208,7 @@ internal fun SettingsRowDivider() {
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(vertical = Metrics.space8)
-            .height(1.dp)
+            .height(0.5.dp)
             .background(Palette.hairline),
     )
 }
