@@ -869,12 +869,12 @@ private struct CoachAccessory: View {
 
     var body: some View {
         Button(action: open) {
-            // The sparkles on their own, in the accent blue and a little larger (no badge behind them),
-            // then the prompt in body-size secondary text.
+            // The sparkles on their own, in the primary text colour (white on the dark glass) and a little
+            // larger (no badge behind them), then the prompt in body-size secondary text.
             HStack(spacing: NoopMetrics.space3) {
                 Image(systemName: "sparkles")
                     .font(.system(size: 22, weight: .semibold))
-                    .foregroundStyle(StrandPalette.accent)
+                    .foregroundStyle(StrandPalette.textPrimary)
                     .frame(width: 32, height: 32)
                 Text("Ask Coach anything")
                     .font(StrandFont.body)
