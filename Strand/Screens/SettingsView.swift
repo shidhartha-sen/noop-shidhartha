@@ -259,9 +259,9 @@ struct SettingsView: View {
                        // a fixed, full-bleed time-of-day sky behind the scroll content (it does not scroll).
                        // Settings' own frosted cards sit on the dark canvas below the sky band, unchanged.
                        topBackground: liquidScaffoldSky()) {
-            // Settings reads airier than the dashboards: cards a little further apart, rows at Apple
-            // Settings size (17 pt body, about 52 pt tall, hairline dividers).
-            VStack(alignment: .leading, spacing: NoopMetrics.sectionSpacing + NoopMetrics.space2) {
+            // Settings reads airier than the dashboards: cards further apart, rows at Apple Settings text
+            // size (17 pt body) with roomier ~60 pt rows and hairline dividers.
+            VStack(alignment: .leading, spacing: NoopMetrics.sectionSpacing + NoopMetrics.space4) {
                 // Everyday sections stay expanded (S3): the ones a first-run user actually needs.
                 profileCard.staggeredAppear(index: 0)
                 unitsCard.staggeredAppear(index: 1)
@@ -3438,9 +3438,9 @@ private struct FormRow<Control: View>: View {
             control()
                 .layoutPriority(1)
         }
-        // Apple Settings row metrics: body text (17 pt at the default size) in a row about 52 pt tall.
-        .frame(minHeight: 52)
-        .padding(.vertical, NoopMetrics.space1)
+        // Apple Settings text size (17 pt body at the default size) in a roomier row, about 60 pt tall.
+        .frame(minHeight: 60)
+        .padding(.vertical, NoopMetrics.space2)
     }
 }
 

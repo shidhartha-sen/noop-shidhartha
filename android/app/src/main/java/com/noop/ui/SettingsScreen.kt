@@ -940,7 +940,7 @@ fun SettingsScreen(
         CompositionLocalProvider(
             LocalDensity provides Density(baseDensity.density, baseDensity.fontScale * SETTINGS_TEXT_SCALE),
         ) {
-        Column(verticalArrangement = Arrangement.spacedBy(Metrics.sectionGap)) {
+        Column(verticalArrangement = Arrangement.spacedBy(Metrics.sectionGap + Metrics.space8)) {
 
         // --- Profile photo (optional, on-device) ---
         // Split into its own section ahead of the body-numbers Profile card, mirroring the iOS
