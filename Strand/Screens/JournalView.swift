@@ -77,13 +77,10 @@ struct JournalView: View {
             }
         }
         .task(id: dayOffset) { await load() }
-        .onAppear {
-            // A deep link from the Today journal widget lands on the day it was tapped for.
-            if let day = router.pendingJournalDayOffset {
-                dayOffset = min(max(day, Self.allowedOffsets.lowerBound), Self.allowedOffsets.upperBound)
-                router.pendingJournalDayOffset = nil
-            }
-        }
+        // A deep link from the Today journal widget lands on the day it was tapped for, whether the page
+        // is opening now or is already up as a tab.
+        .onAppear { consumePendingDay() }
+        .onChangeCompat(of: router.pendingJournalDayOffset) { _ in consumePendingDay() }
         .sheet(item: $numericItem) { item in
             JournalNumericSheet(item: item, label: JournalItemStyle.label(for: item),
                                 current: numeric[item.canonical]) { value in
@@ -97,6 +94,12 @@ struct JournalView: View {
                 }
             }
         }
+    }
+
+    private func consumePendingDay() {
+        guard let day = router.pendingJournalDayOffset else { return }
+        dayOffset = min(max(day, Self.allowedOffsets.lowerBound), Self.allowedOffsets.upperBound)
+        router.pendingJournalDayOffset = nil
     }
 
     private var monthTitle: String {

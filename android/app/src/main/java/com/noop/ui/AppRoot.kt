@@ -165,7 +165,7 @@ internal enum class Destination(
     CoachSettings("coach_settings", R.string.coach_settings, Icons.Filled.Tune),
     InsightsHub("insights_hub", R.string.nav_insights_hub, Icons.Filled.Insights),
     Insights("insights", R.string.nav_insights, Icons.Filled.Insights),
-    // The Journal page (daily checklist + week strip); mirrors the iOS More > Journal row.
+    // The Journal page (daily checklist + week strip): a bar tab, mirroring the iOS 26 Journal tab.
     Journal("journal", R.string.nav_journal, Icons.Filled.Book),
     Explore("explore", R.string.nav_explore, Icons.Filled.Explore),
     Compare("compare", R.string.nav_compare, Icons.AutoMirrored.Filled.CompareArrows),
@@ -244,7 +244,7 @@ internal val drawerGroups: List<DrawerGroup> = listOf(
         // promoted to a top-level tab — no longer listed under More." Leaving it would have put the
         // same destination in two places at once, which is the duplication the note above says this
         // list exists to avoid. (#2218)
-        Destination.InsightsHub, Destination.Intelligence, Destination.Journal,
+        Destination.InsightsHub, Destination.Intelligence,
         Destination.Insights, Destination.Explore, Destination.Compare,
     ), defaultExpanded = true),
     DrawerGroup("Body", R.string.more_group_body, listOf(
@@ -1134,6 +1134,8 @@ internal val barLeadingTabs = listOf(
  */
 internal val barTrailingTabs = listOf(
     BarTab(Destination.Sleep, Icons.Filled.Bedtime, R.string.nav_sleep),
+    // Journal sits between Sleep and More, the fourth tab, as on iOS 26 (book.closed there).
+    BarTab(Destination.Journal, Icons.Filled.Book, R.string.nav_journal),
     // #2218: Coach was promoted to a top-level tab on iOS and this side did not follow, so it sat in
     // the More list while the comment above claimed the two bars matched. AutoAwesome is the sparkles
     // glyph iOS uses, and the same one the More row already shows, so the entry a wearer has learned
@@ -1294,7 +1296,7 @@ private fun BarSlot(
                 interactionSource = remember { MutableInteractionSource() },
                 indication = null,
                 onClick = {
-                    if (!active) haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                    if (!active) haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                     onClick()
                 },
             )

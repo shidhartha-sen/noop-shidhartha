@@ -57,12 +57,12 @@ struct RootTabView: View {
     /// root view alive, so an at-root re-tap keeps scroll position and never re-runs `.task`
     /// (#198; the #197 resetID/`.id()` rebuild reset both). Requires the tab roots' first-hop
     /// links to push `TabRoute`/`MoreDestination` VALUES — closure-destination links bypass the path.
-    @State private var tabPaths: [NavigationPath] = Array(repeating: NavigationPath(), count: 5)
+    @State private var tabPaths: [NavigationPath] = Array(repeating: NavigationPath(), count: 6)
     /// One scroll-to-top token per tab. Bumped when the user re-taps the active tab while it's ALREADY
     /// at its root — the other half of the iOS convention #197/#198 left unserved (an at-root re-tap was
     /// a no-op). Threaded into each tab's root via `\.scrollToTopSignal`; ScreenScaffold / LiquidTodayView
     /// scroll to their top anchor when their tab's token changes.
-    @State private var scrollTop: [Int] = Array(repeating: 0, count: 5)
+    @State private var scrollTop: [Int] = Array(repeating: 0, count: 6)
     /// Which More-tab groups are expanded (S2). Insights + Body stay open at rest; Data + App collapse to
     /// just their header until tapped. Persisted (#860 item 2): the user's open/closed choice must SURVIVE
     /// leaving and re-entering the More tab (and relaunch), not reset to the seed every visit. Backed by an
@@ -148,6 +148,11 @@ struct RootTabView: View {
                 }
                 Tab("Sleep", systemImage: "bed.double", value: 2) {
                     tabRoot(SleepView(), path: $tabPaths[2], scrollSignal: scrollTop[2])
+                }
+                // Journal is the fourth tab on iOS 26, where Coach lives in the accessory rather than the
+                // bar. Tag 5 (not 3) keeps Coach's tag and the per-tab paths stable across versions.
+                Tab("Journal", systemImage: "book.closed", value: 5) {
+                    tabRoot(JournalView(), path: $tabPaths[5], scrollSignal: scrollTop[5])
                 }
                 Tab("More", systemImage: "ellipsis", value: 4) {
                     moreTabRoot(path: $tabPaths[4], scrollSignal: scrollTop[4])
@@ -289,9 +294,14 @@ struct RootTabView: View {
                 withAnimation(.timingCurve(0.22, 1, 0.36, 1, duration: 0.24)) { selectedTab = 0 }
                 router.requestedDestination = nil
             case .journal:
-                // The #627 Today journal widget opens the journal through the quick-action Journal sheet
-                // (InsightsView), matching the FAB's "Log journal" action. Calm sheet easing.
-                withAnimation(Self.sheetEase) { quickAction = .journal }
+                // The #627 Today journal widget opens the journal: its tab on iOS 26, otherwise the
+                // quick-action Journal sheet, matching the FAB's "Log journal" action.
+                if #available(iOS 26.0, *) {
+                    tabPaths[5] = NavigationPath()
+                    withAnimation(.timingCurve(0.22, 1, 0.36, 1, duration: 0.24)) { selectedTab = 5 }
+                } else {
+                    withAnimation(Self.sheetEase) { quickAction = .journal }
+                }
                 router.requestedDestination = nil
             case nil:
                 break
@@ -515,7 +525,12 @@ struct RootTabView: View {
                     MoreRow("What Moves You", "wand.and.sparkles", .insightsHub)
                     MoreRow("Intelligence", "brain.head.profile", .intelligence)
                     // K3: Coach promoted to a top-level tab — no longer listed under More.
-                    MoreRow("Journal", "book.closed.fill", .journal)
+                    // Journal is a tab of its own on iOS 26; before that the bar has no room for it.
+                    if #available(iOS 26.0, *) {
+                        EmptyView()
+                    } else {
+                        MoreRow("Journal", "book.closed.fill", .journal)
+                    }
                     MoreRow("Insights", "lightbulb.fill", .insights)
                     MoreRow("Explore", "square.grid.2x2.fill", .explore)
                     MoreRow("Compare", "rectangle.split.2x1.fill", .compare)
