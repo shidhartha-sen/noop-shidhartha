@@ -2,18 +2,22 @@ import XCTest
 import SwiftUI
 @testable import Strand
 
-/// Settings renders its text one Dynamic Type step above the wearer's own size. These pin that the
-/// step is exactly one, and that the largest size does not wrap or run past the end.
+/// Settings renders its text two Dynamic Type steps above the wearer's own size. These pin that the
+/// step is exactly two, and that the largest sizes clamp instead of running past the end.
 final class SettingsTextScaleTests: XCTestCase {
-    func testDefaultSizeStepsUpOne() {
-        XCTAssertEqual(SettingsTextScale.oneStepUp(from: .large), .xLarge)
+    func testDefaultSizeStepsUpTwo() {
+        XCTAssertEqual(SettingsTextScale.stepUp(from: .large), .xxLarge)
     }
 
-    func testSmallestSizeStepsUpOne() {
-        XCTAssertEqual(SettingsTextScale.oneStepUp(from: .xSmall), .small)
+    func testSmallestSizeStepsUpTwo() {
+        XCTAssertEqual(SettingsTextScale.stepUp(from: .xSmall), .medium)
+    }
+
+    func testNearLargestSizeClamps() {
+        XCTAssertEqual(SettingsTextScale.stepUp(from: .accessibility4), .accessibility5)
     }
 
     func testLargestSizeStaysPut() {
-        XCTAssertEqual(SettingsTextScale.oneStepUp(from: .accessibility5), .accessibility5)
+        XCTAssertEqual(SettingsTextScale.stepUp(from: .accessibility5), .accessibility5)
     }
 }

@@ -98,9 +98,10 @@ internal fun SettingsDisclosureGroup(
 
 /**
  * How much larger Settings text renders than the rest of the app, multiplied onto the wearer's own font
- * scale. About one Dynamic Type step, the same bump the iOS Settings screen takes.
+ * scale. About two Dynamic Type steps, the same bump the iOS Settings screen takes, so Settings reads
+ * at Apple-Settings size.
  */
-internal const val SETTINGS_TEXT_SCALE = 1.12f
+internal const val SETTINGS_TEXT_SCALE = 1.2f
 
 /**
  * A grouped settings card: a "Settings" overline + icon + title header, an explanatory blurb, then
@@ -121,7 +122,7 @@ internal fun SettingsCard(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
-                    Icon(icon, contentDescription = null, tint = Palette.accent, modifier = Modifier.size(18.dp))
+                    Icon(icon, contentDescription = null, tint = Palette.accent, modifier = Modifier.size(22.dp))
                     Text(title, style = NoopType.title2, color = Palette.textPrimary)
                 }
             }
@@ -186,8 +187,8 @@ internal fun SettingsFormRow(label: String, control: @Composable () -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .heightIn(min = 52.dp)
-            .padding(vertical = Metrics.space6),
+            .heightIn(min = 56.dp)
+            .padding(vertical = Metrics.space8),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(16.dp),
     ) {

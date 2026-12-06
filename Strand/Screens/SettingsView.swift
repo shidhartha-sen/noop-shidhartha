@@ -263,7 +263,7 @@ struct SettingsView: View {
                        // Settings' own frosted cards sit on the dark canvas below the sky band, unchanged.
                        topBackground: liquidScaffoldSky()) {
             // 2026-11-28: Settings reads larger and airier than the dashboards: cards a little further
-            // apart, and text one Dynamic Type step above the wearer's own size (the screen title above
+            // apart, and text two Dynamic Type steps above the wearer's own size (the screen title above
             // is left alone).
             VStack(alignment: .leading, spacing: NoopMetrics.sectionSpacing + NoopMetrics.space2) {
                 // Everyday sections stay expanded (S3): the ones a first-run user actually needs.
@@ -300,7 +300,7 @@ struct SettingsView: View {
                 // About stays expanded at the foot (version, links and the help sheets people return to).
                 aboutCard.staggeredAppear(index: 7)
             }
-            .dynamicTypeSize(SettingsTextScale.oneStepUp(from: dynamicTypeSize))
+            .dynamicTypeSize(SettingsTextScale.stepUp(from: dynamicTypeSize))
         }
         .alert(backupAlertTitle, isPresented: $showBackupAlert) {
             Button("OK", role: .cancel) { }
@@ -2860,6 +2860,7 @@ private struct SettingsSection<Content: View>: View {
                     Text("Settings").strandOverline()
                     HStack(spacing: NoopMetrics.space2 + 2) {
                         Image(systemName: icon)
+                            .font(.title2)
                             .foregroundStyle(StrandPalette.accent)
                             .accessibilityHidden(true)
                         Text(title)
@@ -3428,13 +3429,16 @@ struct StepsCalibrationSheet: View {
 
 // MARK: - Settings text scale
 
-/// Settings renders its text one Dynamic Type step above the wearer's own size, so it reads larger
-/// than the dashboards while still following Accessibility sizes. The largest size stays where it is.
+/// Settings renders its text two Dynamic Type steps above the wearer's own size, so it reads at
+/// Apple-Settings size, larger than the dashboards, while still following Accessibility sizes. The
+/// scale stops at the largest size rather than running past it.
 enum SettingsTextScale {
-    static func oneStepUp(from size: DynamicTypeSize) -> DynamicTypeSize {
-        let all = DynamicTypeSize.allCases
-        guard let i = all.firstIndex(of: size), all.index(after: i) < all.endIndex else { return size }
-        return all[all.index(after: i)]
+    static let steps = 2
+
+    static func stepUp(from size: DynamicTypeSize) -> DynamicTypeSize {
+        let all = Array(DynamicTypeSize.allCases)
+        guard let i = all.firstIndex(of: size) else { return size }
+        return all[min(i + steps, all.count - 1)]
     }
 }
 
@@ -3454,8 +3458,8 @@ private struct FormRow<Control: View>: View {
             control()
                 .layoutPriority(1)
         }
-        .frame(minHeight: 44)
-        .padding(.vertical, NoopMetrics.space1)
+        .frame(minHeight: 52)
+        .padding(.vertical, NoopMetrics.space2)
     }
 }
 

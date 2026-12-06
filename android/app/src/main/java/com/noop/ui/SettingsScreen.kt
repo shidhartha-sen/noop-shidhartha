@@ -933,7 +933,7 @@ fun SettingsScreen(
         // (SharedPreferences is not observable; `mutate` bumps `rev` after each write).
         @Suppress("UNUSED_VARIABLE") val tick = rev
 
-        // 2026-11-28: Settings reads larger and airier than the dashboards. The text grows one step on
+        // 2026-11-28: Settings reads larger and airier than the dashboards. The text grows two steps on
         // top of the wearer's own font size (so Accessibility sizes still apply), and the cards sit a
         // section gap apart instead of the shared row rhythm. The screen title above is left alone.
         val baseDensity = LocalDensity.current
