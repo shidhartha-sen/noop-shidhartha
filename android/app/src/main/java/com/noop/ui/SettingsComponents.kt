@@ -98,7 +98,8 @@ internal fun SettingsDisclosureGroup(
 
 /**
  * How much larger Settings text renders than the rest of the app, multiplied onto the wearer's own font
- * scale. Brings the 15 sp body up to 17 sp, the Apple Settings row size the iOS screen uses.
+ * scale (on top of the app-wide [APP_TEXT_SCALE]). Matches the iOS rows, whose 17 pt body sits one
+ * Dynamic Type step up like the rest of the app.
  */
 internal const val SETTINGS_TEXT_SCALE = 1.13f
 
@@ -186,8 +187,8 @@ internal fun SettingsFormRow(label: String, control: @Composable () -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .heightIn(min = 52.dp)
-            .padding(vertical = Metrics.space4),
+            .heightIn(min = 60.dp)
+            .padding(vertical = Metrics.space8),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(16.dp),
     ) {

@@ -2,6 +2,9 @@ package com.noop.ui
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.border
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -162,9 +165,14 @@ fun TrendsScreen(vm: AppViewModel) {
         stringResource(R.string.trends_trailing_days, dayCount)
     } ?: stringResource(R.string.trends_all_history)
 
+    // The selected week's "Share recap" action, set by the digest section once the week holds data; drives
+    // the header's round Share button (twin of the iOS Trends header button).
+    var shareRecap by remember { mutableStateOf<(() -> Unit)?>(null) }
+
     LazyScreenScaffold(
         title = stringResource(R.string.nav_trends),
         subtitle = stringResource(R.string.trends_subtitle),
+        trailing = shareRecap?.let { share -> @Composable { ShareRecapDisc(onClick = share) } },
         // LIQUID SKY BACKDROP (the pilot pattern — LiquidScreenSky.kt): the time-of-day liquid sky settles
         // into the theme canvas behind the header + top rows, full-bleed via the scaffold's topBackground
         // plumbing. Static (LiquidSkyStatic, inside the helper) — never an animated sky behind a scrolling
@@ -191,6 +199,7 @@ fun TrendsScreen(vm: AppViewModel) {
                     weekOffset = weekOffset,
                     minWeekOffset = minWeekOffset,
                     onStep = { delta -> weekOffset = (weekOffset + delta).coerceIn(minWeekOffset, 0) },
+                    onShareReady = { shareRecap = it },
                 )
             }
         }
@@ -201,19 +210,14 @@ fun TrendsScreen(vm: AppViewModel) {
                 modifier = Modifier.staggeredAppear(index = 2),
                 verticalArrangement = Arrangement.spacedBy(Metrics.space8),
             ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    SegmentedPillControl(
-                        items = TrendsRange.entries.toList(),
-                        selection = range,
-                        label = { it.label },
-                        onSelect = { range = it },
-                    )
-                    Spacer(Modifier.weight(1f))
-                    TrendsRangeCaption(range = range, fullSubtitle = rangeSubtitle)
-                }
+                // The window is already named in the caption below and the hero's subtitle, so the
+                // selector row carries the six ranges alone (parity with iOS).
+                SegmentedPillControl(
+                    items = TrendsRange.entries.toList(),
+                    selection = range,
+                    label = { it.label },
+                    onSelect = { range = it },
+                )
                 Text(
                     recovery.caption,
                     style = NoopType.footnote,
@@ -355,6 +359,7 @@ private fun WeeklyDigestNav(
     weekOffset: Int,
     minWeekOffset: Int,
     onStep: (Int) -> Unit,
+    onShareReady: ((() -> Unit)?) -> Unit = {},
 ) {
     if (days.isEmpty()) return
     // Anchor day for this offset = today shifted back by weekOffset whole weeks; the engine snaps it to
@@ -385,17 +390,40 @@ private fun WeeklyDigestNav(
             Box(modifier = Modifier.onGloballyPositioned { cardBounds = it.boundsInRoot() }) {
                 NoopCard { WeeklyDigestContent(digest = digest, compact = true) }
             }
-            NoopButton(
-                text = "Share recap",
-                leadingIcon = Icons.Filled.IosShare,
-                kind = NoopButtonKind.Secondary,
-                onClick = {
-                    val bounds = cardBounds
-                    val bmp = bounds?.let { RecapShare.captureCropped(hostView, it) }
-                    if (bmp != null) scope.launch { RecapShare.share(context, bmp, anchorDay) }
-                },
-            )
         }
+    }
+    // Hand the header the share action for THIS week (or none on an empty week). The action reads the
+    // card's bounds when tapped, so it captures the card as it is on screen then.
+    val hasData = !digest.isEmpty
+    LaunchedEffect(hasData, anchorDay) {
+        onShareReady(
+            if (hasData) {
+                {
+                    val bmp = cardBounds?.let { RecapShare.captureCropped(hostView, it) }
+                    if (bmp != null) scope.launch { RecapShare.share(context, bmp, anchorDay) }
+                }
+            } else null,
+        )
+    }
+}
+
+/** The Trends header's Share button: a round translucent disc with the share glyph, the same chrome as the
+ *  Today header's quick-add disc. Twin of the iOS Trends header Share button. */
+@Composable
+private fun ShareRecapDisc(onClick: () -> Unit) {
+    val interaction = remember { MutableInteractionSource() }
+    val label = stringResource(R.string.trends_share_recap)
+    Box(
+        modifier = Modifier
+            .size(36.dp)
+            .liquidPress(interaction)
+            .clip(CircleShape)
+            .background(Color.White.copy(alpha = 0.16f))
+            .clickable(interactionSource = interaction, indication = null, onClick = onClick)
+            .semantics { contentDescription = label },
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(Icons.Filled.IosShare, contentDescription = null, tint = Palette.textPrimary, modifier = Modifier.size(16.dp))
     }
 }
 
@@ -470,29 +498,6 @@ private enum class TrendsRange(val days: Int?, val label: String, val longName: 
     /** This range plus every LARGER range, ascending , the auto-expand search order. */
     val widening: List<TrendsRange>
         get() = entries.dropWhile { it != this }
-}
-
-@Composable
-private fun TrendsRangeCaption(range: TrendsRange, fullSubtitle: String) {
-    val days = range.days
-    if (days == null) {
-        Overline(fullSubtitle, color = Palette.textTertiary)
-    } else {
-        // Keep both lines leading-aligned while the row's weighted spacer pins this
-        // intrinsic-width column to the shared trailing content edge.
-        Column(
-            modifier = Modifier.clearAndSetSemantics {
-                contentDescription = fullSubtitle
-            },
-            horizontalAlignment = Alignment.Start,
-        ) {
-            Overline(stringResource(R.string.trends_trailing), color = Palette.textTertiary)
-            Overline(
-                pluralStringResource(R.plurals.trends_n_days, days, days),
-                color = Palette.textTertiary,
-            )
-        }
-    }
 }
 
 // MARK: - Resolved metric (mirrors TrendsView.ResolvedMetric / resolve)
@@ -716,7 +721,7 @@ private fun ChangeChip(change: Double?, higherIsBetter: Boolean?, fmt: (Double) 
     }
     // Parity with iOS #967 (fix(trends): label change indicators): a "Trend" overline above the delta chip
     // so it reads as a labeled statistic beside the ChartFooter columns instead of an unlabeled pill at the
-    // card edge. Mirrors the sibling TrendsRangeCaption's leading-aligned Overline stack + merged a11y
+    // card edge. Uses a leading-aligned Overline stack + merged a11y
     // announcement ("Trend: +5") so TalkBack reads it as one statistic, not two.
     val trendLabel = stringResource(R.string.trends_trend)
     // A11y announces the label + delta as ONE statistic ("Trend: +5"), in natural case (not the visible

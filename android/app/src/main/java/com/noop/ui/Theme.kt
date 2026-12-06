@@ -14,12 +14,15 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import android.app.Activity
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.unit.Density
 import androidx.core.view.WindowCompat
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
@@ -611,10 +614,20 @@ fun NoopTheme(content: @Composable () -> Unit) {
         }
     }
 
-    MaterialTheme(
-        colorScheme = noopColorScheme(tokens, dark),
-        typography = NoopMaterialTypography,
-        shapes = NoopShapes,
-        content = content,
-    )
+    // The app's text 1.15x larger than the wearer's own font scale, so it reads larger everywhere while
+    // still following their setting. iOS twin: `AppTextScale` (one Dynamic Type step).
+    val baseDensity = LocalDensity.current
+    CompositionLocalProvider(
+        LocalDensity provides Density(baseDensity.density, baseDensity.fontScale * APP_TEXT_SCALE),
+    ) {
+        MaterialTheme(
+            colorScheme = noopColorScheme(tokens, dark),
+            typography = NoopMaterialTypography,
+            shapes = NoopShapes,
+            content = content,
+        )
+    }
 }
+
+/** How much larger the app's text renders than the wearer's own font scale. */
+internal const val APP_TEXT_SCALE = 1.15f

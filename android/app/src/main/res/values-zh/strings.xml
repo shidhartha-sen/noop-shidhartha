@@ -113,6 +113,7 @@
     <string name="trends_next_week">下一周</string>
     <string name="trends_daily_signals">每日体征</string>
     <string name="trends_week_in_review">本周回顾</string>
+    <string name="trends_share_recap">分享回顾</string>
     <string name="trends_charge_effort_rest">恢复 · 强度 · 睡眠</string>
     <string name="trends_calendar">日历热力图</string>
     <string name="trends_avg">平均</string>
@@ -2871,4 +2872,17 @@
     <string name="journal_save">保存</string>
     <string name="journal_value_with_unit">%1$s %2$s</string>
     <string name="settings_version_label">v%1$s</string>
+    <string name="journal_edit">编辑</string>
+    <string name="journal_done">完成</string>
+    <string name="journal_cancel">取消</string>
+    <string name="journal_delete">删除</string>
+    <string name="journal_hide">隐藏</string>
+    <string name="journal_restore">还原</string>
+    <string name="journal_hidden">已隐藏</string>
+    <string name="journal_rename_item">重命名习惯项目</string>
+    <string name="journal_change_to_number">改为数字</string>
+    <string name="journal_change_to_yes_no">改为是/否</string>
+    <string name="journal_add">添加</string>
+    <string name="journal_add_item">添加项目</string>
+    <string name="journal_edit_hint">拖动项目可重新排序或移到其他分组。轻点名称可重命名。</string>
 </resources>

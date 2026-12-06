@@ -196,6 +196,7 @@
     <string name="trends_next_week">Следующая неделя</string>
     <string name="trends_daily_signals">Ежедневные показатели</string>
     <string name="trends_week_in_review">Итоги недели</string>
+    <string name="trends_share_recap">Поделиться сводкой</string>
     <string name="trends_charge_effort_rest">Восстановление · Нагрузка · Сон</string>
     <string name="trends_calendar">Календарь</string>
     <string name="trends_avg">Сред.</string>
@@ -2796,4 +2797,17 @@
     <string name="journal_save">Сохранить</string>
     <string name="journal_value_with_unit">%1$s %2$s</string>
     <string name="settings_version_label">v%1$s</string>
+    <string name="journal_edit">Изменить</string>
+    <string name="journal_done">Готово</string>
+    <string name="journal_cancel">Отмена</string>
+    <string name="journal_delete">Удалить</string>
+    <string name="journal_hide">Скрыть</string>
+    <string name="journal_restore">Восстановить</string>
+    <string name="journal_hidden">Скрыто</string>
+    <string name="journal_rename_item">Переименовать пункт</string>
+    <string name="journal_change_to_number">Сменить на число</string>
+    <string name="journal_change_to_yes_no">Сменить на «Да/Нет»</string>
+    <string name="journal_add">Добавить</string>
+    <string name="journal_add_item">Добавить пункт</string>
+    <string name="journal_edit_hint">Перетащите пункт, чтобы изменить порядок или переместить его в другую группу. Нажмите на название, чтобы переименовать.</string>
 </resources>

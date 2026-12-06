@@ -1703,6 +1703,7 @@
     <string name="trends_next_week">Semaine prochaine</string>
     <string name="trends_daily_signals">Signaux quotidiens</string>
     <string name="trends_week_in_review">Résumé de la semaine</string>
+    <string name="trends_share_recap">Partager le récap</string>
     <string name="trends_charge_effort_rest">Récupération · Effort · Sommeil</string>
     <string name="trends_calendar">Calendrier</string>
     <string name="trends_avg">Moy.</string>
@@ -2900,4 +2901,17 @@
     <string name="journal_save">Enregistrer</string>
     <string name="journal_value_with_unit">%1$s %2$s</string>
     <string name="settings_version_label">v%1$s</string>
+    <string name="journal_edit">Modifier</string>
+    <string name="journal_done">Terminé</string>
+    <string name="journal_cancel">Annuler</string>
+    <string name="journal_delete">Supprimer</string>
+    <string name="journal_hide">Masquer</string>
+    <string name="journal_restore">Restaurer</string>
+    <string name="journal_hidden">Masqué</string>
+    <string name="journal_rename_item">Renommer l\'élément</string>
+    <string name="journal_change_to_number">Changement au numéro</string>
+    <string name="journal_change_to_yes_no">Changement à Oui/Non</string>
+    <string name="journal_add">Ajouter</string>
+    <string name="journal_add_item">Ajouter un élément</string>
+    <string name="journal_edit_hint">Faites glisser un élément pour le réordonner ou le déplacer dans un autre groupe. Touchez un nom pour le renommer.</string>
 </resources>

@@ -183,6 +183,35 @@ fun setJournalItemKind(items: List<JournalCatalogItem>, canonical: String, kind:
 fun setJournalItemSortIndex(items: List<JournalCatalogItem>, canonical: String, sortIndex: Int): List<JournalCatalogItem> =
     editJournalItem(items, canonical) { it.copy(sortIndex = sortIndex) }
 
+/**
+ * Move an item into [group], placed just before [before] (or at the end of the group when null). The
+ * destination group is renumbered from one past the highest index any item resolves to, so the other
+ * groups' order, saved or synthesised, cannot shift. Mirrors macOS `JournalCatalogStore.move`.
+ */
+fun moveJournalItem(
+    items: List<JournalCatalogItem>,
+    imported: List<String>,
+    canonical: String,
+    group: JournalGroup,
+    before: String?,
+): List<JournalCatalogItem> {
+    val key = normJournalKey(canonical)
+    val all = resolveJournalItems(imported, items, includeHidden = true)
+    val order = all.filter { it.group == group && normJournalKey(it.canonical) != key }
+        .sortedWith(compareBy({ it.sortIndex }, { it.display }))
+        .map { it.canonical }
+        .toMutableList()
+    val at = before?.let { b -> order.indexOfFirst { normJournalKey(it) == normJournalKey(b) } }
+        ?.takeIf { it >= 0 } ?: order.size
+    order.add(at, canonical)
+    val base = (all.maxOfOrNull { it.sortIndex } ?: -1) + 1
+    var out = items
+    order.forEachIndexed { i, c ->
+        out = editJournalItem(out, c) { it.copy(group = group, sortIndex = base + i) }
+    }
+    return out
+}
+
 /** Add a custom item of the given type + group. No-op if the canonical already exists. */
 fun addCustomJournalItem(
     items: List<JournalCatalogItem>,

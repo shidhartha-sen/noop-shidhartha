@@ -116,6 +116,7 @@
     <string name="trends_next_week">Próxima semana</string>
     <string name="trends_daily_signals">Sinais diários</string>
     <string name="trends_week_in_review">Semana em revisão</string>
+    <string name="trends_share_recap">Partilhar resumo</string>
     <string name="trends_charge_effort_rest">Recuperação · Esforço · Sono</string>
     <string name="trends_calendar">Calendário</string>
     <string name="trends_avg">Média</string>
@@ -2893,4 +2894,17 @@
     <string name="journal_save">Guardar</string>
     <string name="journal_value_with_unit">%1$s %2$s</string>
     <string name="settings_version_label">v%1$s</string>
+    <string name="journal_edit">Editar</string>
+    <string name="journal_done">Concluído</string>
+    <string name="journal_cancel">Cancelar</string>
+    <string name="journal_delete">Eliminar</string>
+    <string name="journal_hide">Ocultar</string>
+    <string name="journal_restore">Restaurar</string>
+    <string name="journal_hidden">Oculto</string>
+    <string name="journal_rename_item">Renomear item</string>
+    <string name="journal_change_to_number">Mudar para número</string>
+    <string name="journal_change_to_yes_no">Alterar para Sim/Não</string>
+    <string name="journal_add">Adicionar</string>
+    <string name="journal_add_item">Adicionar item</string>
+    <string name="journal_edit_hint">Arraste um item para o reordenar ou mover para outro grupo. Toque num nome para o mudar.</string>
 </resources>

@@ -1504,13 +1504,26 @@ struct LiquidTodayView: View {
                         .accessibilityHidden(true)
                 }
             }
-            Text(verbatim: displayValue)
-                .font(StrandFont.number(19))
-                .foregroundStyle(hasValue ? StrandPalette.textPrimary : StrandPalette.textTertiary)
-                .lineLimit(1)
-                .minimumScaleFactor(0.6)
-                .contentTransition(.numericText())
-                .animation(.easeOut(duration: 0.9), value: displayValue)
+            // Health-vitals card typography: a large white number with its unit beside it, small and grey,
+            // on one baseline. "%" stays glued to the number, as the value reads ("62%"), not as a unit.
+            HStack(alignment: .firstTextBaseline, spacing: 3) {
+                Text(verbatim: unit == "%" ? displayValue : value)
+                    .font(StrandFont.number(34))
+                    .foregroundStyle(hasValue ? StrandPalette.textPrimary : StrandPalette.textTertiary)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.45)
+                    .contentTransition(.numericText())
+                    .animation(.easeOut(duration: 0.9), value: displayValue)
+                if hasValue && !unit.isEmpty && unit != "%" {
+                    Text(verbatim: unit)
+                        .font(StrandFont.subhead)
+                        .foregroundStyle(StrandPalette.textTertiary)
+                        .lineLimit(1)
+                }
+                Spacer(minLength: 0)
+            }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(Text(verbatim: displayValue))
             // Optional sub-value caveat (queue 11a): only ever set for an unvalidated candidate fallback
             // (e.g. the SpO₂ strap estimate), so every other `ktile` call site — no `caption` argument —
             // renders byte-identical to before this parameter existed.
@@ -1521,29 +1534,24 @@ struct LiquidTodayView: View {
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
             }
-            LiquidTube(frac: frac ?? 0, tint: tint, height: 9, animated: false,
-                       showsHighlight: false, usesCleanFill: true)
-            // #430 parity: DETAILED tiles grow the trend graph under the bar, tinted to the metric and
-            // windowed to the editor's 1-week / 2-week / 1-month choice (the Android twin). A metric with no
-            // windowed series keeps a clear placeholder of the same height so every tile in a detailed row
-            // stays equal-height with its bars aligned.
-            if keyMetricsDetailed {
-                let spark = key.map { windowedSpark($0) } ?? []
-                if spark.count >= 2 {
-                    Sparkline(values: spark,
-                              gradient: Gradient(colors: [tint.opacity(0.5), tint]))
-                        .frame(height: 22)
-                        .padding(.top, 6)
-                        .accessibilityHidden(true)
-                } else {
-                    Color.clear.frame(height: 22).padding(.top, 6)
-                }
+            // The trend line replaces the old fill bar (Health-vitals card look), tinted to the metric and
+            // windowed to the editor's 1-week / 2-week / 1-month choice. A metric with no windowed series
+            // keeps a clear placeholder of the same height so every tile in a row stays equal-height.
+            Spacer(minLength: 0)
+            let spark = key.map { windowedSpark($0) } ?? []
+            if spark.count >= 2 {
+                Sparkline(values: spark,
+                          gradient: Gradient(colors: [tint.opacity(0.5), tint]))
+                    .frame(height: 22)
+                    .accessibilityHidden(true)
+            } else {
+                Color.clear.frame(height: 22)
             }
         }
         .padding(.horizontal, 14)
         .padding(.vertical, 14)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .frame(minHeight: keyMetricsDetailed ? 154 : 116, alignment: .topLeading)
+        .frame(minHeight: 140, alignment: .topLeading)
         .background(NoopPanelSurface(tint: tint, cornerRadius: 18, surfaceOpacity: cardOpacity))
         // #430 parity: tap -> the metric's trend detail (the same Explore dossier its MetricRow pushes,
         // closure-based NavigationLink per #38). A metric with no catalog entry stays inert.
@@ -3058,18 +3066,6 @@ private extension View {
         self.nativeLiquidGlassCircleFinish()
     }
 
-    /// Platform-owned Home-header button chrome. iOS 26 supplies the interactive Liquid Glass button
-    /// material; macOS and older iOS keep the same circular geometry with a native system material.
-    @ViewBuilder
-    func nativeLiquidGlassHeaderButton() -> some View {
-        self.nativeLiquidGlassButtonChrome(controlSize: .small) {
-            self
-                .tapButtonStyle(LiquidPressStyle())
-                .background(.ultraThinMaterial, in: Circle())
-                .overlay(Circle().strokeBorder(.white.opacity(0.16), lineWidth: 0.8))
-        }
-    }
-
     /// Exact-bounds glass for the charge-to-sync morph. The same Capsule stretches only while its label
     /// expands. Not `nativeLiquidGlassButtonChrome(capsule:)`: `.buttonBorderShape(.capsule)` applies the
     /// system's capsule metrics, which pad wider than tall and render the compact 36-point state as a
@@ -3234,5 +3230,20 @@ private extension View {
             LiveSessionView(onClose: { isPresented.wrappedValue = false })
         }
         #endif
+    }
+}
+
+/// Shared with other screens' headers (Trends' Share), so their round buttons match Today's.
+extension View {
+    /// Platform-owned Home-header button chrome. iOS 26 supplies the interactive Liquid Glass button
+    /// material; macOS and older iOS keep the same circular geometry with a native system material.
+    @ViewBuilder
+    func nativeLiquidGlassHeaderButton() -> some View {
+        self.nativeLiquidGlassButtonChrome(controlSize: .small) {
+            self
+                .tapButtonStyle(LiquidPressStyle())
+                .background(.ultraThinMaterial, in: Circle())
+                .overlay(Circle().strokeBorder(.white.opacity(0.16), lineWidth: 0.8))
+        }
     }
 }

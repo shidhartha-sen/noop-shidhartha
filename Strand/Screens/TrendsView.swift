@@ -238,31 +238,6 @@ struct TrendsView: View {
         return String(localized: "Trailing \(n) days")
     }
 
-    /// The compact selector caption is intentionally split into two intrinsic-width lines.
-    /// Its leading edges line up while the surrounding spacer pins the widest line to the
-    /// screen's shared trailing content edge.
-    @ViewBuilder
-    private var rangeCaption: some View {
-        if let days = range.days {
-            VStack(alignment: .leading, spacing: .zero) {
-                Text("Trailing")
-                    .strandOverline()
-                    .lineLimit(1)
-                Text("\(days) days")
-                    .strandOverline()
-                    .lineLimit(1)
-            }
-            .fixedSize(horizontal: true, vertical: false)
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel(rangeSubtitle)
-        } else {
-            Text(rangeSubtitle)
-                .strandOverline()
-                .lineLimit(1)
-                .fixedSize(horizontal: true, vertical: false)
-        }
-    }
-
     private func name(for r: Range) -> String {
         switch r {
         case .week:    return String(localized: "week")
@@ -296,7 +271,10 @@ struct TrendsView: View {
                        // section reveal is unchanged; this only defers building that stack until it scrolls in.
                        onRefresh: { await repo.refresh() },
                        lazy: true,
-                       topBackground: liquidScaffoldSky()) {
+                       topBackground: liquidScaffoldSky(),
+                       // Share this week's recap, top right, as the same round Liquid Glass button as the
+                       // Today header's controls.
+                       trailing: { shareRecapButton }) {
             if repo.days.isEmpty {
                 ComingSoon(what: repo.loaded
                     ? "Trends need history to draw. Import your WHOOP export in Data Sources to see weeks, months and years instantly."
@@ -406,19 +384,33 @@ struct TrendsView: View {
                 } else {
                     WeeklyDigestContent(digest: digest, compact: true, showsHeader: false)
                         .padding(.top, NoopMetrics.space1)
-                    // Share this week's recap as an image. Renders the digest card (with its header) to a
-                    // PNG off-screen and hands it to the share sheet / Save panel — reuses TrendsReport's
-                    // ImageRenderer path. Only offered when the week actually holds data.
-                    NoopButton("Share recap", systemImage: "square.and.arrow.up", kind: .secondary) {
-                        let page = WeeklyDigestContent(digest: digest, compact: true, showsHeader: true)
-                            .frame(width: 380)
-                            .padding(24)
-                            .background(StrandPalette.surfaceBase)
-                            .environment(\.colorScheme, colorScheme)
-                        TrendsReportRenderer.exportPNG(page: page, suggestedName: "noop-recap-\(weekAnchorDay).png")
-                    }
                 }
             }
+        }
+    }
+
+    /// The header's Share button: shares the selected week's recap as an image. Renders the digest card
+    /// (with its header) to a PNG off-screen and hands it to the share sheet / Save panel, reusing
+    /// TrendsReport's ImageRenderer path. Only offered when the selected week holds data.
+    @ViewBuilder
+    private var shareRecapButton: some View {
+        let digest = WeeklyDigestSource.digest(from: repo.days, anchorDay: weekAnchorDay)
+        if !digest.isEmpty {
+            Button {
+                let page = WeeklyDigestContent(digest: digest, compact: true, showsHeader: true)
+                    .frame(width: 380)
+                    .padding(24)
+                    .background(StrandPalette.surfaceBase)
+                    .environment(\.colorScheme, colorScheme)
+                TrendsReportRenderer.exportPNG(page: page, suggestedName: "noop-recap-\(weekAnchorDay).png")
+            } label: {
+                Image(systemName: "square.and.arrow.up")
+                    .font(.system(size: 16, weight: .semibold))
+                    .foregroundStyle(StrandPalette.textPrimary)
+                    .frame(width: NoopMetrics.compactControlSize, height: NoopMetrics.compactControlSize)
+            }
+            .nativeLiquidGlassHeaderButton()
+            .accessibilityLabel("Share recap")
         }
     }
 
@@ -509,17 +501,10 @@ struct TrendsView: View {
         let cap = recovery.caption
         let isWide = recovery.widened
         return VStack(alignment: .leading, spacing: NoopMetrics.space2) {
-            HStack(spacing: NoopMetrics.space2) {
-                // Six ranges plus the trailing-window caption need to share a compact iPhone row.
-                // Let the segmented control collapse to equal-width cells instead of squeezing the
-                // caption narrower than one word (which wrapped the final G in TRAILING by itself).
-                SegmentedPillControl(Range.allCases, selection: $range,
-                                     adaptsToAvailableWidth: true) { $0.label }
-                // Keep the caption's two lines internally leading-aligned, but anchor the whole
-                // caption column to the page's trailing edge.
-                Spacer(minLength: NoopMetrics.space2)
-                rangeCaption
-            }
+            // The window is already named in the caption below and the hero's subtitle, so the
+            // selector row carries the six ranges alone.
+            SegmentedPillControl(Range.allCases, selection: $range,
+                                 adaptsToAvailableWidth: true) { $0.label }
             Text(cap)
                 .font(StrandFont.footnote)
                 .foregroundStyle(isWide ? StrandPalette.statusWarning : StrandPalette.textTertiary)
