@@ -1505,7 +1505,9 @@ struct LiquidTodayView: View {
                 }
             }
             Text(verbatim: displayValue)
-                .font(StrandFont.number(19))
+                // 22 (was 19): the value grows ~1.15x with the app's larger text, matching Android, where the
+                // app-wide font scale already enlarges it. A fixed size, so Dynamic Type alone would not.
+                .font(StrandFont.number(22))
                 .foregroundStyle(hasValue ? StrandPalette.textPrimary : StrandPalette.textTertiary)
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
