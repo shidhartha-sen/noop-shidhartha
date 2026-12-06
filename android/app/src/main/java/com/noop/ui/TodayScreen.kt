@@ -6251,7 +6251,7 @@ private fun MetricGrid(
             // graph-less tile (Steps/Weight/Calories) sharing a row with graphed neighbours must not
             // shrink its card. Compact rows keep the plain layout, byte-identical to before.
             Row(
-                modifier = Modifier.height(IntrinsicSize.Max),
+                modifier = if (detailed) Modifier.height(IntrinsicSize.Max) else Modifier,
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 rowTiles.forEach { (metric, tile) ->
@@ -6261,7 +6261,7 @@ private fun MetricGrid(
                         detailed = detailed,
                         windowDays = windowDays,
                         onClick = tapFor(metric),
-                        modifier = Modifier.weight(1f).fillMaxHeight(),
+                        modifier = Modifier.weight(1f).then(if (detailed) Modifier.fillMaxHeight() else Modifier),
                     )
                 }
                 repeat(3 - rowTiles.size) { Spacer(Modifier.weight(1f)) }
@@ -6337,11 +6337,15 @@ private fun keyMetricIcon(metric: KeyMetric): ImageVector = when (metric) {
 }
 
 /**
- * One iOS `ktile`, in the Health-vitals card look: icon + label, a large number with its unit beside it
- * (small, grey), and the metric's trend [Sparkline] in [KeyTileData.tint] over the editor's [windowDays]
- * window (7 / 14 / 30) where the old fill bar sat. A metric with fewer than two points keeps a same-height
- * gap instead of a fake flat line, and a No-Data value dims. [detailed] no longer changes the tile (every
- * tile carries its graph); it is kept so the editor's saved preference still round-trips.
+ * One iOS `ktile`: a compact 3-column tile — a 9sp / +1.2 overline label, the value (number 17) + small
+ * unit (caption), and a thin 8dp [LiquidTube] fill bar tinted [KeyTileData.tint] to [KeyTileData.frac].
+ * Flat surfaceRaised fill + a 16dp-corner hairline (iOS ktile background), padding 12h / 11v. Replaces the
+ * old tall 2-column SparkStatTile. A No-Data value dims and the tube reads empty.
+ *
+ * [detailed] (the #251 editor's "Detailed tiles" switch): the tile grows a trend [Sparkline] in the
+ * metric's tint under the fill bar — taller/squarer, per the tester mock — over the editor's [windowDays]
+ * window (7 / 14 / 30). A metric with no windowed series (Steps/Weight/Calories) or fewer than two points
+ * stays tube-only, so no tile ever draws a fake flat line.
  */
 @Composable
 private fun LiquidKeyTile(
@@ -6405,25 +6409,19 @@ private fun LiquidKeyTile(
                 )
             }
         }
-        // Health-vitals card typography (twin of the iOS ktile): a large number with its unit beside it,
-        // small and grey, on one baseline. "%" stays glued to the number, as the value reads ("62%").
-        val pct = data.unit == "%"
-        Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(3.dp)) {
+        Row(verticalAlignment = Alignment.Bottom) {
             Text(
-                if (pct && hasValue) displayValue + data.unit else displayValue,
-                style = NoopType.number(28f),
+                displayValue,
+                style = NoopType.number(19f),
                 color = if (hasValue) Palette.textPrimary else Palette.textTertiary,
                 maxLines = 1,
-                softWrap = false,
-                modifier = Modifier.alignByBaseline(),
             )
-            if (data.unit.isNotEmpty() && hasValue && !pct) {
+            if (data.unit.isNotEmpty() && hasValue) {
                 Text(
-                    data.unit,
-                    style = NoopType.subhead,
-                    color = Palette.textTertiary,
+                    uiString(R.string.l10n_today_screen_data_unit_c768ef8c, data.unit),
+                    style = NoopType.caption,
+                    color = Palette.textPrimary,
                     maxLines = 1,
-                    modifier = Modifier.alignByBaseline(),
                 )
             }
         }
@@ -6440,21 +6438,34 @@ private fun LiquidKeyTile(
                 overflow = TextOverflow.Ellipsis,
             )
         }
-        // The trend line replaces the old fill bar (Health-vitals card look), pinned to the bottom edge so
-        // tiles in a height-equalised row line up. Capped to the editor's chosen window (7 / 14 / 30). A
-        // metric with fewer than two points keeps a same-height gap, so no tile draws a fake flat line.
-        Spacer(Modifier.weight(1f))
-        val tail = data.spark.takeLast(windowDays)
-        if (tail.size >= 2) {
-            Sparkline(
-                values = tail,
-                color = data.tint,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(Metrics.sparkHeight),
-            )
-        } else {
-            Spacer(Modifier.height(Metrics.sparkHeight))
+        // Detailed rows are height-equalised (fillMaxHeight): pin the bar + graph to the bottom edge so a
+        // graph-less tile's bar lines up with its neighbours' bars rather than floating mid-card.
+        if (detailed) Spacer(Modifier.weight(1f))
+        LiquidTube(
+            frac = data.frac ?: 0.0,
+            tint = data.tint,
+            height = 8.dp,
+            animated = false,
+            modifier = Modifier.fillMaxWidth(),
+        )
+        // Detailed tiles: the windowed trend graph under the bar (same Sparkline leaf the Sleep tiles use,
+        // at the shared tile spark height), tinted to the metric so the graph reads as the same signal.
+        // Cap to the editor's chosen window (7 / 14 / 30) so "1 month" draws its full span; the w-based
+        // series is already windowed, but calories/rest sparks run longer, so this trims them to match.
+        if (detailed) {
+            val tail = data.spark.takeLast(windowDays)
+            if (tail.size >= 2) {
+                Sparkline(
+                    values = tail,
+                    color = data.tint,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        // A touch more air between the fill bar and the graph (tester feedback: the two
+                        // read as one element when they nearly touch).
+                        .padding(top = 6.dp)
+                        .height(Metrics.sparkHeight),
+                )
+            }
         }
     }
 }
