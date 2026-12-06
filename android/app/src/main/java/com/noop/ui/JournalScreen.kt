@@ -46,6 +46,7 @@ import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.ChevronLeft
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
@@ -178,8 +179,14 @@ fun JournalScreen(vm: AppViewModel, onOpenInsights: (() -> Unit)? = null) {
 
     val headerButtons: @Composable () -> Unit = {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-            if (onOpenInsights != null && !editing) JournalInsightsLink(onOpenInsights)
-            JournalEditToggle(editing) { editing = !editing }
+            if (onOpenInsights != null && !editing) {
+                HeaderDiscButton(Icons.Filled.AutoAwesome, uiString(R.string.nav_insights), onClick = onOpenInsights)
+            }
+            HeaderDiscButton(
+                if (editing) Icons.Filled.Check else Icons.Filled.Edit,
+                uiString(if (editing) R.string.journal_done else R.string.journal_edit),
+                tint = if (editing) Palette.accent else Palette.textPrimary,
+            ) { editing = !editing }
         }
     }
 
@@ -292,24 +299,6 @@ internal fun journalWeekDays(selected: LocalDate, locale: Locale = Locale.getDef
     val back = (selected.dayOfWeek.value - first.value + 7) % 7
     val start = selected.minusDays(back.toLong())
     return (0L until 7L).map { start.plusDays(it) }
-}
-
-@Composable
-private fun JournalInsightsLink(onOpen: () -> Unit) {
-    Row(
-        modifier = Modifier
-            .clip(RoundedCornerShape(50))
-            .background(Palette.pillFill)
-            .clickable(onClick = onOpen)
-            .padding(horizontal = 14.dp)
-            .heightIn(min = 40.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
-    ) {
-        Icon(Icons.Filled.AutoAwesome, contentDescription = null, tint = Palette.textPrimary,
-            modifier = Modifier.size(16.dp))
-        Text(uiString(R.string.nav_insights), style = NoopType.subhead.copy(fontWeight = FontWeight.SemiBold), color = Palette.textPrimary)
-    }
 }
 
 @Composable
@@ -510,25 +499,6 @@ private fun JournalCopyFromYesterday(onClick: () -> Unit) {
             style = NoopType.body.copy(fontSize = 17.sp, fontWeight = FontWeight.SemiBold),
             color = Palette.textPrimary)
         Text(uiString(R.string.journal_copy_yesterday_note), style = NoopType.footnote, color = Palette.textTertiary)
-    }
-}
-
-@Composable
-private fun JournalEditToggle(editing: Boolean, onClick: () -> Unit) {
-    Box(
-        modifier = Modifier
-            .clip(RoundedCornerShape(50))
-            .background(Palette.pillFill)
-            .clickable(onClick = onClick)
-            .padding(horizontal = 16.dp)
-            .heightIn(min = 40.dp),
-        contentAlignment = Alignment.Center,
-    ) {
-        Text(
-            uiString(if (editing) R.string.journal_done else R.string.journal_edit),
-            style = NoopType.subhead.copy(fontWeight = FontWeight.SemiBold),
-            color = if (editing) Palette.accent else Palette.textPrimary,
-        )
     }
 }
 

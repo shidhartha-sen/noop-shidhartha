@@ -503,8 +503,14 @@ struct TrendsView: View {
         return VStack(alignment: .leading, spacing: NoopMetrics.space2) {
             // The window is already named in the caption below and the hero's subtitle, so the
             // selector row carries the six ranges alone.
-            SegmentedPillControl(Range.allCases, selection: $range,
-                                 adaptsToAvailableWidth: true) { $0.label }
+            // The platform's own segmented control: Liquid Glass on iOS 26, the system style elsewhere.
+            Picker("Range", selection: $range) {
+                ForEach(Range.allCases, id: \.self) { r in
+                    Text(verbatim: r.label).tag(r)
+                }
+            }
+            .pickerStyle(.segmented)
+            .labelsHidden()
             Text(cap)
                 .font(StrandFont.footnote)
                 .foregroundStyle(isWide ? StrandPalette.statusWarning : StrandPalette.textTertiary)

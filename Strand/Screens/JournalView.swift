@@ -142,37 +142,34 @@ struct JournalView: View {
 
     // MARK: - Header
 
+    /// Round glass header buttons, the same size and chrome as Today's "+" and Trends' Share.
     @ViewBuilder private var headerButtons: some View {
         HStack(spacing: NoopMetrics.space2) {
-            if showsInsightsLink && !editing { insightsLink }
+            if showsInsightsLink && !editing {
+                NavigationLink {
+                    InsightsView()
+                } label: {
+                    headerGlyph("sparkles")
+                }
+                .nativeLiquidGlassHeaderButton()
+                .accessibilityLabel("Insights")
+            }
             Button {
                 withAnimation(.spring(response: 0.3, dampingFraction: 0.86)) { editing.toggle() }
             } label: {
-                Text(editing ? "Done" : "Edit")
-                    .font(StrandFont.subhead.weight(.semibold))
-                    .foregroundStyle(editing ? StrandPalette.accent : StrandPalette.textPrimary)
-                    .padding(.horizontal, NoopMetrics.space4)
-                    .frame(height: 40)
-                    .contentShape(Capsule())
+                headerGlyph(editing ? "checkmark" : "pencil",
+                            tint: editing ? StrandPalette.accent : StrandPalette.textPrimary)
             }
-            .tapButtonStyle(.plain)
-            .nativeLiquidGlassPanel(Capsule())
+            .nativeLiquidGlassHeaderButton()
+            .accessibilityLabel(editing ? Text("Done") : Text("Edit"))
         }
     }
 
-    @ViewBuilder private var insightsLink: some View {
-        NavigationLink {
-            InsightsView()
-        } label: {
-            Label("Insights", systemImage: "sparkles")
-                .font(StrandFont.subhead.weight(.semibold))
-                .foregroundStyle(StrandPalette.textPrimary)
-                .padding(.horizontal, NoopMetrics.space4)
-                .frame(height: 40)
-                .contentShape(Capsule())
-        }
-        .tapButtonStyle(.plain)
-        .nativeLiquidGlassPanel(Capsule())
+    private func headerGlyph(_ symbol: String, tint: Color = StrandPalette.textPrimary) -> some View {
+        Image(systemName: symbol)
+            .font(.system(size: 16, weight: .semibold))
+            .foregroundStyle(tint)
+            .frame(width: NoopMetrics.compactControlSize, height: NoopMetrics.compactControlSize)
     }
 
     // MARK: - Week strip
