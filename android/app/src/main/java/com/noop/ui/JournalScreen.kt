@@ -1,6 +1,11 @@
 package com.noop.ui
 
 import com.noop.R
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.AnimationVector1D
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
+import androidx.compose.runtime.key
 import android.view.HapticFeedbackConstants
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.material.icons.filled.AddCircle
@@ -12,10 +17,8 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.zIndex
-import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.foundation.background
@@ -43,6 +46,7 @@ import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.ChevronLeft
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
@@ -175,8 +179,14 @@ fun JournalScreen(vm: AppViewModel, onOpenInsights: (() -> Unit)? = null) {
 
     val headerButtons: @Composable () -> Unit = {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-            if (onOpenInsights != null && !editing) JournalInsightsLink(onOpenInsights)
-            JournalEditToggle(editing) { editing = !editing }
+            if (onOpenInsights != null && !editing) {
+                HeaderDiscButton(Icons.Filled.AutoAwesome, uiString(R.string.nav_insights), onClick = onOpenInsights)
+            }
+            HeaderDiscButton(
+                if (editing) Icons.Filled.Check else Icons.Filled.Edit,
+                uiString(if (editing) R.string.journal_done else R.string.journal_edit),
+                tint = if (editing) Palette.accent else Palette.textPrimary,
+            ) { editing = !editing }
         }
     }
 
@@ -289,24 +299,6 @@ internal fun journalWeekDays(selected: LocalDate, locale: Locale = Locale.getDef
     val back = (selected.dayOfWeek.value - first.value + 7) % 7
     val start = selected.minusDays(back.toLong())
     return (0L until 7L).map { start.plusDays(it) }
-}
-
-@Composable
-private fun JournalInsightsLink(onOpen: () -> Unit) {
-    Row(
-        modifier = Modifier
-            .clip(RoundedCornerShape(50))
-            .background(Palette.pillFill)
-            .clickable(onClick = onOpen)
-            .padding(horizontal = 14.dp)
-            .heightIn(min = 40.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
-    ) {
-        Icon(Icons.Filled.AutoAwesome, contentDescription = null, tint = Palette.textPrimary,
-            modifier = Modifier.size(16.dp))
-        Text(uiString(R.string.nav_insights), style = NoopType.subhead.copy(fontWeight = FontWeight.SemiBold), color = Palette.textPrimary)
-    }
 }
 
 @Composable
@@ -510,33 +502,18 @@ private fun JournalCopyFromYesterday(onClick: () -> Unit) {
     }
 }
 
-@Composable
-private fun JournalEditToggle(editing: Boolean, onClick: () -> Unit) {
-    Box(
-        modifier = Modifier
-            .clip(RoundedCornerShape(50))
-            .background(Palette.pillFill)
-            .clickable(onClick = onClick)
-            .padding(horizontal = 16.dp)
-            .heightIn(min = 40.dp),
-        contentAlignment = Alignment.Center,
-    ) {
-        Text(
-            uiString(if (editing) R.string.journal_done else R.string.journal_edit),
-            style = NoopType.subhead.copy(fontWeight = FontWeight.SemiBold),
-            color = if (editing) Palette.accent else Palette.textPrimary,
-        )
-    }
+/** One line of the Journal edit list: a group header, or an item by its canonical key. */
+private sealed class JournalEditEntry(val id: String) {
+    class Header(val group: JournalGroup) : JournalEditEntry("group:" + group.name)
+    class Item(val canonical: String) : JournalEditEntry("item:" + canonical)
 }
 
-/** The key a drop target is tracked under: the group, and the row it lands before (empty = group end). */
-private fun journalDropKey(group: JournalGroup, canonical: String?): String = "${group.name}|${canonical.orEmpty()}"
-
 /**
- * The Journal list in edit mode: the same cards, each with a remove button, a menu (rename, group,
- * type) and a drag handle. Dragging a handle over another row drops the item just before that row;
- * over a group's "Add item" row, at the end of that group. Every group shows, empty ones included, so
- * an item can be moved into any of them. Hidden built-in items are listed last with a way back.
+ * The Journal list in edit mode: each group's header (with a + to add an item), then its items as the
+ * same cards with a remove button, a menu (rename, group, type) and a drag handle. Dragging a handle
+ * moves the row with the finger while the others slide out of its way; passing a group header moves the
+ * item into that group. Every group shows, empty ones included. Hidden built-in items are listed last
+ * with a way back. Twin of the Swift `JournalView.editList`.
  */
 @Composable
 private fun JournalEditList(
@@ -549,82 +526,139 @@ private fun JournalEditList(
     onAdd: (JournalGroup) -> Unit,
 ) {
     val view = LocalView.current
+    val scope = rememberCoroutineScope()
+    val density = androidx.compose.ui.platform.LocalDensity.current
+    val spacingPx = with(density) { Metrics.gap.toPx() }
     val latestMove by rememberUpdatedState(onMove)
-    val bounds = remember { mutableStateMapOf<String, Rect>() }
-    var dragging by remember { mutableStateOf<JournalCatalogItem?>(null) }
-    var dragStartY by remember { mutableStateOf(0f) }
-    var dragDeltaY by remember { mutableStateOf(0f) }
-    var dropTarget by remember { mutableStateOf<String?>(null) }
 
-    fun targetAt(y: Float, own: String): String? =
-        bounds.entries.firstOrNull { (key, r) -> key != own && y >= r.top && y <= r.bottom }?.key
+    val visible = all.filter { !it.hidden }
+    val byKey = visible.associateBy { it.canonical }
+    val base: List<JournalEditEntry> = JournalGroup.displayOrder.flatMap { group ->
+        listOf<JournalEditEntry>(JournalEditEntry.Header(group)) +
+            visible.filter { it.group == group }
+                .sortedWith(compareBy({ it.sortIndex }, { it.display }))
+                .map { JournalEditEntry.Item(it.canonical) }
+    }
+    val latestBase by rememberUpdatedState(base)
 
-    fun finishDrag() {
-        val item = dragging
-        val target = dropTarget
-        if (item != null && target != null) {
-            val group = JournalGroup.valueOf(target.substringBefore('|'))
-            val before = target.substringAfter('|').ifEmpty { null }
-            latestMove(item.canonical, group, before)
+    val heights = remember { mutableStateMapOf<String, Int>() }
+    // Settle offsets for rows that just slid past the dragged one: each starts where the row was and
+    // animates to its new slot, so the list visibly rearranges.
+    val nudges = remember { mutableStateMapOf<String, Animatable<Float, AnimationVector1D>>() }
+    var draft by remember { mutableStateOf<List<JournalEditEntry>?>(null) }
+    var dragging by remember { mutableStateOf<String?>(null) }
+    var dragDelta by remember { mutableStateOf(0f) }
+    var dragShift by remember { mutableStateOf(0f) }
+
+    fun nudge(id: String, from: Float) {
+        val anim = nudges.getOrPut(id) { Animatable(0f) }
+        scope.launch {
+            anim.snapTo(from)
+            anim.animateTo(0f, spring(dampingRatio = 0.86f, stiffness = Spring.StiffnessMediumLow))
+        }
+    }
+
+    fun reorder() {
+        val list = draft?.toMutableList() ?: return
+        val id = dragging ?: return
+        var idx = list.indexOfFirst { it.id == id }
+        if (idx < 0) return
+        var moved = false
+        while (true) {
+            val offset = dragDelta - dragShift
+            if (offset > 0 && idx + 1 < list.size) {
+                val step = (heights[list[idx + 1].id] ?: 0) + spacingPx
+                if (step <= 0f || offset <= step / 2) break
+                val passed = list[idx + 1].id
+                list[idx] = list[idx + 1].also { list[idx + 1] = list[idx] }
+                idx += 1
+                dragShift += step
+                nudge(passed, step)
+                moved = true
+            } else if (offset < 0 && idx - 1 >= 1) {   // never above the first group's header
+                val step = (heights[list[idx - 1].id] ?: 0) + spacingPx
+                if (step <= 0f || -offset <= step / 2) break
+                val passed = list[idx - 1].id
+                list[idx] = list[idx - 1].also { list[idx - 1] = list[idx] }
+                idx -= 1
+                dragShift -= step
+                nudge(passed, -step)
+                moved = true
+            } else {
+                break
+            }
+        }
+        if (moved) {
+            draft = list
             view.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
         }
+    }
+
+    fun finish() {
+        val list = draft
+        val canonical = dragging?.removePrefix("item:")
+        if (list != null && canonical != null) {
+            val idx = list.indexOfFirst { it.id == dragging }
+            val group = list.take(idx).filterIsInstance<JournalEditEntry.Header>().lastOrNull()?.group
+            val before = (list.getOrNull(idx + 1) as? JournalEditEntry.Item)?.canonical
+            if (group != null) latestMove(canonical, group, before)
+        }
+        val settle = dragDelta - dragShift
+        dragging?.let { nudge(it, settle) }
+        draft = null
         dragging = null
-        dragDeltaY = 0f
-        dropTarget = null
+        dragDelta = 0f
+        dragShift = 0f
     }
 
     Column(verticalArrangement = Arrangement.spacedBy(Metrics.screenRowSpacing)) {
         Text(uiString(R.string.journal_edit_hint), style = NoopType.subhead, color = Palette.textSecondary)
-        JournalGroup.displayOrder.forEach { group ->
-            val groupItems = all.filter { it.group == group && !it.hidden }
-                .sortedWith(compareBy({ it.sortIndex }, { it.display }))
-            Column(verticalArrangement = Arrangement.spacedBy(Metrics.gap)) {
-                Text(group.title, style = NoopType.subhead.copy(fontWeight = FontWeight.SemiBold),
-                    color = Palette.textSecondary)
-                groupItems.forEach { item ->
-                    val key = journalDropKey(group, item.canonical)
-                    val isDragged = dragging?.canonical == item.canonical
-                    JournalEditRow(
-                        item = item,
-                        highlighted = dropTarget == key,
-                        modifier = Modifier
-                            .onGloballyPositioned { if (!isDragged) bounds[key] = it.boundsInRoot() }
-                            .zIndex(if (isDragged) 1f else 0f)
-                            .graphicsLayer {
-                                translationY = if (isDragged) dragDeltaY else 0f
-                                shadowElevation = if (isDragged) 16f else 0f
-                                scaleX = if (isDragged) 1.02f else 1f
-                                scaleY = if (isDragged) 1.02f else 1f
-                            },
-                        handleModifier = Modifier.pointerInput(item.canonical) {
-                            detectDragGestures(
-                                onDragStart = {
-                                    dragging = item
-                                    dragStartY = bounds[key]?.center?.y ?: 0f
-                                    dragDeltaY = 0f
-                                    view.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
+        Column(verticalArrangement = Arrangement.spacedBy(Metrics.gap)) {
+            (draft ?: base).forEach { entry ->
+                key(entry.id) {
+                    val isDragged = entry.id == dragging
+                    val measure = Modifier
+                        .onGloballyPositioned { heights[entry.id] = it.size.height }
+                        .zIndex(if (isDragged) 1f else 0f)
+                        .graphicsLayer {
+                            translationY = if (isDragged) dragDelta - dragShift else nudges[entry.id]?.value ?: 0f
+                            shadowElevation = if (isDragged) 16f else 0f
+                            scaleX = if (isDragged) 1.03f else 1f
+                            scaleY = if (isDragged) 1.03f else 1f
+                        }
+                    when (entry) {
+                        is JournalEditEntry.Header -> JournalEditHeader(entry.group, measure) { onAdd(entry.group) }
+                        is JournalEditEntry.Item -> byKey[entry.canonical]?.let { item ->
+                            JournalEditRow(
+                                item = item,
+                                highlighted = false,
+                                modifier = measure,
+                                handleModifier = Modifier.pointerInput(item.canonical) {
+                                    detectDragGestures(
+                                        onDragStart = {
+                                            dragging = entry.id
+                                            draft = latestBase
+                                            dragDelta = 0f
+                                            dragShift = 0f
+                                            view.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
+                                        },
+                                        onDrag = { change, amount ->
+                                            change.consume()
+                                            dragDelta += amount.y
+                                            reorder()
+                                        },
+                                        onDragEnd = { finish() },
+                                        onDragCancel = { finish() },
+                                    )
                                 },
-                                onDrag = { change, amount ->
-                                    change.consume()
-                                    dragDeltaY += amount.y
-                                    dropTarget = targetAt(dragStartY + dragDeltaY, key)
-                                },
-                                onDragEnd = { finishDrag() },
-                                onDragCancel = { dragging = null; dragDeltaY = 0f; dropTarget = null },
+                                onRemove = { onRemove(item.canonical) },
+                                onRename = { onRename(item) },
+                                onSetKind = { onSetKind(item.canonical, it) },
+                                onMoveToGroup = { g -> onMove(item.canonical, g, null) },
                             )
-                        },
-                        onRemove = { onRemove(item.canonical) },
-                        onRename = { onRename(item) },
-                        onSetKind = { onSetKind(item.canonical, it) },
-                        onMoveToGroup = { g -> onMove(item.canonical, g, null) },
-                    )
+                        }
+                    }
                 }
-                val endKey = journalDropKey(group, null)
-                JournalAddItemRow(
-                    highlighted = dropTarget == endKey,
-                    modifier = Modifier.onGloballyPositioned { bounds[endKey] = it.boundsInRoot() },
-                    onClick = { onAdd(group) },
-                )
             }
         }
         val hidden = all.filter { it.hidden }
@@ -649,6 +683,27 @@ private fun JournalEditList(
                     }
                 }
             }
+        }
+    }
+}
+
+/** A group's title in the edit list, with a + that adds an item to that group. */
+@Composable
+private fun JournalEditHeader(group: JournalGroup, modifier: Modifier, onAdd: () -> Unit) {
+    Row(
+        modifier = modifier.fillMaxWidth().padding(top = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(group.title, style = NoopType.subhead.copy(fontWeight = FontWeight.SemiBold),
+            color = Palette.textSecondary, modifier = Modifier.weight(1f))
+        Box(
+            modifier = Modifier
+                .size(width = 40.dp, height = 32.dp)
+                .clickable(onClick = onAdd)
+                .semantics { contentDescription = uiString(R.string.journal_add_item) },
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(Icons.Filled.Add, contentDescription = null, tint = Palette.textSecondary, modifier = Modifier.size(18.dp))
         }
     }
 }
@@ -771,26 +826,6 @@ private fun JournalEditRow(
             Icon(Icons.Filled.DragHandle, contentDescription = null, tint = Palette.textTertiary,
                 modifier = Modifier.size(22.dp))
         }
-    }
-}
-
-@Composable
-private fun JournalAddItemRow(highlighted: Boolean, modifier: Modifier, onClick: () -> Unit) {
-    val shape = RoundedCornerShape(18.dp)
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .heightIn(min = 48.dp)
-            .clip(shape)
-            .border(if (highlighted) 2.dp else 1.dp, if (highlighted) Palette.accent else Palette.hairline, shape)
-            .clickable(onClick = onClick)
-            .padding(horizontal = 16.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        Icon(Icons.Filled.Add, contentDescription = null, tint = Palette.textSecondary, modifier = Modifier.size(18.dp))
-        Text(uiString(R.string.journal_add_item), style = NoopType.subhead.copy(fontWeight = FontWeight.SemiBold),
-            color = Palette.textSecondary)
     }
 }
 

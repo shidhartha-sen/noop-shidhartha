@@ -126,7 +126,8 @@ struct ScreenScaffold<Content: View, Trailing: View>: View {
                     Text(title).font(StrandFont.rounded(28)).foregroundStyle(StrandPalette.textPrimary)
                 }
                 if let subtitle {
-                    Text(subtitle).font(StrandFont.subhead).foregroundStyle(StrandPalette.textSecondary)
+                    // Caption, the size of Today's date line, so every tab header matches.
+                    Text(subtitle).font(StrandFont.caption).foregroundStyle(StrandPalette.textSecondary)
                 }
             }
             Spacer(minLength: 0)

@@ -1504,26 +1504,15 @@ struct LiquidTodayView: View {
                         .accessibilityHidden(true)
                 }
             }
-            // Health-vitals card typography: a large white number with its unit beside it, small and grey,
-            // on one baseline. "%" stays glued to the number, as the value reads ("62%"), not as a unit.
-            HStack(alignment: .firstTextBaseline, spacing: 3) {
-                Text(verbatim: unit == "%" ? displayValue : value)
-                    .font(StrandFont.number(34))
-                    .foregroundStyle(hasValue ? StrandPalette.textPrimary : StrandPalette.textTertiary)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.45)
-                    .contentTransition(.numericText())
-                    .animation(.easeOut(duration: 0.9), value: displayValue)
-                if hasValue && !unit.isEmpty && unit != "%" {
-                    Text(verbatim: unit)
-                        .font(StrandFont.subhead)
-                        .foregroundStyle(StrandPalette.textTertiary)
-                        .lineLimit(1)
-                }
-                Spacer(minLength: 0)
-            }
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel(Text(verbatim: displayValue))
+            Text(verbatim: displayValue)
+                // 22 (was 19): the value grows ~1.15x with the app's larger text, matching Android, where the
+                // app-wide font scale already enlarges it. A fixed size, so Dynamic Type alone would not.
+                .font(StrandFont.number(22))
+                .foregroundStyle(hasValue ? StrandPalette.textPrimary : StrandPalette.textTertiary)
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
+                .contentTransition(.numericText())
+                .animation(.easeOut(duration: 0.9), value: displayValue)
             // Optional sub-value caveat (queue 11a): only ever set for an unvalidated candidate fallback
             // (e.g. the SpO₂ strap estimate), so every other `ktile` call site — no `caption` argument —
             // renders byte-identical to before this parameter existed.
@@ -1534,24 +1523,29 @@ struct LiquidTodayView: View {
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
             }
-            // The trend line replaces the old fill bar (Health-vitals card look), tinted to the metric and
-            // windowed to the editor's 1-week / 2-week / 1-month choice. A metric with no windowed series
-            // keeps a clear placeholder of the same height so every tile in a row stays equal-height.
-            Spacer(minLength: 0)
-            let spark = key.map { windowedSpark($0) } ?? []
-            if spark.count >= 2 {
-                Sparkline(values: spark,
-                          gradient: Gradient(colors: [tint.opacity(0.5), tint]))
-                    .frame(height: 22)
-                    .accessibilityHidden(true)
-            } else {
-                Color.clear.frame(height: 22)
+            LiquidTube(frac: frac ?? 0, tint: tint, height: 9, animated: false,
+                       showsHighlight: false, usesCleanFill: true)
+            // #430 parity: DETAILED tiles grow the trend graph under the bar, tinted to the metric and
+            // windowed to the editor's 1-week / 2-week / 1-month choice (the Android twin). A metric with no
+            // windowed series keeps a clear placeholder of the same height so every tile in a detailed row
+            // stays equal-height with its bars aligned.
+            if keyMetricsDetailed {
+                let spark = key.map { windowedSpark($0) } ?? []
+                if spark.count >= 2 {
+                    Sparkline(values: spark,
+                              gradient: Gradient(colors: [tint.opacity(0.5), tint]))
+                        .frame(height: 22)
+                        .padding(.top, 6)
+                        .accessibilityHidden(true)
+                } else {
+                    Color.clear.frame(height: 22).padding(.top, 6)
+                }
             }
         }
         .padding(.horizontal, 14)
         .padding(.vertical, 14)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .frame(minHeight: 140, alignment: .topLeading)
+        .frame(minHeight: keyMetricsDetailed ? 154 : 116, alignment: .topLeading)
         .background(NoopPanelSurface(tint: tint, cornerRadius: 18, surfaceOpacity: cardOpacity))
         // #430 parity: tap -> the metric's trend detail (the same Explore dossier its MetricRow pushes,
         // closure-based NavigationLink per #38). A metric with no catalog entry stays inert.
@@ -2270,8 +2264,9 @@ private struct HeroScoreCell: View {
     /// Where the GAUGE taps through to, or nil to keep the ring inert (#1995).
     ///
     /// Same `TabRoute.metric(key)` the Recovery Vitals rows use, so a ring and the Key-Metrics tile for
-    /// the same score land on the identical dossier rather than diverging. The LABEL keeps its own job:
-    /// it opens the scoring guide, which is this screen's only route to that explainer.
+    /// the same score land on the identical dossier rather than diverging. The label under the gauge opens
+    /// the same place, so the whole score column is one target; it opens the scoring guide only when
+    /// there is no detail route.
     var detailRoute: TabRoute? = nil
 
     /// The gauge, linked when there is somewhere to go.
@@ -2302,6 +2297,21 @@ private struct HeroScoreCell: View {
         }
     }
 
+    /// The score's name with a chevron, under the gauge.
+    private var labelRow: some View {
+        HStack(spacing: 3) {
+            // #74: one line, shrink-to-fit rather than wrap under large Dynamic Type (mirrors the
+            // score number above) so CHARGE/EFFORT/REST never grow the hero card to two lines.
+            // Reference look: the label reads as a grey title under the bigger gauge, not an overline.
+            Text(label).font(StrandFont.headline)
+                .lineLimit(1).minimumScaleFactor(0.7)
+            Image(systemName: "chevron.right").font(.system(size: 11, weight: .semibold)).opacity(0.6)
+        }
+        // Theme-aware hero label (#1160): normal text token — readable on Dark and Light
+        // panel surfaces alike (was onDark* when the hero fill was pinned dark).
+        .foregroundStyle(StrandPalette.textSecondary)
+    }
+
     /// The score as VoiceOver should say it, matching the label row's own phrasing.
     private var spokenScore: String {
         guard let score else { return String(localized: "no data yet") }
@@ -2313,21 +2323,18 @@ private struct HeroScoreCell: View {
     var body: some View {
         VStack(spacing: 7) {
             gaugeView
-            Button(action: onGuide) {
-                HStack(spacing: 3) {
-                    // #74: one line, shrink-to-fit rather than wrap under large Dynamic Type (mirrors the
-                    // score number above) so CHARGE/EFFORT/REST never grow the hero card to two lines.
-                    // Reference look: the label reads as a grey title under the bigger gauge, not an overline.
-                    Text(label).font(StrandFont.headline)
-                        .lineLimit(1).minimumScaleFactor(0.7)
-                    Image(systemName: "chevron.right").font(.system(size: 11, weight: .semibold)).opacity(0.6)
-                }
-                // Theme-aware hero label (#1160): normal text token — readable on Dark and Light
-                // panel surfaces alike (was onDark* when the hero fill was pinned dark).
-                .foregroundStyle(StrandPalette.textSecondary)
+            // The label opens what the gauge opens (the metric's trend and readings), so the whole score
+            // column is one target. With no detail to open it keeps opening the scoring guide.
+            if let detailRoute {
+                NavigationLink(value: detailRoute) { labelRow }
+                    .tapButtonStyle(.plain)
+                    .accessibilityLabel(Text("\(label), \(spokenScore)"))
+                    .accessibilityHint(Text("Opens the trend and readings"))
+            } else {
+                Button(action: onGuide) { labelRow }
+                    .tapButtonStyle(.plain)
+                    .accessibilityLabel(Text("\(label), \(spokenScore). See how it is scored."))
             }
-            .tapButtonStyle(.plain)
-            .accessibilityLabel(Text("\(label), \(spokenScore). See how it is scored."))
         }
         .frame(maxWidth: .infinity)
     }

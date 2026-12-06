@@ -1434,7 +1434,7 @@ fun ScreenScaffold(
                             Text(title, style = NoopType.title1, color = Palette.textPrimary)
                         }
                         if (subtitle != null) {
-                            Text(subtitle, style = NoopType.subhead, color = Palette.textSecondary)
+                            Text(subtitle, style = NoopType.caption, color = Palette.textSecondary)   // Today's date-line size, so tab headers match
                         }
                     }
                     if (trailing != null) trailing()
@@ -1547,7 +1547,7 @@ fun LazyScreenScaffold(
                             Text(title, style = NoopType.title1, color = Palette.textPrimary)
                         }
                         if (subtitle != null) {
-                            Text(subtitle, style = NoopType.subhead, color = Palette.textSecondary)
+                            Text(subtitle, style = NoopType.caption, color = Palette.textSecondary)   // Today's date-line size, so tab headers match
                         }
                     }
                     if (trailing != null) trailing()

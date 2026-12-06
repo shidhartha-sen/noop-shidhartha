@@ -463,14 +463,17 @@ public struct SegmentedPillControl<T: Hashable>: View {
     }
     /// 2026-11-28 UI refresh: the platform's own segmented control whenever every segment is enabled.
     /// A native segmented `Picker` cannot dim and lock a single segment, so a control with any disabled
-    /// segment (#943) keeps the custom track below, as does a long option set at large Dynamic Type
-    /// (it needs the track's horizontal-scroll fallback) and the watch (no segmented style there).
+    /// segment (#943) keeps the custom track below, as does a long option set at an accessibility
+    /// Dynamic Type size (it needs the track's horizontal-scroll fallback) and the watch (no segmented
+    /// style there). The threshold sits at the accessibility sizes, not just above `.large`, because the
+    /// iOS app runs one Dynamic Type step up by default and would otherwise lose the native control on
+    /// every adaptive picker.
     @ViewBuilder
     public var body: some View {
         #if os(watchOS)
         customBody   // SegmentedPickerStyle is unavailable on watchOS
         #else
-        if items.allSatisfy(isEnabled) && !(adaptsToAvailableWidth && dynamicTypeSize > .large) {
+        if items.allSatisfy(isEnabled) && !(adaptsToAvailableWidth && dynamicTypeSize.isAccessibilitySize) {
             Picker("", selection: $selection) {
                 ForEach(Array(items.enumerated()), id: \.offset) { _, item in
                     Text(label(item)).tag(item)
@@ -490,7 +493,7 @@ public struct SegmentedPillControl<T: Hashable>: View {
         if fillsAvailableWidth {
             track(equalWidth: true)
         } else if adaptsToAvailableWidth {
-            if dynamicTypeSize > .large {
+            if dynamicTypeSize.isAccessibilitySize {
                 ScrollView(.horizontal, showsIndicators: false) {
                     track(equalWidth: false)
                         .fixedSize(horizontal: true, vertical: false)

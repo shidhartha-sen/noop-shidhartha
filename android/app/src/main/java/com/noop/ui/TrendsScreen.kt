@@ -47,6 +47,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
@@ -407,12 +408,20 @@ private fun WeeklyDigestNav(
     }
 }
 
-/** The Trends header's Share button: a round translucent disc with the share glyph, the same chrome as the
- *  Today header's quick-add disc. Twin of the iOS Trends header Share button. */
+/** The Trends header's Share button, on the shared round header disc. Twin of the iOS Trends Share button. */
 @Composable
 private fun ShareRecapDisc(onClick: () -> Unit) {
+    HeaderDiscButton(Icons.Filled.IosShare, stringResource(R.string.trends_share_recap), onClick = onClick)
+}
+
+/**
+ * The round translucent disc every tab header uses for its actions (Today's quick-add, Trends' Share,
+ * Journal's Insights and Edit), so all header buttons share one size. Twin of the iOS
+ * `nativeLiquidGlassHeaderButton`.
+ */
+@Composable
+internal fun HeaderDiscButton(icon: ImageVector, label: String, tint: Color = Palette.textPrimary, onClick: () -> Unit) {
     val interaction = remember { MutableInteractionSource() }
-    val label = stringResource(R.string.trends_share_recap)
     Box(
         modifier = Modifier
             .size(36.dp)
@@ -423,7 +432,7 @@ private fun ShareRecapDisc(onClick: () -> Unit) {
             .semantics { contentDescription = label },
         contentAlignment = Alignment.Center,
     ) {
-        Icon(Icons.Filled.IosShare, contentDescription = null, tint = Palette.textPrimary, modifier = Modifier.size(16.dp))
+        Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(16.dp))
     }
 }
 

@@ -26,8 +26,15 @@ struct JournalView: View {
     @State private var loggedDays: Set<String> = []
     @State private var importedQuestions: [String] = []
     @State private var editing = false
-    /// The row (or group end) a dragged item is hovering over, for the drop marker.
-    @State private var dropTarget: String?
+    /// Live reorder: while an item is dragged, `draft` is the edit list in its current, moving order;
+    /// the dragged row follows the finger by `dragTranslation - dragShift` (the shift being the heights
+    /// of the rows it has already passed), and every other row slides into its new slot.
+    @State private var draft: [JournalEditEntry]?
+    @State private var dragging: String?
+    @State private var dragTranslation: CGFloat = 0
+    @State private var dragShift: CGFloat = 0
+    @State private var rowHeights: [String: CGFloat] = [:]
+    @State private var swapTick = 0
     /// The item being renamed, and the draft name (drives the rename alert).
     @State private var renaming: JournalCatalogItem?
     @State private var renameDraft = ""
@@ -71,9 +78,7 @@ struct JournalView: View {
                     .font(StrandFont.subhead)
                     .foregroundStyle(StrandPalette.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
-                ForEach(JournalGroup.displayOrder, id: \.self) { group in
-                    editSection(group)
-                }
+                editList
                 hiddenSection
             } else {
                 weekStrip
@@ -137,37 +142,34 @@ struct JournalView: View {
 
     // MARK: - Header
 
+    /// Round glass header buttons, the same size and chrome as Today's "+" and Trends' Share.
     @ViewBuilder private var headerButtons: some View {
         HStack(spacing: NoopMetrics.space2) {
-            if showsInsightsLink && !editing { insightsLink }
+            if showsInsightsLink && !editing {
+                NavigationLink {
+                    InsightsView()
+                } label: {
+                    headerGlyph("sparkles")
+                }
+                .nativeLiquidGlassHeaderButton()
+                .accessibilityLabel("Insights")
+            }
             Button {
                 withAnimation(.spring(response: 0.3, dampingFraction: 0.86)) { editing.toggle() }
             } label: {
-                Text(editing ? "Done" : "Edit")
-                    .font(StrandFont.subhead.weight(.semibold))
-                    .foregroundStyle(editing ? StrandPalette.accent : StrandPalette.textPrimary)
-                    .padding(.horizontal, NoopMetrics.space4)
-                    .frame(height: 40)
-                    .contentShape(Capsule())
+                headerGlyph(editing ? "checkmark" : "pencil",
+                            tint: editing ? StrandPalette.accent : StrandPalette.textPrimary)
             }
-            .tapButtonStyle(.plain)
-            .nativeLiquidGlassPanel(Capsule())
+            .nativeLiquidGlassHeaderButton()
+            .accessibilityLabel(editing ? Text("Done") : Text("Edit"))
         }
     }
 
-    @ViewBuilder private var insightsLink: some View {
-        NavigationLink {
-            InsightsView()
-        } label: {
-            Label("Insights", systemImage: "sparkles")
-                .font(StrandFont.subhead.weight(.semibold))
-                .foregroundStyle(StrandPalette.textPrimary)
-                .padding(.horizontal, NoopMetrics.space4)
-                .frame(height: 40)
-                .contentShape(Capsule())
-        }
-        .tapButtonStyle(.plain)
-        .nativeLiquidGlassPanel(Capsule())
+    private func headerGlyph(_ symbol: String, tint: Color = StrandPalette.textPrimary) -> some View {
+        Image(systemName: symbol)
+            .font(.system(size: 16, weight: .semibold))
+            .foregroundStyle(tint)
+            .frame(width: NoopMetrics.compactControlSize, height: NoopMetrics.compactControlSize)
     }
 
     // MARK: - Week strip
@@ -372,49 +374,137 @@ struct JournalView: View {
                               lineWidth: highlighted ? 2 : 1))
     }
 
-    private func move(_ dropped: [String], to group: JournalGroup, before: String?) -> Bool {
-        guard let canonical = dropped.first, canonical != before else { return false }
-        withAnimation(.spring(response: 0.3, dampingFraction: 0.86)) {
-            catalog.move(canonical, to: group, before: before, imported: importedQuestions)
+    /// The edit list in catalog order: each group's header, then its items. Every group shows, empty
+    /// ones included, so an item can be dragged into any of them.
+    private var editEntries: [JournalEditEntry] {
+        JournalGroup.displayOrder.flatMap { group in
+            [JournalEditEntry.header(group)] + items(in: group).map { .item($0.canonical) }
         }
-        return true
     }
 
-    private func dropKey(_ group: JournalGroup, _ canonical: String?) -> String {
-        "\(group.rawValue)|\(canonical ?? "")"
+    private static let editSpacing = NoopMetrics.space3
+    private static let editSpace = "journalEdit"
+
+    private var editList: some View {
+        let entries = draft ?? editEntries
+        let byKey = Dictionary(catalog.resolvedItems(imported: importedQuestions).map { ($0.canonical, $0) },
+                               uniquingKeysWith: { first, _ in first })
+        return VStack(alignment: .leading, spacing: Self.editSpacing) {
+            ForEach(entries) { entry in
+                Group {
+                    switch entry {
+                    case .header(let group):
+                        editHeader(group)
+                    case .item(let canonical):
+                        if let item = byKey[canonical] { editRow(item) }
+                    }
+                }
+                .background(GeometryReader { proxy in
+                    Color.clear.preference(key: JournalRowHeightKey.self, value: [entry.id: proxy.size.height])
+                })
+                .offset(y: entry.id == dragging.map(JournalEditEntry.itemID) ? dragTranslation - dragShift : 0)
+                .zIndex(entry.id == dragging.map(JournalEditEntry.itemID) ? 1 : 0)
+                .transaction { t in
+                    if entry.id == dragging.map(JournalEditEntry.itemID) { t.animation = nil }
+                }
+            }
+        }
+        .coordinateSpace(name: Self.editSpace)
+        .onPreferenceChange(JournalRowHeightKey.self) { rowHeights = $0 }
+        .liquidSelectionHaptic(trigger: swapTick)
     }
 
-    private func setDropTarget(_ key: String, _ targeted: Bool) {
-        if targeted { dropTarget = key } else if dropTarget == key { dropTarget = nil }
-    }
-
-    /// Every group shows while editing, empty ones included, so an item can be dragged into any of them.
-    private func editSection(_ group: JournalGroup) -> some View {
-        let groupItems = items(in: group)
-        return VStack(alignment: .leading, spacing: NoopMetrics.space3) {
+    private func editHeader(_ group: JournalGroup) -> some View {
+        HStack {
             Text(verbatim: group.title)
                 .font(StrandFont.subhead.weight(.semibold))
                 .foregroundStyle(StrandPalette.textSecondary)
-            ForEach(groupItems) { item in
-                editRow(item)
-                    .draggable(item.canonical) {
-                        Text(verbatim: JournalItemStyle.label(for: item))
-                            .font(StrandFont.rounded(17, weight: .semibold))
-                            .padding(NoopMetrics.space3)
-                    }
-                    .dropDestination(for: String.self) { dropped, _ in
-                        move(dropped, to: group, before: item.canonical)
-                    } isTargeted: { setDropTarget(dropKey(group, item.canonical), $0) }
+            Spacer()
+            Button {
+                addDraft = ""
+                addingTo = group
+            } label: {
+                Image(systemName: "plus")
+                    .font(.system(size: 15, weight: .semibold))
+                    .foregroundStyle(StrandPalette.textSecondary)
+                    .frame(width: 40, height: 32)
+                    .contentShape(Rectangle())
             }
-            addItemRow(group)
-                .dropDestination(for: String.self) { dropped, _ in
-                    move(dropped, to: group, before: nil)
-                } isTargeted: { setDropTarget(dropKey(group, nil), $0) }
+            .tapButtonStyle(.plain)
+            .accessibilityLabel("Add item")
+        }
+        .padding(.top, NoopMetrics.space2)
+    }
+
+    /// The handle's drag: swap the dragged row with its neighbour each time it passes the neighbour's
+    /// midpoint, so the list rearranges under the finger. Passing a group header moves the item into
+    /// the group above or below.
+    private func handleDrag(_ canonical: String) -> some Gesture {
+        DragGesture(minimumDistance: 0, coordinateSpace: .named(Self.editSpace))
+            .onChanged { value in
+                if dragging == nil {
+                    dragging = canonical
+                    draft = editEntries
+                    dragShift = 0
+                    swapTick += 1
+                }
+                dragTranslation = value.translation.height
+                reorderDraft()
+            }
+            .onEnded { _ in commitDrag() }
+    }
+
+    private func reorderDraft() {
+        guard var list = draft, let id = dragging.map(JournalEditEntry.itemID),
+              var idx = list.firstIndex(where: { $0.id == id }) else { return }
+        var moved = false
+        while true {
+            let offset = dragTranslation - dragShift
+            if offset > 0, idx + 1 < list.count {
+                let step = (rowHeights[list[idx + 1].id] ?? 0) + Self.editSpacing
+                guard step > 0, offset > step / 2 else { break }
+                list.swapAt(idx, idx + 1)
+                idx += 1
+                dragShift += step
+                moved = true
+            } else if offset < 0, idx - 1 >= 1 {   // never above the first group's header
+                let step = (rowHeights[list[idx - 1].id] ?? 0) + Self.editSpacing
+                guard step > 0, -offset > step / 2 else { break }
+                list.swapAt(idx, idx - 1)
+                idx -= 1
+                dragShift -= step
+                moved = true
+            } else {
+                break
+            }
+        }
+        if moved {
+            withAnimation(.spring(response: 0.3, dampingFraction: 0.86)) { draft = list }
+            swapTick += 1
+        }
+    }
+
+    private func commitDrag() {
+        if let list = draft, let canonical = dragging,
+           let idx = list.firstIndex(where: { $0.id == JournalEditEntry.itemID(canonical) }) {
+            let group: JournalGroup? = list[..<idx].reversed().compactMap { entry in
+                if case .header(let g) = entry { return g } else { return nil }
+            }.first
+            var before: String?
+            if idx + 1 < list.count, case .item(let next) = list[idx + 1] { before = next }
+            if let group { catalog.move(canonical, to: group, before: before, imported: importedQuestions) }
+        }
+        withAnimation(.spring(response: 0.3, dampingFraction: 0.86)) {
+            draft = nil
+            dragging = nil
+            dragTranslation = 0
+            dragShift = 0
         }
     }
 
     private func editRow(_ item: JournalCatalogItem) -> some View {
-        rowCard(highlighted: dropTarget == dropKey(item.group, item.canonical)) {
+        let isDragged = dragging == item.canonical
+        return rowCard {
             Button {
                 withAnimation(.spring(response: 0.3, dampingFraction: 0.86)) { catalog.remove(item.canonical) }
             } label: {
@@ -450,8 +540,12 @@ struct JournalView: View {
                 }
                 Menu("Group") {
                     ForEach(JournalGroup.displayOrder, id: \.self) { g in
-                        Button(g.title) { withAnimation(.spring(response: 0.3, dampingFraction: 0.86)) { _ = move([item.canonical], to: g, before: nil) } }
-                            .disabled(g == item.group)
+                        Button(g.title) {
+                            withAnimation(.spring(response: 0.3, dampingFraction: 0.86)) {
+                                catalog.move(item.canonical, to: g, before: nil, imported: importedQuestions)
+                            }
+                        }
+                        .disabled(g == item.group)
                     }
                 }
                 if item.kind.isNumeric {
@@ -471,33 +565,14 @@ struct JournalView: View {
             .accessibilityLabel("Edit journal items")
             Image(systemName: "line.3.horizontal")
                 .font(.system(size: 17, weight: .semibold))
-                .foregroundStyle(StrandPalette.textTertiary)
+                .foregroundStyle(isDragged ? StrandPalette.textPrimary : StrandPalette.textTertiary)
+                .frame(width: 36, height: 44)
+                .contentShape(Rectangle())
+                .highPriorityGesture(handleDrag(item.canonical))
                 .accessibilityHidden(true)
         }
-    }
-
-    private func addItemRow(_ group: JournalGroup) -> some View {
-        let targeted = dropTarget == dropKey(group, nil)
-        return Button {
-            addDraft = ""
-            addingTo = group
-        } label: {
-            HStack(spacing: NoopMetrics.space2) {
-                Image(systemName: "plus")
-                    .font(.system(size: 15, weight: .semibold))
-                Text("Add item")
-                    .font(StrandFont.subhead.weight(.semibold))
-                Spacer()
-            }
-            .foregroundStyle(StrandPalette.textSecondary)
-            .padding(.horizontal, NoopMetrics.space4)
-            .frame(minHeight: 48)
-            .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous)
-                .strokeBorder(targeted ? StrandPalette.accent : StrandPalette.hairline,
-                              style: StrokeStyle(lineWidth: targeted ? 2 : 1, dash: targeted ? [] : [5, 4])))
-            .contentShape(Rectangle())
-        }
-        .tapButtonStyle(.plain)
+        .scaleEffect(isDragged ? 1.03 : 1)
+        .shadow(color: .black.opacity(isDragged ? 0.35 : 0), radius: isDragged ? 14 : 0, y: isDragged ? 6 : 0)
     }
 
     /// Built-in items the wearer hid, each with a way back.
@@ -758,5 +833,30 @@ enum JournalItemStyle {
 
     static func format(_ v: Double) -> String {
         v == v.rounded() ? String(Int(v)) : String(format: "%.1f", v)
+    }
+}
+
+// MARK: - Edit list model
+
+/// One line of the Journal edit list: a group header, or an item (by its canonical key).
+enum JournalEditEntry: Hashable, Identifiable {
+    case header(JournalGroup)
+    case item(String)
+
+    var id: String {
+        switch self {
+        case .header(let g): return "group:" + g.rawValue
+        case .item(let c): return JournalEditEntry.itemID(c)
+        }
+    }
+
+    static func itemID(_ canonical: String) -> String { "item:" + canonical }
+}
+
+/// Each edit row's measured height, so a drag knows how far the next row is.
+private struct JournalRowHeightKey: PreferenceKey {
+    static let defaultValue: [String: CGFloat] = [:]
+    static func reduce(value: inout [String: CGFloat], nextValue: () -> [String: CGFloat]) {
+        value.merge(nextValue(), uniquingKeysWith: { _, new in new })
     }
 }
