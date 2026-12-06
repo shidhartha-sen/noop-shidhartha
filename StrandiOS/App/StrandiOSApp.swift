@@ -219,6 +219,9 @@ struct StrandiOSApp: App {
     var body: some Scene {
         WindowGroup {
             iOSRootView()
+                // The app's text one Dynamic Type step above the wearer's own size (about 1.12x at the
+                // default size), so it reads larger everywhere while still following their setting.
+                .modifier(AppTextScale())
                 .environmentObject(model)
                 .environmentObject(model.ble)   // #334: Today pull-to-sync reads BLEManager (no HR churn)
                 .environmentObject(model.live)
@@ -634,3 +637,15 @@ private struct OuraOnboardingDemoHost: View {
 
 }
 #endif
+
+/// Renders the app's text one Dynamic Type step above the wearer's own size. The cap applied above it in
+/// the scene still bounds the range, give or take this one step. Android twin: `APP_TEXT_SCALE`.
+private struct AppTextScale: ViewModifier {
+    @Environment(\.dynamicTypeSize) private var size
+
+    func body(content: Content) -> some View {
+        let all = Array(DynamicTypeSize.allCases)
+        let i = all.firstIndex(of: size) ?? 0
+        return content.dynamicTypeSize(all[min(i + 1, all.count - 1)])
+    }
+}
