@@ -28,6 +28,7 @@
     <string name="nav_coach">Coach</string>
     <string name="nav_insights_hub">Was dich bewegt</string>
     <string name="nav_insights">Einblicke</string>
+    <string name="nav_journal">Tagebuch</string>
     <string name="nav_explore">Entdecken</string>
     <string name="nav_compare">Vergleichen</string>
     <string name="nav_health">Gesundheit</string>
@@ -2892,4 +2893,25 @@
     <string name="coach_chats_delete">Löschen</string>
     <string name="coach_chats_settings">Einstellungen</string>
     <string name="coach_chats_replying">Antwortet…</string>
+    <string name="journal_link_body">Halte deine Gewohnheiten von heute fest: was du gegessen, getrunken und getan hast und wie du geschlafen hast.</string>
+    <string name="journal_link_title">JOURNAL ›</string>
+    <string name="journal_entries_note">Die Antworten beziehen sich auf die Nacht und den Tag vor diesem Morgen, damit erfasste und importierte Tage übereinstimmen. Sie fließen in deine Einblicke ein.</string>
+    <string name="journal_copy_yesterday">Einträge von gestern übernehmen</string>
+    <string name="journal_copy_yesterday_note">Nur Ja/Nein-Antworten werden übernommen</string>
+    <string name="journal_edit_items">Journaleinträge bearbeiten</string>
+    <string name="journal_entries_today">Heutige Einträge</string>
+    <string name="journal_entries_tomorrow">Einträge für morgen</string>
+    <string name="journal_entries_yesterday">Einträge von gestern</string>
+    <string name="journal_entries_for">Einträge für %1$s</string>
+    <string name="journal_previous_week">Vorherige Woche</string>
+    <string name="journal_next_week">Nächste Woche</string>
+    <string name="journal_answer_unanswered">Unbeantwortet</string>
+    <string name="journal_answer_yes">Ja</string>
+    <string name="journal_answer_no">Nein</string>
+    <string name="journal_decrease">Verringern</string>
+    <string name="journal_increase">Erhöhen</string>
+    <string name="journal_clear">Löschen</string>
+    <string name="journal_save">Sichern</string>
+    <string name="journal_value_with_unit">%1$s %2$s</string>
+    <string name="settings_version_label">v%1$s</string>
 </resources>

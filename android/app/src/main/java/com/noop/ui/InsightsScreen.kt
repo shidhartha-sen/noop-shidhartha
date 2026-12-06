@@ -26,6 +26,7 @@ import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Science
+import androidx.compose.material.icons.filled.Book
 import androidx.compose.material.icons.filled.Stop
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -167,7 +168,7 @@ private data class InsightModel(
  * numbers, matching the macOS data-display contract.
  */
 @Composable
-fun InsightsScreen(vm: AppViewModel, onOpenInsightsHub: () -> Unit = {}) {
+fun InsightsScreen(vm: AppViewModel, onOpenInsightsHub: () -> Unit = {}, onOpenJournal: () -> Unit = {}) {
     val days by vm.recentDays.collectAsStateWithLifecycle()
 
     // Journal answers (all history): imported "my-whoop" rows UNIONED with native "noop-journal"
@@ -181,31 +182,16 @@ fun InsightsScreen(vm: AppViewModel, onOpenInsightsHub: () -> Unit = {}) {
     var numericJournalSeries by remember { mutableStateOf<Map<String, Map<String, Double>>>(emptyMap()) }
     var journalLoaded by remember { mutableStateOf(false) }
     var journalSeq by remember { mutableStateOf(0) }
-    var dayOffset by remember { mutableStateOf(0L) }
-    // #656: honour a day the Today journal widget deep-linked to (tapping a bar opens the journal at THAT
-    // day). Consumed once on arrival, then cleared so it doesn't re-apply on the next recomposition.
-    val pendingJournalDay by vm.pendingJournalDayOffset.collectAsStateWithLifecycle()
-    androidx.compose.runtime.LaunchedEffect(pendingJournalDay) {
-        pendingJournalDay?.let { dayOffset = it; vm.requestJournalDay(null) }
-    }
     var importedQuestions by remember { mutableStateOf<List<String>>(emptyList()) }
-    var dayAnswers by remember { mutableStateOf<Map<String, Boolean>>(emptyMap()) }
-    // #322: the selected day's native numeric values (question -> value), drives the numeric fields.
-    var dayNumeric by remember { mutableStateOf<Map<String, Double>>(emptyMap()) }
-    var preFilledFromYesterday by remember { mutableStateOf(false) }
     val ctx = androidx.compose.ui.platform.LocalContext.current
     val scope = androidx.compose.runtime.rememberCoroutineScope()
     // #322: the v2 catalog (rename + numeric type + group + order), folding the legacy custom/hidden
-    // arrays on first run. Held in state so edits (rename/regroup/convert/add/remove) recompose.
-    var catalogItems by remember { mutableStateOf(loadJournalCatalogItems(ctx)) }
+    // arrays on first run. Read here for the hidden items the experiment picker skips; the Journal page owns
+    // the edits.
+    val catalogItems = remember { loadJournalCatalogItems(ctx) }
 
-    // #860 item 4: today's local calendar-day key. The journal day chips ("Today"/"Yesterday"/"Tomorrow")
-    // are relative to the CURRENT date, but the answers (`dayAnswers`) and the resolved key are derived from
-    // `LocalDate.now()` only inside the load effect below, which re-keys on `journalSeq`/`dayOffset`. A day
-    // can pass with the screen alive and no save (the app simply backgrounded overnight), leaving the
-    // previous day's answers pinned under "Today" instead of the new day starting blank. We re-stamp this on
-    // every lifecycle RESUME, and fold it into the load effect's keys, so the moment the date rolls over the
-    // journal reloads for the new day and prior answers move to their real date. iOS parity in InsightsView.
+    // #860 item 4: today's local calendar-day key, re-stamped on every lifecycle RESUME and folded into the
+    // load effect's keys, so the effects reload the moment the date rolls over with the screen alive.
     var currentDayKey by remember { mutableStateOf(LocalDate.now().toString()) }
     val lifecycleOwner = androidx.lifecycle.compose.LocalLifecycleOwner.current
     androidx.compose.runtime.DisposableEffect(lifecycleOwner) {
@@ -219,7 +205,7 @@ fun InsightsScreen(vm: AppViewModel, onOpenInsightsHub: () -> Unit = {}) {
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
 
-    androidx.compose.runtime.LaunchedEffect(journalSeq, dayOffset, currentDayKey) {
+    androidx.compose.runtime.LaunchedEffect(journalSeq, currentDayKey) {
         val imported = vm.repo.journal("my-whoop", "0000-01-01", "9999-12-31")
         val native = vm.repo.journal(JOURNAL_DEVICE_ID, "0000-01-01", "9999-12-31")
         val entries = mergeJournalEntries(imported, native)
@@ -238,34 +224,6 @@ fun InsightsScreen(vm: AppViewModel, onOpenInsightsHub: () -> Unit = {}) {
         controls = controlsByBehaviour.mapValues { it.value.toSet() }
         numericJournalSeries = numericByBehaviour.mapValues { it.value.toMap() }
         importedQuestions = imported.map { it.question }.distinct()
-        val key = journalDayKey(dayOffset)
-        var answers = native.filter { it.day == key }.associate { it.question to it.answeredYes }
-        // #322: the selected day's numeric values (native-only; imported WHOOP rows carry none).
-        dayNumeric = native.filter { it.day == key && it.numericValue != null }
-            .associate { it.question to it.numericValue!! }
-        // Pre-fill from last night when opening today's journal with no entries yet, makes
-        // recurring patterns (e.g. no alcohol, read before bed) one tap to confirm instead of re-enter.
-        if (answers.isEmpty() && dayOffset == 0L) {
-            val yesterdayAnswers = native
-                .filter { it.day == journalDayKey(1L) }
-                .associate { it.question to it.answeredYes }
-            if (yesterdayAnswers.isNotEmpty()) {
-                // Upsert real rows for today so the effects engine counts the day as logged
-                // and onClear can delete the row it finds. Without this the chips looked
-                // pre-filled but no row existed, so "confirm" persisted nothing and
-                // "clear" tried to delete a phantom.
-                vm.repo.upsertJournal(yesterdayAnswers.map { (q, yes) ->
-                    JournalEntry(JOURNAL_DEVICE_ID, key, q, yes)
-                })
-                answers = yesterdayAnswers
-                preFilledFromYesterday = true
-            } else {
-                preFilledFromYesterday = false
-            }
-        } else {
-            preFilledFromYesterday = false
-        }
-        dayAnswers = answers
         journalLoaded = true
     }
 
@@ -337,63 +295,9 @@ fun InsightsScreen(vm: AppViewModel, onOpenInsightsHub: () -> Unit = {}) {
 
         item { Spacer(Modifier.height(Metrics.sectionGap - 20.dp)) }
 
-        // --- Native journal logging (always reachable, the account-free way in) ---
-        if (preFilledFromYesterday) {
-            item {
-            Text(
-                uiString(R.string.l10n_insights_screen_pre_filled_from_last_night_tap_ce81097c),
-                style = NoopType.footnote,
-                color = Palette.textTertiary,
-                modifier = Modifier.fillMaxWidth(),
-            )
-            }
-        }
-        item {
-        // Persist a mutated catalog list and refresh state (the pure edit helpers never touch the
-        // canonical key, so a rename/regroup/convert keeps history joined; #322).
-        fun applyCatalog(next: List<JournalCatalogItem>) {
-            saveJournalCatalogItems(ctx, next)
-            catalogItems = next
-        }
-        JournalLogCard(
-            items = resolveJournalItems(importedQuestions, catalogItems, includeHidden = false),
-            answers = dayAnswers,
-            numericAnswers = dayNumeric,
-            dayOffset = dayOffset,
-            onDayOffset = { dayOffset = it },
-            onAnswer = { q, yes ->
-                scope.launch {
-                    vm.repo.upsertJournal(
-                        listOf(JournalEntry(JOURNAL_DEVICE_ID, journalDayKey(dayOffset), q, yes)),
-                    )
-                    journalSeq++
-                }
-            },
-            onNumeric = { q, value ->
-                scope.launch {
-                    // A numeric log writes answeredYes=true AND the value (#322), so the effects engine
-                    // counts the day as logged and the with/without split is unchanged.
-                    vm.repo.upsertJournal(
-                        listOf(JournalEntry(JOURNAL_DEVICE_ID, journalDayKey(dayOffset), q,
-                            answeredYes = true, numericValue = value)),
-                    )
-                    journalSeq++
-                }
-            },
-            onClear = { q ->
-                scope.launch {
-                    vm.repo.deleteJournalEntry(JOURNAL_DEVICE_ID, journalDayKey(dayOffset), q)
-                    journalSeq++
-                }
-            },
-            onAddCustom = { q, kind, group -> applyCatalog(addCustomJournalItem(catalogItems, q, kind, group)) },
-            onRename = { q, name -> applyCatalog(renameJournalItem(catalogItems, q, name)) },
-            onSetGroup = { q, group -> applyCatalog(setJournalItemGroup(catalogItems, q, group)) },
-            onSetKind = { q, kind -> applyCatalog(setJournalItemKind(catalogItems, q, kind)) },
-            onRemoveQuestion = { q -> applyCatalog(removeJournalItem(catalogItems, q)) },
-            onRestoreQuestion = { q -> applyCatalog(restoreJournalItem(catalogItems, q)) },
-        )
-        }
+        // --- Journal: logging lives on its own Journal page now (week strip + daily checklist); this is
+        //     the way there from Insights. Mirrors the iOS InsightsView.journalLink. ---
+        item { JournalLink(onOpen = onOpenJournal) }
 
         item { Spacer(Modifier.height(Metrics.sectionGap - 20.dp)) }
 
@@ -532,6 +436,52 @@ fun InsightsScreen(vm: AppViewModel, onOpenInsightsHub: () -> Unit = {}) {
 // tint), an accent auto_awesome glyph in a soft rounded chip, a short lag-aware blurb, and a trailing
 // chevron. One combined accessibility label so screen readers announce it as a single link. Mirrors the
 // Swift InsightsView.whatMovesYouLink.
+
+/** The Insights card that opens the Journal page (twin of the iOS `journalLink`). */
+@Composable
+private fun JournalLink(onOpen: () -> Unit) {
+    val interaction = remember { MutableInteractionSource() }
+    NoopCard(
+        tint = Palette.restColor,
+        modifier = Modifier
+            .clickable(interactionSource = interaction, indication = null, onClick = onOpen)
+            .liquidPress(interaction),
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(30.dp)
+                    .clip(RoundedCornerShape(9.dp))
+                    .background(Palette.accent.copy(alpha = 0.14f)),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    Icons.Filled.Book,
+                    contentDescription = null,
+                    tint = Palette.accent,
+                    modifier = Modifier.size(16.dp),
+                )
+            }
+            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Overline(uiString(R.string.journal_link_title), color = Palette.textPrimary)
+                Text(
+                    uiString(R.string.journal_link_body),
+                    style = NoopType.footnote,
+                    color = Palette.textTertiary,
+                )
+            }
+            Icon(
+                Icons.Filled.ChevronRight,
+                contentDescription = null,
+                tint = Palette.accent,
+                modifier = Modifier.size(16.dp),
+            )
+        }
+    }
+}
 
 @Composable
 private fun WhatMovesYouLink(onOpen: () -> Unit) {

@@ -179,8 +179,10 @@ fun JournalLogCard(
     onSetKind: (String, JournalKind) -> Unit = { _, _ -> },
     onRemoveQuestion: (String) -> Unit = {},
     onRestoreQuestion: (String) -> Unit = {},
+    startEditing: Boolean = false,
+    onDone: (() -> Unit)? = null,
 ) {
-    var editing by remember { mutableStateOf(false) }
+    var editing by remember { mutableStateOf(startEditing) }
     var renaming by remember { mutableStateOf<JournalCatalogItem?>(null) }
 
     Column(verticalArrangement = Arrangement.spacedBy(Metrics.gap)) {
@@ -198,7 +200,7 @@ fun JournalLogCard(
                 )
             }
             if (editing) {
-                JournalChip("Done", selected = true) { editing = false }
+                JournalChip("Done", selected = true) { editing = false; onDone?.invoke() }
             } else {
                 JournalChip("Edit", selected = false) { editing = true }
             }
@@ -565,7 +567,7 @@ private fun JournalRemoveButton(isCustom: Boolean, onClick: () -> Unit) {
 }
 
 @Composable
-private fun journalFieldColors() = OutlinedTextFieldDefaults.colors(
+internal fun journalFieldColors() = OutlinedTextFieldDefaults.colors(
     focusedTextColor = Palette.textPrimary,
     unfocusedTextColor = Palette.textPrimary,
     disabledTextColor = Palette.textTertiary,

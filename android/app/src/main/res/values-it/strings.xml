@@ -31,6 +31,7 @@
     <string name="nav_coach">Coach</string>
     <string name="nav_insights_hub">Cosa ti muove</string>
     <string name="nav_insights">Approfondimenti</string>
+    <string name="nav_journal">Diario</string>
     <string name="nav_explore">Esplora</string>
     <string name="nav_compare">Confronta</string>
     <string name="nav_health">Salute</string>
@@ -2847,4 +2848,25 @@
     <string name="coach_chats_delete">Elimina</string>
     <string name="coach_chats_settings">Impostazioni</string>
     <string name="coach_chats_replying">Sta rispondendo…</string>
+    <string name="journal_link_body">Registra le abitudini di oggi: cosa hai mangiato, bevuto e fatto, e come hai dormito.</string>
+    <string name="journal_link_title">DIARIO ›</string>
+    <string name="journal_entries_note">Le risposte riguardano la notte e il giorno che precedono questa mattina, così i giorni registrati e importati coincidono. Alimentano le tue analisi.</string>
+    <string name="journal_copy_yesterday">Copia le voci di ieri</string>
+    <string name="journal_copy_yesterday_note">Vengono copiate solo le risposte sì/no</string>
+    <string name="journal_edit_items">Modifica le voci del diario</string>
+    <string name="journal_entries_today">Voci di oggi</string>
+    <string name="journal_entries_tomorrow">Voci di domani</string>
+    <string name="journal_entries_yesterday">Voci di ieri</string>
+    <string name="journal_entries_for">Voci del %1$s</string>
+    <string name="journal_previous_week">Settimana precedente</string>
+    <string name="journal_next_week">Settimana successiva</string>
+    <string name="journal_answer_unanswered">Senza risposta</string>
+    <string name="journal_answer_yes">Sì</string>
+    <string name="journal_answer_no">No</string>
+    <string name="journal_decrease">Diminuisci</string>
+    <string name="journal_increase">Aumenta</string>
+    <string name="journal_clear">Cancella</string>
+    <string name="journal_save">Salva</string>
+    <string name="journal_value_with_unit">%1$s %2$s</string>
+    <string name="settings_version_label">v%1$s</string>
 </resources>

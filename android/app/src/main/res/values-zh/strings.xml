@@ -26,6 +26,7 @@
     <string name="nav_coach">AI教练</string>
     <string name="nav_insights_hub">动力之源</string>
     <string name="nav_insights">深度洞察</string>
+    <string name="nav_journal">日志</string>
     <string name="nav_explore">探索</string>
     <string name="nav_compare">对比</string>
     <string name="nav_health">健康档案</string>
@@ -2849,4 +2850,25 @@
     <string name="coach_chats_delete">删除</string>
     <string name="coach_chats_settings">设置</string>
     <string name="coach_chats_replying">正在回复…</string>
+    <string name="journal_link_body">记录今天的习惯：吃了什么、喝了什么、做了什么，以及睡得如何。</string>
+    <string name="journal_link_title">日志 ›</string>
+    <string name="journal_entries_note">答案针对的是今早之前的那一夜和那一天，这样记录的和导入的日期能对得上。它们会用于你的洞察。</string>
+    <string name="journal_copy_yesterday">复制昨天的记录</string>
+    <string name="journal_copy_yesterday_note">只复制是/否答案</string>
+    <string name="journal_edit_items">编辑日志项目</string>
+    <string name="journal_entries_today">今天的记录</string>
+    <string name="journal_entries_tomorrow">明天的记录</string>
+    <string name="journal_entries_yesterday">昨天的记录</string>
+    <string name="journal_entries_for">%1$s 的记录</string>
+    <string name="journal_previous_week">上一周</string>
+    <string name="journal_next_week">下周</string>
+    <string name="journal_answer_unanswered">未回答</string>
+    <string name="journal_answer_yes">是</string>
+    <string name="journal_answer_no">否</string>
+    <string name="journal_decrease">减少</string>
+    <string name="journal_increase">增加</string>
+    <string name="journal_clear">清除</string>
+    <string name="journal_save">保存</string>
+    <string name="journal_value_with_unit">%1$s %2$s</string>
+    <string name="settings_version_label">v%1$s</string>
 </resources>

@@ -1615,6 +1615,7 @@
     <string name="nav_coach">Coach</string>
     <string name="nav_insights_hub">Ce qui vous fait bouger</string>
     <string name="nav_insights">Perspectives</string>
+    <string name="nav_journal">Journal</string>
     <string name="nav_explore">Explorer</string>
     <string name="nav_compare">Comparer</string>
     <string name="nav_health">Santé</string>
@@ -2878,4 +2879,25 @@
     <string name="coach_chats_delete">Supprimer</string>
     <string name="coach_chats_settings">Réglages</string>
     <string name="coach_chats_replying">Réponse en cours…</string>
+    <string name="journal_link_body">Notez vos habitudes du jour : ce que vous avez mangé, bu et fait, et comment vous avez dormi.</string>
+    <string name="journal_link_title">JOURNAL ›</string>
+    <string name="journal_entries_note">Les réponses portent sur la nuit et la journée qui précèdent ce matin, pour que les jours saisis et importés concordent. Elles alimentent vos analyses.</string>
+    <string name="journal_copy_yesterday">Copier les entrées d\'hier</string>
+    <string name="journal_copy_yesterday_note">Seules les réponses oui/non sont copiées</string>
+    <string name="journal_edit_items">Modifier les éléments du journal</string>
+    <string name="journal_entries_today">Entrées du jour</string>
+    <string name="journal_entries_tomorrow">Entrées de demain</string>
+    <string name="journal_entries_yesterday">Entrées d\'hier</string>
+    <string name="journal_entries_for">Entrées du %1$s</string>
+    <string name="journal_previous_week">Semaine précédente</string>
+    <string name="journal_next_week">Semaine prochaine</string>
+    <string name="journal_answer_unanswered">Sans réponse</string>
+    <string name="journal_answer_yes">Oui</string>
+    <string name="journal_answer_no">Non</string>
+    <string name="journal_decrease">Diminuer</string>
+    <string name="journal_increase">Augmenter</string>
+    <string name="journal_clear">Effacer</string>
+    <string name="journal_save">Enregistrer</string>
+    <string name="journal_value_with_unit">%1$s %2$s</string>
+    <string name="settings_version_label">v%1$s</string>
 </resources>

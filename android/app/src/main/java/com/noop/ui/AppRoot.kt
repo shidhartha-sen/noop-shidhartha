@@ -47,6 +47,7 @@ import androidx.compose.material.icons.filled.HealthAndSafety
 import androidx.compose.material.icons.filled.Hexagon
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Insights
+import androidx.compose.material.icons.filled.Book
 import androidx.compose.material.icons.filled.MonitorHeart
 import androidx.compose.material.icons.filled.MoreHoriz
 import androidx.compose.material.icons.filled.Notifications
@@ -164,6 +165,8 @@ internal enum class Destination(
     CoachSettings("coach_settings", R.string.coach_settings, Icons.Filled.Tune),
     InsightsHub("insights_hub", R.string.nav_insights_hub, Icons.Filled.Insights),
     Insights("insights", R.string.nav_insights, Icons.Filled.Insights),
+    // The Journal page (daily checklist + week strip); mirrors the iOS More > Journal row.
+    Journal("journal", R.string.nav_journal, Icons.Filled.Book),
     Explore("explore", R.string.nav_explore, Icons.Filled.Explore),
     Compare("compare", R.string.nav_compare, Icons.AutoMirrored.Filled.CompareArrows),
 
@@ -241,7 +244,7 @@ internal val drawerGroups: List<DrawerGroup> = listOf(
         // promoted to a top-level tab — no longer listed under More." Leaving it would have put the
         // same destination in two places at once, which is the duplication the note above says this
         // list exists to avoid. (#2218)
-        Destination.InsightsHub, Destination.Intelligence,
+        Destination.InsightsHub, Destination.Intelligence, Destination.Journal,
         Destination.Insights, Destination.Explore, Destination.Compare,
     ), defaultExpanded = true),
     DrawerGroup("Body", R.string.more_group_body, listOf(
@@ -672,7 +675,7 @@ fun AppRoot(viewModel: AppViewModel = viewModel()) {
                         onOpenDevices = { nav.navigateTopLevel(Destination.Devices.route) },
                         // #627: the journal-reminder card opens the journal (hosted in Insights), same
                         // destination the Sleep screen's morning sheet uses.
-                        onOpenJournal = { nav.navigateTopLevel(Destination.Insights.route) },
+                        onOpenJournal = { nav.navigateTopLevel(Destination.Journal.route) },
                     )
                 }
                 composable(Destination.Live.route) {
@@ -684,7 +687,7 @@ fun AppRoot(viewModel: AppViewModel = viewModel()) {
                 composable(Destination.Sleep.route) {
                     SleepScreen(
                         vm = viewModel,
-                        onOpenJournal = { nav.navigateTopLevel(Destination.Insights.route) },
+                        onOpenJournal = { nav.navigateTopLevel(Destination.Journal.route) },
                         onOpenAlarms = { nav.navigate(Destination.SmartAlarm.route) },
                     )
                 }
@@ -728,7 +731,16 @@ fun AppRoot(viewModel: AppViewModel = viewModel()) {
                     )
                 }
                 composable(Destination.Trends.route) { TrendsScreen(viewModel) }
-                composable(Destination.Insights.route) { InsightsScreen(viewModel, onOpenInsightsHub = { nav.navigateTopLevel(Destination.InsightsHub.route) }) }
+                composable(Destination.Insights.route) {
+                    InsightsScreen(
+                        viewModel,
+                        onOpenInsightsHub = { nav.navigateTopLevel(Destination.InsightsHub.route) },
+                        onOpenJournal = { nav.navigateTopLevel(Destination.Journal.route) },
+                    )
+                }
+                composable(Destination.Journal.route) {
+                    JournalScreen(viewModel, onOpenInsights = { nav.navigateTopLevel(Destination.Insights.route) })
+                }
                 composable(Destination.Compare.route) { CompareScreen(viewModel) }
                 composable(Destination.Health.route) {
                     HealthScreen(
@@ -1321,7 +1333,7 @@ private data class QuickAction(@StringRes val titleRes: Int, val icon: ImageVect
 private val quickActions: List<QuickAction> = listOf(
     QuickAction(R.string.action_live_hr, Destination.Live.icon, Destination.Live.route),
     QuickAction(R.string.action_start_workout, Icons.Filled.FitnessCenter, Destination.Workouts.route),
-    QuickAction(R.string.action_log_journal, Icons.Filled.Edit, Destination.Insights.route),
+    QuickAction(R.string.action_log_journal, Icons.Filled.Edit, Destination.Journal.route),
     QuickAction(R.string.action_breathe, Icons.Filled.Air, Destination.Breathe.route),
 )
 

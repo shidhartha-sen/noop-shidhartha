@@ -88,7 +88,7 @@ fun JournalReminderCard(
     NoopCard(
         tint = Palette.accent,
         // Tapping anywhere but a specific bar opens the journal at TODAY (#656). Deliberately does NOT
-        // set a pending day: `pendingJournalDayOffset` is cleared on every Insights open, so "no pending"
+        // set a pending day: `pendingJournalDayOffset` is cleared on every Journal open, so "no pending"
         // already means today — and NOT touching it here means a bar's tap (which sets its own day) still
         // wins even in the edge case where a nested-click delivers both taps.
         modifier = Modifier.clickable(onClickLabel = openLabel) { onOpenJournal() },
