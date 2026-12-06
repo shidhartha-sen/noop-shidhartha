@@ -241,4 +241,28 @@ final class JournalLogicTests: XCTestCase {
         XCTAssertNotEqual(key, "recovery")
         XCTAssertNotEqual(key, "hrv")
     }
+
+    // MARK: - move (in-place reorder / regroup on the Journal page)
+
+    @MainActor
+    private func order(_ store: JournalCatalogStore, _ group: JournalGroup) -> [String] {
+        store.resolvedItems(imported: []).filter { $0.group == group }
+            .sorted { ($0.sortIndex, $0.display) < ($1.sortIndex, $1.display) }.map(\.canonical)
+    }
+
+    @MainActor
+    func testMoveReordersWithinAGroupAndRegroupsAcrossGroups() {
+        let store = makeCatalog()
+        store.move("Did you read before bed?", to: .lifestyle, before: "Did you view a screen in bed?", imported: [])
+        XCTAssertEqual(order(store, .lifestyle), ["Did you read before bed?", "Did you view a screen in bed?",
+                                                  "Did you use a sauna?", "Did you share your bed?"])
+        XCTAssertEqual(order(store, .nutrition), ["Did you drink any alcohol?", "Did you have caffeine late in the day?",
+                                                  "Did you eat close to bedtime?"])
+        store.move("Did you take magnesium?", to: .nutrition, before: nil, imported: [])
+        XCTAssertEqual(order(store, .nutrition), ["Did you drink any alcohol?", "Did you have caffeine late in the day?",
+                                                  "Did you eat close to bedtime?", "Did you take magnesium?"])
+        XCTAssertTrue(order(store, .supplements).isEmpty)
+        XCTAssertEqual(order(store, .lifestyle), ["Did you read before bed?", "Did you view a screen in bed?",
+                                                  "Did you use a sauna?", "Did you share your bed?"])
+    }
 }

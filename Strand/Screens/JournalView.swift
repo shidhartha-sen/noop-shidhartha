@@ -9,7 +9,8 @@ import StrandDesign
 /// Reads and writes exactly what `JournalLogCard` does (the same catalog store, the same
 /// `Repository` journal calls under the native "noop-journal" device id, the same wake-day
 /// attribution and the same Tomorrow-to-6-days-ago window), so the two are two views of one journal.
-/// Editing the list (rename, regroup, add, hide) reuses `JournalLogCard`'s edit mode.
+/// Editing happens in place: Edit turns the same cards into an editable list where an item can be
+/// dragged to reorder or into another group, renamed, retyped, hidden or deleted, and new items added.
 struct JournalView: View {
     @EnvironmentObject private var repo: Repository
     @EnvironmentObject private var router: NavRouter
@@ -25,6 +26,14 @@ struct JournalView: View {
     @State private var loggedDays: Set<String> = []
     @State private var importedQuestions: [String] = []
     @State private var editing = false
+    /// The row (or group end) a dragged item is hovering over, for the drop marker.
+    @State private var dropTarget: String?
+    /// The item being renamed, and the draft name (drives the rename alert).
+    @State private var renaming: JournalCatalogItem?
+    @State private var renameDraft = ""
+    /// The group a new item is being added to, and the draft name (drives the add alert).
+    @State private var addingTo: JournalGroup?
+    @State private var addDraft = ""
     /// The numeric item whose value is being set (drives the entry sheet).
     @State private var numericItem: JournalCatalogItem?
 
@@ -56,16 +65,16 @@ struct JournalView: View {
         ScreenScaffold(title: "Journal",
                        subtitle: LocalizedStringKey(stringLiteral: monthTitle),
                        topBackground: liquidScaffoldSky(),
-                       trailing: { if showsInsightsLink { insightsLink } }) {
+                       trailing: { headerButtons }) {
             if editing {
-                JournalLogCard(importedQuestions: importedQuestions,
-                               answers: answers,
-                               numericAnswers: numeric,
-                               dayOffset: $dayOffset,
-                               catalog: catalog,
-                               startEditing: true,
-                               onDone: { editing = false },
-                               onChanged: { Task { await load() } })
+                Text("Drag an item to reorder it or move it to another group. Tap a name to rename it.")
+                    .font(StrandFont.subhead)
+                    .foregroundStyle(StrandPalette.textSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                ForEach(JournalGroup.displayOrder, id: \.self) { group in
+                    editSection(group)
+                }
+                hiddenSection
             } else {
                 weekStrip
                 entriesHeader
@@ -73,7 +82,27 @@ struct JournalView: View {
                     section(group)
                 }
                 copyFromYesterdayButton
-                editButton
+            }
+        }
+        .alert("Rename item", isPresented: Binding(get: { renaming != nil },
+                                                   set: { if !$0 { renaming = nil } })) {
+            TextField("Rename item", text: $renameDraft)
+            Button("Cancel", role: .cancel) { renaming = nil }
+            Button("Save") {
+                if let item = renaming, renameDraft != JournalItemStyle.label(for: item) {
+                    catalog.rename(item.canonical, to: renameDraft)
+                }
+                renaming = nil
+            }
+        }
+        .alert("Add item", isPresented: Binding(get: { addingTo != nil },
+                                                set: { if !$0 { addingTo = nil } })) {
+            TextField("Add item", text: $addDraft)
+            Button("Cancel", role: .cancel) { addingTo = nil }
+            Button("Add") {
+                let name = addDraft.trimmingCharacters(in: .whitespacesAndNewlines)
+                if let group = addingTo, !name.isEmpty { catalog.addCustom(name, group: group) }
+                addingTo = nil
             }
         }
         .task(id: dayOffset) { await load() }
@@ -107,6 +136,24 @@ struct JournalView: View {
     }
 
     // MARK: - Header
+
+    @ViewBuilder private var headerButtons: some View {
+        HStack(spacing: NoopMetrics.space2) {
+            if showsInsightsLink && !editing { insightsLink }
+            Button {
+                withAnimation(.spring(response: 0.3, dampingFraction: 0.86)) { editing.toggle() }
+            } label: {
+                Text(editing ? "Done" : "Edit")
+                    .font(StrandFont.subhead.weight(.semibold))
+                    .foregroundStyle(editing ? StrandPalette.accent : StrandPalette.textPrimary)
+                    .padding(.horizontal, NoopMetrics.space4)
+                    .frame(height: 40)
+                    .contentShape(Capsule())
+            }
+            .tapButtonStyle(.plain)
+            .nativeLiquidGlassPanel(Capsule())
+        }
+    }
 
     @ViewBuilder private var insightsLink: some View {
         NavigationLink {
@@ -310,6 +357,182 @@ struct JournalView: View {
         return Text(verbatim: spoken.joined(separator: " "))
     }
 
+    // MARK: - Editing in place
+
+    /// The card every row sits on, shared by the answer view and the edit view so the two read as one.
+    private func rowCard<Content: View>(highlighted: Bool = false,
+                                        @ViewBuilder _ content: () -> Content) -> some View {
+        HStack(spacing: NoopMetrics.space3) { content() }
+            .padding(.horizontal, NoopMetrics.space4)
+            .padding(.vertical, NoopMetrics.space3)
+            .frame(minHeight: 64)
+            .background(StrandPalette.cardFlat, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous)
+                .strokeBorder(highlighted ? StrandPalette.accent : StrandPalette.hairline,
+                              lineWidth: highlighted ? 2 : 1))
+    }
+
+    private func move(_ dropped: [String], to group: JournalGroup, before: String?) -> Bool {
+        guard let canonical = dropped.first, canonical != before else { return false }
+        withAnimation(.spring(response: 0.3, dampingFraction: 0.86)) {
+            catalog.move(canonical, to: group, before: before, imported: importedQuestions)
+        }
+        return true
+    }
+
+    private func dropKey(_ group: JournalGroup, _ canonical: String?) -> String {
+        "\(group.rawValue)|\(canonical ?? "")"
+    }
+
+    private func setDropTarget(_ key: String, _ targeted: Bool) {
+        if targeted { dropTarget = key } else if dropTarget == key { dropTarget = nil }
+    }
+
+    /// Every group shows while editing, empty ones included, so an item can be dragged into any of them.
+    private func editSection(_ group: JournalGroup) -> some View {
+        let groupItems = items(in: group)
+        return VStack(alignment: .leading, spacing: NoopMetrics.space3) {
+            Text(verbatim: group.title)
+                .font(StrandFont.subhead.weight(.semibold))
+                .foregroundStyle(StrandPalette.textSecondary)
+            ForEach(groupItems) { item in
+                editRow(item)
+                    .draggable(item.canonical) {
+                        Text(verbatim: JournalItemStyle.label(for: item))
+                            .font(StrandFont.rounded(17, weight: .semibold))
+                            .padding(NoopMetrics.space3)
+                    }
+                    .dropDestination(for: String.self) { dropped, _ in
+                        move(dropped, to: group, before: item.canonical)
+                    } isTargeted: { setDropTarget(dropKey(group, item.canonical), $0) }
+            }
+            addItemRow(group)
+                .dropDestination(for: String.self) { dropped, _ in
+                    move(dropped, to: group, before: nil)
+                } isTargeted: { setDropTarget(dropKey(group, nil), $0) }
+        }
+    }
+
+    private func editRow(_ item: JournalCatalogItem) -> some View {
+        rowCard(highlighted: dropTarget == dropKey(item.group, item.canonical)) {
+            Button {
+                withAnimation(.spring(response: 0.3, dampingFraction: 0.86)) { catalog.remove(item.canonical) }
+            } label: {
+                Image(systemName: "minus.circle.fill")
+                    .font(.system(size: 22))
+                    .foregroundStyle(StrandPalette.statusCritical)
+            }
+            .tapButtonStyle(.plain)
+            .accessibilityLabel(item.custom ? Text("Delete") : Text("Hide"))
+            Button {
+                renameDraft = JournalItemStyle.label(for: item)
+                renaming = item
+            } label: {
+                HStack(spacing: NoopMetrics.space3) {
+                    Text(verbatim: JournalItemStyle.emoji(for: item))
+                        .font(.system(size: 22))
+                        .accessibilityHidden(true)
+                    Text(verbatim: JournalItemStyle.label(for: item))
+                        .font(StrandFont.rounded(17, weight: .semibold))
+                        .foregroundStyle(StrandPalette.textPrimary)
+                        .lineLimit(2)
+                        .multilineTextAlignment(.leading)
+                    Spacer(minLength: NoopMetrics.space2)
+                }
+                .contentShape(Rectangle())
+            }
+            .tapButtonStyle(.plain)
+            .accessibilityHint("Rename item")
+            Menu {
+                Button("Rename…") {
+                    renameDraft = JournalItemStyle.label(for: item)
+                    renaming = item
+                }
+                Menu("Group") {
+                    ForEach(JournalGroup.displayOrder, id: \.self) { g in
+                        Button(g.title) { withAnimation(.spring(response: 0.3, dampingFraction: 0.86)) { _ = move([item.canonical], to: g, before: nil) } }
+                            .disabled(g == item.group)
+                    }
+                }
+                if item.kind.isNumeric {
+                    Button("Change to Yes/No") { catalog.setKind(item.canonical, to: .bool) }
+                } else {
+                    Button("Change to Number") { catalog.setKind(item.canonical, to: .numeric(unitLabel: nil)) }
+                }
+            } label: {
+                Image(systemName: "ellipsis")
+                    .font(.system(size: 15, weight: .semibold))
+                    .foregroundStyle(StrandPalette.textSecondary)
+                    .frame(width: 36, height: 40)
+                    .contentShape(Rectangle())
+            }
+            .menuStyle(.borderlessButton)
+            .fixedSize()
+            .accessibilityLabel("Edit journal items")
+            Image(systemName: "line.3.horizontal")
+                .font(.system(size: 17, weight: .semibold))
+                .foregroundStyle(StrandPalette.textTertiary)
+                .accessibilityHidden(true)
+        }
+    }
+
+    private func addItemRow(_ group: JournalGroup) -> some View {
+        let targeted = dropTarget == dropKey(group, nil)
+        return Button {
+            addDraft = ""
+            addingTo = group
+        } label: {
+            HStack(spacing: NoopMetrics.space2) {
+                Image(systemName: "plus")
+                    .font(.system(size: 15, weight: .semibold))
+                Text("Add item")
+                    .font(StrandFont.subhead.weight(.semibold))
+                Spacer()
+            }
+            .foregroundStyle(StrandPalette.textSecondary)
+            .padding(.horizontal, NoopMetrics.space4)
+            .frame(minHeight: 48)
+            .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous)
+                .strokeBorder(targeted ? StrandPalette.accent : StrandPalette.hairline,
+                              style: StrokeStyle(lineWidth: targeted ? 2 : 1, dash: targeted ? [] : [5, 4])))
+            .contentShape(Rectangle())
+        }
+        .tapButtonStyle(.plain)
+    }
+
+    /// Built-in items the wearer hid, each with a way back.
+    @ViewBuilder private var hiddenSection: some View {
+        let hidden = catalog.resolvedItems(imported: importedQuestions, includeHidden: true).filter(\.hidden)
+        if !hidden.isEmpty {
+            VStack(alignment: .leading, spacing: NoopMetrics.space3) {
+                Text("Hidden")
+                    .font(StrandFont.subhead.weight(.semibold))
+                    .foregroundStyle(StrandPalette.textSecondary)
+                ForEach(hidden) { item in
+                    rowCard {
+                        Button {
+                            withAnimation(.spring(response: 0.3, dampingFraction: 0.86)) { catalog.restore(item.canonical) }
+                        } label: {
+                            Image(systemName: "plus.circle.fill")
+                                .font(.system(size: 22))
+                                .foregroundStyle(StrandPalette.statusPositive)
+                        }
+                        .tapButtonStyle(.plain)
+                        .accessibilityLabel("Restore")
+                        Text(verbatim: JournalItemStyle.emoji(for: item))
+                            .font(.system(size: 22))
+                            .accessibilityHidden(true)
+                        Text(verbatim: JournalItemStyle.label(for: item))
+                            .font(StrandFont.rounded(17, weight: .semibold))
+                            .foregroundStyle(StrandPalette.textTertiary)
+                            .lineLimit(2)
+                        Spacer(minLength: 0)
+                    }
+                }
+            }
+        }
+    }
+
     // MARK: - Actions
 
     private var copyFromYesterdayButton: some View {
@@ -330,20 +553,6 @@ struct JournalView: View {
         }
         .tapButtonStyle(.plain)
         .nativeLiquidGlassPanel(RoundedRectangle(cornerRadius: 28, style: .continuous))
-    }
-
-    private var editButton: some View {
-        Button {
-            editing = true
-        } label: {
-            Label("Edit journal items", systemImage: "slider.horizontal.3")
-                .font(StrandFont.subhead)
-                .foregroundStyle(StrandPalette.textSecondary)
-                .frame(maxWidth: .infinity)
-                .padding(.vertical, NoopMetrics.space3)
-                .contentShape(Rectangle())
-        }
-        .tapButtonStyle(.plain)
     }
 
     /// Fill the day's unanswered yes/no items with the previous day's answers. An item already answered

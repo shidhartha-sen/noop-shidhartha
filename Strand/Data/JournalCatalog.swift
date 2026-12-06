@@ -244,6 +244,26 @@ final class JournalCatalogStore: ObservableObject {
         edit(canonical) { $0.kind = kind }
     }
 
+    /// Move an item into `group`, placed just before `before` (or at the end of the group when nil).
+    /// The destination group is renumbered from one past the highest index any item resolves to, so
+    /// the other groups' order, saved or synthesised, cannot shift. Mirrors Android `moveJournalItem`.
+    func move(_ canonical: String, to group: JournalGroup, before: String?, imported: [String]) {
+        let key = Self.norm(canonical)
+        let all = resolvedItems(imported: imported, includeHidden: true)
+        var order = all.filter { $0.group == group && Self.norm($0.canonical) != key }
+            .sorted { ($0.sortIndex, $0.display) < ($1.sortIndex, $1.display) }
+            .map(\.canonical)
+        let at = before.flatMap { b in order.firstIndex { Self.norm($0) == Self.norm(b) } } ?? order.count
+        order.insert(canonical, at: at)
+        let base = (all.map(\.sortIndex).max() ?? -1) + 1
+        for (i, c) in order.enumerated() {
+            edit(c) {
+                $0.group = group
+                $0.sortIndex = base + i
+            }
+        }
+    }
+
     // MARK: - Custom add / remove / restore (v1 API preserved)
 
     /// The display label for a canonical key: the user's rename, or the verbatim canonical.

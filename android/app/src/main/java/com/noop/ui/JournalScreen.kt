@@ -1,6 +1,23 @@
 package com.noop.ui
 
 import com.noop.R
+import android.view.HapticFeedbackConstants
+import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.material.icons.filled.AddCircle
+import androidx.compose.material.icons.filled.DragHandle
+import androidx.compose.material.icons.filled.MoreHoriz
+import androidx.compose.material.icons.filled.RemoveCircle
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.ui.draw.zIndex
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -27,7 +44,6 @@ import androidx.compose.material.icons.filled.ChevronLeft
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Remove
-import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedTextField
@@ -73,8 +89,9 @@ import java.util.Locale
  *
  * Reads and writes exactly what [JournalLogCard] does (the same v2 catalog, the same "noop-journal"
  * device id, the same wake-day attribution and the same Tomorrow-to-6-days-ago window), so the two are
- * two views of one journal. Editing the list reuses [JournalLogCard]'s edit mode. Twin of the Swift
- * `JournalView`.
+ * two views of one journal. Editing happens in place: Edit turns the same cards into an editable list
+ * where an item can be dragged to reorder or into another group, renamed, retyped, hidden or deleted,
+ * and new items added. Twin of the Swift `JournalView`.
  */
 @Composable
 fun JournalScreen(vm: AppViewModel, onOpenInsights: (() -> Unit)? = null) {
@@ -99,6 +116,8 @@ fun JournalScreen(vm: AppViewModel, onOpenInsights: (() -> Unit)? = null) {
     var catalogItems by remember { mutableStateOf(loadJournalCatalogItems(ctx)) }
     var editing by remember { mutableStateOf(false) }
     var numericItem by remember { mutableStateOf<JournalCatalogItem?>(null) }
+    var renaming by remember { mutableStateOf<JournalCatalogItem?>(null) }
+    var addingTo by remember { mutableStateOf<JournalGroup?>(null) }
 
     val today = LocalDate.now()
     val selectedDate = today.minusDays(dayOffset)
@@ -154,33 +173,30 @@ fun JournalScreen(vm: AppViewModel, onOpenInsights: (() -> Unit)? = null) {
 
     val monthTitle = selectedDate.format(DateTimeFormatter.ofPattern("MMM yyyy", Locale.getDefault()))
 
-    val insightsLink: (@Composable () -> Unit)? =
-        onOpenInsights?.let { open -> @Composable { JournalInsightsLink(open) } }
+    val headerButtons: @Composable () -> Unit = {
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+            if (onOpenInsights != null && !editing) JournalInsightsLink(onOpenInsights)
+            JournalEditToggle(editing) { editing = !editing }
+        }
+    }
 
     ScreenScaffold(
         title = uiString(R.string.nav_journal),
         subtitle = monthTitle,
-        trailing = insightsLink,
+        trailing = headerButtons,
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(Metrics.screenRowSpacing)) {
             if (editing) {
-                JournalLogCard(
-                    items = items,
-                    answers = answers,
-                    numericAnswers = numeric,
-                    dayOffset = dayOffset,
-                    onDayOffset = { dayOffset = it },
-                    onAnswer = { q, yes -> saveAnswer(q, yes) },
-                    onNumeric = { q, v -> saveNumeric(q, v) },
-                    onClear = { q -> saveAnswer(q, null) },
-                    onAddCustom = { q, kind, group -> applyCatalog(addCustomJournalItem(catalogItems, q, kind, group)) },
-                    onRename = { q, name -> applyCatalog(renameJournalItem(catalogItems, q, name)) },
-                    onSetGroup = { q, group -> applyCatalog(setJournalItemGroup(catalogItems, q, group)) },
+                JournalEditList(
+                    all = resolveJournalItems(importedQuestions, catalogItems, includeHidden = true),
+                    onMove = { q, group, before ->
+                        applyCatalog(moveJournalItem(catalogItems, importedQuestions, q, group, before))
+                    },
+                    onRemove = { q -> applyCatalog(removeJournalItem(catalogItems, q)) },
+                    onRestore = { q -> applyCatalog(restoreJournalItem(catalogItems, q)) },
                     onSetKind = { q, kind -> applyCatalog(setJournalItemKind(catalogItems, q, kind)) },
-                    onRemoveQuestion = { q -> applyCatalog(removeJournalItem(catalogItems, q)) },
-                    onRestoreQuestion = { q -> applyCatalog(restoreJournalItem(catalogItems, q)) },
-                    startEditing = true,
-                    onDone = { editing = false },
+                    onRename = { renaming = it },
+                    onAdd = { addingTo = it },
                 )
             } else {
                 JournalWeekStrip(
@@ -225,9 +241,35 @@ fun JournalScreen(vm: AppViewModel, onOpenInsights: (() -> Unit)? = null) {
                         seq++
                     }
                 }
-                JournalEditButton { editing = true }
             }
         }
+    }
+
+    renaming?.let { item ->
+        val label = journalItemLabel(item)
+        JournalNameDialog(
+            title = uiString(R.string.journal_rename_item),
+            initial = label,
+            confirm = uiString(R.string.journal_save),
+            onDismiss = { renaming = null },
+            onConfirm = { name ->
+                if (name != label) applyCatalog(renameJournalItem(catalogItems, item.canonical, name))
+                renaming = null
+            },
+        )
+    }
+
+    addingTo?.let { group ->
+        JournalNameDialog(
+            title = uiString(R.string.journal_add_item),
+            initial = "",
+            confirm = uiString(R.string.journal_add),
+            onDismiss = { addingTo = null },
+            onConfirm = { name ->
+                if (name.isNotBlank()) applyCatalog(addCustomJournalItem(catalogItems, name, group = group))
+                addingTo = null
+            },
+        )
     }
 
     numericItem?.let { item ->
@@ -469,19 +511,323 @@ private fun JournalCopyFromYesterday(onClick: () -> Unit) {
 }
 
 @Composable
-private fun JournalEditButton(onClick: () -> Unit) {
-    Row(
+private fun JournalEditToggle(editing: Boolean, onClick: () -> Unit) {
+    Box(
         modifier = Modifier
-            .fillMaxWidth()
+            .clip(RoundedCornerShape(50))
+            .background(Palette.pillFill)
             .clickable(onClick = onClick)
-            .padding(vertical = 12.dp),
-        horizontalArrangement = Arrangement.Center,
-        verticalAlignment = Alignment.CenterVertically,
+            .padding(horizontal = 16.dp)
+            .heightIn(min = 40.dp),
+        contentAlignment = Alignment.Center,
     ) {
-        Icon(Icons.Filled.Tune, contentDescription = null, tint = Palette.textSecondary, modifier = Modifier.size(16.dp))
-        Spacer(Modifier.width(6.dp))
-        Text(uiString(R.string.journal_edit_items), style = NoopType.subhead, color = Palette.textSecondary)
+        Text(
+            uiString(if (editing) R.string.journal_done else R.string.journal_edit),
+            style = NoopType.subhead.copy(fontWeight = FontWeight.SemiBold),
+            color = if (editing) Palette.accent else Palette.textPrimary,
+        )
     }
+}
+
+/** The key a drop target is tracked under: the group, and the row it lands before (empty = group end). */
+private fun journalDropKey(group: JournalGroup, canonical: String?): String = "${group.name}|${canonical.orEmpty()}"
+
+/**
+ * The Journal list in edit mode: the same cards, each with a remove button, a menu (rename, group,
+ * type) and a drag handle. Dragging a handle over another row drops the item just before that row;
+ * over a group's "Add item" row, at the end of that group. Every group shows, empty ones included, so
+ * an item can be moved into any of them. Hidden built-in items are listed last with a way back.
+ */
+@Composable
+private fun JournalEditList(
+    all: List<JournalCatalogItem>,
+    onMove: (canonical: String, group: JournalGroup, before: String?) -> Unit,
+    onRemove: (String) -> Unit,
+    onRestore: (String) -> Unit,
+    onSetKind: (String, JournalKind) -> Unit,
+    onRename: (JournalCatalogItem) -> Unit,
+    onAdd: (JournalGroup) -> Unit,
+) {
+    val view = LocalView.current
+    val latestMove by rememberUpdatedState(onMove)
+    val bounds = remember { mutableStateMapOf<String, Rect>() }
+    var dragging by remember { mutableStateOf<JournalCatalogItem?>(null) }
+    var dragStartY by remember { mutableStateOf(0f) }
+    var dragDeltaY by remember { mutableStateOf(0f) }
+    var dropTarget by remember { mutableStateOf<String?>(null) }
+
+    fun targetAt(y: Float, own: String): String? =
+        bounds.entries.firstOrNull { (key, r) -> key != own && y >= r.top && y <= r.bottom }?.key
+
+    fun finishDrag() {
+        val item = dragging
+        val target = dropTarget
+        if (item != null && target != null) {
+            val group = JournalGroup.valueOf(target.substringBefore('|'))
+            val before = target.substringAfter('|').ifEmpty { null }
+            latestMove(item.canonical, group, before)
+            view.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
+        }
+        dragging = null
+        dragDeltaY = 0f
+        dropTarget = null
+    }
+
+    Column(verticalArrangement = Arrangement.spacedBy(Metrics.screenRowSpacing)) {
+        Text(uiString(R.string.journal_edit_hint), style = NoopType.subhead, color = Palette.textSecondary)
+        JournalGroup.displayOrder.forEach { group ->
+            val groupItems = all.filter { it.group == group && !it.hidden }
+                .sortedWith(compareBy({ it.sortIndex }, { it.display }))
+            Column(verticalArrangement = Arrangement.spacedBy(Metrics.gap)) {
+                Text(group.title, style = NoopType.subhead.copy(fontWeight = FontWeight.SemiBold),
+                    color = Palette.textSecondary)
+                groupItems.forEach { item ->
+                    val key = journalDropKey(group, item.canonical)
+                    val isDragged = dragging?.canonical == item.canonical
+                    JournalEditRow(
+                        item = item,
+                        highlighted = dropTarget == key,
+                        modifier = Modifier
+                            .onGloballyPositioned { if (!isDragged) bounds[key] = it.boundsInRoot() }
+                            .zIndex(if (isDragged) 1f else 0f)
+                            .graphicsLayer {
+                                translationY = if (isDragged) dragDeltaY else 0f
+                                shadowElevation = if (isDragged) 16f else 0f
+                                scaleX = if (isDragged) 1.02f else 1f
+                                scaleY = if (isDragged) 1.02f else 1f
+                            },
+                        handleModifier = Modifier.pointerInput(item.canonical) {
+                            detectDragGestures(
+                                onDragStart = {
+                                    dragging = item
+                                    dragStartY = bounds[key]?.center?.y ?: 0f
+                                    dragDeltaY = 0f
+                                    view.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
+                                },
+                                onDrag = { change, amount ->
+                                    change.consume()
+                                    dragDeltaY += amount.y
+                                    dropTarget = targetAt(dragStartY + dragDeltaY, key)
+                                },
+                                onDragEnd = { finishDrag() },
+                                onDragCancel = { dragging = null; dragDeltaY = 0f; dropTarget = null },
+                            )
+                        },
+                        onRemove = { onRemove(item.canonical) },
+                        onRename = { onRename(item) },
+                        onSetKind = { onSetKind(item.canonical, it) },
+                        onMoveToGroup = { g -> onMove(item.canonical, g, null) },
+                    )
+                }
+                val endKey = journalDropKey(group, null)
+                JournalAddItemRow(
+                    highlighted = dropTarget == endKey,
+                    modifier = Modifier.onGloballyPositioned { bounds[endKey] = it.boundsInRoot() },
+                    onClick = { onAdd(group) },
+                )
+            }
+        }
+        val hidden = all.filter { it.hidden }
+        if (hidden.isNotEmpty()) {
+            Column(verticalArrangement = Arrangement.spacedBy(Metrics.gap)) {
+                Text(uiString(R.string.journal_hidden), style = NoopType.subhead.copy(fontWeight = FontWeight.SemiBold),
+                    color = Palette.textSecondary)
+                hidden.forEach { item ->
+                    JournalRowCard {
+                        JournalCircleButton(Icons.Filled.AddCircle, uiString(R.string.journal_restore), Palette.statusPositive) {
+                            onRestore(item.canonical)
+                        }
+                        Text(journalItemEmoji(item), fontSize = 22.sp)
+                        Text(
+                            journalItemLabel(item),
+                            style = NoopType.body.copy(fontSize = 17.sp, fontWeight = FontWeight.SemiBold),
+                            color = Palette.textTertiary,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.weight(1f),
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+/** The card every Journal row sits on, so the answer view and the edit view read as one list. */
+@Composable
+private fun JournalRowCard(
+    modifier: Modifier = Modifier,
+    highlighted: Boolean = false,
+    content: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit,
+) {
+    val shape = RoundedCornerShape(18.dp)
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .heightIn(min = 64.dp)
+            .clip(shape)
+            .background(Palette.cardFlat)
+            .border(if (highlighted) 2.dp else 1.dp, if (highlighted) Palette.accent else Palette.hairline, shape)
+            .padding(horizontal = 16.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        content = content,
+    )
+}
+
+@Composable
+private fun JournalCircleButton(icon: ImageVector, label: String, tint: Color, onClick: () -> Unit) {
+    Box(
+        modifier = Modifier
+            .size(32.dp)
+            .clip(CircleShape)
+            .clickable(onClick = onClick)
+            .semantics { contentDescription = label },
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(24.dp))
+    }
+}
+
+@Composable
+private fun JournalEditRow(
+    item: JournalCatalogItem,
+    highlighted: Boolean,
+    modifier: Modifier,
+    handleModifier: Modifier,
+    onRemove: () -> Unit,
+    onRename: () -> Unit,
+    onSetKind: (JournalKind) -> Unit,
+    onMoveToGroup: (JournalGroup) -> Unit,
+) {
+    var menuOpen by remember { mutableStateOf(false) }
+    var groupMenuOpen by remember { mutableStateOf(false) }
+    JournalRowCard(modifier = modifier, highlighted = highlighted) {
+        JournalCircleButton(
+            Icons.Filled.RemoveCircle,
+            uiString(if (item.custom) R.string.journal_delete else R.string.journal_hide),
+            Palette.statusCritical,
+            onRemove,
+        )
+        Row(
+            modifier = Modifier.weight(1f).clickable(onClick = onRename),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Text(journalItemEmoji(item), fontSize = 22.sp)
+            Text(
+                journalItemLabel(item),
+                style = NoopType.body.copy(fontSize = 17.sp, fontWeight = FontWeight.SemiBold),
+                color = Palette.textPrimary,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+        Box {
+            Box(
+                modifier = Modifier
+                    .size(width = 36.dp, height = 40.dp)
+                    .clickable { menuOpen = true }
+                    .semantics { contentDescription = uiString(R.string.journal_edit_items) },
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(Icons.Filled.MoreHoriz, contentDescription = null, tint = Palette.textSecondary,
+                    modifier = Modifier.size(20.dp))
+            }
+            DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+                DropdownMenuItem(
+                    text = { Text(uiString(R.string.l10n_journal_log_rename_94ac9a58)) },
+                    onClick = { menuOpen = false; onRename() },
+                )
+                DropdownMenuItem(
+                    text = { Text(uiString(R.string.l10n_journal_log_group_995a11e5)) },
+                    onClick = { menuOpen = false; groupMenuOpen = true },
+                )
+                DropdownMenuItem(
+                    text = {
+                        Text(uiString(if (item.kind.isNumeric) R.string.journal_change_to_yes_no
+                            else R.string.journal_change_to_number))
+                    },
+                    onClick = {
+                        menuOpen = false
+                        onSetKind(if (item.kind.isNumeric) JournalKind.Bool else JournalKind.Numeric(null))
+                    },
+                )
+            }
+            DropdownMenu(expanded = groupMenuOpen, onDismissRequest = { groupMenuOpen = false }) {
+                JournalGroup.displayOrder.forEach { g ->
+                    DropdownMenuItem(
+                        text = { Text(g.title) },
+                        enabled = g != item.group,
+                        onClick = { groupMenuOpen = false; onMoveToGroup(g) },
+                    )
+                }
+            }
+        }
+        Box(
+            modifier = handleModifier.size(width = 28.dp, height = 40.dp),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(Icons.Filled.DragHandle, contentDescription = null, tint = Palette.textTertiary,
+                modifier = Modifier.size(22.dp))
+        }
+    }
+}
+
+@Composable
+private fun JournalAddItemRow(highlighted: Boolean, modifier: Modifier, onClick: () -> Unit) {
+    val shape = RoundedCornerShape(18.dp)
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .heightIn(min = 48.dp)
+            .clip(shape)
+            .border(if (highlighted) 2.dp else 1.dp, if (highlighted) Palette.accent else Palette.hairline, shape)
+            .clickable(onClick = onClick)
+            .padding(horizontal = 16.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Icon(Icons.Filled.Add, contentDescription = null, tint = Palette.textSecondary, modifier = Modifier.size(18.dp))
+        Text(uiString(R.string.journal_add_item), style = NoopType.subhead.copy(fontWeight = FontWeight.SemiBold),
+            color = Palette.textSecondary)
+    }
+}
+
+/** A one-field name dialog, used to rename an item and to add one. */
+@Composable
+private fun JournalNameDialog(
+    title: String,
+    initial: String,
+    confirm: String,
+    onDismiss: () -> Unit,
+    onConfirm: (String) -> Unit,
+) {
+    var text by remember { mutableStateOf(initial) }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        containerColor = Palette.cardFlat,
+        title = { Text(title, style = NoopType.headline, color = Palette.textPrimary) },
+        text = {
+            OutlinedTextField(
+                value = text,
+                onValueChange = { text = it },
+                singleLine = true,
+                textStyle = NoopType.body,
+                colors = journalFieldColors(),
+                shape = RoundedCornerShape(12.dp),
+                modifier = Modifier.fillMaxWidth(),
+            )
+        },
+        confirmButton = {
+            Text(confirm, color = Palette.accent, style = NoopType.body.copy(fontWeight = FontWeight.SemiBold),
+                modifier = Modifier.clickable { onConfirm(text.trim()) }.padding(8.dp))
+        },
+        dismissButton = {
+            Text(uiString(R.string.journal_cancel), color = Palette.textSecondary, style = NoopType.body,
+                modifier = Modifier.clickable(onClick = onDismiss).padding(8.dp))
+        },
+    )
 }
 
 /** Sets a numeric journal item for the day: a number field with − and + steps, Save and Clear. */

@@ -1,6 +1,9 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "Hide" : {"extractionState": "manual", "localizations": {"de": {"stringUnit": {"state": "translated", "value": "Ausblenden"}}, "es": {"stringUnit": {"state": "translated", "value": "Ocultar"}}, "fr": {"stringUnit": {"state": "translated", "value": "Masquer"}}, "it": {"stringUnit": {"state": "translated", "value": "Nascondi"}}, "pt-PT": {"stringUnit": {"state": "translated", "value": "Ocultar"}}, "ru": {"stringUnit": {"state": "translated", "value": "Скрыть"}}, "zh-Hans": {"stringUnit": {"state": "translated", "value": "隐藏"}}, "zh-Hant": {"stringUnit": {"state": "translated", "value": "隱藏"}}, "pl": {"stringUnit": {"state": "translated", "value": "Ukryj"}}}},
+    "Add item" : {"extractionState": "manual", "localizations": {"de": {"stringUnit": {"state": "translated", "value": "Eintrag hinzufügen"}}, "es": {"stringUnit": {"state": "translated", "value": "Añadir elemento"}}, "fr": {"stringUnit": {"state": "translated", "value": "Ajouter un élément"}}, "it": {"stringUnit": {"state": "translated", "value": "Aggiungi elemento"}}, "pt-PT": {"stringUnit": {"state": "translated", "value": "Adicionar item"}}, "ru": {"stringUnit": {"state": "translated", "value": "Добавить пункт"}}, "zh-Hans": {"stringUnit": {"state": "translated", "value": "添加项目"}}, "zh-Hant": {"stringUnit": {"state": "translated", "value": "新增項目"}}, "pl": {"stringUnit": {"state": "translated", "value": "Dodaj pozycję"}}}},
+    "Drag an item to reorder it or move it to another group. Tap a name to rename it." : {"extractionState": "manual", "localizations": {"de": {"stringUnit": {"state": "translated", "value": "Ziehe einen Eintrag, um ihn neu anzuordnen oder in eine andere Gruppe zu verschieben. Tippe auf einen Namen, um ihn umzubenennen."}}, "es": {"stringUnit": {"state": "translated", "value": "Arrastra un elemento para reordenarlo o moverlo a otro grupo. Toca un nombre para cambiarlo."}}, "fr": {"stringUnit": {"state": "translated", "value": "Faites glisser un élément pour le réordonner ou le déplacer dans un autre groupe. Touchez un nom pour le renommer."}}, "it": {"stringUnit": {"state": "translated", "value": "Trascina un elemento per riordinarlo o spostarlo in un altro gruppo. Tocca un nome per rinominarlo."}}, "pt-PT": {"stringUnit": {"state": "translated", "value": "Arraste um item para o reordenar ou mover para outro grupo. Toque num nome para o mudar."}}, "ru": {"stringUnit": {"state": "translated", "value": "Перетащите пункт, чтобы изменить порядок или переместить его в другую группу. Нажмите на название, чтобы переименовать."}}, "zh-Hans": {"stringUnit": {"state": "translated", "value": "拖动项目可重新排序或移到其他分组。轻点名称可重命名。"}}, "zh-Hant": {"stringUnit": {"state": "translated", "value": "拖曳項目可重新排序或移到其他群組。點一下名稱即可重新命名。"}}, "pl": {"stringUnit": {"state": "translated", "value": "Przeciągnij pozycję, aby zmienić kolejność lub przenieść ją do innej grupy. Stuknij nazwę, aby ją zmienić."}}}},
     "JOURNAL ›" : {"extractionState": "manual", "localizations": {"de": {"stringUnit": {"state": "translated", "value": "JOURNAL ›"}}, "es": {"stringUnit": {"state": "translated", "value": "DIARIO ›"}}, "fr": {"stringUnit": {"state": "translated", "value": "JOURNAL ›"}}, "pt-PT": {"stringUnit": {"state": "translated", "value": "DIÁRIO ›"}}, "it": {"stringUnit": {"state": "translated", "value": "DIARIO ›"}}, "pl": {"stringUnit": {"state": "translated", "value": "DZIENNIK ›"}}, "ru": {"stringUnit": {"state": "translated", "value": "ДНЕВНИК ›"}}, "zh-Hans": {"stringUnit": {"state": "translated", "value": "日志 ›"}}, "zh-Hant": {"stringUnit": {"state": "translated", "value": "日誌 ›"}}}},
     "Log today's habits: what you ate, drank and did, and how you slept." : {"extractionState": "manual", "localizations": {"de": {"stringUnit": {"state": "translated", "value": "Halte deine Gewohnheiten von heute fest: was du gegessen, getrunken und getan hast und wie du geschlafen hast."}}, "es": {"stringUnit": {"state": "translated", "value": "Registra los hábitos de hoy: qué comiste, bebiste e hiciste, y cómo dormiste."}}, "fr": {"stringUnit": {"state": "translated", "value": "Notez vos habitudes du jour : ce que vous avez mangé, bu et fait, et comment vous avez dormi."}}, "pt-PT": {"stringUnit": {"state": "translated", "value": "Registe os hábitos de hoje: o que comeu, bebeu e fez, e como dormiu."}}, "it": {"stringUnit": {"state": "translated", "value": "Registra le abitudini di oggi: cosa hai mangiato, bevuto e fatto, e come hai dormito."}}, "pl": {"stringUnit": {"state": "translated", "value": "Zapisz dzisiejsze nawyki: co jadłeś, piłeś i robiłeś oraz jak spałeś."}}, "ru": {"stringUnit": {"state": "translated", "value": "Отметьте сегодняшние привычки: что вы ели, пили и делали и как спали."}}, "zh-Hans": {"stringUnit": {"state": "translated", "value": "记录今天的习惯：吃了什么、喝了什么、做了什么，以及睡得如何。"}}, "zh-Hant": {"stringUnit": {"state": "translated", "value": "記錄今天的習慣：吃了什麼、喝了什麼、做了什麼，以及睡得如何。"}}}},
     "Answers are about the night and day leading into this morning, so logged and imported days line up. They feed your insights." : {"extractionState": "manual", "localizations": {"de": {"stringUnit": {"state": "translated", "value": "Die Antworten beziehen sich auf die Nacht und den Tag vor diesem Morgen, damit erfasste und importierte Tage übereinstimmen. Sie fließen in deine Einblicke ein."}}, "es": {"stringUnit": {"state": "translated", "value": "Las respuestas se refieren a la noche y el día previos a esta mañana, para que los días registrados e importados coincidan. Alimentan tus estadísticas."}}, "fr": {"stringUnit": {"state": "translated", "value": "Les réponses portent sur la nuit et la journée qui précèdent ce matin, pour que les jours saisis et importés concordent. Elles alimentent vos analyses."}}, "pt-PT": {"stringUnit": {"state": "translated", "value": "As respostas referem-se à noite e ao dia que antecedem esta manhã, para que os dias registados e importados coincidam. Alimentam as suas análises."}}, "it": {"stringUnit": {"state": "translated", "value": "Le risposte riguardano la notte e il giorno che precedono questa mattina, così i giorni registrati e importati coincidono. Alimentano le tue analisi."}}, "pl": {"stringUnit": {"state": "translated", "value": "Odpowiedzi dotyczą nocy i dnia przed tym porankiem, aby zapisane i zaimportowane dni się zgadzały. Zasilają Twoje analizy."}}, "ru": {"stringUnit": {"state": "translated", "value": "Ответы относятся к ночи и дню перед этим утром, чтобы записанные и импортированные дни совпадали. Они питают ваши выводы."}}, "zh-Hans": {"stringUnit": {"state": "translated", "value": "答案针对的是今早之前的那一夜和那一天，这样记录的和导入的日期能对得上。它们会用于你的洞察。"}}, "zh-Hant": {"stringUnit": {"state": "translated", "value": "答案針對的是今早之前的那一夜和那一天，這樣記錄的和匯入的日期能對得上。它們會用於你的洞察。"}}}},
@@ -140681,7 +140684,7 @@
         "pt-PT": {
           "stringUnit": {
             "state": "translated",
-            "value": "Descansoaurar"
+            "value": "Restaurar"
           }
         },
         "ru": {
@@ -140739,7 +140742,7 @@
         "pt-PT": {
           "stringUnit": {
             "state": "translated",
-            "value": "Descansoaurar cópia de segurança %@"
+            "value": "Restaurar cópia de segurança %@"
           }
         },
         "ru": {
@@ -140797,7 +140800,7 @@
         "pt-PT": {
           "stringUnit": {
             "state": "translated",
-            "value": "Descansoaurar cópia de segurança de %@"
+            "value": "Restaurar cópia de segurança de %@"
           }
         },
         "ru": {
@@ -140855,7 +140858,7 @@
         "pt-PT": {
           "stringUnit": {
             "state": "translated",
-            "value": "Descansoaurar a partir de um cópia de segurança…"
+            "value": "Restaurar a partir de um cópia de segurança…"
           }
         },
         "ru": {
@@ -140971,7 +140974,7 @@
         "pt-PT": {
           "stringUnit": {
             "state": "translated",
-            "value": "Descansoaurar este cópia de segurança?"
+            "value": "Restaurar este cópia de segurança?"
           }
         },
         "ru": {
@@ -141029,7 +141032,7 @@
         "pt-PT": {
           "stringUnit": {
             "state": "translated",
-            "value": "Descansoaurar para hoje"
+            "value": "Restaurar para hoje"
           }
         },
         "ru": {

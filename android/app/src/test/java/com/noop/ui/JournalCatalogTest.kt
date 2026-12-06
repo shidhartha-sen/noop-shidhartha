@@ -177,4 +177,30 @@ class JournalCatalogTest {
         assertTrue(e.answeredYes)
         assertEquals(180.0, e.numericValue!!, 0.0001)
     }
+
+    // MARK: - move (in-place reorder / regroup on the Journal page)
+
+    private fun order(items: List<JournalCatalogItem>, group: JournalGroup): List<String> =
+        resolveJournalItems(emptyList(), items).filter { it.group == group }
+            .sortedWith(compareBy({ it.sortIndex }, { it.display })).map { it.canonical }
+
+    @Test
+    fun moveReordersWithinAGroupAndRegroupsAcrossGroups() {
+        var items = moveJournalItem(emptyList(), emptyList(), "Did you read before bed?",
+            JournalGroup.Lifestyle, before = "Did you view a screen in bed?")
+        assertEquals(listOf("Did you read before bed?", "Did you view a screen in bed?",
+            "Did you use a sauna?", "Did you share your bed?"), order(items, JournalGroup.Lifestyle))
+        // Untouched groups keep their starter order.
+        assertEquals(listOf("Did you drink any alcohol?", "Did you have caffeine late in the day?",
+            "Did you eat close to bedtime?"), order(items, JournalGroup.Nutrition))
+
+        items = moveJournalItem(items, emptyList(), "Did you take magnesium?", JournalGroup.Nutrition, before = null)
+        assertEquals(listOf("Did you drink any alcohol?", "Did you have caffeine late in the day?",
+            "Did you eat close to bedtime?", "Did you take magnesium?"), order(items, JournalGroup.Nutrition))
+        assertTrue(order(items, JournalGroup.Supplements).isEmpty())
+        assertEquals(listOf("Did you read before bed?", "Did you view a screen in bed?",
+            "Did you use a sauna?", "Did you share your bed?"), order(items, JournalGroup.Lifestyle))
+        // A move never touches the stored key.
+        assertTrue(items.all { it.canonical in STARTER_JOURNAL_QUESTIONS })
+    }
 }
