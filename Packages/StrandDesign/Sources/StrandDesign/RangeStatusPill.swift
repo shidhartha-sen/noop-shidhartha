@@ -23,17 +23,19 @@ public struct RangeStatusPill: View {
     }
 
     public var body: some View {
+        // The app-wide pill style: solid green inside the range, solid amber outside it, with a white
+        // icon and white text; no border.
         HStack(spacing: 5) {
             Image(systemName: status.symbol)
                 .font(.system(size: 10, weight: .bold))
-                .foregroundStyle(status.iconTint)
+                .foregroundStyle(StrandPalette.onDarkPrimary)
             Text(text)
                 .font(StrandFont.caption)
-                .foregroundStyle(StrandPalette.textSecondary)
+                .foregroundStyle(StrandPalette.onDarkPrimary)
                 .lineLimit(1)
         }
         .padding(.horizontal, 9).padding(.vertical, 4)
-        .background(Capsule(style: .continuous).fill(NoopVisualStyle.pillFill))
+        .background(Capsule(style: .continuous).fill(status.iconTint))
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(text)
     }

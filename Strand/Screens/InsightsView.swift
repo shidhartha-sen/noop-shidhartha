@@ -620,7 +620,6 @@ struct InsightsView: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 Spacer(minLength: 12)
-                StatePill("LOCAL ONLY", tone: .neutral, showsDot: false)
             }
 
             if candidates.isEmpty {

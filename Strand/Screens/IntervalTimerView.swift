@@ -137,9 +137,7 @@ struct IntervalTimerView: View {
 
     private var statusRow: some View {
         HStack(spacing: 10) {
-            if live.bonded {
-                StatePill("Buzz cues on", tone: .positive)
-            } else {
+            if !live.bonded {
                 StatePill("Connect strap for buzz cues", tone: .warning)
             }
             Spacer()
@@ -147,8 +145,6 @@ struct IntervalTimerView: View {
                 StatePill("Running", tone: .accent, pulsing: true)
             } else if isFinished {
                 StatePill("Complete", tone: .positive)
-            } else {
-                StatePill("Paused", tone: .neutral, showsDot: false)
             }
         }
     }

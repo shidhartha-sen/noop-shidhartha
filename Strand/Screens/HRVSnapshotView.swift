@@ -98,7 +98,7 @@ struct HRVSnapshotView: View {
         HStack(spacing: 10) {
             switch phase {
             case .idle:
-                StatePill("Ready", tone: .neutral)
+                EmptyView()
             case .capturing:
                 StatePill("Capturing", tone: .accent, pulsing: true)
             case .done:

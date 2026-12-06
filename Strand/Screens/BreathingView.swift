@@ -272,13 +272,11 @@ private struct BreathingContent: View {
 
     private var statusRow: some View {
         HStack(spacing: 10) {
-            StatePill(running ? "Session live" : "Ready",
-                      tone: running ? .accent : .neutral,
-                      pulsing: running)
+            if running {
+                StatePill("Session live", tone: .accent, pulsing: true)
+            }
 
-            if live.bonded {
-                StatePill("Haptics on", tone: .positive, showsDot: true)
-            } else {
+            if !live.bonded {
                 StatePill("Visual only", tone: .warning, showsDot: true)
             }
 
@@ -1055,8 +1053,9 @@ private struct ResonanceModeView: View {
                 HStack {
                     Text("Find your resonance pace").strandOverline()
                     Spacer()
-                    StatePill(live.bonded ? "Haptics on" : "Visual only",
-                              tone: live.bonded ? .positive : .warning, showsDot: true)
+                    if !live.bonded {
+                        StatePill("Visual only", tone: .warning, showsDot: true)
+                    }
                 }
                 Text("Everyone has a breathing pace (usually between 4.5 and 7 breaths a minute) where the heart's rhythm swings the most with each breath. We pace you through a few candidate paces, measure how your HRV responds, and lock the one that resonates best for you.")
                     .font(StrandFont.subhead)
@@ -1261,8 +1260,9 @@ private struct CalmModeView: View {
                 HStack {
                     Text("Calm me").strandOverline()
                     Spacer()
-                    StatePill(canRun ? "Ready" : "Strap needed",
-                              tone: canRun ? .neutral : .warning, showsDot: true)
+                    if !canRun {
+                        StatePill("Strap needed", tone: .warning, showsDot: true)
+                    }
                 }
                 Text("The strap buzzes a gentle rhythm just below your current heart rate, a felt metronome to relax toward. It trails your heart down rather than yanking it, and stops on its own.")
                     .font(StrandFont.subhead)

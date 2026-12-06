@@ -186,7 +186,7 @@ fun HrvSnapshotScreen(
         item {
         Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             when (phase) {
-                HrvPhase.Idle -> StatePill("Ready", tone = StrandTone.Neutral)
+                HrvPhase.Idle -> Unit
                 HrvPhase.Capturing -> StatePill("Capturing", tone = StrandTone.Accent, pulsing = true)
                 HrvPhase.Done -> StatePill("Reading complete", tone = StrandTone.Positive)
             }

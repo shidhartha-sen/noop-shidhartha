@@ -3784,7 +3784,7 @@ fun SettingsScreen(
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
                     Text("NOOP", style = NoopType.title2, color = Palette.textPrimary)
-                    StatePill("v${BuildConfig.VERSION_NAME}", tone = StrandTone.Neutral, showsDot = false)
+                    Text("v${BuildConfig.VERSION_NAME}", style = NoopType.subhead, color = Palette.textSecondary)
                 }
 
                 // Project home — NOOP's code, releases, issues and wiki live on GitHub.

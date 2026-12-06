@@ -602,8 +602,6 @@ private struct ScanStep: View {
                 StatePill("Connecting…", tone: .warning, pulsing: true)
             } else if scanning {
                 StatePill("Searching", tone: .accent, pulsing: true)
-            } else {
-                StatePill("Ready to scan", tone: .neutral, showsDot: false)
             }
         }
     }

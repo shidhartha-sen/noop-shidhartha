@@ -211,16 +211,14 @@ fun IntervalsScreen(vm: AppViewModel) {
         // --- Status row ---
         item {
         Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            if (live.bonded) {
-                StatePill("Buzz cues on", tone = StrandTone.Positive)
-            } else {
+            if (!live.bonded) {
                 StatePill("Connect strap for buzz cues", tone = StrandTone.Warning)
             }
             Spacer(Modifier.weight(1f))
             when {
                 running -> StatePill("Running", tone = StrandTone.Accent, pulsing = true)
                 isFinished -> StatePill("Complete", tone = StrandTone.Positive)
-                else -> StatePill("Paused", tone = StrandTone.Neutral, showsDot = false)
+                else -> Unit
             }
         }
         }
