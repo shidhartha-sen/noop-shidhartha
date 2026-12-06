@@ -2264,8 +2264,9 @@ private struct HeroScoreCell: View {
     /// Where the GAUGE taps through to, or nil to keep the ring inert (#1995).
     ///
     /// Same `TabRoute.metric(key)` the Recovery Vitals rows use, so a ring and the Key-Metrics tile for
-    /// the same score land on the identical dossier rather than diverging. The LABEL keeps its own job:
-    /// it opens the scoring guide, which is this screen's only route to that explainer.
+    /// the same score land on the identical dossier rather than diverging. The label under the gauge opens
+    /// the same place, so the whole score column is one target; it opens the scoring guide only when
+    /// there is no detail route.
     var detailRoute: TabRoute? = nil
 
     /// The gauge, linked when there is somewhere to go.
@@ -2296,6 +2297,21 @@ private struct HeroScoreCell: View {
         }
     }
 
+    /// The score's name with a chevron, under the gauge.
+    private var labelRow: some View {
+        HStack(spacing: 3) {
+            // #74: one line, shrink-to-fit rather than wrap under large Dynamic Type (mirrors the
+            // score number above) so CHARGE/EFFORT/REST never grow the hero card to two lines.
+            // Reference look: the label reads as a grey title under the bigger gauge, not an overline.
+            Text(label).font(StrandFont.headline)
+                .lineLimit(1).minimumScaleFactor(0.7)
+            Image(systemName: "chevron.right").font(.system(size: 11, weight: .semibold)).opacity(0.6)
+        }
+        // Theme-aware hero label (#1160): normal text token — readable on Dark and Light
+        // panel surfaces alike (was onDark* when the hero fill was pinned dark).
+        .foregroundStyle(StrandPalette.textSecondary)
+    }
+
     /// The score as VoiceOver should say it, matching the label row's own phrasing.
     private var spokenScore: String {
         guard let score else { return String(localized: "no data yet") }
@@ -2307,21 +2323,18 @@ private struct HeroScoreCell: View {
     var body: some View {
         VStack(spacing: 7) {
             gaugeView
-            Button(action: onGuide) {
-                HStack(spacing: 3) {
-                    // #74: one line, shrink-to-fit rather than wrap under large Dynamic Type (mirrors the
-                    // score number above) so CHARGE/EFFORT/REST never grow the hero card to two lines.
-                    // Reference look: the label reads as a grey title under the bigger gauge, not an overline.
-                    Text(label).font(StrandFont.headline)
-                        .lineLimit(1).minimumScaleFactor(0.7)
-                    Image(systemName: "chevron.right").font(.system(size: 11, weight: .semibold)).opacity(0.6)
-                }
-                // Theme-aware hero label (#1160): normal text token — readable on Dark and Light
-                // panel surfaces alike (was onDark* when the hero fill was pinned dark).
-                .foregroundStyle(StrandPalette.textSecondary)
+            // The label opens what the gauge opens (the metric's trend and readings), so the whole score
+            // column is one target. With no detail to open it keeps opening the scoring guide.
+            if let detailRoute {
+                NavigationLink(value: detailRoute) { labelRow }
+                    .tapButtonStyle(.plain)
+                    .accessibilityLabel(Text("\(label), \(spokenScore)"))
+                    .accessibilityHint(Text("Opens the trend and readings"))
+            } else {
+                Button(action: onGuide) { labelRow }
+                    .tapButtonStyle(.plain)
+                    .accessibilityLabel(Text("\(label), \(spokenScore). See how it is scored."))
             }
-            .tapButtonStyle(.plain)
-            .accessibilityLabel(Text("\(label), \(spokenScore). See how it is scored."))
         }
         .frame(maxWidth: .infinity)
     }

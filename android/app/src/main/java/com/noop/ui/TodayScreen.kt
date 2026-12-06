@@ -3316,7 +3316,9 @@ private fun HeroRingColumn(
             modifier = Modifier
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(50))
-                .clickable { onInfo() }
+                // The label opens what the ring opens, so the whole score column is one target (twin of the
+                // iOS HeroScoreCell); it opens the scoring guide only when the ring has nowhere to go.
+                .clickable { (onRingTap ?: onInfo)() }
                 .padding(vertical = Metrics.space2),
             contentAlignment = Alignment.Center,
         ) {
