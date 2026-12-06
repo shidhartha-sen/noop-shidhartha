@@ -63,8 +63,6 @@ struct CoachView: View {
     /// The position when the current drag began; nil while no drag is in progress.
     @State private var dragStartPosition: CGFloat?
     /// The chat list's search text.
-    /// The top bar's "Start a new chat?" confirmation.
-    @State private var showNewChatConfirm = false
     @State private var drawerSearch = ""
     /// When the last streaming tick fired, and how much text had arrived by then (see `streamTick`).
     @State private var lastStreamTick = Date.distantPast
@@ -165,18 +163,6 @@ struct CoachView: View {
             CoachSettingsView()
                 .environmentObject(coach)
                 .environmentObject(repo)
-        }
-        // The top bar's pencil asks first, so a stray tap does not leave the chat on screen (it stays in
-        // the chat list either way).
-        .confirmationDialog(
-            "Start a new chat?",
-            isPresented: $showNewChatConfirm,
-            titleVisibility: .visible
-        ) {
-            Button("New chat") { coach.newConversation() }
-            Button("Cancel", role: .cancel) {}
-        } message: {
-            Text("This chat stays in your chat list.")
         }
         .confirmationDialog(
             "Clear conversation?",
@@ -1042,8 +1028,9 @@ struct CoachView: View {
             // glyph alone, a tap anywhere else on the glass (most of it) did nothing.
             HStack(spacing: 0) {
                 Button {
+                    // Straight to a new chat, no confirmation: the current one stays in the chat list.
                     StrandHaptic.light.play()
-                    showNewChatConfirm = true
+                    coach.newConversation()
                 } label: {
                     Image(systemName: "square.and.pencil")
                         .font(.system(size: 17, weight: .semibold))
