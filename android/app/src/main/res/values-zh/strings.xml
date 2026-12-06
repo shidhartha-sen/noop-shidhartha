@@ -113,6 +113,7 @@
     <string name="trends_next_week">下一周</string>
     <string name="trends_daily_signals">每日体征</string>
     <string name="trends_week_in_review">本周回顾</string>
+    <string name="trends_share_recap">分享回顾</string>
     <string name="trends_charge_effort_rest">恢复 · 强度 · 睡眠</string>
     <string name="trends_calendar">日历热力图</string>
     <string name="trends_avg">平均</string>

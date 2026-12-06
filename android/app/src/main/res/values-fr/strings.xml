@@ -1703,6 +1703,7 @@
     <string name="trends_next_week">Semaine prochaine</string>
     <string name="trends_daily_signals">Signaux quotidiens</string>
     <string name="trends_week_in_review">Résumé de la semaine</string>
+    <string name="trends_share_recap">Partager le récap</string>
     <string name="trends_charge_effort_rest">Récupération · Effort · Sommeil</string>
     <string name="trends_calendar">Calendrier</string>
     <string name="trends_avg">Moy.</string>

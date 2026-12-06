@@ -2,6 +2,9 @@ package com.noop.ui
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.border
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -162,9 +165,14 @@ fun TrendsScreen(vm: AppViewModel) {
         stringResource(R.string.trends_trailing_days, dayCount)
     } ?: stringResource(R.string.trends_all_history)
 
+    // The selected week's "Share recap" action, set by the digest section once the week holds data; drives
+    // the header's round Share button (twin of the iOS Trends header button).
+    var shareRecap by remember { mutableStateOf<(() -> Unit)?>(null) }
+
     LazyScreenScaffold(
         title = stringResource(R.string.nav_trends),
         subtitle = stringResource(R.string.trends_subtitle),
+        trailing = shareRecap?.let { share -> @Composable { ShareRecapDisc(onClick = share) } },
         // LIQUID SKY BACKDROP (the pilot pattern — LiquidScreenSky.kt): the time-of-day liquid sky settles
         // into the theme canvas behind the header + top rows, full-bleed via the scaffold's topBackground
         // plumbing. Static (LiquidSkyStatic, inside the helper) — never an animated sky behind a scrolling
@@ -191,6 +199,7 @@ fun TrendsScreen(vm: AppViewModel) {
                     weekOffset = weekOffset,
                     minWeekOffset = minWeekOffset,
                     onStep = { delta -> weekOffset = (weekOffset + delta).coerceIn(minWeekOffset, 0) },
+                    onShareReady = { shareRecap = it },
                 )
             }
         }
@@ -355,6 +364,7 @@ private fun WeeklyDigestNav(
     weekOffset: Int,
     minWeekOffset: Int,
     onStep: (Int) -> Unit,
+    onShareReady: ((() -> Unit)?) -> Unit = {},
 ) {
     if (days.isEmpty()) return
     // Anchor day for this offset = today shifted back by weekOffset whole weeks; the engine snaps it to
@@ -385,17 +395,40 @@ private fun WeeklyDigestNav(
             Box(modifier = Modifier.onGloballyPositioned { cardBounds = it.boundsInRoot() }) {
                 NoopCard { WeeklyDigestContent(digest = digest, compact = true) }
             }
-            NoopButton(
-                text = "Share recap",
-                leadingIcon = Icons.Filled.IosShare,
-                kind = NoopButtonKind.Secondary,
-                onClick = {
-                    val bounds = cardBounds
-                    val bmp = bounds?.let { RecapShare.captureCropped(hostView, it) }
-                    if (bmp != null) scope.launch { RecapShare.share(context, bmp, anchorDay) }
-                },
-            )
         }
+    }
+    // Hand the header the share action for THIS week (or none on an empty week). The action reads the
+    // card's bounds when tapped, so it captures the card as it is on screen then.
+    val hasData = !digest.isEmpty
+    LaunchedEffect(hasData, anchorDay) {
+        onShareReady(
+            if (hasData) {
+                {
+                    val bmp = cardBounds?.let { RecapShare.captureCropped(hostView, it) }
+                    if (bmp != null) scope.launch { RecapShare.share(context, bmp, anchorDay) }
+                }
+            } else null,
+        )
+    }
+}
+
+/** The Trends header's Share button: a round translucent disc with the share glyph, the same chrome as the
+ *  Today header's quick-add disc. Twin of the iOS Trends header Share button. */
+@Composable
+private fun ShareRecapDisc(onClick: () -> Unit) {
+    val interaction = remember { MutableInteractionSource() }
+    val label = stringResource(R.string.trends_share_recap)
+    Box(
+        modifier = Modifier
+            .size(36.dp)
+            .liquidPress(interaction)
+            .clip(CircleShape)
+            .background(Color.White.copy(alpha = 0.16f))
+            .clickable(interactionSource = interaction, indication = null, onClick = onClick)
+            .semantics { contentDescription = label },
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(Icons.Filled.IosShare, contentDescription = null, tint = Palette.textPrimary, modifier = Modifier.size(16.dp))
     }
 }
 

@@ -196,6 +196,7 @@
     <string name="trends_next_week">Следующая неделя</string>
     <string name="trends_daily_signals">Ежедневные показатели</string>
     <string name="trends_week_in_review">Итоги недели</string>
+    <string name="trends_share_recap">Поделиться сводкой</string>
     <string name="trends_charge_effort_rest">Восстановление · Нагрузка · Сон</string>
     <string name="trends_calendar">Календарь</string>
     <string name="trends_avg">Сред.</string>
