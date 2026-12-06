@@ -3060,18 +3060,6 @@ private extension View {
         self.nativeLiquidGlassCircleFinish()
     }
 
-    /// Platform-owned Home-header button chrome. iOS 26 supplies the interactive Liquid Glass button
-    /// material; macOS and older iOS keep the same circular geometry with a native system material.
-    @ViewBuilder
-    func nativeLiquidGlassHeaderButton() -> some View {
-        self.nativeLiquidGlassButtonChrome(controlSize: .small) {
-            self
-                .tapButtonStyle(LiquidPressStyle())
-                .background(.ultraThinMaterial, in: Circle())
-                .overlay(Circle().strokeBorder(.white.opacity(0.16), lineWidth: 0.8))
-        }
-    }
-
     /// Exact-bounds glass for the charge-to-sync morph. The same Capsule stretches only while its label
     /// expands. Not `nativeLiquidGlassButtonChrome(capsule:)`: `.buttonBorderShape(.capsule)` applies the
     /// system's capsule metrics, which pad wider than tall and render the compact 36-point state as a
@@ -3236,5 +3224,20 @@ private extension View {
             LiveSessionView(onClose: { isPresented.wrappedValue = false })
         }
         #endif
+    }
+}
+
+/// Shared with other screens' headers (Trends' Share), so their round buttons match Today's.
+extension View {
+    /// Platform-owned Home-header button chrome. iOS 26 supplies the interactive Liquid Glass button
+    /// material; macOS and older iOS keep the same circular geometry with a native system material.
+    @ViewBuilder
+    func nativeLiquidGlassHeaderButton() -> some View {
+        self.nativeLiquidGlassButtonChrome(controlSize: .small) {
+            self
+                .tapButtonStyle(LiquidPressStyle())
+                .background(.ultraThinMaterial, in: Circle())
+                .overlay(Circle().strokeBorder(.white.opacity(0.16), lineWidth: 0.8))
+        }
     }
 }
