@@ -1508,7 +1508,7 @@ struct CoachView: View {
 /// after a fresh generator spins up.
 private enum StreamHaptics {
     private static let generator: UIImpactFeedbackGenerator = {
-        let g = UIImpactFeedbackGenerator(style: .soft)
+        let g = UIImpactFeedbackGenerator(style: .medium)
         g.prepare()
         return g
     }()

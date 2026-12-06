@@ -15,9 +15,9 @@ import AppKit
 // Settings ▸ Sounds & Haptics master switch.
 
 public enum StrandHaptic {
-    case selection   // segmented-pill / tab switch / toggle — light, frequent-safe
-    case light       // a soft tap (alias kept for press-feedback call sites)
-    case commit      // a primary action succeeded (save workout, finish interval)
+    case selection   // segmented-pill / tab switch / toggle — a firm medium click
+    case light       // a press tap (name kept for its call sites) — a firm medium click
+    case commit      // a primary action succeeded (save workout, finish interval) — heavy
     case success     // a meaningful milestone (bond success, breathe session done)
     case warning     // a soft "not allowed / invalid"
 
@@ -40,9 +40,11 @@ public enum StrandHaptic {
     // generators (tab/pill taps are bursty).
     private func fire() {
         switch self {
-        case .selection: UISelectionFeedbackGenerator().selectionChanged()
-        case .light:     UIImpactFeedbackGenerator(style: .light).impactOccurred()
-        case .commit:    UIImpactFeedbackGenerator(style: .rigid).impactOccurred()
+        // Deliberately firm: the system selection tick and the light impact read as too faint in hand,
+        // so taps and selections play a medium impact and commits a heavy one.
+        case .selection: UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+        case .light:     UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+        case .commit:    UIImpactFeedbackGenerator(style: .heavy).impactOccurred()
         case .success:   UINotificationFeedbackGenerator().notificationOccurred(.success)
         case .warning:   UINotificationFeedbackGenerator().notificationOccurred(.warning)
         }
@@ -119,8 +121,8 @@ public extension View {
 private extension StrandHaptic {
     var sensory: SensoryFeedback {
         switch self {
-        case .selection: return .selection
-        case .light:     return .impact(weight: .light)
+        case .selection: return .impact(weight: .medium)
+        case .light:     return .impact(weight: .medium)
         case .commit:    return .impact(weight: .heavy)
         case .success:   return .success
         case .warning:   return .warning

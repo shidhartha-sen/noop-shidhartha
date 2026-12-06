@@ -125,7 +125,7 @@ struct IntervalTimerView: View {
         .sensoryFeedback(trigger: hapticTick) { _, _ in
             switch lastHaptic {
             case .work: return .impact(weight: .heavy)      // strong cue into WORK
-            case .rest: return .impact(weight: .light)      // soft cue into REST
+            case .rest: return .impact(weight: .medium)     // firm cue into REST
             case .tick: return .selection                   // 3-2-1 countdown tick
             case .done: return .success                     // session complete
             }
