@@ -238,31 +238,6 @@ struct TrendsView: View {
         return String(localized: "Trailing \(n) days")
     }
 
-    /// The compact selector caption is intentionally split into two intrinsic-width lines.
-    /// Its leading edges line up while the surrounding spacer pins the widest line to the
-    /// screen's shared trailing content edge.
-    @ViewBuilder
-    private var rangeCaption: some View {
-        if let days = range.days {
-            VStack(alignment: .leading, spacing: .zero) {
-                Text("Trailing")
-                    .strandOverline()
-                    .lineLimit(1)
-                Text("\(days) days")
-                    .strandOverline()
-                    .lineLimit(1)
-            }
-            .fixedSize(horizontal: true, vertical: false)
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel(rangeSubtitle)
-        } else {
-            Text(rangeSubtitle)
-                .strandOverline()
-                .lineLimit(1)
-                .fixedSize(horizontal: true, vertical: false)
-        }
-    }
-
     private func name(for r: Range) -> String {
         switch r {
         case .week:    return String(localized: "week")
@@ -526,17 +501,10 @@ struct TrendsView: View {
         let cap = recovery.caption
         let isWide = recovery.widened
         return VStack(alignment: .leading, spacing: NoopMetrics.space2) {
-            HStack(spacing: NoopMetrics.space2) {
-                // Six ranges plus the trailing-window caption need to share a compact iPhone row.
-                // Let the segmented control collapse to equal-width cells instead of squeezing the
-                // caption narrower than one word (which wrapped the final G in TRAILING by itself).
-                SegmentedPillControl(Range.allCases, selection: $range,
-                                     adaptsToAvailableWidth: true) { $0.label }
-                // Keep the caption's two lines internally leading-aligned, but anchor the whole
-                // caption column to the page's trailing edge.
-                Spacer(minLength: NoopMetrics.space2)
-                rangeCaption
-            }
+            // The window is already named in the caption below and the hero's subtitle, so the
+            // selector row carries the six ranges alone.
+            SegmentedPillControl(Range.allCases, selection: $range,
+                                 adaptsToAvailableWidth: true) { $0.label }
             Text(cap)
                 .font(StrandFont.footnote)
                 .foregroundStyle(isWide ? StrandPalette.statusWarning : StrandPalette.textTertiary)
