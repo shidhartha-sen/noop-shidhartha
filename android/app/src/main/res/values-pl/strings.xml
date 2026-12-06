@@ -2918,4 +2918,17 @@
     <string name="journal_save">Zapisz</string>
     <string name="journal_value_with_unit">%1$s %2$s</string>
     <string name="settings_version_label">v%1$s</string>
+    <string name="journal_edit">Redagować</string>
+    <string name="journal_done">Gotowe</string>
+    <string name="journal_cancel">Anuluj</string>
+    <string name="journal_delete">Usuń</string>
+    <string name="journal_hide">Ukryj</string>
+    <string name="journal_restore">Przywrócić</string>
+    <string name="journal_hidden">Ukryty</string>
+    <string name="journal_rename_item">Zmień nazwę elementu</string>
+    <string name="journal_change_to_number">Zmień na numer</string>
+    <string name="journal_change_to_yes_no">Zmień na Tak/Nie</string>
+    <string name="journal_add">Dodać</string>
+    <string name="journal_add_item">Dodaj pozycję</string>
+    <string name="journal_edit_hint">Przeciągnij pozycję, aby zmienić kolejność lub przenieść ją do innej grupy. Stuknij nazwę, aby ją zmienić.</string>
 </resources>
