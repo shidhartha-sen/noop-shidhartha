@@ -2946,4 +2946,6 @@
     <string name="journal_edit_hint">Drag an item to reorder it or move it to another group. Tap a name to rename it.</string>
     <string name="sleep_last_7_nights">Last 7 nights</string>
     <string name="sleep_per_night_last_7_nights">Per night, last 7 nights</string>
+    <string name="body_clock_bedtime">Bedtime</string>
+    <string name="body_clock_wake">Wake</string>
 </resources>

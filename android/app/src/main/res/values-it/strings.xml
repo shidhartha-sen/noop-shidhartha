@@ -2885,4 +2885,6 @@
     <string name="journal_edit_hint">Trascina un elemento per riordinarlo o spostarlo in un altro gruppo. Tocca un nome per rinominarlo.</string>
     <string name="sleep_last_7_nights">Ultime 7 notti</string>
     <string name="sleep_per_night_last_7_nights">Per notte, ultime 7 notti</string>
+    <string name="body_clock_bedtime">Ora di andare a letto</string>
+    <string name="body_clock_wake">Risveglio</string>
 </resources>

@@ -50,22 +50,31 @@ struct BodyClockDialCard: View {
             NoopCard(tint: hue) {
                 VStack(alignment: .leading, spacing: NoopMetrics.gap) {
                     header
+                    timesRow
                     dial
                         .frame(maxWidth: .infinity)
                         .accessibilityElement(children: .ignore)
                         // Label only. The verdict is the caption Text below, a separate element, so giving
                         // the dial the same string as its VALUE made VoiceOver announce it twice.
                         .accessibilityLabel(Text("Body clock dial"))
-                    legend
-                    Text(alignmentText)
-                        .font(StrandFont.title2)
-                        .foregroundStyle(StrandPalette.textPrimary)
-                        .fixedSize(horizontal: false, vertical: true)
-                    if let chronotype = CircadianEngine.chronotype(estimate) {
-                        Text(chronotypeText(chronotype))
-                            .font(StrandFont.footnote)
-                            .foregroundStyle(StrandPalette.textTertiary)
+                    // The night's length, large and centred under the dial, then the verdict beneath it.
+                    VStack(spacing: 4) {
+                        Text(durationLabel)
+                            .font(StrandFont.number(28, weight: .bold))
+                            .foregroundStyle(StrandPalette.textPrimary)
+                        Text(alignmentText)
+                            .font(StrandFont.subhead)
+                            .foregroundStyle(StrandPalette.textSecondary)
+                            .multilineTextAlignment(.center)
+                            .fixedSize(horizontal: false, vertical: true)
+                        if let chronotype = CircadianEngine.chronotype(estimate) {
+                            Text(chronotypeText(chronotype))
+                                .font(StrandFont.footnote)
+                                .foregroundStyle(StrandPalette.textTertiary)
+                        }
                     }
+                    .frame(maxWidth: .infinity)
+                    legend
                 }
             }
             .accessibilityElement(children: .contain)
@@ -84,6 +93,36 @@ struct BodyClockDialCard: View {
         }
     }
 
+    /// Bedtime and wake, large, above the dial: the two clock times the capsule on the ring spans, so the
+    /// picture can be read without counting ticks.
+    private var timesRow: some View {
+        HStack(alignment: .top, spacing: 0) {
+            timeColumn(icon: "bed.double.fill", title: String(localized: "Bedtime"), hour: actualBedHour)
+            timeColumn(icon: "alarm.fill", title: String(localized: "Wake"), hour: actualWakeHour)
+        }
+    }
+
+    private func timeColumn(icon: String, title: String, hour: Double) -> some View {
+        VStack(spacing: 2) {
+            HStack(spacing: 4) {
+                Image(systemName: icon).font(StrandFont.footnote).foregroundStyle(hue)
+                Text(title).strandOverline()
+            }
+            Text(bodyClockTimeLabel(hour, uses24Hour: Self.systemUses24Hour,
+                                    amSymbol: Self.amPm.am, pmSymbol: Self.amPm.pm))
+                .font(StrandFont.number(30, weight: .bold))
+                .foregroundStyle(StrandPalette.textPrimary)
+        }
+        .frame(maxWidth: .infinity)
+        .accessibilityElement(children: .combine)
+    }
+
+    /// The night's length as "7h 25m", the format the rest of the Sleep screen uses.
+    private var durationLabel: String {
+        let m = max(0, Int((durationHours * 60).rounded()))
+        return String(localized: "\(m / 60)h \(m % 60)m")
+    }
+
     /// Midnight at the top, clocking round to the right — the orientation every 24 h dial uses, so the
     /// ring reads without a legend. SwiftUI's zero angle is at 3 o'clock, hence the −90.
     private func angle(_ hour: Double) -> Angle { .degrees(hour / 24 * 360 - 90) }
@@ -94,55 +133,54 @@ struct BodyClockDialCard: View {
         return d <= 0 ? d + 24 : d
     }
 
-    /// The ring geometry, resolved once. Explicitly typed and hoisted out of the drawing closure: an
-    /// 84-line `Canvas` body of inferred `CGFloat` arithmetic exceeded the Swift type-checker's budget
-    /// and failed the macOS build outright ("unable to type-check this expression in reasonable time"),
-    /// which only app-build compiles — the same trap `DevicesView`'s gates hit.
+    /// The ring geometry, resolved once. Explicitly typed and hoisted out of the drawing closure: a long
+    /// `Canvas` body of inferred `CGFloat` arithmetic exceeded the Swift type-checker's budget and failed
+    /// the macOS build outright ("unable to type-check this expression in reasonable time"), which only
+    /// app-build compiles — the same trap `DevicesView`'s gates hit.
     ///
-    /// The radii are NAMED BANDS rather than two numbers because the previous pair collided: the
-    /// reference arc was stroked at `outer`, the same radius the six-hour ticks occupy, so on a window
-    /// spanning midnight the dashes ran straight into the ticks (#2350). Each band now owns a radius and
-    /// a width, and `BodyClockDialLayoutTests` asserts they cannot overlap, which is the part of "does
-    /// this look right" that arithmetic can actually settle.
+    /// The radii are NAMED BANDS, outermost first: a thick day TRACK holding the night CAPSULE, the dashed
+    /// REFERENCE arc just inside it, then the clock FACE with its tick band, numerals and the night/day
+    /// glyphs. `BodyClockDialLayoutTests` asserts the bands cannot overlap (#2350), which is the part of
+    /// "does this look right" that arithmetic can actually settle.
     private struct DialGeometry {
         let centre: CGPoint
-        let outer: CGFloat
-        let labelRadius: CGFloat
-        let reference: CGFloat
-        let night: CGFloat
-        let glyphRadius: CGFloat
-        /// The rim relative to the tuned one; glyphs scale with it.
+        /// The rim relative to the tuned one; every band and glyph scales with it.
         let scale: CGFloat
+        let trackOuter: CGFloat
+        let ring: CGFloat
+        let reference: CGFloat
+        let face: CGFloat
+        let numeralRadius: CGFloat
+        let glyphRadius: CGFloat
 
-        /// Tick lengths, the numeral band, and the two arc widths. Shared with the Kotlin twin verbatim.
-        /// The rim the band offsets were tuned against: a 200 pt card, so `side / 2 - 10`.
-        static let tunedRim: CGFloat = 90
-        static let midnightTick: CGFloat = 6
-        static let regularTick: CGFloat = 4
-        static let referenceWidth: CGFloat = 7
-        static let nightWidth: CGFloat = 9
-        static let glyph: CGFloat = 12
+        /// The rim the bands were tuned against (a 320 pt dial, `side / 2 - 4` on a phone), and the
+        /// widths. Shared with the Kotlin twin verbatim.
+        static let tunedRim: CGFloat = 150
+        static let trackWidth: CGFloat = 44
+        static let capsuleWidth: CGFloat = 32
+        static let stripeHalf: CGFloat = 7
+        static let referenceWidth: CGFloat = 5
+        static let capsuleGlyph: CGFloat = 16
+        static let faceGlyph: CGFloat = 18
+        static let numeral: CGFloat = 15
+        static let hourTick: CGFloat = 8
+        static let cardinalTick: CGFloat = 10
+        static let quarterTick: CGFloat = 3
 
-        /// The band offsets are a FRACTION of the available radius, not fixed subtractions.
-        ///
-        /// Fixed offsets make the nesting depth constant at 58 pt whatever the canvas is, so a narrow
-        /// card drives the inner bands through the centre and then negative: below about 136 pt the bed
-        /// lands on the centre, and below 110 the night arc radius is negative, which is undefined for
-        /// `addArc` and draws nothing in the Kotlin twin. `side` is `min(width, height)` and the height
-        /// is pinned, so width alone decides it. Scaling keeps the tuned proportions at the shipping
-        /// size (the factor is exactly 1 at rim 90) and every band stays positive for any rim, since the
-        /// deepest is 58/90 of it.
+        /// The band offsets are a FRACTION of the available radius, not fixed subtractions, so a narrow
+        /// card keeps the tuned proportions instead of driving the inner bands through the centre.
         init(size: CGSize) {
             let side: CGFloat = min(size.width, size.height)
             centre = CGPoint(x: size.width / 2, y: size.height / 2)
-            let rim: CGFloat = side / 2 - 10
+            let rim: CGFloat = side / 2 - 4
             let scale: CGFloat = rim / DialGeometry.tunedRim
             self.scale = scale
-            outer = rim
-            labelRadius = rim - 15 * scale
-            reference = rim - 31 * scale
-            night = rim - 45 * scale
-            glyphRadius = rim - 58 * scale
+            trackOuter = rim
+            ring = rim - 22 * scale
+            reference = rim - 50 * scale
+            face = rim - 58 * scale
+            numeralRadius = rim - 84 * scale
+            glyphRadius = rim - 108 * scale
         }
     }
 
@@ -150,145 +188,143 @@ struct BodyClockDialCard: View {
         Canvas { ctx, size in
             let g = DialGeometry(size: size)
             drawTrack(ctx, g)
+            drawFace(ctx, g)
             drawTicks(ctx, g)
             drawHourLabels(ctx, g)
-            drawArcs(ctx, g)
-            drawOnset(ctx, g)
-            drawWake(ctx, g)
+            drawFaceGlyphs(ctx, g)
+            drawReference(ctx, g)
+            drawNightCapsule(ctx, g)
         }
-        // 2026-11-29: 260 (was 200). The bands are fractions of the rim, so they keep their spacing.
-        .frame(height: 260)
+        // 2026-12: 320 (was 260), sized like a phone's sleep-schedule dial.
+        .frame(height: 320)
     }
 
-    /// A full-circle TRACK under the night arc, the same idiom `RecoveryRing` uses: a faint
-    /// `surfaceInset` band with the live arc drawn on top. A one-point hairline left the dial reading as
-    /// a thin wireframe against a busy background; a real track gives the ring presence and makes the
-    /// highlighted segment obvious as a portion of a whole day. The rim hairline is the circle the TICKS
-    /// belong to; it no longer doubles as the reference arc's circle, because that arc moved inward to
-    /// its own band (#2350) and sharing a radius with the ticks was the collision being removed.
+    private func circle(_ g: DialGeometry, _ r: CGFloat) -> Path {
+        Path(ellipseIn: CGRect(x: g.centre.x - r, y: g.centre.y - r, width: r * 2, height: r * 2))
+    }
+
+    private func point(_ g: DialGeometry, hour: Double, radius: CGFloat) -> CGPoint {
+        let a: Double = angle(hour).radians
+        return CGPoint(x: g.centre.x + CGFloat(cos(a)) * radius, y: g.centre.y + CGFloat(sin(a)) * radius)
+    }
+
+    /// The whole day as a thick, recessed ring: the night capsule rides in it, so the picture reads as
+    /// "this slice of the day", the same idiom a phone's sleep-schedule dial uses.
     private func drawTrack(_ ctx: GraphicsContext, _ g: DialGeometry) {
-        let trackRect = CGRect(x: g.centre.x - g.night, y: g.centre.y - g.night,
-                               width: g.night * 2, height: g.night * 2)
-        ctx.stroke(Path(ellipseIn: trackRect), with: .color(StrandPalette.surfaceInset),
-                   style: StrokeStyle(lineWidth: 9, lineCap: .round))
-        let rimRect = CGRect(x: g.centre.x - g.outer, y: g.centre.y - g.outer,
-                             width: g.outer * 2, height: g.outer * 2)
-        ctx.stroke(Path(ellipseIn: rimRect), with: .color(StrandPalette.hairline), lineWidth: 1)
+        ctx.stroke(circle(g, g.ring), with: .color(StrandPalette.surfaceInset),
+                   lineWidth: DialGeometry.trackWidth * g.scale)
     }
 
-    /// Six-hourly ticks, with MIDNIGHT drawn longer and brighter. Four identical marks at 90 degrees
-    /// orient nothing — the ring is symmetric under rotation as far as they are concerned, so a reader
-    /// cannot tell midnight from noon and the arcs become unplaceable. One distinguished mark anchors the
-    /// whole dial, and does it without text, keeping the card clear of a 12-versus-24-hour format question.
+    /// The clock face: a raised disc inside the track, with a soft shadow so it sits above the ring.
+    private func drawFace(_ ctx: GraphicsContext, _ g: DialGeometry) {
+        var shadowed = ctx
+        shadowed.addFilter(.shadow(color: .black.opacity(0.18), radius: 6 * g.scale, x: 0, y: 2 * g.scale))
+        shadowed.fill(circle(g, g.face), with: .color(StrandPalette.surfaceRaised))
+    }
+
+    /// A tick every quarter hour, longer at each hour and longest at the four cardinal hours, so a time
+    /// can be read to the quarter against the capsule's ends.
     private func drawTicks(_ ctx: GraphicsContext, _ g: DialGeometry) {
-        for tick in stride(from: 0.0, to: 24.0, by: 6.0) {
-            let isMidnight: Bool = tick == 0
-            let a: Double = angle(tick).radians
-            let len: CGFloat = isMidnight ? DialGeometry.midnightTick : DialGeometry.regularTick
-            let cosA: CGFloat = cos(a)
-            let sinA: CGFloat = sin(a)
+        let outer: CGFloat = g.face - 4 * g.scale
+        for q in 0..<96 {
+            let hour: Double = Double(q) / 4
+            let isHour: Bool = q % 4 == 0
+            let isCardinal: Bool = q % 24 == 0
+            let len: CGFloat = (isCardinal ? DialGeometry.cardinalTick
+                                : isHour ? DialGeometry.hourTick : DialGeometry.quarterTick) * g.scale
             var p = Path()
-            p.move(to: CGPoint(x: g.centre.x + cosA * (g.outer - len),
-                               y: g.centre.y + sinA * (g.outer - len)))
-            p.addLine(to: CGPoint(x: g.centre.x + cosA * g.outer, y: g.centre.y + sinA * g.outer))
-            let tint: Color = isMidnight ? StrandPalette.textSecondary
-                                         : StrandPalette.textTertiary.opacity(0.5)
-            ctx.stroke(p, with: .color(tint), lineWidth: isMidnight ? 1.5 : 1)
+            p.move(to: point(g, hour: hour, radius: outer - len))
+            p.addLine(to: point(g, hour: hour, radius: outer))
+            let tint: Color = isCardinal ? StrandPalette.textSecondary
+                : StrandPalette.textTertiary.opacity(isHour ? 0.7 : 0.4)
+            ctx.stroke(p, with: .color(tint), lineWidth: (isHour ? 1.5 : 1) * g.scale)
         }
     }
 
-    /// Hour numerals at 00, 06, 12 and 18.
-    ///
-    /// The dial previously carried one longer midnight tick and nothing else, on the reasoning that a
-    /// single distinguished mark orients the ring without raising a 12-versus-24-hour question. It does
-    /// orient it, but it leaves no time READABLE: the card's own caption claims a night is "2.6 h later
-    /// than your body clock" and there was no way to check that against the picture (#2350). Numerals
-    /// settle the format question by answering it, in the wearer's own 12- or 24-hour clock format.
+    /// Numerals every two hours in the wearer's clock format: the four cardinal hours (00, 06, 12, 18)
+    /// bold, the rest lighter. A readable time was the point of #2350 — the caption claims a night is
+    /// "2.6 h later than your body clock", and the picture has to be checkable against that.
     private func drawHourLabels(_ ctx: GraphicsContext, _ g: DialGeometry) {
-        for hour in stride(from: 0.0, to: 24.0, by: 6.0) {
-            let a: Double = angle(hour).radians
-            let x: CGFloat = g.centre.x + cos(a) * g.labelRadius
-            let y: CGFloat = g.centre.y + sin(a) * g.labelRadius
-            // A FIXED point size, not `StrandFont.caption`. That is a text STYLE, so it scales with
-            // Dynamic Type, and these numerals sit in a fixed-radius canvas with 3.5 pt of clearance to
-            // the ticks: at an accessibility text size they would grow straight into them, recreating
-            // the collision this change exists to remove. The dial is a diagram, and its geometry does
-            // not scale, so neither may its labels.
-            // Colour via the RESOLVED text's shading, the same way `drawOnset` tints the bed, NOT via
-            // `.foregroundStyle` on the `Text`. That overload returns `Text` only from macOS 14, and this
-            // target is macOS 13, so there the expression is a `View` and `resolve` has no matching
-            // overload. The iOS leg compiled it happily on its iOS 17 floor, which is why only the macOS
-            // leg caught it, and why `swiftc -parse` could not: it never resolves a symbol.
-            // 2026-11-29: the numerals follow the system 12/24-hour setting ("06" or "6 AM").
+        for h in stride(from: 0, to: 24, by: 2) {
+            let isCardinal: Bool = h % 6 == 0
+            let text: String = bodyClockHourLabel(h, uses24Hour: Self.systemUses24Hour)
+            // A FIXED point size scaled with the dial, never a Dynamic Type text style: the numerals sit
+            // in a fixed-radius band, and a style would grow them into the ticks at large text sizes.
+            // Colour via the RESOLVED text's shading: `.foregroundStyle` on a `Text` only returns `Text`
+            // from macOS 14, and this target is macOS 13.
             var numeral = ctx.resolve(
-                Text(bodyClockHourLabel(Int(hour), uses24Hour: Self.systemUses24Hour,
-                                        amSymbol: Self.amPm.am, pmSymbol: Self.amPm.pm))
-                    .font(.system(size: 10, design: .rounded)))
-            numeral.shading = .color(StrandPalette.textTertiary)
-            ctx.draw(numeral, at: CGPoint(x: x, y: y), anchor: .center)
+                Text(text).font(.system(size: DialGeometry.numeral * g.scale,
+                                        weight: isCardinal ? .semibold : .regular, design: .rounded)))
+            numeral.shading = .color(isCardinal ? StrandPalette.textPrimary : StrandPalette.textTertiary)
+            ctx.draw(numeral, at: point(g, hour: Double(h), radius: g.numeralRadius), anchor: .center)
         }
     }
 
-    /// The two arcs differ by PATTERN as well as weight. Opacity alone was the first cut and it does not
-    /// survive the card being translucent over a custom background image — the reference arc washed out
-    /// to near-invisible on a real device, losing the comparison the card exists for. BUTT caps on the
-    /// dashed stroke: a round cap adds lineWidth/2 at EACH end of EVERY dash, so at a 7 pt stroke a
-    /// [2, 7] dash renders as 9 pt of ink with a 0 pt gap — a line that looks solid while claiming to be
-    /// dashed, the one outcome this must not produce.
-    private func drawArcs(_ ctx: GraphicsContext, _ g: DialGeometry) {
-        if let ideal {
-            strokeArc(ctx, g, radius: g.reference, from: ideal.bedHour, to: ideal.wakeHour,
-                      colour: hue.opacity(0.55), width: DialGeometry.referenceWidth, dashed: true)
+    /// Sparkles under midnight and a sun above noon, so night and day read at a glance.
+    private func drawFaceGlyphs(_ ctx: GraphicsContext, _ g: DialGeometry) {
+        let size: CGFloat = DialGeometry.faceGlyph * g.scale
+        for (symbol, hour, tint) in [("sparkles", 0.0, hue), ("sun.max.fill", 12.0, StrandPalette.metricAmber)] {
+            var image = ctx.resolve(Image(systemName: symbol))
+            image.shading = .color(tint)
+            let c: CGPoint = point(g, hour: hour, radius: g.glyphRadius)
+            ctx.draw(image, in: CGRect(x: c.x - size / 2, y: c.y - size / 2, width: size, height: size))
         }
-        strokeArc(ctx, g, radius: g.night, from: actualBedHour, to: actualWakeHour,
-                  colour: hue, width: DialGeometry.nightWidth, dashed: false)
     }
 
-    private func strokeArc(_ ctx: GraphicsContext, _ g: DialGeometry, radius: CGFloat,
-                           from: Double, to: Double, colour: Color, width: CGFloat, dashed: Bool) {
+    /// The chronotype-ideal window as a dashed arc just inside the track. BUTT caps: a round cap adds
+    /// lineWidth/2 at EACH end of EVERY dash and can close the gaps into a line that looks solid while
+    /// claiming to be dashed. Each dash is LONGER than the stroke is wide, or it reads as a radial hash.
+    private func drawReference(_ ctx: GraphicsContext, _ g: DialGeometry) {
+        guard let ideal else { return }
+        ctx.stroke(arcPath(g, radius: g.reference, from: ideal.bedHour, to: ideal.wakeHour),
+                   with: .color(hue.opacity(0.7)),
+                   style: StrokeStyle(lineWidth: DialGeometry.referenceWidth * g.scale, lineCap: .butt,
+                                      dash: [10 * g.scale, 8 * g.scale]))
+    }
+
+    private func arcPath(_ g: DialGeometry, radius: CGFloat, from: Double, to: Double) -> Path {
         let startAngle: Angle = angle(from)
         let sweepDegrees: Double = sweep(from, to) / 24 * 360
         var p = Path()
         p.addArc(center: g.centre, radius: radius, startAngle: startAngle,
                  endAngle: .degrees(startAngle.degrees + sweepDegrees), clockwise: false)
-        // Each dash must be LONGER than the stroke is wide, or it renders as a radial hash mark rather
-        // than a dashed line, which is what a [3, 5] dash under a 7 pt stroke produced (#2350). The
-        // remedy is the DASH, not the weight: the note above records that opacity alone left this arc
-        // washed out to near-invisible over a custom background on a real device, so the 7 pt stroke is
-        // legibility someone bought with hardware. Thinning it to satisfy the rule would have paid for
-        // one fix with another's evidence.
-        let dash: [CGFloat] = dashed ? [10, 8] : []
-        ctx.stroke(p, with: .color(colour),
-                   style: StrokeStyle(lineWidth: width, lineCap: dashed ? .butt : .round, dash: dash))
+        return p
     }
 
-    /// A bed at sleep ONSET. Without it the night arc has two indistinguishable ends and the reader must
-    /// work out which way round the day runs before the picture means anything — the marker turns
-    /// "somewhere in this band" into "it started here". Drawn INTO A RECT, not at a point: `draw(_:at:)`
-    /// renders an SF Symbol at its intrinsic size, which follows the environment font and would not match
-    /// the Kotlin twin's fixed 14 dp glyph.
-    private func drawOnset(_ ctx: GraphicsContext, _ g: DialGeometry) {
-        var bed = ctx.resolve(Image(systemName: "bed.double.fill"))
-        bed.shading = .color(hue)
-        let onset: Double = angle(actualBedHour).radians
-        // INSIDE the night arc, not on it. Centred on the arc itself the bed covered the very onset it
-        // exists to mark (#2350); set in one band it still points at the start without hiding it.
-        let glyph: CGFloat = DialGeometry.glyph * g.scale
-        let x: CGFloat = g.centre.x + cos(onset) * g.glyphRadius - glyph / 2
-        let y: CGFloat = g.centre.y + sin(onset) * g.glyphRadius - glyph / 2
-        ctx.draw(bed, in: CGRect(x: x, y: y, width: glyph, height: glyph))
-    }
+    /// Last night as a raised capsule riding in the track, from bedtime to wake: round ends holding a bed
+    /// at ONSET and an alarm at WAKE (so the two ends cannot be confused), and a fine stripe every ten
+    /// minutes between them. The capsule's ends are the times in the header row above.
+    private func drawNightCapsule(_ ctx: GraphicsContext, _ g: DialGeometry) {
+        let width: CGFloat = DialGeometry.capsuleWidth * g.scale
+        let path: Path = arcPath(g, radius: g.ring, from: actualBedHour, to: actualWakeHour)
+        var shadowed = ctx
+        shadowed.addFilter(.shadow(color: .black.opacity(0.22), radius: 4 * g.scale, x: 0, y: 2 * g.scale))
+        shadowed.stroke(path, with: .color(StrandPalette.surfaceRaised),
+                        style: StrokeStyle(lineWidth: width, lineCap: .round))
+        ctx.stroke(path, with: .color(hue.opacity(0.28)), style: StrokeStyle(lineWidth: width, lineCap: .round))
 
-    /// A sun at WAKE, the bed's partner at the other end of the night arc, so the arc reads
-    /// "asleep here, awake here" with no legend lookup. Same band and size as the bed.
-    private func drawWake(_ ctx: GraphicsContext, _ g: DialGeometry) {
-        var sun = ctx.resolve(Image(systemName: "sun.max.fill"))
-        sun.shading = .color(hue)
-        let wake: Double = angle(actualWakeHour).radians
-        let glyph: CGFloat = DialGeometry.glyph * g.scale
-        let x: CGFloat = g.centre.x + cos(wake) * g.glyphRadius - glyph / 2
-        let y: CGFloat = g.centre.y + sin(wake) * g.glyphRadius - glyph / 2
-        ctx.draw(sun, in: CGRect(x: x, y: y, width: glyph, height: glyph))
+        // Stripes, kept clear of the two glyph ends.
+        let span: Double = sweep(actualBedHour, actualWakeHour)
+        let clearHours: Double = Double((DialGeometry.capsuleGlyph * g.scale + 6) / g.ring) / (2 * .pi) * 24
+        let half: CGFloat = DialGeometry.stripeHalf * g.scale
+        var t: Double = clearHours
+        while t <= span - clearHours {
+            let hour: Double = actualBedHour + t
+            var p = Path()
+            p.move(to: point(g, hour: hour, radius: g.ring - half))
+            p.addLine(to: point(g, hour: hour, radius: g.ring + half))
+            ctx.stroke(p, with: .color(hue.opacity(0.55)),
+                       style: StrokeStyle(lineWidth: 2 * g.scale, lineCap: .round))
+            t += 10.0 / 60
+        }
+
+        let glyph: CGFloat = DialGeometry.capsuleGlyph * g.scale
+        for (symbol, hour) in [("bed.double.fill", actualBedHour), ("alarm.fill", actualWakeHour)] {
+            var image = ctx.resolve(Image(systemName: symbol))
+            image.shading = .color(hue)
+            let c: CGPoint = point(g, hour: hour, radius: g.ring)
+            ctx.draw(image, in: CGRect(x: c.x - glyph / 2, y: c.y - glyph / 2, width: glyph, height: glyph))
+        }
     }
 
     /// Whether the system clock is set to 24-hour time. The "j" template resolves to the wearer's hour
@@ -310,10 +346,10 @@ struct BodyClockDialCard: View {
     private var legend: some View {
         HStack(spacing: 14) {
             legendItem(colour: hue, dashed: false, label: String(localized: "Last night"))
-            legendItem(colour: hue.opacity(0.55), dashed: true,
+            legendItem(colour: hue.opacity(0.7), dashed: true,
                        label: String(localized: "Your clock"))
-            Spacer()
         }
+        .frame(maxWidth: .infinity)
         .accessibilityHidden(true)   // the caption below already states the comparison in words
     }
 
@@ -360,10 +396,22 @@ struct BodyClockDialCard: View {
     }
 }
 
-/// One dial numeral in the wearer's clock format: "06" on a 24-hour clock, "6 AM" on a 12-hour one
-/// (midnight and noon read "12"). Twin of the Android `bodyClockHourLabel`.
-func bodyClockHourLabel(_ hour: Int, uses24Hour: Bool, amSymbol: String, pmSymbol: String) -> String {
+/// One dial numeral in the wearer's clock format: "06" on a 24-hour clock, a bare "6" on a 12-hour one
+/// (midnight and noon read "12"). No AM/PM suffix: "6 AM" is twice as wide and would run into the ticks,
+/// and the sparkles at midnight and the sun at noon already say which half of the day a numeral is in.
+/// Twin of the Android `bodyClockHourLabel`.
+func bodyClockHourLabel(_ hour: Int, uses24Hour: Bool) -> String {
     if uses24Hour { return String(format: "%02d", hour) }
-    let h12 = hour % 12 == 0 ? 12 : hour % 12
-    return "\(h12) \(hour < 12 ? amSymbol : pmSymbol)"
+    return "\(hour % 12 == 0 ? 12 : hour % 12)"
+}
+
+/// A fractional clock hour as "22:05" on a 24-hour clock or "10:05 PM" on a 12-hour one, rounded to the
+/// minute. Twin of the Android `bodyClockTimeLabel`.
+func bodyClockTimeLabel(_ hour: Double, uses24Hour: Bool, amSymbol: String, pmSymbol: String) -> String {
+    let total = ((Int((hour * 60).rounded()) % 1440) + 1440) % 1440
+    let h = total / 60
+    let m = total % 60
+    if uses24Hour { return String(format: "%02d:%02d", h, m) }
+    let h12 = h % 12 == 0 ? 12 : h % 12
+    return String(format: "%d:%02d", h12, m) + " " + (h < 12 ? amSymbol : pmSymbol)
 }

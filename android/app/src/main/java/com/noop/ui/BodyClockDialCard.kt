@@ -9,9 +9,14 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.material.icons.filled.Alarm
+import androidx.compose.material.icons.filled.AutoAwesome
+import androidx.compose.material.icons.filled.Hotel
+import androidx.compose.material3.Icon
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.material3.Text
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Bedtime
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.material.icons.filled.WbSunny
 import androidx.compose.runtime.Composable
@@ -31,7 +36,6 @@ import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.platform.LocalDensity
 import com.noop.R
 import com.noop.analytics.CircadianEngine
 import kotlin.math.cos
@@ -77,13 +81,16 @@ fun BodyClockDialCard(
     val alignment = alignmentText(offsetHours)
     // Resolved outside the Canvas: rememberVectorPainter is a composable and cannot be called in a
     // DrawScope.
-    val bedPainter = rememberVectorPainter(Icons.Filled.Bedtime)
-    val wakePainter = rememberVectorPainter(Icons.Filled.WbSunny)
-    // 2026-11-29: the numerals follow the system 12/24-hour setting ("06" or "6 AM").
+    val bedPainter = rememberVectorPainter(Icons.Filled.Hotel)
+    val alarmPainter = rememberVectorPainter(Icons.Filled.Alarm)
+    val sparklePainter = rememberVectorPainter(Icons.Filled.AutoAwesome)
+    val sunPainter = rememberVectorPainter(Icons.Filled.WbSunny)
+    // The numerals follow the system 12/24-hour setting ("06" or "6 AM").
     val context = LocalContext.current
     val uses24Hour = android.text.format.DateFormat.is24HourFormat(context)
     val amPm = remember { java.text.DateFormatSymbols.getInstance(java.util.Locale.getDefault()).amPmStrings }
     val dialLabel = uiString(R.string.l10n_body_clock_dial_card_body_clock_dial_03cdbc31)
+    val durationLabel = durationText(durationHours * 60.0)
 
     NoopCard(tint = hue) {
         Column(verticalArrangement = Arrangement.spacedBy(Metrics.gap)) {
@@ -98,103 +105,103 @@ fun BodyClockDialCard(
                 }
             }
 
-            // Hour numerals at 00, 06, 12 and 18. The dial carried one longer midnight tick and nothing
-            // else, which orients the ring but leaves no time READABLE: the caption claims a night is
-            // "N h later than your body clock" and there was no way to check that against the picture
-            // (#2350). Paint hoisted and remembered, the idiom `Charts.kt` uses for canvas text.
-            val density = LocalDensity.current
-            val labelPaint = remember(density) {
+            // Bedtime and wake, large, above the dial: the two clock times the capsule on the ring spans,
+            // so the picture can be read without counting ticks. Twin of the Swift `timesRow`.
+            Row(modifier = Modifier.fillMaxWidth()) {
+                DialTimeColumn(Icons.Filled.Hotel, uiString(R.string.body_clock_bedtime),
+                    bodyClockTimeLabel(actualBedHour, uses24Hour, amPm[0], amPm[1]), hue, Modifier.weight(1f))
+                DialTimeColumn(Icons.Filled.Alarm, uiString(R.string.body_clock_wake),
+                    bodyClockTimeLabel(actualWakeHour, uses24Hour, amPm[0], amPm[1]), hue, Modifier.weight(1f))
+            }
+
+            // Paint hoisted and remembered, the idiom `Charts.kt` uses for canvas text. Size and weight
+            // are set per numeral inside the draw, in dp scaled with the dial — NEVER sp, which follows
+            // the system font scale and would grow the numerals into the ticks of a fixed-radius dial.
+            val labelPaint = remember {
                 android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
-                    color = Palette.textTertiary.toArgb()
-                    // dp, NOT sp. sp scales with the system font scale, and these numerals sit in a
-                    // fixed-radius canvas with 3.5 dp of clearance to the ticks, so a large font setting
-                    // would grow them straight into the collision this change removes. Twin of the Swift
-                    // fixed point size.
-                    textSize = with(density) { 10.dp.toPx() }
                     textAlign = android.graphics.Paint.Align.CENTER
                 }
             }
+            val primaryArgb = Palette.textPrimary.toArgb()
+            val tertiaryArgb = Palette.textTertiary.toArgb()
 
             Canvas(
                 modifier = Modifier
                     .fillMaxWidth()
-                    // 2026-11-29: 260dp (was 200). The bands are fractions of the rim, so they keep their spacing.
-                    .height(260.dp)
+                    // 2026-12: 320dp (was 260), sized like a phone's sleep-schedule dial.
+                    .height(320.dp)
                     .semantics { contentDescription = dialLabel },
             ) {
                 val side = min(size.width, size.height)
                 val centre = Offset(size.width / 2f, size.height / 2f)
-                // NAMED BANDS, twin of the Swift `DialGeometry`. The previous pair collided: the
-                // reference arc was stroked at `outer`, the radius the six-hour ticks occupy, so on a
-                // window spanning midnight the dashes ran into the ticks (#2350). Each band owns a
-                // radius and a width, and `BodyClockDialLayoutTest` asserts they cannot overlap.
-                val rim = side / 2f - 10.dp.toPx()
-                // The band offsets are a FRACTION of the available radius, not fixed subtractions. Fixed
-                // ones hold the nesting depth at 58 dp whatever the canvas is, so a narrow card drives
-                // the inner bands through the centre and then negative, which draws nothing here and is
-                // undefined for the Swift `addArc`. Scaling keeps the tuned proportions at the shipping
-                // size (the factor is exactly 1 at rim 90 dp) and every band stays positive for any rim.
-                val scale = rim / 90.dp.toPx()
-                val outer = rim
-                val labelRadius = rim - 15.dp.toPx() * scale
-                val reference = rim - 31.dp.toPx() * scale
-                val night = rim - 45.dp.toPx() * scale
-                val glyphRadius = rim - 58.dp.toPx() * scale
+                // NAMED BANDS, outermost first, twin of the Swift `DialGeometry`: a thick day TRACK
+                // holding the night CAPSULE, the dashed REFERENCE arc just inside it, then the clock FACE
+                // with its tick band, numerals and the night/day glyphs. The offsets are a FRACTION of the
+                // rim (exactly 1 at the tuned 150 dp), so a narrow card keeps its proportions, and
+                // `BodyClockDialLayoutTest` asserts the bands cannot overlap (#2350).
+                val rim = side / 2f - 4.dp.toPx()
+                val scale = rim / 150.dp.toPx()
+                fun k(v: Float) = v.dp.toPx() * scale
+                val ring = rim - k(22f)
+                val reference = rim - k(50f)
+                val face = rim - k(58f)
+                val numeralRadius = rim - k(84f)
+                val glyphRadius = rim - k(108f)
+                fun at(hour: Double, radius: Float): Offset {
+                    val a = Math.toRadians(hourAngleDegrees(hour))
+                    return Offset(centre.x + (cos(a) * radius).toFloat(), centre.y + (sin(a) * radius).toFloat())
+                }
+                fun glyphAt(painter: androidx.compose.ui.graphics.vector.VectorPainter, c: Offset, s: Float,
+                            tint: androidx.compose.ui.graphics.Color) {
+                    translate(left = c.x - s / 2f, top = c.y - s / 2f) {
+                        with(painter) { draw(Size(s, s), colorFilter = ColorFilter.tint(tint)) }
+                    }
+                }
 
-                // A full-circle TRACK under the night arc, the same idiom RecoveryRing uses: a faint
-                // surfaceInset band with the live arc drawn on top. A one-dp hairline left the dial
-                // reading as a thin wireframe against a busy background; a real track gives the ring
-                // presence and makes the highlighted segment obvious as a portion of a whole day.
-                drawCircle(color = Palette.surfaceInset, radius = night, center = centre,
-                    style = Stroke(width = 9.dp.toPx(), cap = StrokeCap.Round))
-                // The rim hairline is the circle the TICKS belong to. It no longer doubles as the
-                // reference arc's circle: that arc moved inward to its own band (#2350).
-                drawCircle(color = Palette.hairline, radius = outer, center = centre,
-                    style = Stroke(width = 1.dp.toPx()))
+                // The whole day as a thick, recessed ring: the night capsule rides in it, so the picture
+                // reads as "this slice of the day".
+                drawCircle(color = Palette.surfaceInset, radius = ring, center = centre,
+                    style = Stroke(width = k(44f)))
 
-                // Six-hourly ticks, with MIDNIGHT drawn longer and brighter. Four identical marks at 90
-                // degrees orient nothing — the ring is symmetric under rotation as far as they are
-                // concerned, so a reader cannot tell midnight from noon and the arcs become unplaceable.
-                // One distinguished mark anchors the whole dial, and does it without text, which keeps
-                // the card free of a 12-versus-24-hour clock-format question.
-                var tick = 0.0
-                while (tick < 24.0) {
-                    val isMidnight = tick == 0.0
-                    val a = Math.toRadians(hourAngleDegrees(tick))
-                    val len = if (isMidnight) 6.dp.toPx() else 4.dp.toPx()
+                // The clock face: a raised disc with a soft shadow beneath it.
+                drawCircle(color = androidx.compose.ui.graphics.Color.Black.copy(alpha = 0.12f),
+                    radius = face + k(1.5f), center = centre + Offset(0f, k(2f)))
+                drawCircle(color = Palette.surfaceRaised, radius = face, center = centre)
+
+                // A tick every quarter hour, longer at each hour and longest at the four cardinal hours.
+                val tickOuter = face - k(4f)
+                for (q in 0 until 96) {
+                    val isHour = q % 4 == 0
+                    val isCardinal = q % 24 == 0
+                    val len = k(if (isCardinal) 10f else if (isHour) 8f else 3f)
                     drawLine(
-                        color = if (isMidnight) Palette.textSecondary else Palette.textTertiary.copy(alpha = 0.5f),
-                        start = Offset(centre.x + (cos(a) * (outer - len)).toFloat(),
-                            centre.y + (sin(a) * (outer - len)).toFloat()),
-                        end = Offset(centre.x + (cos(a) * outer).toFloat(),
-                            centre.y + (sin(a) * outer).toFloat()),
-                        strokeWidth = if (isMidnight) 1.5.dp.toPx() else 1.dp.toPx(),
+                        color = if (isCardinal) Palette.textSecondary
+                        else Palette.textTertiary.copy(alpha = if (isHour) 0.7f else 0.4f),
+                        start = at(q / 4.0, tickOuter - len),
+                        end = at(q / 4.0, tickOuter),
+                        strokeWidth = k(if (isHour) 1.5f else 1f),
                     )
-                    tick += 6.0
                 }
 
-                // Numerals on their own band, inside the ticks. `drawText` places the BASELINE, so the
-                // centre is nudged down by roughly half the cap height to sit on the radius.
-                var label = 0.0
-                while (label < 24.0) {
-                    val a = Math.toRadians(hourAngleDegrees(label))
-                    drawContext.canvas.nativeCanvas.drawText(
-                        bodyClockHourLabel(label.toInt(), uses24Hour, amPm[0], amPm[1]),
-                        centre.x + (cos(a) * labelRadius).toFloat(),
-                        centre.y + (sin(a) * labelRadius).toFloat() + 3.5.dp.toPx(),
-                        labelPaint,
-                    )
-                    label += 6.0
+                // Numerals every two hours in the wearer's clock format: the four cardinal hours bold, the
+                // rest lighter. `drawText` places the BASELINE, so it is nudged down by about a third of
+                // the text size to centre on the radius.
+                for (h in 0 until 24 step 2) {
+                    val isCardinal = h % 6 == 0
+                    val text = bodyClockHourLabel(h, uses24Hour)
+                    labelPaint.textSize = 15.dp.toPx() * scale
+                    labelPaint.isFakeBoldText = isCardinal
+                    labelPaint.color = if (isCardinal) primaryArgb else tertiaryArgb
+                    val p = at(h.toDouble(), numeralRadius)
+                    drawContext.canvas.nativeCanvas.drawText(text, p.x, p.y + labelPaint.textSize * 0.35f, labelPaint)
                 }
 
-                fun arc(
-                    radius: Float,
-                    from: Double,
-                    to: Double,
-                    colour: androidx.compose.ui.graphics.Color,
-                    width: Float,
-                    dashed: Boolean,
-                ) {
+                // Sparkles under midnight and a sun above noon, so night and day read at a glance.
+                glyphAt(sparklePainter, at(0.0, glyphRadius), k(18f), hue)
+                glyphAt(sunPainter, at(12.0, glyphRadius), k(18f), Palette.metricAmber)
+
+                fun arcStroke(radius: Float, from: Double, to: Double,
+                              colour: androidx.compose.ui.graphics.Color, style: Stroke) {
                     drawArc(
                         color = colour,
                         startAngle = hourAngleDegrees(from).toFloat(),
@@ -202,74 +209,82 @@ fun BodyClockDialCard(
                         useCenter = false,
                         topLeft = Offset(centre.x - radius, centre.y - radius),
                         size = Size(radius * 2, radius * 2),
-                        // BUTT caps on the dashed arc, ROUND on the solid one. A round cap adds
-                        // width/2 at EACH end of EVERY dash, so at a 7 dp stroke a [2, 7] dash renders
-                        // as 9 dp of ink with a 0 dp gap — a line that looks solid while claiming to be
-                        // dashed, which is the one outcome this change must not produce. With butt caps
-                        // the numbers mean what they say.
-                        style = Stroke(
-                            width = width,
-                            cap = if (dashed) StrokeCap.Butt else StrokeCap.Round,
-                            pathEffect = if (dashed) {
-                                // Each dash must be LONGER than the stroke is wide, or it renders as a
-                                // radial hash rather than a dashed line (#2350). The remedy is the DASH,
-                                // not the weight: opacity alone left this arc near-invisible over a
-                                // custom background on a real device, so the 7 dp stroke is legibility
-                                // bought with hardware and is kept.
-                                PathEffect.dashPathEffect(floatArrayOf(10.dp.toPx(), 8.dp.toPx()))
-                            } else {
-                                null
-                            },
-                        ),
+                        style = style,
                     )
                 }
 
-                // The two arcs differ by PATTERN as well as tint. Opacity alone was the first cut and it
-                // does not survive the card being translucent over a custom background image — the
-                // reference arc washed out to near-invisible on a real device, which loses the comparison
-                // the card exists for. A dash also reads without relying on colour at all.
-                arc(reference, ideal.bedHour, ideal.wakeHour,
-                    hue.copy(alpha = 0.55f), 7.dp.toPx(), dashed = true)
-                arc(night, actualBedHour, actualWakeHour, hue, 9.dp.toPx(), dashed = false)
+                // The chronotype-ideal window, dashed, just inside the track. BUTT caps (a round cap
+                // closes the gaps into a line that looks solid), and each dash LONGER than the stroke is
+                // wide, or it reads as a radial hash (#2350).
+                arcStroke(reference, ideal.bedHour, ideal.wakeHour, hue.copy(alpha = 0.7f),
+                    Stroke(width = k(5f), cap = StrokeCap.Butt,
+                        pathEffect = PathEffect.dashPathEffect(floatArrayOf(k(10f), k(8f)))))
 
-                // A marker at sleep ONSET. Without it the night arc has two indistinguishable ends and
-                // the reader has to work out which way round the day runs before the picture means
-                // anything — it turns "somewhere in this band" into "it started here". Sits on the arc
-                // it marks, so it moves with the night rather than needing its own placement rule.
-                val onset = Math.toRadians(hourAngleDegrees(actualBedHour))
-                val glyph = 12.dp.toPx() * scale
-                translate(
-                    // INSIDE the night arc, not on it: centred on the arc the bed covered the very
-                    // onset it exists to mark (#2350).
-                    left = centre.x + (cos(onset) * glyphRadius).toFloat() - glyph / 2f,
-                    top = centre.y + (sin(onset) * glyphRadius).toFloat() - glyph / 2f,
-                ) {
-                    with(bedPainter) {
-                        draw(Size(glyph, glyph), colorFilter = ColorFilter.tint(hue))
-                    }
+                // Last night as a raised capsule riding in the track, from bedtime to wake: a soft shadow,
+                // a raised fill tinted with the hue, fine stripes every ten minutes, and round ends holding
+                // a bed at ONSET and an alarm at WAKE so the two ends cannot be confused.
+                val capsule = k(32f)
+                arcStroke(ring, actualBedHour, actualWakeHour,
+                    androidx.compose.ui.graphics.Color.Black.copy(alpha = 0.18f),
+                    Stroke(width = capsule + k(3f), cap = StrokeCap.Round))
+                arcStroke(ring, actualBedHour, actualWakeHour, Palette.surfaceRaised,
+                    Stroke(width = capsule, cap = StrokeCap.Round))
+                arcStroke(ring, actualBedHour, actualWakeHour, hue.copy(alpha = 0.28f),
+                    Stroke(width = capsule, cap = StrokeCap.Round))
+                val span = sweepHours(actualBedHour, actualWakeHour)
+                val clearHours = ((k(16f) + 6.dp.toPx() * scale) / ring) / (2 * Math.PI) * 24.0
+                var t = clearHours
+                while (t <= span - clearHours) {
+                    val hour = actualBedHour + t
+                    drawLine(
+                        color = hue.copy(alpha = 0.55f),
+                        start = at(hour, ring - k(7f)),
+                        end = at(hour, ring + k(7f)),
+                        strokeWidth = k(2f),
+                        cap = StrokeCap.Round,
+                    )
+                    t += 10.0 / 60.0
                 }
+                glyphAt(bedPainter, at(actualBedHour, ring), k(16f), hue)
+                glyphAt(alarmPainter, at(actualWakeHour, ring), k(16f), hue)
+            }
 
-                // A sun at WAKE, the bed's partner at the other end of the night arc, so the arc reads
-                // "asleep here, awake here" with no legend lookup. Same band and size as the bed.
-                val wake = Math.toRadians(hourAngleDegrees(actualWakeHour))
-                translate(
-                    left = centre.x + (cos(wake) * glyphRadius).toFloat() - glyph / 2f,
-                    top = centre.y + (sin(wake) * glyphRadius).toFloat() - glyph / 2f,
-                ) {
-                    with(wakePainter) {
-                        draw(Size(glyph, glyph), colorFilter = ColorFilter.tint(hue))
-                    }
+            // The night's length, large and centred under the dial, then the verdict beneath it.
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                Text(durationLabel, style = NoopType.number(28f, FontWeight.Bold), color = Palette.textPrimary)
+                Text(alignment, style = NoopType.subhead, color = Palette.textSecondary, textAlign = TextAlign.Center)
+                CircadianEngine.chronotype(estimate)?.let { c ->
+                    Text(chronotypeText(c), style = NoopType.footnote, color = Palette.textTertiary)
                 }
             }
 
-            DialLegend(hue)
-
-            Text(alignment, style = NoopType.title2, color = Palette.textPrimary)
-
-            CircadianEngine.chronotype(estimate)?.let { c ->
-                Text(chronotypeText(c), style = NoopType.footnote, color = Palette.textTertiary)
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
+                DialLegend(hue)
             }
         }
+    }
+}
+
+/** One header column: icon + overline title, then the clock time large. Twin of the Swift `timeColumn`. */
+@Composable
+private fun DialTimeColumn(
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    title: String,
+    time: String,
+    hue: androidx.compose.ui.graphics.Color,
+    modifier: Modifier,
+) {
+    Column(modifier = modifier, horizontalAlignment = Alignment.CenterHorizontally) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Icon(icon, contentDescription = null, tint = hue, modifier = Modifier.size(14.dp))
+            Spacer(Modifier.width(4.dp))
+            Overline(title)
+        }
+        Text(time, style = NoopType.number(30f, FontWeight.Bold), color = Palette.textPrimary)
     }
 }
 
@@ -283,7 +298,7 @@ private fun DialLegend(hue: androidx.compose.ui.graphics.Color) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         LegendItem(hue, dashed = false, label = uiString(R.string.l10n_body_clock_dial_card_last_night_6eaba4dd))
         Spacer(Modifier.width(14.dp))
-        LegendItem(hue.copy(alpha = 0.55f), dashed = true, label = uiString(R.string.l10n_body_clock_dial_card_your_clock_1b91f5ee))
+        LegendItem(hue.copy(alpha = 0.7f), dashed = true, label = uiString(R.string.l10n_body_clock_dial_card_your_clock_1b91f5ee))
     }
 }
 
@@ -317,13 +332,27 @@ internal fun localClockHour(ts: Long): Double {
 }
 
 /**
- * One dial numeral in the wearer's clock format: "06" on a 24-hour clock, "6 AM" on a 12-hour one
- * (midnight and noon read "12"). Twin of the Swift `bodyClockHourLabel`.
+ * One dial numeral in the wearer's clock format: "06" on a 24-hour clock, a bare "6" on a 12-hour one
+ * (midnight and noon read "12"). No AM/PM suffix: "6 AM" is twice as wide and would run into the ticks,
+ * and the sparkles at midnight and the sun at noon already say which half of the day a numeral is in.
+ * Twin of the Swift `bodyClockHourLabel`.
  */
-internal fun bodyClockHourLabel(hour: Int, uses24Hour: Boolean, am: String, pm: String): String {
+internal fun bodyClockHourLabel(hour: Int, uses24Hour: Boolean): String {
     if (uses24Hour) return String.format(java.util.Locale.ROOT, "%02d", hour)
-    val h12 = if (hour % 12 == 0) 12 else hour % 12
-    return "$h12 ${if (hour < 12) am else pm}"
+    return "${if (hour % 12 == 0) 12 else hour % 12}"
+}
+
+/**
+ * A fractional clock hour as "22:05" on a 24-hour clock or "10:05 PM" on a 12-hour one, rounded to the
+ * minute. Twin of the Swift `bodyClockTimeLabel`.
+ */
+internal fun bodyClockTimeLabel(hour: Double, uses24Hour: Boolean, am: String, pm: String): String {
+    val total = ((Math.round(hour * 60.0).toInt() % 1440) + 1440) % 1440
+    val h = total / 60
+    val m = total % 60
+    if (uses24Hour) return String.format(java.util.Locale.ROOT, "%02d:%02d", h, m)
+    val h12 = if (h % 12 == 0) 12 else h % 12
+    return String.format(java.util.Locale.ROOT, "%d:%02d", h12, m) + " " + (if (h < 12) am else pm)
 }
 
 /** Midnight at the top, clocking round to the right. Compose's zero angle is at 3 o'clock, hence the −90. */

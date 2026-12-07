@@ -2933,4 +2933,6 @@
     <string name="journal_edit_hint">Przeciągnij pozycję, aby zmienić kolejność lub przenieść ją do innej grupy. Stuknij nazwę, aby ją zmienić.</string>
     <string name="sleep_last_7_nights">Ostatnie 7 nocy</string>
     <string name="sleep_per_night_last_7_nights">Za noc, ostatnie 7 nocy</string>
+    <string name="body_clock_bedtime">Pora snu</string>
+    <string name="body_clock_wake">Budzić</string>
 </resources>
