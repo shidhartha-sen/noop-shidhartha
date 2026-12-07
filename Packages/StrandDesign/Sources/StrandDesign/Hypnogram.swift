@@ -240,6 +240,14 @@ public struct Hypnogram: View {
                         // applied below) — so the bands raster cheaply AND the accessibility walk never
                         // copies a per-band subtree (the old O(intervals) layer was a #707 contributor).
                         ZStack {
+                            // RIBBON: one soft inset panel behind the whole night instead of four lanes, so
+                            // the glow-linked pills read as a single connected line (2026-12 ribbon refresh).
+                            if !filled {
+                                RoundedRectangle(cornerRadius: 14, style: .continuous)
+                                    .fill(StrandPalette.surfaceInset)
+                                    .frame(width: geo.size.width, height: geo.size.height)
+                                    .position(x: geo.size.width / 2, y: geo.size.height / 2)
+                            }
                             // Faint per-stage lanes (WHOOP): a subtle full-width band tinted with each
                             // stage's colour, so the eye maps height → stage even across gaps — the missing
                             // "context" the flat blob chart never gave. Replaces the old centre hairlines.
@@ -247,7 +255,8 @@ public struct Hypnogram: View {
                                 let stage = stagesTopToBottom[rank]
                                 let rowStep = geo.size.height / CGFloat(rowCount)
                                 // The highlighted stage's lane brightens (WHOOP's selected-stage wash).
-                                let lane = highlightedStage == stage ? 0.16 : 0.07
+                                // Ribbon mode keeps only the highlighted stage's wash; its panel is the context.
+                                let lane = highlightedStage == stage ? 0.16 : (filled ? 0.07 : 0)
                                 RoundedRectangle(cornerRadius: 7, style: .continuous)
                                     .fill(stageColor(stage).opacity(lane))
                                     .frame(width: geo.size.width, height: rowStep * 0.74)
@@ -266,8 +275,14 @@ public struct Hypnogram: View {
                                 }
                             }
 
-                            // connecting risers
-                            risers(in: geo.size)
+                            // connecting risers: hairlines for the filled staircase; for the ribbon, a soft
+                            // translucent glow that wraps every pill and bridges each transition, so the
+                            // night reads as one continuous, linked line.
+                            if filled {
+                                risers(in: geo.size)
+                            } else {
+                                ribbonGlow(in: geo.size)
+                            }
 
                             // stage bands (visual only — a11y is the single collapsed plot summary below)
                             ForEach(Array(intervals.enumerated()), id: \.element.id) { idx, interval in
@@ -285,7 +300,10 @@ public struct Hypnogram: View {
                                 // step line (ribbon) or filled staircase. No pill caps: a brief stage draws
                                 // at its true duration as a thin tick, never inflated into a dot. When a
                                 // stage is highlighted (tap its legend row), everything else recedes.
-                                RoundedRectangle(cornerRadius: filled ? 0 : 2.5, style: .continuous)
+                                // Ribbon segments are capsules (rounded to half their thickness, or half
+                                // their width for a brief stage, which then reads as a dot).
+                                RoundedRectangle(cornerRadius: filled ? 0 : min(rect.height, rect.width) / 2,
+                                                 style: .continuous)
                                     .fill(color)
                                     .frame(width: rect.width, height: rect.height)
                                     .opacity(stageDimmed ? 0.22 : (hoverDimmed ? 0.45 : 1.0))
@@ -344,9 +362,17 @@ public struct Hypnogram: View {
                 // x time axis: onset · midpoint · wake clock labels under the plot
                 if showsTimeAxis, nightStart != nil {
                     HStack(spacing: 0) {
-                        Text(timeLabel(origin)).frame(maxWidth: .infinity, alignment: .leading)
+                        HStack(spacing: 4) {
+                            Image(systemName: "moon")
+                            Text(timeLabel(origin))
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
                         Text(timeLabel(origin + span / 2)).frame(maxWidth: .infinity, alignment: .center)
-                        Text(timeLabel(origin + span)).frame(maxWidth: .infinity, alignment: .trailing)
+                        HStack(spacing: 4) {
+                            Text(timeLabel(origin + span))
+                            Image(systemName: "sun.max").foregroundStyle(StrandPalette.metricAmber)
+                        }
+                        .frame(maxWidth: .infinity, alignment: .trailing)
                     }
                     .font(StrandFont.footnote)
                     .foregroundStyle(StrandPalette.textTertiary)
@@ -404,13 +430,49 @@ public struct Hypnogram: View {
         // WHOOP ribbon: a slim, UNIFORM thickness — the night reads as one stepped line, not slabs.
         // (Fat rowStep-proportional slabs were the earlier blob regression; with display smoothing
         // capping the block count, a fixed slim ribbon is the WHOOP look.)
-        let thickness: CGFloat = 12
+        let thickness: CGFloat = filled ? 12 : Hypnogram.ribbonThickness
         // Width is the TRUE duration, floored only at a hairline so a brief stage stays a visible
         // tick. Never floored to the thickness — that inflated short stages into dots.
         let width = max(2, x1 - x0)
         let mid = (x0 + x1) / 2
         let y = rowY(interval.stage.bandRank, in: size.height)
         return CGRect(x: mid - width / 2, y: y - thickness / 2, width: width, height: thickness)
+    }
+
+    /// Ribbon pill thickness and the glow's padding around each pill.
+    static let ribbonThickness: CGFloat = 10
+    static let ribbonGlowPad: CGFloat = 5
+
+    /// The ribbon's connecting glow: every pill grown by `ribbonGlowPad` on each side, plus a rounded
+    /// vertical bridge of the same width at each transition, drawn opaque into one composited group and
+    /// faded as a whole, so overlaps never stack into darker spots.
+    private func ribbonGlow(in size: CGSize) -> some View {
+        let pad = Hypnogram.ribbonGlowPad
+        let width = Hypnogram.ribbonThickness + pad * 2
+        return ZStack {
+            ForEach(intervals) { interval in
+                let band = bandRect(for: interval, in: size).insetBy(dx: -pad, dy: -pad)
+                RoundedRectangle(cornerRadius: width / 2, style: .continuous)
+                    .fill(stageColor(interval.stage))
+                    .frame(width: band.width, height: band.height)
+                    .position(x: band.midX, y: band.midY)
+            }
+            ForEach(Array(intervals.indices.dropLast()), id: \.self) { i in
+                let a = intervals[i]
+                let b = intervals[i + 1]
+                let x = CGFloat((b.start - origin) / span) * size.width
+                let ya = rowY(a.stage.bandRank, in: size.height)
+                let yb = rowY(b.stage.bandRank, in: size.height)
+                RoundedRectangle(cornerRadius: width / 2, style: .continuous)
+                    .fill(LinearGradient(colors: [stageColor(a.stage), stageColor(b.stage)],
+                                         startPoint: ya < yb ? .top : .bottom,
+                                         endPoint: ya < yb ? .bottom : .top))
+                    .frame(width: width, height: abs(yb - ya) + width)
+                    .position(x: x, y: (ya + yb) / 2)
+            }
+        }
+        .compositingGroup()
+        .opacity(highlightedStage == nil ? 0.3 : 0.15)
     }
 
     // WHOOP-style transition connectors: thin, quiet vertical hairlines between consecutive stage

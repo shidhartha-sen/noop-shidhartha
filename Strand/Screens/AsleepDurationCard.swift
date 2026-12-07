@@ -10,7 +10,7 @@ import WhoopStore
 // verbatim lift of the former `SleepView.durationTrend`; the data builder is a verbatim lift of
 // `SleepView.durationTrendPoints` + `typicalTotalMin`.
 
-/// Pure inputs for the asleep-duration card: trailing-30-night sleep hours + the typical mean minutes.
+/// Pure inputs for the asleep-duration card: trailing-7-night sleep hours + the typical mean minutes.
 /// Built identically by the Sleep tab and by a Today host so the two never diverge.
 struct AsleepDurationData {
     let points: [TrendPoint]
@@ -25,7 +25,7 @@ struct AsleepDurationData {
         return f
     }()
 
-    /// Trailing 30 days of total sleep in HOURS, falling back to all nights with data when the trailing
+    /// Trailing 7 days of total sleep in HOURS, falling back to all nights with data when the trailing
     /// window is too sparse (verbatim of `SleepView.durationTrendPoints`). `typicalTotalMin` is the mean
     /// asleep minutes across nights with data (verbatim of `SleepView.typicalTotalMin`).
     static func build(days: [DailyMetric]) -> AsleepDurationData {
@@ -36,7 +36,7 @@ struct AsleepDurationData {
                 return TrendPoint(date: date, value: mins / 60.0)
             }
         }
-        let recent = mk(days.suffix(30))
+        let recent = mk(days.suffix(7))
         let points = recent.count >= 2 ? recent : mk(days[...])
         let totals = days.compactMap { $0.totalSleepMin }.filter { $0 > 0 }
         let typical = totals.isEmpty ? nil : totals.reduce(0, +) / Double(totals.count)
@@ -55,7 +55,7 @@ struct AsleepDurationCard: View {
             SectionHeader("Asleep duration", overline: "Trend")
             ChartCard(
                 title: "Hours asleep",
-                subtitle: String(localized: "Per night, trailing 30 days"),
+                subtitle: String(localized: "Per night, last 7 nights"),
                 trailing: avg.map { String(localized: "\(String(format: "%.1f", $0)) h avg") },
                 height: NoopMetrics.chartHeight,
                 tint: StrandPalette.restColor,

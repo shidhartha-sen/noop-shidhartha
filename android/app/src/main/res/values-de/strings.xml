@@ -2928,4 +2928,8 @@
     <string name="journal_add">Hinzufügen</string>
     <string name="journal_add_item">Eintrag hinzufügen</string>
     <string name="journal_edit_hint">Ziehe einen Eintrag, um ihn neu anzuordnen oder in eine andere Gruppe zu verschieben. Tippe auf einen Namen, um ihn umzubenennen.</string>
+    <string name="sleep_last_7_nights">Letzte 7 Nächte</string>
+    <string name="sleep_per_night_last_7_nights">Pro Nacht, letzte 7 Nächte</string>
+    <string name="body_clock_bedtime">Schlafenszeit</string>
+    <string name="body_clock_wake">Wach</string>
 </resources>
