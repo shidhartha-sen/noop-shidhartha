@@ -3432,7 +3432,7 @@ private struct FormRow<Control: View>: View {
     var body: some View {
         HStack(alignment: .center, spacing: NoopMetrics.space4) {
             Text(label)
-                .font(StrandFont.subhead)
+                .font(StrandFont.body)
                 .foregroundStyle(StrandPalette.textPrimary)
                 .frame(maxWidth: .infinity, alignment: .leading)
             control()
@@ -3440,9 +3440,7 @@ private struct FormRow<Control: View>: View {
         }
         // Apple Settings text size (17 pt body at the default size) in a roomier row, about 60 pt tall.
         .frame(minHeight: 60)
-        // Roomier inside each option: more air above and below, and a small inset from the card edge.
-        .padding(.vertical, NoopMetrics.space3)
-        .padding(.horizontal, NoopMetrics.space1)
+        .padding(.vertical, NoopMetrics.space2)
     }
 }
 
