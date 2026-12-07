@@ -157,6 +157,133 @@ private fun MetricGrid(m: SleepModel, onMetricClick: (String) -> Unit = {}) {
     }
 }
 
+// MARK: - Sleep screen opening block (contributors + last night's sleep)
+
+/**
+ * The Sleep screen's opening block, directly under the score hero: the score's contributors as one list
+ * card (a small pointer ties it to the gauge), then "Last night's sleep" as one full-width card per
+ * metric, Hours of sleep leading. Reads the SAME [SleepModel] values and formatters as the Night detail
+ * grid Today hosts, so the two can never disagree. Twin of the Apple `NightDetailCard(layout: .summary)`.
+ */
+@Composable
+internal fun SleepSummaryHostCard(m: SleepModel, onMetricClick: (String) -> Unit = {}) {
+    Column(verticalArrangement = Arrangement.spacedBy(Metrics.sectionGap)) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
+            val pointerColor = Palette.cardTop
+            Canvas(Modifier.size(width = 22.dp, height = 10.dp)) {
+                val path = androidx.compose.ui.graphics.Path().apply {
+                    moveTo(size.width / 2f, 0f)
+                    lineTo(size.width, size.height)
+                    lineTo(0f, size.height)
+                    close()
+                }
+                drawPath(path, pointerColor)
+            }
+            NoopCard(padding = 0.dp, modifier = Modifier.fillMaxWidth()) {
+                Column {
+                    ContributorRow("Hours vs Needed", pctValue(m.hoursVsNeeded.latest))
+                    ContributorDivider()
+                    ContributorRow("Consistency", pctValue(m.consistency.latest))
+                    ContributorDivider()
+                    ContributorRow("Efficiency", pctValue(m.efficiency.latest))
+                    ContributorDivider()
+                    ContributorRow("Restorative", pctValue(m.restorative.latest))
+                }
+            }
+        }
+
+        Column(verticalArrangement = Arrangement.spacedBy(Metrics.gap)) {
+            Column {
+                Text(uiString(R.string.sleep_last_night_title), style = NoopType.title2, color = Palette.textPrimary)
+                Text(uiString(R.string.sleep_last_night_subtitle), style = NoopType.footnote, color = Palette.textSecondary)
+            }
+            val asleep = m.stages.asleep
+            SparkTile(
+                Modifier.fillMaxWidth(), uiString(R.string.sleep_hours_of_sleep),
+                value = if (asleep > 0) durationText(asleep) else "—",
+                caption = m.typicalTotalMin?.let { uiString(R.string.sleep_typical_value, durationText(it)) },
+                accent = Palette.restColor,
+                spark = m.trendHours, sparkColor = Palette.restColor,
+            )
+            SparkTile(
+                Modifier.fillMaxWidth(), "Hours vs Needed",
+                value = pctValue(m.hoursVsNeeded.latest),
+                caption = tileCaption(m.hoursVsNeeded.latestDay, m.hoursVsNeeded.latest, m.hoursVsNeeded.typical, "%"),
+                accent = m.hoursVsNeeded.latest?.let { Palette.recoveryColor(minOf(100.0, it)) } ?: Palette.textPrimary,
+                spark = m.hoursVsNeeded.series, sparkColor = Palette.restColor,
+                onClick = { onMetricClick("hours_vs_needed") },
+            )
+            SparkTile(
+                Modifier.fillMaxWidth(), "Consistency",
+                value = pctValue(m.consistency.latest),
+                caption = tileCaption(m.consistency.latestDay, m.consistency.latest, m.consistency.typical, "%"),
+                accent = m.consistency.latest?.let { Palette.recoveryColor(it) } ?: Palette.textPrimary,
+                spark = m.consistency.series, sparkColor = Palette.metricCyan,
+                onClick = { onMetricClick("consistency") },
+            )
+            SparkTile(
+                Modifier.fillMaxWidth(), "Efficiency",
+                value = pctValue(m.efficiency.latest),
+                caption = tileCaption(m.efficiency.latestDay, m.efficiency.latest, m.efficiency.typical, "%"),
+                accent = Palette.statusPositive,
+                spark = m.efficiency.series, sparkColor = Palette.statusPositive,
+                onClick = { onMetricClick("efficiency") },
+            )
+            SparkTile(
+                Modifier.fillMaxWidth(), "Restorative",
+                value = pctValue(m.restorative.latest),
+                caption = tileCaption(m.restorative.latestDay, m.restorative.latest, m.restorative.typical, "%"),
+                accent = Palette.sleepREM,
+                spark = m.restorative.series, sparkColor = Palette.sleepREM,
+                onClick = { onMetricClick("restorative") },
+            )
+            SparkTile(
+                Modifier.fillMaxWidth(), "Respiratory",
+                value = m.respiratory.latest?.let { String.format(Locale.US, "%.1f", it) } ?: "—",
+                caption = tileCaption(m.respiratory.latestDay, m.respiratory.latest, m.respiratory.typical, " rpm", decimals = 1),
+                accent = Palette.metricPurple,
+                spark = m.respiratory.series, sparkColor = Palette.metricPurple,
+                onClick = { onMetricClick("respiratory") },
+            )
+            SparkTile(
+                Modifier.fillMaxWidth(), "Sleep Debt",
+                value = m.sleepDebt.latest?.let { durationText(it) } ?: "—",
+                caption = debtCaption(m.sleepDebt.latest),
+                accent = debtColor(m.sleepDebt.latest),
+                spark = m.sleepDebt.series, sparkColor = Palette.metricRose,
+                onClick = { onMetricClick("sleep_debt") },
+            )
+        }
+    }
+}
+
+/** One contributor line: uppercase label on the left, value on the right. */
+@Composable
+private fun ContributorRow(label: String, value: String) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = Metrics.cardPadding, vertical = 16.dp)
+            .semantics(mergeDescendants = true) {},
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Overline(label, modifier = Modifier.weight(1f))
+        Text(value, style = NoopType.bodyNumber, color = Palette.textPrimary)
+    }
+}
+
+/** The hairline between contributor rows, inset to the card's padding. */
+@Composable
+private fun ContributorDivider() {
+    Box(
+        Modifier
+            .padding(horizontal = Metrics.cardPadding)
+            .fillMaxWidth()
+            .height(Metrics.divider)
+            .background(Palette.hairline),
+    )
+}
+
 // MARK: - 2b. Sleep-debt ledger (actionable next-night target)
 
 /**

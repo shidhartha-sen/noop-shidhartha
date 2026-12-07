@@ -462,8 +462,9 @@ fun SleepScreen(
     // order/hidden state on save so the cards re-lay-out immediately (SharedPreferences isn't reactive).
     if (showSleepArrange) {
         SleepArrangeSheet(
-            initialOrder = sleepSectionOrder,
-            initialHidden = hiddenSections,
+            // Night detail is pinned at the top of this screen, so it is not offered for arranging.
+            initialOrder = sleepSectionOrder.filterNot { it == SleepLayoutPrefs.PINNED_ON_SLEEP_SCREEN },
+            initialHidden = hiddenSections.filterNot { it == SleepLayoutPrefs.PINNED_ON_SLEEP_SCREEN },
             onDismiss = { showSleepArrange = false },
             onSave = { order, hidden ->
                 SleepLayoutPrefs.setOrder(context, order)
@@ -723,6 +724,20 @@ fun SleepScreen(
                     overline = nightLabel,
                 )
             }
+            // The opening block, pinned under the hero: the score's contributors, then last night's
+            // metrics one card each, then the score's trend. Twin of the Apple SleepView opening block.
+            tilesModel?.let { m ->
+                item(key = "sleep_summary") {
+                    SleepSummaryHostCard(m, onMetricClick = { detailMetricKey = it })
+                }
+            }
+            item(key = "sleep_performance_trend") {
+                Column(verticalArrangement = Arrangement.spacedBy(Metrics.gap)) {
+                    Spacer(Modifier.height(Metrics.selectorTopUp))
+                    Text(uiString(R.string.sleep_trends_title), style = NoopType.title2, color = Palette.textPrimary)
+                    VitalDetailScreen(vm = vm, key = HERO_REST_METRIC_KEY, embedded = true)
+                }
+            }
             item { SleepAlarmsEntry(onOpenAlarms) }
             // #sleep-layout: a compact "Arrange" affordance (the same Tune entry Today uses) opens the
             // reorder / show-hide sheet. Pinned just above the arrangeable cards.
@@ -748,7 +763,8 @@ fun SleepScreen(
             // #sleep-layout: persist the live hold-to-drag reorder when the gesture drops (the in-memory
             // `sleepSectionOrder` already moved live in the frame loop; this writes it through).
             val persistSleepOrder = { SleepLayoutPrefs.setOrder(context, sleepSectionOrder) }
-            sleepSectionOrder.filterNot { it in hiddenSections }.forEach { section ->
+            // Night detail is the pinned opening block on this screen, so it is not listed again here.
+            sleepSectionOrder.filterNot { it in hiddenSections || it == SleepLayoutPrefs.PINNED_ON_SLEEP_SCREEN }.forEach { section ->
               val k = SLEEP_SECTION_KEY_PREFIX + section.raw
               when (section) {
                 SleepSection.SLEEP_MARKS -> item(key = k) {

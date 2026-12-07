@@ -17,6 +17,7 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -1945,7 +1946,7 @@ internal fun spo2EmptyState(
 }
 
 @Composable
-fun VitalDetailScreen(vm: AppViewModel, key: String) {
+fun VitalDetailScreen(vm: AppViewModel, key: String, embedded: Boolean = false) {
     val days by vm.recentDays.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val tempUnit = UnitPrefs.temperature(context)
@@ -2017,7 +2018,8 @@ fun VitalDetailScreen(vm: AppViewModel, key: String) {
     else remember(days, key, tempUnit, effortScale, spo2CandidateByDay, skinTempPreferred) {
         buildVitalDetail(days, key, tempUnit, effortScale, spo2CandidateByDay, skinTempPreferred)
     }
-    var range by remember { mutableStateOf(VitalDetailRange.MONTH) }
+    // Embedded (on the Sleep screen, under "Trends") it opens on a week; pushed as a page, on a month.
+    var range by remember { mutableStateOf(if (embedded) VitalDetailRange.WEEK else VitalDetailRange.MONTH) }
 
     // The subtitle tracks how much history the metric has, so we never promise a "historical trend" the
     // view isn't showing: Fitness Age with no reading yet -> what it still needs; ANY metric with a single
@@ -2029,7 +2031,8 @@ fun VitalDetailScreen(vm: AppViewModel, key: String) {
     // Today screen uses.
     val showDayCycleBackground = remember { NoopPrefs.showDayCycleBackground(context) }
     val skyBehindCards = remember { NoopPrefs.skyBehindCards(context) }
-    ScreenScaffold(
+    VitalDetailFrame(
+        embedded = embedded,
         title = detail?.title ?: if (isStepsDetail) uiString(R.string.l10n_health_screen_steps_cdde4f20) else "Vital Signs",
         subtitle = when {
             isStepsDetail -> uiString(R.string.steps_history)
@@ -2047,12 +2050,12 @@ fun VitalDetailScreen(vm: AppViewModel, key: String) {
                 title = uiString(if (isStepsDetail) R.string.steps_loading_title else R.string.l10n_health_screen_loading_33ce4174),
                 body = if (isStepsDetail) uiString(R.string.steps_loading) else "Fetching this metric's history.",
             )
-            return@ScreenScaffold
+            return@VitalDetailFrame
         }
         if (detail == null || detail.points.isEmpty()) {
             if (isStepsDetail) {
                 DataPendingNote(title = uiString(R.string.steps_empty_title), body = uiString(R.string.steps_empty_body))
-                return@ScreenScaffold
+                return@VitalDetailFrame
             }
             // Fitness Age with NO value yet (zero points): show the readiness checklist + the "N more
             // nights of wear" countdown — what it actually needs — instead of the generic "needs two
@@ -2078,7 +2081,7 @@ fun VitalDetailScreen(vm: AppViewModel, key: String) {
                         }
                     },
                 )
-                return@ScreenScaffold
+                return@VitalDetailFrame
             }
             // ANY metric with exactly ONE reading: the Today card already shows this value, so the generic
             // "Not enough history yet" note read as a contradiction on tap-through — only the TREND CHART
@@ -2107,7 +2110,7 @@ fun VitalDetailScreen(vm: AppViewModel, key: String) {
                         )
                     }
                 }
-                return@ScreenScaffold
+                return@VitalDetailFrame
             }
             // #1617: "Not enough history yet" is a countdown, and on a WHOOP 4.0 Blood Oxygen is a
             // countdown that never completes. See spo2EmptyState for why. Copy only; nothing about what
@@ -2121,7 +2124,7 @@ fun VitalDetailScreen(vm: AppViewModel, key: String) {
                 title = uiString(emptyState.titleRes),
                 body = uiString(emptyState.bodyRes),
             )
-            return@ScreenScaffold
+            return@VitalDetailFrame
         }
 
         // #943 (ryanbr): gate the range chips by available history so short history can't draw six
@@ -2145,7 +2148,7 @@ fun VitalDetailScreen(vm: AppViewModel, key: String) {
                 title = uiString(R.string.l10n_health_screen_not_enough_history_in_this_range_2da72f80),
                 body = if (isStepsDetail) uiString(R.string.steps_empty_range) else "Try a longer interval like 3M, 6M, 1Y, or ALL to see this vital’s trend.",
             )
-            return@ScreenScaffold
+            return@VitalDetailFrame
         }
 
         val values = filteredPoints.map { it.second }
@@ -2163,7 +2166,9 @@ fun VitalDetailScreen(vm: AppViewModel, key: String) {
 
         if (!isStepsDetail) SectionHeader(
             detail.title,
-            overline = "Vital Signs",
+            // Hosted on the Sleep screen, the card sits under Sleep's own hero, so the "Vital Signs" overline
+            // (which names the page this used to be) is dropped there.
+            overline = if (embedded) null else "Vital Signs",
             trailing = stepsSeries?.let { "${it.buckets.size} bars" } ?: "${filteredReadings.size} readings",
         )
         NoopCard {
@@ -2357,6 +2362,38 @@ fun VitalDetailScreen(vm: AppViewModel, key: String) {
             vitalReadingRows(filteredReadings, detail.unit, strapId, detail.format)
         }
         VitalReadingsTable(rows = readingRows)
+    }
+}
+
+/**
+ * The page around a vital's detail: its own scrolling [ScreenScaffold] when pushed as a screen, or a plain
+ * column when [embedded] in another screen's list (the Sleep screen hosts the Rest trend this way, since
+ * Sleep already leads with that score as its hero). The content is the same either way, so the hosted
+ * card and the page it replaced cannot drift apart.
+ */
+@Composable
+private fun VitalDetailFrame(
+    embedded: Boolean,
+    title: String,
+    subtitle: String,
+    topBackground: (@Composable () -> Unit)?,
+    fullBleedBackground: Boolean,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    if (embedded) {
+        Column(
+            modifier = Modifier.fillMaxWidth(),
+            verticalArrangement = Arrangement.spacedBy(Metrics.screenRowSpacing),
+            content = content,
+        )
+    } else {
+        ScreenScaffold(
+            title = title,
+            subtitle = subtitle,
+            topBackground = topBackground,
+            fullBleedBackground = fullBleedBackground,
+            content = content,
+        )
     }
 }
 

@@ -591,7 +591,7 @@ fun AppRoot(viewModel: AppViewModel = viewModel()) {
                 // on, where the bar is drawn below as a sibling and the slot must reserve nothing.
                 if (!BottomBarStyleStore.overlay) {
                     GlassBottomBar(
-                        current = current,
+                        current = barSlotOwner(current),
                         onTabSelected = { dest ->
                             showQuickActions = false
                             if (dest.route != currentRoute) nav.navigateTopLevel(dest.route)
@@ -653,16 +653,16 @@ fun AppRoot(viewModel: AppViewModel = viewModel()) {
                         // detail. A normal push so the back-stack returns to Today.
                         onOpenHydration = { nav.navigate(Destination.Hydration.route) },
                         // #706/#684: the dashboard cards draw a tappable chevron; wire each to its detail,
-                        // matching iOS. Stress + the vitals are pushes; Sleep is a top-level tab switch.
+                        // matching iOS. Stress, the vitals and Sleep are all pushes, so Back returns to Today.
                         onOpenStress = { nav.navigate(Destination.Stress.route) },
                         onOpenHealth = { nav.navigate(Destination.Health.route) },
                         // Every metric/vital card opens its OWN focused detail trend (vital_detail/<key>),
                         // not the shared Health hub (2026-07-03). Mirrors the iOS liquidCard metricDetail.
-                        onOpenMetric = { key -> nav.navigate("vital_detail/$key") },
+                        onOpenMetric = { key -> nav.navigate(metricDetailRoute(key)) },
                         // A blank, uncalibrated WHOOP 4.0 Steps tile opens the same calibration screen as
                         // Settings. A normal push returns Back to Today (#1515).
                         onOpenStepsCalibration = { nav.navigate(Destination.StepsCalibration.route) },
-                        onOpenSleep = { nav.navigateTopLevel(Destination.Sleep.route) },
+                        onOpenSleep = { nav.navigate(Destination.Sleep.route) { launchSingleTop = true } },
                         // Optional Coupled view card (task #43): a normal push so back returns to Today.
                         onOpenCoupled = { nav.navigate(Destination.CoupledView.route) },
                         // #1862: the Coach launcher hands off here. Without this the sheet's buttons
@@ -699,7 +699,7 @@ fun AppRoot(viewModel: AppViewModel = viewModel()) {
                     CoupledScreen(
                         vm = viewModel,
                         // Tapping Sleep in the coupled read opens the full Sleep screen (iOS parity).
-                        onOpenSleep = { nav.navigateTopLevel(Destination.Sleep.route) },
+                        onOpenSleep = { nav.navigate(Destination.Sleep.route) { launchSingleTop = true } },
                     )
                 }
                 composable(Destination.Intervals.route) { IntervalsScreen(viewModel) }
@@ -749,7 +749,7 @@ fun AppRoot(viewModel: AppViewModel = viewModel()) {
                 composable(Destination.Health.route) {
                     HealthScreen(
                         vm = viewModel,
-                        onVitalClick = { nav.navigate("vital_detail/$it") },
+                        onVitalClick = { nav.navigate(metricDetailRoute(it)) },
                         onOpenLabBook = { nav.navigateTopLevel(Destination.LabBook.route) },
                         onOpenFusedRecord = { nav.navigateTopLevel(Destination.FusedRecord.route) },
                         onOpenSettings = { nav.navigateTopLevel(Destination.Settings.route) },
@@ -759,7 +759,7 @@ fun AppRoot(viewModel: AppViewModel = viewModel()) {
                 composable(Destination.VitalSigns.route) {
                     VitalSignsScreen(
                         vm = viewModel,
-                        onVitalClick = { nav.navigate("vital_detail/$it") },
+                        onVitalClick = { nav.navigate(metricDetailRoute(it)) },
                     )
                 }
                 composable(Destination.VitalSignsDetail.route) { backStackEntry ->
@@ -919,7 +919,7 @@ fun AppRoot(viewModel: AppViewModel = viewModel()) {
         // Dropping it at the end of the animation removes both. Safe precisely because it is an overlay —
         // it reserves no space, so composing or not composing it never reflows content.
         if (BottomBarStyleStore.overlay && barPresent) GlassBottomBar(
-            current = current,
+            current = barSlotOwner(current),
             onTabSelected = { dest ->
                 showQuickActions = false
                 if (dest.route != currentRoute) nav.navigateTopLevel(dest.route)
@@ -1080,7 +1080,7 @@ private fun MoreRow(dest: Destination, onClick: () -> Unit) {
 // MARK: - Glass bottom bar
 //
 // The signature bar, ported from iOS's FloatingTabBar: ONE rounded "glass" island holding four
-// evenly-spaced inline slots — Today · Trends · Sleep · More. The quick-action "+" now lives in the
+// evenly-spaced inline slots — Today · Trends · Journal · More. The quick-action "+" now lives in the
 // Today header's top-right (it left the bar to balance the avatar), so the bar is clean tabs only.
 // The "glass" feel is a translucent raised surface with a low elevation and a subtle hairline border
 // — frosted, not a hard opaque slab and not a glow. Each nav slot is an icon over a small label;
@@ -1090,7 +1090,7 @@ private fun MoreRow(dest: Destination, onClick: () -> Unit) {
 /** A single bottom-bar nav slot: the destination it switches to, plus the bar-specific icon/label. */
 internal data class BarTab(val dest: Destination, val icon: ImageVector, @StringRes val labelRes: Int)
 
-/** The nav slots: Today · Trends · Sleep · More in the capsule, and Coach as its own round island at
+/** The nav slots: Today · Trends · Journal · More in the capsule, and Coach as its own round island at
  *  the far right (iOS 26 gives Coach the bar's separate trailing slot). More is special-cased (it opens
  *  its page rather than a listed route) and Coach is split out, both at the call site. */
 internal val barLeadingTabs = listOf(
@@ -1103,8 +1103,8 @@ internal val barLeadingTabs = listOf(
  * conditional, so this list is the full set rather than the visible one.
  */
 internal val barTrailingTabs = listOf(
-    BarTab(Destination.Sleep, Icons.Filled.Bedtime, R.string.nav_sleep),
-    // Journal sits between Sleep and More, the fourth tab, as on iOS 26 (book.closed there).
+    // Journal sits between Trends and More, as on iOS 26 (book.closed there). Sleep is not a tab: it opens
+    // from Today's Rest gauge and sleep card, the one sleep screen (see [metricDetailRoute]).
     BarTab(Destination.Journal, Icons.Filled.Book, R.string.nav_journal),
     // #2218: Coach was promoted to a top-level tab on iOS and this side did not follow, so it sat in
     // the More list while the comment above claimed the two bars matched. AutoAwesome is the sparkles
@@ -1499,6 +1499,22 @@ internal fun BrandMark(size: Dp = 22.dp) {
         drawCircle(color = Color.White, radius = stroke * 0.62f, center = center)
     }
 }
+
+/**
+ * The route a metric tap opens. Rest (sleep performance) has ONE screen, the Sleep screen, which leads with
+ * that score as its hero and carries its full trend as a card; every other metric opens its own
+ * `vital_detail/<key>` page. Every metric tap-through goes through here, so no entry point can reopen the
+ * old standalone Rest page. Twin of the Apple `MetricDestination`.
+ */
+internal fun metricDetailRoute(key: String): String =
+    if (key == HERO_REST_METRIC_KEY) Destination.Sleep.route else "vital_detail/$key"
+
+/**
+ * The bar slot that owns a destination. Sleep is no longer a tab; it is pushed from Today, so it lights
+ * Today (as on iOS, where it opens inside the Today tab) rather than More.
+ */
+internal fun barSlotOwner(dest: Destination): Destination =
+    if (dest == Destination.Sleep) Destination.Today else dest
 
 /** Navigate to a top-level destination with single-top + state save/restore. */
 private fun NavHostController.navigateTopLevel(route: String) {

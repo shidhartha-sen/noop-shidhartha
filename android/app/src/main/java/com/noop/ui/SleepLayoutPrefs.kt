@@ -85,6 +85,11 @@ object SleepLayoutPrefs {
     private const val KEY_ORDER = "sleep.sectionOrder"
     private const val KEY_HIDDEN = "sleep.hiddenSections"
 
+    /** The card the Sleep screen pins as its opening block ("Last night's sleep") instead of listing it
+     *  among the arrangeable cards. It stays in the enum and the stored order, because Today hosts it as a
+     *  card; only the Sleep screen and its Arrange sheet leave it out. Twin of the Swift constant. */
+    val PINNED_ON_SLEEP_SCREEN: SleepSection = SleepSection.NIGHT_DETAIL
+
     /** Every known card in display order (saved order first, then any newly-added card at its default position). */
     fun order(context: Context): List<SleepSection> =
         decodeOrder(NoopPrefs.of(context).getString(KEY_ORDER, null))

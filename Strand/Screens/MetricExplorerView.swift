@@ -561,7 +561,7 @@ struct MetricExplorerView: View {
                                     // against TWO registered destinations and double-pushed — the detail
                                     // flashed then popped straight back (#38).
                                     NavigationLink {
-                                        MetricDetailView(metric: metric)
+                                        MetricDestination(metric: metric)
                                     } label: {
                                         MetricRow(metric: metric,
                                                   isEmpty: emptyByID[metric.id] ?? false)
@@ -728,6 +728,19 @@ private struct MetricRow: View {
 /// StatTile row (Average / Min / Max / Latest / Δ), and a "What correlates" NoopCard.
 struct MetricDetailView: View {
     let metric: MetricDescriptor
+    /// True when the dossier is hosted INSIDE another screen rather than pushed as its own page. The Sleep
+    /// screen uses this for its Sleep-performance trend card: it already leads with the same score as a
+    /// hero, so the embedded form drops the hero gauge (keeping the title, range pill and caption), and
+    /// leaves the scroll view, backdrop and navigation title to the host. Everything below the hero (chart,
+    /// stats, readings, correlations) is the same code either way, so the two can never drift apart.
+    var embedded: Bool = false
+
+    /// Embedded (on the Sleep screen, under "Trends") it opens on a week; pushed as a page, on a month.
+    init(metric: MetricDescriptor, embedded: Bool = false) {
+        self.metric = metric
+        self.embedded = embedded
+        _range = State(initialValue: embedded ? .week : .month)
+    }
     @EnvironmentObject var repo: Repository
     /// #430 parity: the detail carries the SAME backdrop as the screen that pushed it — the day-cycle sky
     /// when the setting is on, the plain canvas when off — so a Key-Metrics tile tap doesn't jar from the
@@ -976,8 +989,7 @@ struct MetricDetailView: View {
         let rawWin = slice(for: effRange)
         let win = presentedSeries(for: effRange)
         let fellBack = effRange != range
-        return ScrollView {
-            VStack(alignment: .leading, spacing: NoopMetrics.sectionGap) {
+        let content = VStack(alignment: .leading, spacing: NoopMetrics.sectionGap) {
                 if loaded && win.isEmpty {
                     // No data in the entire history — keep the range bar for context, then the
                     // honest empty state (no scenic hero floating over nothing). Deliberately
@@ -1024,7 +1036,18 @@ struct MetricDetailView: View {
                     // Scenic hero: the metric's current value as a layered ring gauge (0–100
                     // scores) or a big SF-Rounded headline, floated over the domain's starfield,
                     // with the range pill. Then the frosted chart / stat tiles / correlations.
-                    heroHeader(effectiveRange: effRange, windowed: win, windowFellBack: fellBack)
+                    if embedded {
+                        // The host already shows this score as its hero; keep only the title, range pill and
+                        // caption, plus the locked-ranges hint the full hero carries.
+                        rangeBar(effectiveRange: effRange, windowed: win, windowFellBack: fellBack)
+                        if hasLockedRanges {
+                            Text("Longer ranges unlock as more history builds.")
+                                .font(StrandFont.footnote)
+                                .foregroundStyle(StrandPalette.textTertiary)
+                        }
+                    } else {
+                        heroHeader(effectiveRange: effRange, windowed: win, windowFellBack: fellBack)
+                    }
                     heroChart(effectiveRange: effRange, windowed: win, windowFellBack: fellBack)
                     // #1848: the skin-temp explorer's explanatory note (nil for every other metric and
                     // for a skin-temp screen that needs no explanation). Sits between the chart and the
@@ -1050,6 +1073,15 @@ struct MetricDetailView: View {
                     correlationCard
                 }
             }
+        if embedded {
+            // Hosted: the host owns scrolling, padding and the backdrop. Loading still keys on this view.
+            return AnyView(content
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .task(id: loadTaskID) { await load() }
+                .onChangeCompat(of: range) { _ in recomputeCorrelations() })
+        }
+        return AnyView(ScrollView {
+            content
             .padding(NoopMetrics.screenPadding)
             .frame(maxWidth: .infinity, alignment: .leading)
         }
@@ -1085,7 +1117,7 @@ struct MetricDetailView: View {
         .task(id: loadTaskID) { await load() }
         // Range changes the window, hence the correlation inputs — recompute the
         // cached scan rather than letting `correlationCard` run it inside body.
-        .onChangeCompat(of: range) { _ in recomputeCorrelations() }
+        .onChangeCompat(of: range) { _ in recomputeCorrelations() })
     }
 
     /// Two phases, because the screen used to wait for data it does not draw.

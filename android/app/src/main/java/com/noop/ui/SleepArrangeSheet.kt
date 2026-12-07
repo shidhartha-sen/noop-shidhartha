@@ -75,7 +75,7 @@ fun SleepArrangeSheet(
                     TextButton(
                         onClick = {
                             shown.clear()
-                            shown.addAll(SleepSection.defaultOrder)
+                            shown.addAll(SleepSection.defaultOrder.filterNot { it == SleepLayoutPrefs.PINNED_ON_SLEEP_SCREEN })
                             hidden.clear()
                         },
                         colors = ButtonDefaults.textButtonColors(contentColor = Palette.textSecondary),

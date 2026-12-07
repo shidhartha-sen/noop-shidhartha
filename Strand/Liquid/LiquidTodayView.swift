@@ -1552,7 +1552,7 @@ struct LiquidTodayView: View {
         // closure-based NavigationLink per #38). A metric with no catalog entry stays inert.
         return Group {
             if let metric = destination {
-                NavigationLink { MetricDetailView(metric: metric) } label: { tile }
+                NavigationLink { MetricDestination(metric: metric) } label: { tile }
                     .tapButtonStyle(.plain)
             } else {
                 tile

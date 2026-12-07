@@ -68,6 +68,11 @@ enum SleepLayoutPrefs {
     /// UserDefaults key — a comma-joined list of explicitly hidden `SleepSection` rawValues.
     static let hiddenKey = "sleep.hiddenSections"
 
+    /// The card the Sleep screen pins as its opening block ("Last night's sleep") instead of listing it
+    /// among the arrangeable cards. It stays in the enum and the stored order, because Today hosts it as
+    /// a card; only the Sleep screen and its Arrange sheet leave it out. Twin of the Kotlin constant.
+    static let pinnedOnSleepScreen: SleepSection = .nightDetail
+
     /// Encode an ordered card list into the stored comma-joined string.
     static func encode(_ sections: [SleepSection]) -> String {
         sections.map(\.rawValue).joined(separator: ",")
