@@ -140,6 +140,10 @@ public struct TrendChart: View {
     public var largeSelection: Bool
     @State private var selectedPoint: TrendPoint?
     @State private var holdingBar = false
+    /// The chart's measured width, for the bar width. A `.ratio` width is a fraction of the x axis's
+    /// STEP, and a raw-`Date` axis has none, so `.ratio` bars rendered zero-wide and the chart looked
+    /// empty; a fixed width computed from the real width does not depend on the axis having a unit.
+    @State private var chartWidth: CGFloat = 0
 
     /// Optional personal-baseline reference, drawn as a dashed rule UNDER the series.
     ///
@@ -305,13 +309,18 @@ public struct TrendChart: View {
         return showsBars ? min(0, resolvedYDomain.lowerBound)...resolvedYDomain.upperBound : resolvedYDomain
     }
 
+    /// The bar width: 84% of each bar's share of the chart's width, floored at a hairline. Before the
+    /// chart has been measured it falls back to a ~320 pt estimate, so the first frame still draws bars.
+    static func barWidth(chartWidth: CGFloat, barCount: Int) -> CGFloat {
+        let width = chartWidth > 0 ? chartWidth : 320
+        return max(1, width / CGFloat(max(1, barCount)) * 0.84)
+    }
+
     /// The bar corner radius: a capsule end where the bar is wide enough, never more than half the bar's
-    /// height (so a short bar keeps a flat base) and never past the width a dense window leaves it. The
-    /// width estimate assumes a ~320 pt plot, which is close enough for a cap.
-    static func barCornerRadius(barCount: Int, fraction: Double, height: CGFloat) -> CGFloat {
-        let estimatedWidth = 320 / CGFloat(max(1, barCount)) * 0.72
+    /// height (so a short bar keeps a flat base) and never past half the bar's width.
+    static func barCornerRadius(barWidth: CGFloat, fraction: Double, height: CGFloat) -> CGFloat {
         let barHeight = CGFloat(max(0, fraction)) * height
-        return max(0, min(10, estimatedWidth / 2, barHeight / 2))
+        return max(0, min(10, barWidth / 2, barHeight / 2))
     }
 
     public var body: some View {
@@ -349,6 +358,7 @@ public struct TrendChart: View {
                 // The line, area and point marks are all replaced. The same `displayPoints` feed it, so a
                 // dense window is min/max-bucketed to the vertex budget exactly as the line is; hover, the
                 // axes, the domain and accessibility are unchanged (they read the full `points`).
+                let barWidth = Self.barWidth(chartWidth: chartWidth, barCount: displayPoints.count)
                 ForEach(displayPoints) { p in
                     // Thick, fully rounded bars, so a short window reads as solid pills rather than
                     // hairlines (2026-12 chart refresh). No per-mark shadow: ChartContent.shadow needs
@@ -357,10 +367,10 @@ public struct TrendChart: View {
                     BarMark(
                         x: .value("Date", p.date),
                         y: .value("Value", p.value),
-                        width: .ratio(0.72)
+                        width: .fixed(barWidth)
                     )
                     .foregroundStyle(lineStroke)
-                    .cornerRadius(Self.barCornerRadius(barCount: displayPoints.count,
+                    .cornerRadius(Self.barCornerRadius(barWidth: barWidth,
                                                        fraction: p.value / max(1, plotYDomain.upperBound),
                                                        height: height),
                                   style: .continuous)
@@ -474,6 +484,10 @@ public struct TrendChart: View {
             }
             }
         }
+        .background(GeometryReader { geo in
+            Color.clear.preference(key: TrendChartWidthKey.self, value: geo.size.width)
+        })
+        .onPreferenceChange(TrendChartWidthKey.self) { chartWidth = $0 }
         .chartOverlay { proxy in
             GeometryReader { geo in
                 let plot = proxy.plotRectCompat(in: geo)
@@ -714,4 +728,10 @@ private func sampleTrend(days: Int, base: Double, swing: Double) -> [TrendPoint]
     .preferredColorScheme(.dark)
 }
 #endif
+
+/// The rendered width of a `TrendChart`, measured so bar mode can size its bars (see `chartWidth`).
+private struct TrendChartWidthKey: PreferenceKey {
+    static let defaultValue: CGFloat = 0
+    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) { value = nextValue() }
+}
 #endif

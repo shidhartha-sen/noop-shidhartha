@@ -198,7 +198,7 @@ internal fun SettingsFormRow(label: String, control: @Composable () -> Unit) {
     ) {
         Text(
             label,
-            style = NoopType.body,
+            style = NoopType.subhead,
             color = Palette.textPrimary,
             modifier = Modifier.weight(1f),
         )

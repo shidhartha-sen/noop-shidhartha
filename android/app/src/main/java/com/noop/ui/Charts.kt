@@ -942,9 +942,9 @@ fun BarChart(
                         ?.takeIf { it.isFinite() && it >= 0.0 && it <= maxV }
                         ?.let { h - ((it / maxV).toFloat().coerceIn(0f, 1f) * usableH) }
                     val slot = w / clean.size
-                    // Thick, fully rounded bars (2026-12 chart refresh, twin of the iOS TrendChart bars): 72% of
+                    // Thick, fully rounded bars (2026-12 chart refresh, twin of the iOS TrendChart bars): 84% of
                     // the slot, capsule ends capped at 10dp and at half the bar's width.
-                    val barWidth = (slot * 0.72f).coerceAtLeast(1f)
+                    val barWidth = (slot * 0.84f).coerceAtLeast(1f)
                     val barCornerRadius = minOf(10.dp.toPx(), barWidth / 2f)
                     val gridDash = PathEffect.dashPathEffect(floatArrayOf(5.dp.toPx(), 4.dp.toPx()))
                     // Precompute each bar's x centre + top y once.

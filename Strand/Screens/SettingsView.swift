@@ -3432,7 +3432,7 @@ private struct FormRow<Control: View>: View {
     var body: some View {
         HStack(alignment: .center, spacing: NoopMetrics.space4) {
             Text(label)
-                .font(StrandFont.body)
+                .font(StrandFont.subhead)
                 .foregroundStyle(StrandPalette.textPrimary)
                 .frame(maxWidth: .infinity, alignment: .leading)
             control()
