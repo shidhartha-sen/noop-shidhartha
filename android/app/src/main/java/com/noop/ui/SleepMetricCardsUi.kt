@@ -481,10 +481,10 @@ private fun DrawScope.drawRoundRectFill(color: Color, frac: Float) {
 internal fun AsleepDurationHostCard(hours: List<Double>, dates: List<String>) {
     val avg = hours.sleepAverageOrNull()
     Column(verticalArrangement = Arrangement.spacedBy(Metrics.gap)) {
-        SectionHeader("Asleep duration", overline = "Sleep", trailing = uiString(R.string.sleep_last_7_nights))
+        SectionHeader("Asleep duration", overline = "Sleep", trailing = "Last 14 days")
         SleepChartCard(
             title = uiString(R.string.l10n_sleep_screen_hours_asleep_06f68993),
-            subtitle = uiString(R.string.sleep_per_night_last_7_nights),
+            subtitle = "Per night, trailing 14 days",
             trailing = avg?.let { String.format(Locale.US, "%.1f h avg", it) },
             tint = Palette.restColor,
             footer = {
@@ -524,10 +524,10 @@ internal fun DurationTrend(m: SleepModel) {
     val pts = m.trendHours
     val avg = pts.sleepAverageOrNull()
     Column(verticalArrangement = Arrangement.spacedBy(Metrics.gap)) {
-        SectionHeader("Trend", overline = "Sleep", trailing = uiString(R.string.sleep_last_7_nights))
+        SectionHeader("Trend", overline = "Sleep", trailing = "Last 14 days")
         SleepChartCard(
             title = uiString(R.string.l10n_sleep_screen_hours_asleep_06f68993),
-            subtitle = uiString(R.string.sleep_per_night_last_7_nights),
+            subtitle = "Per night, trailing 14 days",
             trailing = avg?.let { String.format(Locale.US, "%.1f h avg", it) },
             tint = Palette.restColor,
             footer = {

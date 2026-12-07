@@ -147,10 +147,7 @@ internal fun SettingsToggleRow(
     onCheckedChange: (Boolean) -> Unit,
 ) {
     Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .heightIn(min = 60.dp)
-            .padding(vertical = Metrics.space12, horizontal = Metrics.space4),
+        modifier = Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(16.dp),
     ) {
@@ -191,8 +188,7 @@ internal fun SettingsFormRow(label: String, control: @Composable () -> Unit) {
         modifier = Modifier
             .fillMaxWidth()
             .heightIn(min = 60.dp)
-            // Roomier inside each option: more air above and below, and a small inset from the card edge.
-            .padding(vertical = Metrics.space12, horizontal = Metrics.space4),
+            .padding(vertical = Metrics.space8),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(16.dp),
     ) {

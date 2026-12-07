@@ -82,7 +82,7 @@ struct StagesVsTypicalCard: View {
                     // capsule tinted in the stage colour (static/posed, like Today's grid tubes). It renders
                     // its own dark capsule track, so it replaces the flat solid fill + track. The fraction
                     // is unchanged (last / shared per-row max).
-                    LiquidTube(frac: min(1, last / max), tint: color, height: 18, animated: false)
+                    LiquidTube(frac: min(1, last / max), tint: color, height: 22, animated: false)
                     // Typical-range CONTEXT overlaid on top: a diagonal-hatch track spanning the personal
                     // mean for this stage. "Hatch = the context" — the liquid value sits under it.
                     if let typical, typical > 0 {
@@ -95,12 +95,12 @@ struct StagesVsTypicalCard: View {
                     if let typical, typical > 0 {
                         Rectangle()
                             .fill(StrandPalette.textPrimary)
-                            .frame(width: 2, height: 24)
-                            .position(x: w * CGFloat(min(1, typical / max)), y: 9)
+                            .frame(width: 2, height: 28)
+                            .position(x: w * CGFloat(min(1, typical / max)), y: 11)
                     }
                 }
             }
-            .frame(height: 18)
+            .frame(height: 22)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(stageRowAccessibilityLabel(label: label, last: last, sharePct: sharePct, typical: typical))
         }

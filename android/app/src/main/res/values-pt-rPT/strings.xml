@@ -2907,8 +2907,4 @@
     <string name="journal_add">Adicionar</string>
     <string name="journal_add_item">Adicionar item</string>
     <string name="journal_edit_hint">Arraste um item para o reordenar ou mover para outro grupo. Toque num nome para o mudar.</string>
-    <string name="sleep_last_7_nights">Últimas 7 noites</string>
-    <string name="sleep_per_night_last_7_nights">Por noite, últimas 7 noites</string>
-    <string name="body_clock_bedtime">Hora de dormir</string>
-    <string name="body_clock_wake">Acordar</string>
 </resources>

@@ -22,34 +22,31 @@ final class BodyClockDialLayoutTests: XCTestCase {
         let to: Double
     }
 
-    // The 2026-12 dial (`DialGeometry`): tuned at a 150 pt rim, band offsets a fraction of it.
-    private let tunedRim = 150.0
-    private let trackWidth = 44.0
-    private let capsuleWidth = 32.0
-    private let capsuleGlyph = 16.0
-    private let referenceWidth = 5.0
-    private let faceOffset = 58.0
-    private let cardinalTick = 10.0
-    private let numeralHalf = 9.0       // half of a two-digit 15 pt numeral's width, rounded up
-    private let faceGlyph = 18.0
+    private let tunedRim = 90.0         // side/2 - 10 at the card's 200 pt height
+    private let midnightTick = 6.0
+    private let labelHeight = 11.0      // caption numerals, generously rounded up
+    private let referenceWidth = 7.0
+    private let nightWidth = 9.0
+    private let glyph = 12.0
 
-    /// Mirrors `DialGeometry`, outermost first. The capsule and its glyphs ride INSIDE the track band,
-    /// which the capsule tests below check separately.
+    /// Mirrors `DialGeometry`: the offsets are a fraction of the radius, so the bands scale with it.
     private func bands(rim: Double) -> [Band] {
         let k = rim / tunedRim
-        let face = rim - faceOffset * k
         return [
-            Band(name: "track", from: rim - trackWidth * k, to: rim),
+            Band(name: "ticks", from: rim - midnightTick * k, to: rim),
+            Band(name: "labels",
+                 from: (rim - 15 * k) - labelHeight * k / 2, to: (rim - 15 * k) + labelHeight * k / 2),
             Band(name: "reference arc",
-                 from: (rim - 50 * k) - referenceWidth * k / 2, to: (rim - 50 * k) + referenceWidth * k / 2),
-            Band(name: "ticks", from: face - 4 * k - cardinalTick * k, to: face - 4 * k),
-            Band(name: "numerals", from: (rim - 84 * k) - numeralHalf * k, to: (rim - 84 * k) + numeralHalf * k),
-            Band(name: "face glyphs", from: (rim - 108 * k) - faceGlyph * k / 2, to: (rim - 108 * k) + faceGlyph * k / 2),
+                 from: (rim - 31 * k) - referenceWidth * k / 2, to: (rim - 31 * k) + referenceWidth * k / 2),
+            Band(name: "night arc",
+                 from: (rim - 45 * k) - nightWidth * k / 2, to: (rim - 45 * k) + nightWidth * k / 2),
+            Band(name: "bed glyph",
+                 from: (rim - 58 * k) - glyph * k / 2, to: (rim - 58 * k) + glyph * k / 2),
         ]
     }
 
     /// Rims a real card can actually be handed, from a narrow split pane up to the tuned size.
-    private let rimsToCheck = [25.0, 40.0, 70.0, 100.0, 150.0, 200.0]
+    private let rimsToCheck = [15.0, 25.0, 40.0, 50.0, 70.0, 90.0]
 
     func testNoTwoBandsOverlapAtAnySize() {
         for rim in rimsToCheck {
@@ -64,6 +61,11 @@ final class BodyClockDialLayoutTests: XCTestCase {
     }
 
     /// The innermost element must clear the centre AT EVERY SIZE, not only the tuned one.
+    ///
+    /// With fixed offsets the nesting depth stayed 58 pt however small the card got, so a narrow one
+    /// drove the bed through the centre and the night arc to a negative radius, which is undefined for
+    /// `addArc` and draws nothing in the Kotlin twin. Checking a single rim asserted the design was
+    /// sound at one size and said nothing about the range, which is the shape of test that lets it by.
     func testTheInnermostBandClearsTheCentreAtAnySize() {
         for rim in rimsToCheck {
             let innermost = bands(rim: rim)[bands(rim: rim).count - 1]
@@ -73,23 +75,10 @@ final class BodyClockDialLayoutTests: XCTestCase {
         }
     }
 
-    /// The face's edge sits between the reference arc and the ticks, so the dashes stay on the track side.
-    func testTheFaceEdgeSeparatesTheReferenceArcFromTheTicks() {
-        for rim in rimsToCheck {
-            let b = bands(rim: rim)
-            let face = rim - faceOffset * rim / tunedRim
-            XCTAssertLessThan(face, b[1].from, "at rim \(rim) the face covers the reference arc")
-            XCTAssertGreaterThan(face, b[2].to, "at rim \(rim) the ticks run off the face")
-        }
-    }
-
-    /// The night capsule rides inside the track, and its end glyphs fit inside the capsule.
-    func testTheCapsuleAndItsGlyphsFitTheTrack() {
-        XCTAssertLessThan(capsuleWidth, trackWidth, "the capsule spills out of the track")
-        XCTAssertLessThan(capsuleGlyph, capsuleWidth, "the bed and alarm spill out of the capsule")
-    }
-
-    /// A dash shorter than the stroke is wide is not a dash, it is a hash mark pointing outwards (#2350).
+    /// A dash shorter than the stroke is wide is not a dash, it is a hash mark pointing outwards. The
+    /// first attempt at this dial used a 3 pt dash under a 7 pt stroke; an earlier one used a round cap,
+    /// which adds width/2 of ink at EACH end of EVERY dash and closed the gaps entirely. The invariant
+    /// that survives both is simply that the dash must be the longer of the two.
     func testTheReferenceDashIsLongerThanItIsWide() {
         let dashLength = 10.0
         XCTAssertGreaterThan(
@@ -97,13 +86,28 @@ final class BodyClockDialLayoutTests: XCTestCase {
             "a \(dashLength) pt dash under a \(referenceWidth) pt stroke reads as a hash mark")
     }
 
-    /// The numerals must be a FIXED size scaled with the dial, not a Dynamic Type text style, which would
-    /// grow them into the ticks at accessibility text sizes.
+    /// The bed marks onset, so it must sit off the night arc rather than on top of the end it marks.
+    func testTheBedGlyphSitsOffTheNightArc() {
+        for rim in rimsToCheck {
+            let night = bands(rim: rim).first { $0.name == "night arc" }!
+            let bed = bands(rim: rim).first { $0.name == "bed glyph" }!
+            XCTAssertLessThan(bed.to, night.from, "at rim \(rim) the bed overlaps the arc it marks")
+        }
+    }
+
+    /// The numerals must be a FIXED size, not a scaling one.
+    ///
+    /// The band they sit in has 3.5 pt of clearance to the ticks, and the dial's radii do not scale with
+    /// the reader's Dynamic Type setting. `StrandFont.caption` is a text STYLE and would grow at
+    /// accessibility sizes straight into the ticks, which is the collision this whole change removes.
     func testTheHourNumeralsDoNotScaleWithDynamicType() throws {
         let src = try Self.cardSource()
-        XCTAssertTrue(src.contains(".font(.system(size: DialGeometry.numeral * g.scale,"),
+        XCTAssertTrue(src.contains(".font(.system(size: 10, design: .rounded))"),
                       "dial numerals need a fixed point size, not a Dynamic Type text style")
-        // CODE only: a comment naming the banned style to explain why it is not used must not trip this.
+        // CODE only. The first cut scanned the whole file, so the comment ABOVE the numerals, which
+        // names `StrandFont.caption` to explain why it is not used, failed the assertion that it is not
+        // used. An assertion whose scope is wider than the claim it makes will eventually be tripped by
+        // something describing the claim.
         XCTAssertFalse(Self.codeLines(of: src).contains { $0.contains(".font(StrandFont.caption)") },
                        "a text style in a fixed-radius canvas grows into the ticks at large text sizes")
     }

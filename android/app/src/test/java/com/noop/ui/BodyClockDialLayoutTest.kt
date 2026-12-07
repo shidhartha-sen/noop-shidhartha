@@ -23,35 +23,27 @@ class BodyClockDialLayoutTest {
     /** A band is the radial span a drawn element occupies, from the dial centre outwards. */
     private data class Band(val name: String, val from: Double, val to: Double)
 
-    // The 2026-12 dial: tuned at a 150 dp rim, band offsets a fraction of it.
-    private val tunedRim = 150.0
-    private val trackWidth = 44.0
-    private val capsuleWidth = 32.0
-    private val capsuleGlyph = 16.0
-    private val referenceWidth = 5.0
-    private val faceOffset = 58.0
-    private val cardinalTick = 10.0
-    private val numeralHalf = 9.0          // half of a two-digit 15 dp numeral's width, rounded up
-    private val faceGlyph = 18.0
+    private val tunedRim = 90.0            // side/2 - 10 at the card's 200 dp height
+    private val midnightTick = 6.0
+    private val labelHeight = 11.0         // 10 sp numerals, generously rounded up
+    private val referenceWidth = 7.0
+    private val nightWidth = 9.0
+    private val glyph = 12.0
 
-    /**
-     * Mirrors the drawing's named bands, outermost first. The capsule and its glyphs ride INSIDE the track
-     * band, which the capsule test below checks separately.
-     */
+    /** Mirrors `DialGeometry`: the offsets are a fraction of the radius, so the bands scale with it. */
     private fun bands(rim: Double = tunedRim): List<Band> {
         val k = rim / tunedRim
-        val face = rim - faceOffset * k
         return listOf(
-            Band("track", rim - trackWidth * k, rim),
-            Band("reference arc", (rim - 50 * k) - referenceWidth * k / 2, (rim - 50 * k) + referenceWidth * k / 2),
-            Band("ticks", face - 4 * k - cardinalTick * k, face - 4 * k),
-            Band("numerals", (rim - 84 * k) - numeralHalf * k, (rim - 84 * k) + numeralHalf * k),
-            Band("face glyphs", (rim - 108 * k) - faceGlyph * k / 2, (rim - 108 * k) + faceGlyph * k / 2),
+            Band("ticks", rim - midnightTick * k, rim),
+            Band("labels", (rim - 15 * k) - labelHeight * k / 2, (rim - 15 * k) + labelHeight * k / 2),
+            Band("reference arc", (rim - 31 * k) - referenceWidth * k / 2, (rim - 31 * k) + referenceWidth * k / 2),
+            Band("night arc", (rim - 45 * k) - nightWidth * k / 2, (rim - 45 * k) + nightWidth * k / 2),
+            Band("bed glyph", (rim - 58 * k) - glyph * k / 2, (rim - 58 * k) + glyph * k / 2),
         )
     }
 
     /** Rims a real card can actually be handed, from a narrow split pane up to the tuned size. */
-    private val rimsToCheck = listOf(25.0, 40.0, 70.0, 100.0, 150.0, 200.0)
+    private val rimsToCheck = listOf(15.0, 25.0, 40.0, 50.0, 70.0, 90.0)
 
     @Test fun noTwoBandsOverlapAtAnySize() {
         for (rim in rimsToCheck) {
@@ -65,7 +57,14 @@ class BodyClockDialLayoutTest {
         }
     }
 
-    /** The innermost element must clear the centre AT EVERY SIZE, not only the tuned one. */
+    /**
+     * The innermost element must clear the centre AT EVERY SIZE, not only the tuned one.
+     *
+     * With fixed offsets the nesting depth stayed 58 dp however small the card got, so a narrow one drove
+     * the bed through the centre and the night arc to a negative radius, which draws nothing here and is
+     * undefined for the Swift `addArc`. Checking a single rim asserted the design was sound at one size
+     * and said nothing about the range, which is the shape of test that lets this through.
+     */
     @Test fun theInnermostBandClearsTheCentreAtAnySize() {
         for (rim in rimsToCheck) {
             val innermost = bands(rim).last()
@@ -76,23 +75,12 @@ class BodyClockDialLayoutTest {
         }
     }
 
-    /** The face's edge sits between the reference arc and the ticks, so the dashes stay on the track side. */
-    @Test fun theFaceEdgeSeparatesTheReferenceArcFromTheTicks() {
-        for (rim in rimsToCheck) {
-            val b = bands(rim)
-            val face = rim - faceOffset * rim / tunedRim
-            assertTrue("at rim $rim the face covers the reference arc", face < b[1].from)
-            assertTrue("at rim $rim the ticks run off the face", face > b[2].to)
-        }
-    }
-
-    /** The night capsule rides inside the track, and its end glyphs fit inside the capsule. */
-    @Test fun theCapsuleAndItsGlyphsFitTheTrack() {
-        assertTrue("the capsule spills out of the track", capsuleWidth < trackWidth)
-        assertTrue("the bed and alarm spill out of the capsule", capsuleGlyph < capsuleWidth)
-    }
-
-    /** A dash shorter than the stroke is wide is not a dash, it is a hash mark pointing outwards (#2350). */
+    /**
+     * A dash shorter than the stroke is wide is not a dash, it is a hash mark pointing outwards. The first
+     * attempt at this dial used a 3 dp dash under a 7 dp stroke; an earlier one used a round cap, which
+     * adds width/2 of ink at EACH end of EVERY dash and closed the gaps entirely. The invariant that
+     * survives both is simply that the dash must be the longer of the two.
+     */
     @Test fun theReferenceDashIsLongerThanItIsWide() {
         val dashLength = 10.0
         assertTrue(
@@ -101,16 +89,28 @@ class BodyClockDialLayoutTest {
         )
     }
 
+    /** The bed marks onset, so it must sit off the night arc rather than on top of the end it marks. */
+    @Test fun theBedGlyphSitsOffTheNightArc() {
+        for (rim in rimsToCheck) {
+            val night = bands(rim).first { it.name == "night arc" }
+            val bed = bands(rim).first { it.name == "bed glyph" }
+            assertTrue("at rim $rim the bed overlaps the arc it marks", bed.to < night.from)
+        }
+    }
+
     /**
-     * The numerals must be a FIXED size scaled with the dial, not an sp size, which follows the system
-     * font scale and would grow them into the ticks. Asserted as source on both platforms because a font
-     * choice has no unit seam.
+     * The numerals must be a FIXED size, not a scaling one.
+     *
+     * The band they sit in has 3.5 dp of clearance to the ticks, and the dial's radii do not scale with
+     * the reader's font setting. A text STYLE (Swift `StrandFont.caption`) or an `sp` size would grow at
+     * accessibility text sizes and run straight into the ticks, which is the collision this whole change
+     * removes. Asserted as source on both platforms because a font choice has no unit seam.
      */
     @Test fun theHourNumeralsDoNotScaleWithTheFontSetting() {
         val src = cardSource()
         assertTrue(
             "dial numerals must be sized in dp; sp scales with the system font setting",
-            src.contains("labelPaint.textSize = 15.dp.toPx() * scale"),
+            src.contains("textSize = with(density) { 10.dp.toPx() }"),
         )
         // CODE only, for the reason the Swift twin records: a comment naming the thing it warns against
         // will trip an assertion that the thing is absent.

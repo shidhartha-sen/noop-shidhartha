@@ -10,6 +10,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -33,7 +34,9 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.CompareArrows
 import androidx.compose.material.icons.automirrored.filled.TrendingUp
 import androidx.compose.material.icons.filled.Air
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Alarm
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Bedtime
 import androidx.compose.material.icons.filled.Bolt
@@ -68,8 +71,6 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.rememberModalBottomSheetState
-import androidx.compose.material3.NavigationDrawerItem
-import androidx.compose.material3.NavigationDrawerItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.ui.window.Dialog
@@ -582,8 +583,8 @@ fun AppRoot(viewModel: AppViewModel = viewModel()) {
             containerColor = Palette.surfaceBase,
             bottomBar = {
                 // One unified "glass" bar: four evenly-spaced tabs — Today · Trends · Sleep · More
-                // (matches the iOS FloatingTabBar). The quick-action "+" lives in the Today header's
-                // top-right (balancing the avatar), so the bar is clean tabs only. "More" navigates to
+                // (matches the iOS FloatingTabBar), with Coach and the quick-action "+" as round islands
+                // at its right edge. "More" navigates to
                 // its own page (mirroring the iOS More tab) that reaches every grouped destination, so no
                 // destination is lost without the drawer.
                 // DEFAULT path: the shipped reserved slot, unchanged. Empty only when the overlay is
@@ -592,8 +593,13 @@ fun AppRoot(viewModel: AppViewModel = viewModel()) {
                     GlassBottomBar(
                         current = current,
                         onTabSelected = { dest ->
+                            showQuickActions = false
                             if (dest.route != currentRoute) nav.navigateTopLevel(dest.route)
                         },
+                        quickActionsOpen = showQuickActions,
+                        onQuickActions = { showQuickActions = !showQuickActions },
+                        // Measured here too, so the quick-action panel can sit just above the bar.
+                        modifier = Modifier.onSizeChanged { barHeightPx = it.height },
                     )
                 }
             },
@@ -636,9 +642,6 @@ fun AppRoot(viewModel: AppViewModel = viewModel()) {
                 composable(Destination.Today.route) {
                     TodayScreen(
                         viewModel = viewModel,
-                        // The quick-action "+" lives in the Today header's top-right now (off the
-                        // bottom bar) — it opens the same quick-action sheet the bar used to.
-                        onQuickActions = { showQuickActions = true },
                         // The Updates "ringer" — the bell sits before the +, and opens the inbox
                         // sheet AppRoot presents (it owns the nav for deep-links).
                         updateStore = updateStore,
@@ -822,74 +825,35 @@ fun AppRoot(viewModel: AppViewModel = viewModel()) {
             }
         }
 
-        // Quick-actions sheet, opened by the raised gold centre FAB. Each row routes to an
-        // existing destination — nothing new is built here, the FAB is just a faster door in.
+        // Quick actions: a glass panel of round action buttons just above the bar, opened by the bar's
+        // round "+" (twin of the iOS 26 panel). A dimming scrim above the bar closes it on any tap; the bar
+        // itself stays live, so its X closes it too. Each action opens an existing destination.
         if (showQuickActions) {
-            ModalBottomSheet(
-                onDismissRequest = { showQuickActions = false },
-                containerColor = Palette.surfaceRaised,
-                contentColor = Palette.textPrimary,
-            ) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 12.dp)
-                        .padding(bottom = 24.dp),
-                ) {
-                    Overline(
-                        "Quick actions",
-                        modifier = Modifier.padding(start = 16.dp, top = 4.dp, bottom = 6.dp),
-                        color = Palette.textTertiary,
-                    )
-                    // Updates inbox — relocated here off the Today header (the liquid Today header mirrors iOS,
-                    // which has no notifications bell). The feature is fully intact and one tap away: this row
-                    // opens the same inbox sheet, showing the unread count as a trailing badge.
-                    NavigationDrawerItem(
-                        selected = false,
-                        onClick = {
-                            showQuickActions = false
-                            showUpdatesInbox = true
-                        },
-                        icon = { Icon(Icons.Filled.Notifications, contentDescription = null) },
-                        label = { Text(uiString(R.string.l10n_app_root_updates_c76d1807), style = NoopType.body) },
-                        badge = {
-                            val unread = updateStore.unreadCount
-                            if (unread > 0) {
-                                Text(
-                                    if (unread > 99) "99+" else unread.toString(),
-                                    style = NoopType.captionNumber,
-                                    color = Palette.statusCritical,
-                                )
-                            }
-                        },
-                        colors = NavigationDrawerItemDefaults.colors(
-                            unselectedContainerColor = Palette.surfaceRaised,
-                            unselectedIconColor = Palette.accent,
-                            unselectedTextColor = Palette.textPrimary,
-                        ),
-                        modifier = Modifier.padding(NavigationDrawerItemDefaults.ItemPadding),
-                    )
-                    quickActions.forEach { action ->
-                        NavigationDrawerItem(
-                            selected = false,
-                            onClick = {
-                                showQuickActions = false
-                                if (action.route != currentRoute) {
-                                    nav.navigateTopLevel(action.route)
-                                }
-                            },
-                            icon = { Icon(action.icon, contentDescription = null) },
-                            label = { Text(stringResource(action.titleRes), style = NoopType.body) },
-                            colors = NavigationDrawerItemDefaults.colors(
-                                unselectedContainerColor = Palette.surfaceRaised,
-                                unselectedIconColor = Palette.accent,
-                                unselectedTextColor = Palette.textPrimary,
-                            ),
-                            modifier = Modifier.padding(NavigationDrawerItemDefaults.ItemPadding),
-                        )
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(bottom = barHeight)
+                    .background(Color.Black.copy(alpha = 0.35f))
+                    .clickable(
+                        interactionSource = remember { MutableInteractionSource() },
+                        indication = null,
+                        onClick = { showQuickActions = false },
+                    ),
+            )
+            QuickActionPanel(
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .padding(bottom = barHeight + Metrics.space8, start = 12.dp, end = 12.dp),
+                unreadUpdates = updateStore.unreadCount,
+                onPick = { route ->
+                    showQuickActions = false
+                    if (route == null) {
+                        showUpdatesInbox = true
+                    } else if (route != currentRoute) {
+                        nav.navigateTopLevel(route)
                     }
-                }
-            }
+                },
+            )
         }
 
         // The Updates inbox (opened by the Today header bell). Presented here so it has the nav for
@@ -957,8 +921,11 @@ fun AppRoot(viewModel: AppViewModel = viewModel()) {
         if (BottomBarStyleStore.overlay && barPresent) GlassBottomBar(
             current = current,
             onTabSelected = { dest ->
+                showQuickActions = false
                 if (dest.route != currentRoute) nav.navigateTopLevel(dest.route)
             },
+            quickActionsOpen = showQuickActions,
+            onQuickActions = { showQuickActions = !showQuickActions },
             modifier = Modifier
                 .align(Alignment.BottomCenter)
                 .graphicsLayer {
@@ -1098,9 +1065,9 @@ private fun MoreRow(dest: Destination, onClick: () -> Unit) {
             .padding(horizontal = 20.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(dest.icon, contentDescription = null, tint = Palette.accent, modifier = Modifier.size(20.dp))
+        Icon(dest.icon, contentDescription = null, tint = Palette.accent, modifier = Modifier.size(18.dp))
         Spacer(Modifier.width(14.dp))
-        Text(stringResource(dest.titleRes), style = NoopType.body, color = Palette.textPrimary, modifier = Modifier.weight(1f))
+        Text(stringResource(dest.titleRes), style = NoopType.subhead, color = Palette.textPrimary, modifier = Modifier.weight(1f))
         Icon(
             Icons.Filled.ChevronRight,
             contentDescription = null,
@@ -1161,6 +1128,8 @@ private fun GlassBottomBar(
     current: Destination,
     onTabSelected: (Destination) -> Unit,
     modifier: Modifier = Modifier,
+    quickActionsOpen: Boolean = false,
+    onQuickActions: () -> Unit = {},
 ) {
     // One binding, used by BOTH the slots and the More-lit predicate below. #2218's note applies here
     // twice over: a second copy of "which tabs exist" is what let Coach light two slots at once, and a
@@ -1275,6 +1244,42 @@ private fun GlassBottomBar(
                 )
             }
         }
+        // Quick actions as the bar's last round island (twin of the iOS 26 tab bar's round "+"): a "+"
+        // that turns into an X while the quick-action panel above the bar is open.
+        Spacer(Modifier.width(Metrics.space10))
+        Surface(
+            shape = CircleShape,
+            color = Palette.cardTop.copy(alpha = BottomBarStyleStore.barAlpha),
+            tonalElevation = 0.dp,
+            shadowElevation = 4.dp,
+            modifier = Modifier
+                .size(56.dp * BottomBarStyleStore.scale)
+                .border(
+                    if (Palette.isLight) 0.5.dp else 1.dp,
+                    if (Palette.isLight) Palette.hairline.copy(alpha = 0.6f) else Palette.cardHighlight,
+                    CircleShape,
+                ),
+        ) {
+            val label = if (quickActionsOpen) {
+                uiString(R.string.l10n_devices_screen_close_bbfa773e)
+            } else {
+                uiString(R.string.l10n_today_screen_quick_actions_e47e8042)
+            }
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .clickable(onClick = onQuickActions)
+                    .semantics { contentDescription = label },
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    if (quickActionsOpen) Icons.Filled.Close else Icons.Filled.Add,
+                    contentDescription = null,
+                    tint = Palette.textPrimary,
+                    modifier = Modifier.size(26.dp * BottomBarStyleStore.scale),
+                )
+            }
+        }
       }
     }
 }
@@ -1340,7 +1345,109 @@ private val quickActions: List<QuickAction> = listOf(
     QuickAction(R.string.action_start_workout, Icons.Filled.FitnessCenter, Destination.Workouts.route),
     QuickAction(R.string.action_log_journal, Icons.Filled.Edit, Destination.Journal.route),
     QuickAction(R.string.action_breathe, Icons.Filled.Air, Destination.Breathe.route),
+    QuickAction(R.string.nav_alarms, Icons.Filled.Alarm, Destination.SmartAlarm.route),
 )
+
+/**
+ * The quick-action panel: a translucent glass card of round action buttons, three to a row, each with its
+ * label underneath. The Updates inbox rides along as the last action (it is a sheet, not a route, so it is
+ * reported to [onPick] as `null`), with its unread count on the button. Twin of the iOS 26 panel.
+ */
+@Composable
+private fun QuickActionPanel(
+    modifier: Modifier,
+    unreadUpdates: Int,
+    onPick: (String?) -> Unit,
+) {
+    val shape = RoundedCornerShape(32.dp)
+    Surface(
+        shape = shape,
+        color = Palette.cardTop.copy(alpha = BottomBarStyleStore.barAlpha),
+        tonalElevation = 0.dp,
+        shadowElevation = 8.dp,
+        modifier = modifier
+            .widthIn(max = 520.dp)
+            .fillMaxWidth()
+            .border(
+                if (Palette.isLight) 0.5.dp else 1.dp,
+                if (Palette.isLight) Palette.hairline.copy(alpha = 0.6f) else Palette.cardHighlight,
+                shape,
+            ),
+    ) {
+        val entries: List<Triple<String, ImageVector, String?>> =
+            quickActions.map { Triple(stringResource(it.titleRes), it.icon, it.route) } +
+                Triple(uiString(R.string.l10n_app_root_updates_c76d1807), Icons.Filled.Notifications, null)
+        Column(
+            modifier = Modifier.padding(vertical = Metrics.space24, horizontal = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(Metrics.space18),
+        ) {
+            entries.chunked(3).forEach { row ->
+                Row(modifier = Modifier.fillMaxWidth()) {
+                    row.forEach { (title, icon, route) ->
+                        QuickActionButton(
+                            title = title,
+                            icon = icon,
+                            badge = if (route == null && unreadUpdates > 0) {
+                                if (unreadUpdates > 99) "99+" else unreadUpdates.toString()
+                            } else {
+                                null
+                            },
+                            modifier = Modifier.weight(1f),
+                            onClick = { onPick(route) },
+                        )
+                    }
+                    repeat(3 - row.size) { Spacer(Modifier.weight(1f)) }
+                }
+            }
+        }
+    }
+}
+
+/** One round action: an icon on a raised disc, its label underneath, an optional count badge. */
+@Composable
+private fun QuickActionButton(
+    title: String,
+    icon: ImageVector,
+    badge: String?,
+    modifier: Modifier,
+    onClick: () -> Unit,
+) {
+    Column(
+        modifier = modifier
+            .clip(RoundedCornerShape(16.dp))
+            .clickable(onClick = onClick)
+            .semantics { contentDescription = title },
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(Metrics.space8),
+    ) {
+        Box(contentAlignment = Alignment.TopEnd) {
+            Box(
+                modifier = Modifier
+                    .size(60.dp)
+                    .clip(CircleShape)
+                    .background(Palette.surfaceInset)
+                    .border(1.dp, Palette.cardHighlight, CircleShape),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(icon, contentDescription = null, tint = Palette.textPrimary, modifier = Modifier.size(26.dp))
+            }
+            if (badge != null) {
+                Text(
+                    badge,
+                    style = NoopType.captionNumber,
+                    color = Palette.statusCritical,
+                )
+            }
+        }
+        Text(
+            title,
+            style = NoopType.subhead,
+            color = Palette.textPrimary,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+    }
+}
 
 // MARK: - Navigation motion (README §Motion)
 //

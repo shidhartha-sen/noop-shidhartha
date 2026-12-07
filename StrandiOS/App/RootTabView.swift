@@ -38,6 +38,9 @@ struct RootTabView: View {
 
     /// Which quick-action screen the centre FAB is presenting (nil = sheet closed).
     @State private var quickAction: QuickAction?
+    /// iOS 26: the quick-action panel above the tab bar, opened by the bar's round "+" (which turns into
+    /// an X while it is open).
+    @State private var quickPanelOpen = false
     /// Presents the Devices manager (pair / switch bands) when a screen asks the shell to open it.
     @State private var showDevices = false
     /// A routed v5 pillar screen (Insights hub / Lab Book / fused record / Rhythm) presented as a sheet
@@ -107,6 +110,13 @@ struct RootTabView: View {
         Binding(
             get: { selectedTab },
             set: { tag in
+                // The round "+" beside the bar is a button, not a page: it toggles the quick-action panel
+                // and never becomes the selected tab.
+                if tag == Self.quickActionsTag {
+                    withAnimation(Self.panelSpring) { quickPanelOpen.toggle() }
+                    return
+                }
+                if quickPanelOpen { withAnimation(Self.panelSpring) { quickPanelOpen = false } }
                 if tag == selectedTab {
                     if tag != 3 { reselectTab(tag) }
                 } else {
@@ -157,8 +167,16 @@ struct RootTabView: View {
                 Tab("More", systemImage: "ellipsis", value: 4) {
                     moreTabRoot(path: $tabPaths[4], scrollSignal: scrollTop[4])
                 }
+                // Quick actions as the bar's separate round Liquid Glass button (the search-role slot iOS
+                // draws apart from the tabs). Selecting it is intercepted in `tabSelection`, so this page
+                // is never shown; the icon swaps to an X while the panel is open.
+                Tab(quickPanelOpen ? LocalizedStringKey("Close") : LocalizedStringKey("Add"), systemImage: quickPanelOpen ? "xmark" : "plus",
+                    value: Self.quickActionsTag, role: .search) {
+                    Color.clear
+                }
             }
             .coachAccessory(enabled: coachEnabled, namespace: coachZoom) { openCoach() }
+            .overlay { quickActionPanelLayer }
         } else if #available(iOS 18.0, *) {
             TabView(selection: tabSelection) {
                 Tab("Today", systemImage: "square.grid.2x2", value: 0) {
@@ -310,7 +328,11 @@ struct RootTabView: View {
         // A screen's top-bar "+" routes here: open the quick-action sheet, then clear the flag.
         .onChange(of: router.quickActionsRequested) { _, req in
             if req {
-                withAnimation(Self.sheetEase) { quickAction = .menu }
+                if #available(iOS 26.0, *) {
+                    withAnimation(Self.panelSpring) { quickPanelOpen = true }
+                } else {
+                    withAnimation(Self.sheetEase) { quickAction = .menu }
+                }
                 router.quickActionsRequested = false
             }
         }
@@ -419,6 +441,47 @@ struct RootTabView: View {
 
     /// Calm-easing curve (cubic-bezier(0.22,1,0.36,1)) at the README sheet-present duration.
     private static let sheetEase = Animation.timingCurve(0.22, 1, 0.36, 1, duration: 0.42)
+
+    /// The quick-action panel's open/close spring.
+    private static let panelSpring = Animation.spring(response: 0.38, dampingFraction: 0.82)
+
+    /// Tag of the bar's round "+" (iOS 26). Never a selected tab; see `tabSelection`.
+    private static let quickActionsTag = 7
+
+    /// The panel over the shell while open: a dimming scrim that closes it on any tap, and the grid of
+    /// actions above the tab bar and the Coach accessory.
+    @ViewBuilder private var quickActionPanelLayer: some View {
+        if quickPanelOpen {
+            if #available(iOS 26.0, *) {
+            ZStack(alignment: .bottom) {
+                Color.black.opacity(0.35)
+                    .ignoresSafeArea()
+                    .onTapGesture { withAnimation(Self.panelSpring) { quickPanelOpen = false } }
+                    .transition(.opacity)
+                QuickActionPanel(onPick: pickFromPanel)
+                    .padding(.horizontal, NoopMetrics.space3)
+                    // Clear the floating bar, and the Coach accessory stacked above it when it is on.
+                    .padding(.bottom, NoopMetrics.tabBarClearance + (coachEnabled ? 56 : 0))
+                    .transition(.scale(scale: 0.85, anchor: .bottomTrailing).combined(with: .opacity))
+            }
+            }
+        }
+    }
+
+    /// Close the panel, then open the chosen screen with the calm sheet easing.
+    private func pickFromPanel(_ pick: QuickPanelPick) {
+        withAnimation(Self.panelSpring) { quickPanelOpen = false }
+        withAnimation(Self.sheetEase) {
+            switch pick {
+            case .live: quickAction = .live
+            case .workout: quickAction = .workout
+            case .journal: quickAction = .journal
+            case .breathe: quickAction = .breathe
+            case .alarms: routedPillar = .alarms
+            case .devices: showDevices = true
+            }
+        }
+    }
 
     // MARK: - Quick-action sheet
 
@@ -721,11 +784,11 @@ private struct MoreRow: View {
                 // its default blue a beat after first render — so the icons flashed green→blue (#184). The
                 // explicit foregroundStyle on the image overrides that; the title keeps the primary colour.
                 Image(systemName: icon)
-                    .font(.system(size: 17, weight: .regular))
+                    .font(.system(size: 15, weight: .regular))
                     .foregroundStyle(StrandPalette.accent)
                     .frame(width: 26, alignment: .center)
                 Text(title)
-                    .font(StrandFont.body)
+                    .font(StrandFont.subhead)
                     .foregroundStyle(StrandPalette.textPrimary)
                 Spacer(minLength: 8)
                 Image(systemName: "chevron.right")
@@ -827,6 +890,55 @@ private struct QuickActionSheet: View {
             .padding(.vertical, 10)
             .padding(.horizontal, 12)
             .background(NoopPanelSurface(cornerRadius: 14))
+            .contentShape(Rectangle())
+        }
+        .tapButtonStyle(.plain)
+    }
+}
+
+/// What the quick-action panel can open.
+private enum QuickPanelPick: CaseIterable {
+    case live, workout, journal, breathe, alarms, devices
+}
+
+/// iOS 26 quick actions: a Liquid Glass panel above the tab bar holding a grid of round glass buttons,
+/// each with its label underneath, opened by the bar's round "+". Every action opens an existing screen.
+@available(iOS 26.0, *)
+private struct QuickActionPanel: View {
+    let onPick: (QuickPanelPick) -> Void
+
+    private let columns = Array(repeating: GridItem(.flexible(), spacing: NoopMetrics.space2), count: 3)
+
+    var body: some View {
+        LazyVGrid(columns: columns, spacing: NoopMetrics.space5) {
+            item("Live HR", icon: "waveform.path.ecg", .live)
+            item("Start workout", icon: "figure.run", .workout)
+            item("Log journal", icon: "square.and.pencil", .journal)
+            item("Breathe", icon: "wind", .breathe)
+            item("Alarms", icon: "alarm", .alarms)
+            item("Devices", icon: "applewatch.radiowaves.left.and.right", .devices)
+        }
+        .padding(.vertical, NoopMetrics.space6)
+        .padding(.horizontal, NoopMetrics.space3)
+        .frame(maxWidth: 520)
+        .glassEffect(.regular, in: .rect(cornerRadius: 32))
+    }
+
+    private func item(_ title: LocalizedStringKey, icon: String, _ pick: QuickPanelPick) -> some View {
+        Button { onPick(pick) } label: {
+            VStack(spacing: NoopMetrics.space2) {
+                Image(systemName: icon)
+                    .font(.system(size: 22, weight: .semibold))
+                    .foregroundStyle(StrandPalette.textPrimary)
+                    .frame(width: 60, height: 60)
+                    .glassEffect(.regular.interactive(), in: .circle)
+                Text(title)
+                    .font(StrandFont.subhead.weight(.medium))
+                    .foregroundStyle(StrandPalette.textPrimary)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+            }
+            .frame(maxWidth: .infinity)
             .contentShape(Rectangle())
         }
         .tapButtonStyle(.plain)
