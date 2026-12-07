@@ -94,12 +94,12 @@ internal fun parseSessionStages(stagesJSON: String?): StageMins? {
 }
 
 /**
- * #today-hosted-cards: the pure trailing-14-night sleep-hours trend — hours + index-aligned day keys, the
+ * #today-hosted-cards: the pure trailing-7-night sleep-hours trend — hours + index-aligned day keys, the
  * SAME rows [buildSleepModel] derives `trendHours`/`trendDates` from. Nap-free (no debt/session data), so a
  * Today host can build it from `days` alone. Kept byte-identical to the inline logic in [buildSleepModel].
  */
 internal fun sleepDurationTrend(days: List<DailyMetric>): Pair<List<Double>, List<String>> {
-    val trendRows = days.filter { (it.totalSleepMin ?: 0.0) > 0.0 }.takeLast(14)
+    val trendRows = days.filter { (it.totalSleepMin ?: 0.0) > 0.0 }.takeLast(7)
     val hours = trendRows.mapNotNull { it.totalSleepMin?.let { minutes -> minutes / 60.0 } }
     val dates = trendRows.map { it.day }
     return hours to dates
@@ -245,7 +245,7 @@ internal fun buildSleepModel(
 
     // Trend set = the most-recent nights with data (asleep totals, full history — latest-anchored,
     // not the browsed night). Mirrors iOS's trailing trend over repo.days.
-    val trendRows = days.filter { (it.totalSleepMin ?: 0.0) > 0.0 }.takeLast(14)
+    val trendRows = days.filter { (it.totalSleepMin ?: 0.0) > 0.0 }.takeLast(7)
     val trendHours = trendRows.mapNotNull { it.totalSleepMin?.let { minutes -> minutes / 60.0 } }
     val trendNeedHours = trendRows.map { row -> ((imported.needMin[row.day] ?: debtNeedMin) / 60.0) }
     val trendDebtHours = trendRows.map { row ->

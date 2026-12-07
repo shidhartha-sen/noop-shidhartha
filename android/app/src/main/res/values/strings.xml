@@ -2944,4 +2944,6 @@
     <string name="journal_add">Add</string>
     <string name="journal_add_item">Add item</string>
     <string name="journal_edit_hint">Drag an item to reorder it or move it to another group. Tap a name to rename it.</string>
+    <string name="sleep_last_7_nights">Last 7 nights</string>
+    <string name="sleep_per_night_last_7_nights">Per night, last 7 nights</string>
 </resources>

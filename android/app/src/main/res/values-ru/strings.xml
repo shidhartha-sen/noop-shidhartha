@@ -2810,4 +2810,6 @@
     <string name="journal_add">Добавить</string>
     <string name="journal_add_item">Добавить пункт</string>
     <string name="journal_edit_hint">Перетащите пункт, чтобы изменить порядок или переместить его в другую группу. Нажмите на название, чтобы переименовать.</string>
+    <string name="sleep_last_7_nights">Последние 7 ночей</string>
+    <string name="sleep_per_night_last_7_nights">За ночь, последние 7 ночей</string>
 </resources>

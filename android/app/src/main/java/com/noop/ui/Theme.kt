@@ -463,6 +463,8 @@ object Metrics {
     val legendLineWidth = 14.dp
     val legendLineHeight = 3.dp
     val progressHeight = 10.dp
+    /** Thick horizontal comparison bars (sleep stages vs typical), twin of the iOS 18 pt LiquidTube rows. */
+    val stageBarHeight = 18.dp
     val editorListMaxHeight = 390.dp
 }
 

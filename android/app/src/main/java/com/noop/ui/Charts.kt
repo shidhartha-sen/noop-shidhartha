@@ -942,8 +942,10 @@ fun BarChart(
                         ?.takeIf { it.isFinite() && it >= 0.0 && it <= maxV }
                         ?.let { h - ((it / maxV).toFloat().coerceIn(0f, 1f) * usableH) }
                     val slot = w / clean.size
-                    val barWidth = (slot * 0.64f).coerceAtLeast(1f)
-                    val barCornerRadius = minOf(2.dp.toPx(), barWidth / 4f)
+                    // Thick, fully rounded bars (2026-12 chart refresh, twin of the iOS TrendChart bars): 72% of
+                    // the slot, capsule ends capped at 10dp and at half the bar's width.
+                    val barWidth = (slot * 0.72f).coerceAtLeast(1f)
+                    val barCornerRadius = minOf(10.dp.toPx(), barWidth / 2f)
                     val gridDash = PathEffect.dashPathEffect(floatArrayOf(5.dp.toPx(), 4.dp.toPx()))
                     // Precompute each bar's x centre + top y once.
                     data class BarSeg(val index: Int, val cx: Float, val top: Float)
@@ -971,18 +973,47 @@ fun BarChart(
                         }
                         bars.forEach { seg ->
                             val i = seg.index
-                            if (clean[i] > 0) drawRoundRect(
-                                color = when {
+                            if (clean[i] > 0) {
+                                val base = when {
                                     holding && i != selectedIndex -> color.copy(alpha = 0.22f)
                                     selectionEnabled && (i == selectedIndex || largeSelectionReadout) -> color
                                     else -> unselectedColor
-                                },
-                                topLeft = Offset(seg.cx - barWidth / 2f, seg.top),
-                                size = androidx.compose.ui.geometry.Size(barWidth, h - seg.top),
-                                cornerRadius = minOf(barCornerRadius, (h - seg.top) / 4f).let {
+                                }
+                                val topLeft = Offset(seg.cx - barWidth / 2f, seg.top)
+                                val barSize = androidx.compose.ui.geometry.Size(barWidth, h - seg.top)
+                                val corner = minOf(barCornerRadius, (h - seg.top) / 2f).let {
                                     androidx.compose.ui.geometry.CornerRadius(it, it)
-                                },
-                            )
+                                }
+                                // A soft shadow under the bar, the bar itself shaded from full colour at the
+                                // top to a deeper tone at the base, and a faint highlight down its left edge:
+                                // a rounded, lit pill rather than a flat stripe.
+                                drawRoundRect(
+                                    color = Color.Black.copy(alpha = 0.22f * base.alpha),
+                                    topLeft = topLeft + Offset(0f, 2.dp.toPx()),
+                                    size = barSize,
+                                    cornerRadius = corner,
+                                )
+                                drawRoundRect(
+                                    brush = Brush.verticalGradient(
+                                        listOf(base, base.copy(alpha = base.alpha * 0.62f)),
+                                        startY = seg.top,
+                                        endY = h,
+                                    ),
+                                    topLeft = topLeft,
+                                    size = barSize,
+                                    cornerRadius = corner,
+                                )
+                                drawRoundRect(
+                                    brush = Brush.horizontalGradient(
+                                        listOf(Color.White.copy(alpha = 0.18f * base.alpha), Color.Transparent),
+                                        startX = topLeft.x,
+                                        endX = topLeft.x + barWidth * 0.6f,
+                                    ),
+                                    topLeft = topLeft,
+                                    size = barSize,
+                                    cornerRadius = corner,
+                                )
+                            }
                             if (selectionEnabled && i == selectedIndex && values.getOrNull(i)?.isFinite() == true) drawLine(
                                 color, Offset(seg.cx, seg.top), Offset(seg.cx, if (largeSelectionReadout) 62.dp.toPx() else 0f),
                                 strokeWidth = 1.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(5.dp.toPx(), 4.dp.toPx())),

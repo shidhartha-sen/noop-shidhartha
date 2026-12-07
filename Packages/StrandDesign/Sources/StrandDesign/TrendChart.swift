@@ -305,6 +305,15 @@ public struct TrendChart: View {
         return showsBars ? min(0, resolvedYDomain.lowerBound)...resolvedYDomain.upperBound : resolvedYDomain
     }
 
+    /// The bar corner radius: a capsule end where the bar is wide enough, never more than half the bar's
+    /// height (so a short bar keeps a flat base) and never past the width a dense window leaves it. The
+    /// width estimate assumes a ~320 pt plot, which is close enough for a cap.
+    static func barCornerRadius(barCount: Int, fraction: Double, height: CGFloat) -> CGFloat {
+        let estimatedWidth = 320 / CGFloat(max(1, barCount)) * 0.72
+        let barHeight = CGFloat(max(0, fraction)) * height
+        return max(0, min(10, estimatedWidth / 2, barHeight / 2))
+    }
+
     public var body: some View {
         chartBody.chartDataTransition(ChartSignature.of(points))
     }
@@ -341,12 +350,20 @@ public struct TrendChart: View {
                 // dense window is min/max-bucketed to the vertex budget exactly as the line is; hover, the
                 // axes, the domain and accessibility are unchanged (they read the full `points`).
                 ForEach(displayPoints) { p in
+                    // Thick, fully rounded bars with a soft drop shadow, so a short window reads as solid
+                    // pills rather than hairlines (2026-12 chart refresh). The corner radius is capped by the
+                    // bar's own width and height, so a dense window or a very short bar stays a clean shape.
                     BarMark(
                         x: .value("Date", p.date),
-                        y: .value("Value", p.value)
+                        y: .value("Value", p.value),
+                        width: .ratio(0.72)
                     )
                     .foregroundStyle(lineStroke)
-                    .cornerRadius(min(2, max(0, CGFloat(p.value / max(1, plotYDomain.upperBound)) * height * 0.2)))
+                    .cornerRadius(Self.barCornerRadius(barCount: displayPoints.count,
+                                                       fraction: p.value / max(1, plotYDomain.upperBound),
+                                                       height: height),
+                                  style: .continuous)
+                    .shadow(color: .black.opacity(0.28), radius: 3, x: 0, y: 2)
                     .opacity(holdingBar && currentSelection != nil && currentSelection?.date != p.date ? 0.3 : 1)
                     .annotation(position: .top, spacing: 3) {
                         if showsBarValues {
