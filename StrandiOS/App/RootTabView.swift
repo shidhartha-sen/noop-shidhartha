@@ -703,7 +703,7 @@ private enum MoreDestination: Hashable {
 
 /// One tappable destination row in the More index. A `NavigationLink` whose label is the standard app row:
 /// the SF Symbol icon tinted `StrandPalette.accent`, the title in the body text colour, a `Spacer`, and a
-/// trailing `chevron.right` in `textTertiary`. ~44pt min height + the card's row insets keep the whole row a
+/// trailing `chevron.right` in `textTertiary`. ~60pt min height + the row's own insets keep the whole row a
 /// comfortable tap target.
 private struct MoreRow: View {
     let title: LocalizedStringKey
@@ -732,17 +732,20 @@ private struct MoreRow: View {
                     .font(.system(size: 13, weight: .semibold))
                     .foregroundStyle(StrandPalette.textTertiary)
             }
-            .padding(.horizontal, 16)
-            .frame(minHeight: 44)
+            // Roomy rows, matching Settings: about 60 pt tall with air above and below the title, and a
+            // wider inset from the card edge.
+            .padding(.horizontal, NoopMetrics.space5)
+            .padding(.vertical, NoopMetrics.space2)
+            .frame(minHeight: 60)
             .frame(maxWidth: .infinity, alignment: .leading)
             .contentShape(Rectangle())
-            // Hairline under every row; the grouped container clips the last one's overflow so the bottom
-            // edge stays clean (the divider sits inside the card's rounded corners).
+            // Hairline under every row, starting under the title (the system grouped-list inset); the
+            // grouped container clips the last one's overflow so the bottom edge stays clean.
             .overlay(alignment: .bottom) {
                 Rectangle()
                     .fill(StrandPalette.hairline)
-                    .frame(height: 1)
-                    .padding(.leading, 16)
+                    .frame(height: 0.5)
+                    .padding(.leading, NoopMetrics.space5 + 26 + 14)
             }
         }
         .tapButtonStyle(.plain)
