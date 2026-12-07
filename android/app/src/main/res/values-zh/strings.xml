@@ -2887,6 +2887,4 @@
     <string name="journal_edit_hint">拖动项目可重新排序或移到其他分组。轻点名称可重命名。</string>
     <string name="sleep_last_7_nights">最近 7 晚</string>
     <string name="sleep_per_night_last_7_nights">每晚，最近 7 晚</string>
-    <string name="body_clock_bedtime">就寝时间</string>
-    <string name="body_clock_wake">醒来</string>
 </resources>
