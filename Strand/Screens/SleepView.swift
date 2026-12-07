@@ -135,9 +135,12 @@ struct SleepView: View {
     @AppStorage(SleepLayoutPrefs.hiddenKey) private var sleepHiddenSectionsRaw = ""
     @State private var showSleepCustomize = false
 
-    /// The analytical cards to render, in saved order minus the hidden set.
+    /// The analytical cards to render, in saved order minus the hidden set. Night detail is not among them
+    /// here: on this screen its metrics are the pinned "Last night's sleep" block under the hero, so
+    /// listing it again would show every value twice. (Today still hosts it as a card.)
     private var sleepVisibleSections: [SleepSection] {
         SleepLayoutPrefs.visibleOrder(orderRaw: sleepSectionOrderRaw, hiddenRaw: sleepHiddenSectionsRaw)
+            .filter { $0 != SleepLayoutPrefs.pinnedOnSleepScreen }
     }
 
     var body: some View {
@@ -181,13 +184,18 @@ struct SleepView: View {
                             .padding(.horizontal, -16)
                             .padding(.top, -24)
                             .staggeredAppear(index: 0)
+                        // The opening block, pinned under the hero: the score's contributors, then last
+                        // night's metrics one card each, then the score's trend.
+                        NightDetailCard(model: resolved, layout: .summary)
+                            .staggeredAppear(index: 1)
+                        performanceTrend
+                            .staggeredAppear(index: 2)
                         alarmsEntry
                         // #sleep-layout: the analytical cards render in the user's saved order minus the
-                        // hidden set, below the pinned Rest hero. Reordered via the Arrange sheet.
+                        // hidden set, below the pinned opening block. Reordered via the Arrange sheet.
                         ForEach(Array(sleepVisibleSections.enumerated()), id: \.element) { idx, section in
-                            sleepSectionView(section, resolved).staggeredAppear(index: idx + 1)
+                            sleepSectionView(section, resolved).staggeredAppear(index: idx + 3)
                         }
-                        performanceTrend
                     }
                 } else {
                     emptyState
@@ -312,13 +320,19 @@ struct SleepView: View {
         }
     }
 
-    /// The Sleep-performance trend dossier, the page Today's Rest gauge used to open on its own: range pill,
-    /// trend chart, stats, every reading with its source, and what correlates. The score itself already
-    /// leads this screen as the hero, so the embedded form drops its own hero gauge.
+    /// The Sleep-performance trend dossier, the page Today's Rest gauge used to open on its own: range pill
+    /// (a week by default here), trend chart, stats, every reading with its source, and what correlates.
+    /// The score itself already leads this screen as the hero, so the embedded form drops its own gauge.
     @ViewBuilder
     private var performanceTrend: some View {
         if let metric = MetricCatalog.all.first(where: { $0.key == HeroRingMetric.rest }) {
-            MetricDetailView(metric: metric, embedded: true)
+            VStack(alignment: .leading, spacing: NoopMetrics.gap) {
+                Text("Trends")
+                    .font(StrandFont.title2)
+                    .foregroundStyle(StrandPalette.textPrimary)
+                    .accessibilityAddTraits(.isHeader)
+                MetricDetailView(metric: metric, embedded: true)
+            }
         }
     }
 

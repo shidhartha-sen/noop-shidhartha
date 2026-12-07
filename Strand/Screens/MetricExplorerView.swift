@@ -734,6 +734,13 @@ struct MetricDetailView: View {
     /// leaves the scroll view, backdrop and navigation title to the host. Everything below the hero (chart,
     /// stats, readings, correlations) is the same code either way, so the two can never drift apart.
     var embedded: Bool = false
+
+    /// Embedded (on the Sleep screen, under "Trends") it opens on a week; pushed as a page, on a month.
+    init(metric: MetricDescriptor, embedded: Bool = false) {
+        self.metric = metric
+        self.embedded = embedded
+        _range = State(initialValue: embedded ? .week : .month)
+    }
     @EnvironmentObject var repo: Repository
     /// #430 parity: the detail carries the SAME backdrop as the screen that pushed it — the day-cycle sky
     /// when the setting is on, the plain canvas when off — so a Key-Metrics tile tap doesn't jar from the

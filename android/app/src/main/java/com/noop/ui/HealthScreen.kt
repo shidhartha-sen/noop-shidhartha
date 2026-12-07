@@ -2018,7 +2018,8 @@ fun VitalDetailScreen(vm: AppViewModel, key: String, embedded: Boolean = false) 
     else remember(days, key, tempUnit, effortScale, spo2CandidateByDay, skinTempPreferred) {
         buildVitalDetail(days, key, tempUnit, effortScale, spo2CandidateByDay, skinTempPreferred)
     }
-    var range by remember { mutableStateOf(VitalDetailRange.MONTH) }
+    // Embedded (on the Sleep screen, under "Trends") it opens on a week; pushed as a page, on a month.
+    var range by remember { mutableStateOf(if (embedded) VitalDetailRange.WEEK else VitalDetailRange.MONTH) }
 
     // The subtitle tracks how much history the metric has, so we never promise a "historical trend" the
     // view isn't showing: Fitness Age with no reading yet -> what it still needs; ANY metric with a single

@@ -2885,4 +2885,9 @@
     <string name="journal_add">添加</string>
     <string name="journal_add_item">添加项目</string>
     <string name="journal_edit_hint">拖动项目可重新排序或移到其他分组。轻点名称可重命名。</string>
+    <string name="sleep_last_night_title">昨晚的睡眠</string>
+    <string name="sleep_last_night_subtitle">与你的典型夜晚相比</string>
+    <string name="sleep_hours_of_sleep">睡眠时长</string>
+    <string name="sleep_typical_value">通常 %1$s</string>
+    <string name="sleep_trends_title">趋势</string>
 </resources>

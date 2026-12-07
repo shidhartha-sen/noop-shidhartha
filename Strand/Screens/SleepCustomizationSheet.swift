@@ -23,7 +23,9 @@ struct SleepCustomizationSheet: View {
         _sectionOrderRaw = sectionOrderRaw
         _hiddenSectionsRaw = hiddenSectionsRaw
 
+        // Night detail is pinned at the top of the Sleep screen, so it is not offered for arranging.
         let fullOrder = SleepLayoutPrefs.decodeOrder(sectionOrderRaw.wrappedValue)
+            .filter { $0 != SleepLayoutPrefs.pinnedOnSleepScreen }
         let hiddenSet = Set(SleepLayoutPrefs.decodeHidden(hiddenSectionsRaw.wrappedValue))
         let d = EditableLayoutDraft(
             visible: fullOrder.filter { !hiddenSet.contains($0) },
@@ -46,9 +48,10 @@ struct SleepCustomizationSheet: View {
                 configurationLabel: { _ in nil },
                 onConfigure: { _ in },
                 onReset: {
+                    let arrangeable = SleepSection.defaultOrder.filter { $0 != SleepLayoutPrefs.pinnedOnSleepScreen }
                     draft = EditableLayoutDraft(
-                        visible: SleepSection.defaultOrder,
-                        allItems: SleepSection.defaultOrder
+                        visible: arrangeable,
+                        allItems: arrangeable
                     )
                 }
             ) {
