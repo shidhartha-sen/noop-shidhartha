@@ -350,8 +350,9 @@ public struct TrendChart: View {
                 // dense window is min/max-bucketed to the vertex budget exactly as the line is; hover, the
                 // axes, the domain and accessibility are unchanged (they read the full `points`).
                 ForEach(displayPoints) { p in
-                    // Thick, fully rounded bars with a soft drop shadow, so a short window reads as solid
-                    // pills rather than hairlines (2026-12 chart refresh). The corner radius is capped by the
+                    // Thick, fully rounded bars, so a short window reads as solid pills rather than
+                    // hairlines (2026-12 chart refresh). No per-mark shadow: ChartContent.shadow needs
+                    // macOS 13.3 / iOS 16.4, above this package's floor. The corner radius is capped by the
                     // bar's own width and height, so a dense window or a very short bar stays a clean shape.
                     BarMark(
                         x: .value("Date", p.date),
@@ -363,7 +364,6 @@ public struct TrendChart: View {
                                                        fraction: p.value / max(1, plotYDomain.upperBound),
                                                        height: height),
                                   style: .continuous)
-                    .shadow(color: .black.opacity(0.28), radius: 3, x: 0, y: 2)
                     .opacity(holdingBar && currentSelection != nil && currentSelection?.date != p.date ? 0.3 : 1)
                     .annotation(position: .top, spacing: 3) {
                         if showsBarValues {
