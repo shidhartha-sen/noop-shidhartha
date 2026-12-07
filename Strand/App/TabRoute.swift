@@ -50,7 +50,7 @@ extension View {
                 // catch-all vitals surface. (Pre-#198 Trends fell back to the Explorer instead —
                 // unified here rather than carrying two never-taken branches.)
                 if let m = MetricCatalog.all.first(where: { $0.key == key }) {
-                    MetricDetailView(metric: m)
+                    MetricDestination(metric: m)
                 } else {
                     HealthView()
                 }
@@ -59,7 +59,7 @@ extension View {
                 // then Health, so a stale route can never dead-end.
                 if let m = MetricCatalog.metric(key: key, source: source)
                     ?? MetricCatalog.all.first(where: { $0.key == key }) {
-                    MetricDetailView(metric: m)
+                    MetricDestination(metric: m)
                 } else {
                     HealthView()
                 }
@@ -72,6 +72,24 @@ extension View {
             case .hydration: HydrationView()
             case .coupled: CoupledView()
             }
+        }
+    }
+}
+
+/// Where tapping a metric opens. Sleep performance (Rest) has ONE screen: the Sleep screen, which leads
+/// with that score and carries its full trend dossier as a card (`MetricDetailView(embedded: true)`). Every
+/// other metric opens its own `MetricDetailView`. Every metric tap-through goes through this one resolver,
+/// so no entry point can reopen the old standalone Rest page.
+struct MetricDestination: View {
+    let metric: MetricDescriptor
+
+    static func opensSleep(_ key: String) -> Bool { key == HeroRingMetric.rest }
+
+    var body: some View {
+        if Self.opensSleep(metric.key) {
+            SleepView()
+        } else {
+            MetricDetailView(metric: metric)
         }
     }
 }

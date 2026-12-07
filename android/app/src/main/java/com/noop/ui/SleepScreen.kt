@@ -1000,6 +1000,15 @@ fun SleepScreen(
                 }
               }
             }
+            // The Sleep-performance (Rest) trend, the page Today's Rest gauge used to open on its own: range
+            // pills, trend chart, min/avg/max, and every reading with its source. Sleep already leads with
+            // the score as its hero, so this is the history below it rather than a second screen.
+            item(key = "sleep_performance_trend") {
+                Column {
+                    Spacer(Modifier.height(Metrics.selectorTopUp))
+                    VitalDetailScreen(vm = vm, key = HERO_REST_METRIC_KEY, embedded = true)
+                }
+            }
         }
     }
 }

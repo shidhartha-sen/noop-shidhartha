@@ -53,4 +53,13 @@ final class HeroRingDetailRouteTests: XCTestCase {
                            "hero ring key '\(key)' must match exactly one catalog entry")
         }
     }
+
+    /// Rest has ONE screen: its tap-through opens the Sleep screen (which carries the trend as a card),
+    /// while Charge and Effort keep their own metric pages. Twin of Android's `restOpensTheSleepScreen`.
+    func testOnlyRestOpensTheSleepScreen() {
+        XCTAssertTrue(MetricDestination.opensSleep(HeroRingMetric.rest))
+        XCTAssertFalse(MetricDestination.opensSleep(HeroRingMetric.charge))
+        XCTAssertFalse(MetricDestination.opensSleep(HeroRingMetric.effort))
+        XCTAssertFalse(MetricDestination.opensSleep("hrv"))
+    }
 }

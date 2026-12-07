@@ -187,6 +187,7 @@ struct SleepView: View {
                         ForEach(Array(sleepVisibleSections.enumerated()), id: \.element) { idx, section in
                             sleepSectionView(section, resolved).staggeredAppear(index: idx + 1)
                         }
+                        performanceTrend
                     }
                 } else {
                     emptyState
@@ -308,6 +309,16 @@ struct SleepView: View {
                     await repo.refresh()
                 }
             }
+        }
+    }
+
+    /// The Sleep-performance trend dossier, the page Today's Rest gauge used to open on its own: range pill,
+    /// trend chart, stats, every reading with its source, and what correlates. The score itself already
+    /// leads this screen as the hero, so the embedded form drops its own hero gauge.
+    @ViewBuilder
+    private var performanceTrend: some View {
+        if let metric = MetricCatalog.all.first(where: { $0.key == HeroRingMetric.rest }) {
+            MetricDetailView(metric: metric, embedded: true)
         }
     }
 

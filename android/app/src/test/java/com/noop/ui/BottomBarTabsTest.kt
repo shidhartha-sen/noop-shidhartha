@@ -27,14 +27,31 @@ class BottomBarTabsTest {
         assertTrue("a bar tab must not also appear in the More sheet, found $both", both.isEmpty())
     }
 
-    /** Matching iOS 26: Today, Trends, Sleep, Journal, then More (which the bar appends itself), with
-     *  Coach as the separate island on the right. */
+    /** Matching iOS 26: Today, Trends, Journal, then More (which the bar appends itself), with Coach as
+     *  the separate island on the right. Sleep is not a tab; it opens from Today. */
     @Test
     fun theBarCarriesTheSameNamedTabsAsIOS() {
         assertEquals(
-            listOf(Destination.Today, Destination.Trends, Destination.Sleep, Destination.Journal, Destination.Coach),
+            listOf(Destination.Today, Destination.Trends, Destination.Journal, Destination.Coach),
             barTabs.map { it.dest },
         )
+    }
+
+    /** Rest has one screen: every metric tap for it opens Sleep, never the old standalone Rest page. */
+    @Test
+    fun restOpensTheSleepScreen() {
+        assertEquals(Destination.Sleep.route, metricDetailRoute(HERO_REST_METRIC_KEY))
+        assertEquals("vital_detail/rhr", metricDetailRoute("rhr"))
+        assertEquals("vital_detail/strain", metricDetailRoute("strain"))
+    }
+
+    /** Sleep is pushed from Today, so it lights Today in the bar (not More); every other destination keeps
+     *  its own slot. */
+    @Test
+    fun sleepLightsTheTodaySlot() {
+        assertEquals(Destination.Today, barSlotOwner(Destination.Sleep))
+        assertEquals(Destination.Trends, barSlotOwner(Destination.Trends))
+        assertEquals(Destination.Settings, barSlotOwner(Destination.Settings))
     }
 
     /** A destination cannot occupy two slots; the More slot's selected state derives from this list. */

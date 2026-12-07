@@ -156,11 +156,10 @@ struct RootTabView: View {
                 Tab("Trends", systemImage: "chart.line.uptrend.xyaxis", value: 1) {
                     tabRoot(TrendsView(), path: $tabPaths[1], scrollSignal: scrollTop[1])
                 }
-                Tab("Sleep", systemImage: "bed.double", value: 2) {
-                    tabRoot(SleepView(), path: $tabPaths[2], scrollSignal: scrollTop[2])
-                }
-                // Journal is the fourth tab on iOS 26, where Coach lives in the accessory rather than the
-                // bar. Tag 5 (not 3) keeps Coach's tag and the per-tab paths stable across versions.
+                // Journal is a tab on iOS 26, where Coach lives in the accessory rather than the bar. Tag 5
+                // (not 3) keeps Coach's tag and the per-tab paths stable across versions. Tag 2 was the Sleep
+                // tab; Sleep now opens from Today's Rest gauge and sleep card, and the tag is left unused so
+                // the other tabs keep their indices.
                 Tab("Journal", systemImage: "book.closed", value: 5) {
                     tabRoot(JournalView(), path: $tabPaths[5], scrollSignal: scrollTop[5])
                 }
@@ -185,9 +184,6 @@ struct RootTabView: View {
                 Tab("Trends", systemImage: "chart.line.uptrend.xyaxis", value: 1) {
                     tabRoot(TrendsView(), path: $tabPaths[1], scrollSignal: scrollTop[1])
                 }
-                Tab("Sleep", systemImage: "bed.double", value: 2) {
-                    tabRoot(SleepView(), path: $tabPaths[2], scrollSignal: scrollTop[2])
-                }
                 if coachEnabled {
                     Tab("Coach", systemImage: "sparkles", value: 3) {
                         coachTabRoot
@@ -205,8 +201,6 @@ struct RootTabView: View {
                     .tabItem { Label("Today", systemImage: "square.grid.2x2") }.tag(0)
                 tabRoot(TrendsView(), path: $tabPaths[1], scrollSignal: scrollTop[1])
                     .tabItem { Label("Trends", systemImage: "chart.line.uptrend.xyaxis") }.tag(1)
-                tabRoot(SleepView(), path: $tabPaths[2], scrollSignal: scrollTop[2])
-                    .tabItem { Label("Sleep", systemImage: "bed.double") }.tag(2)
                 if coachEnabled {
                     coachTabRoot
                         .tabItem { Label("Coach", systemImage: "sparkles") }.tag(3)
