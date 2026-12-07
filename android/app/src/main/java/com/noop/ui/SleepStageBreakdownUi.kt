@@ -14,6 +14,10 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.DarkMode
+import androidx.compose.material.icons.outlined.WbSunny
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -25,8 +29,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Paint
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.Layout
@@ -300,8 +307,17 @@ internal fun FilledHypnogram(
             }
             fun xOf(sec: Double): Float = (w * (sec / spanSec)).toFloat().coerceIn(0f, w)
 
+            // RIBBON: one soft inset panel behind the whole night instead of lane guides, so the glow-linked
+            // pills read as a single connected line (2026-12 ribbon refresh, twin of the iOS Hypnogram).
+            if (!filled) {
+                drawRoundRect(
+                    color = Palette.surfaceInset,
+                    size = Size(w, h),
+                    cornerRadius = CornerRadius(14.dp.toPx(), 14.dp.toPx()),
+                )
+            }
             // Faint per-stage lane guides so height → stage reads even across gaps (mirrors the iOS lanes).
-            for (rank in 0 until 4) {
+            if (filled) for (rank in 0 until 4) {
                 val y = levelY(rank)
                 drawLine(
                     color = Palette.hairline.copy(alpha = 0.25f),
@@ -314,6 +330,50 @@ internal fun FilledHypnogram(
             // continuous staircase). RIBBON: a slim uniform band centred at the stage level — the WHOOP-style
             // stepped line, lighter on a fragmented night where full columns amplify the noise.
             val ribbonThickness = 10.dp.toPx()
+            val glowPad = 5.dp.toPx()
+            if (!filled) {
+                // The ribbon's connecting glow: every pill grown by glowPad on each side plus a rounded
+                // vertical bridge at each transition, drawn opaque into one layer that is faded as a whole,
+                // so overlaps never stack into darker spots.
+                val glowW = ribbonThickness + glowPad * 2f
+                val glowR = CornerRadius(glowW / 2f, glowW / 2f)
+                drawContext.canvas.saveLayer(Rect(0f, 0f, w, h), Paint().apply { alpha = 0.3f })
+                intervals.forEach { iv ->
+                    val x0 = xOf(iv.startSec)
+                    val segW = (xOf(iv.endSec) - x0).coerceAtLeast(1.5f)
+                    val y = levelY(rankOf(iv.stage))
+                    drawRoundRect(
+                        color = stageColorForRamp(iv.stage, palette),
+                        topLeft = Offset(x0 - glowPad, y - glowW / 2f),
+                        size = Size(segW + glowPad * 2f, glowW),
+                        cornerRadius = glowR,
+                    )
+                }
+                for (i in 0 until intervals.size - 1) {
+                    val a = intervals[i]
+                    val b = intervals[i + 1]
+                    val x = xOf(b.startSec)
+                    val ya = levelY(rankOf(a.stage))
+                    val yb = levelY(rankOf(b.stage))
+                    val top = minOf(ya, yb) - glowW / 2f
+                    val bottom = maxOf(ya, yb) + glowW / 2f
+                    drawRoundRect(
+                        brush = Brush.verticalGradient(
+                            if (ya < yb) {
+                                listOf(stageColorForRamp(a.stage, palette), stageColorForRamp(b.stage, palette))
+                            } else {
+                                listOf(stageColorForRamp(b.stage, palette), stageColorForRamp(a.stage, palette))
+                            },
+                            startY = top,
+                            endY = bottom,
+                        ),
+                        topLeft = Offset(x - glowW / 2f, top),
+                        size = Size(glowW, bottom - top),
+                        cornerRadius = glowR,
+                    )
+                }
+                drawContext.canvas.restore()
+            }
             intervals.forEach { iv ->
                 val x0 = xOf(iv.startSec)
                 val x1 = xOf(iv.endSec)
@@ -326,15 +386,19 @@ internal fun FilledHypnogram(
                         size = Size(segW, (h - y).coerceAtLeast(0f)),
                     )
                 } else {
-                    drawRect(
+                    // Capsule pills: rounded to half their thickness, or half their width for a brief stage.
+                    val r = minOf(ribbonThickness, segW) / 2f
+                    drawRoundRect(
                         color = stageColorForRamp(iv.stage, palette),
                         topLeft = Offset(x0, y - ribbonThickness / 2f),
                         size = Size(segW, ribbonThickness),
+                        cornerRadius = CornerRadius(r, r),
                     )
                 }
             }
-            // Connecting risers tracing the staircase between consecutive column tops.
-            for (i in 0 until intervals.size - 1) {
+            // Connecting risers tracing the staircase between consecutive column tops (filled mode; the
+            // ribbon's glow already bridges its transitions).
+            if (filled) for (i in 0 until intervals.size - 1) {
                 val a = intervals[i]
                 val b = intervals[i + 1]
                 val x = xOf(b.startSec)
@@ -487,8 +551,24 @@ private fun HypnogramTimeAxis(ticks: List<Pair<Float, String>>) {
     Layout(
         modifier = Modifier.fillMaxWidth(),
         content = {
-            ticks.forEach { (_, label) ->
-                Text(label, style = NoopType.footnote, color = Palette.textTertiary, maxLines = 1)
+            ticks.forEachIndexed { i, (_, label) ->
+                // Moon on the onset edge, sun on the wake edge.
+                val isFirst = i == 0
+                val isLast = i == ticks.lastIndex && ticks.size > 1
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    if (isFirst) {
+                        Icon(Icons.Outlined.DarkMode, contentDescription = null, tint = Palette.textTertiary,
+                            modifier = Modifier.size(14.dp))
+                    }
+                    Text(label, style = NoopType.footnote, color = Palette.textTertiary, maxLines = 1)
+                    if (isLast) {
+                        Icon(Icons.Outlined.WbSunny, contentDescription = null, tint = Palette.metricAmber,
+                            modifier = Modifier.size(14.dp))
+                    }
+                }
             }
         },
     ) { measurables, constraints ->
