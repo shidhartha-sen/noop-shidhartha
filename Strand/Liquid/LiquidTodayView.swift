@@ -623,7 +623,8 @@ struct LiquidTodayView: View {
                     }
                     .nativeLiquidGlassPhotoFinish()
                     .accessibilityLabel("Profile and settings")
-                    LiquidAddButton()
+                    // On iOS 26 quick actions live in the tab bar's round "+" instead (RootTabView).
+                    if showsHeaderAddButton { LiquidAddButton() }
                     LiquidBatteryButton()
                     // One entry point for section order/visibility and both nested card editors.
                     Button { customizationDestination = .today } label: {
@@ -2453,6 +2454,15 @@ private let headerClusterSpacing = NoopMetrics.space1
 #else
 private let headerClusterSpacing = NoopMetrics.space3
 #endif
+
+/// Whether the Today header carries its own "+". Not on iOS 26, where the tab bar's round "+" opens
+/// the quick-action panel; macOS and earlier iOS have no such slot and keep the header button.
+private var showsHeaderAddButton: Bool {
+    #if os(iOS)
+    if #available(iOS 26.0, *) { return false }
+    #endif
+    return true
+}
 
 private struct LiquidAddButton: View {
     @EnvironmentObject var router: NavRouter
