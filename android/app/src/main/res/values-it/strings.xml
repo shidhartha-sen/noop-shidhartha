@@ -2883,8 +2883,6 @@
     <string name="journal_add">Aggiungi</string>
     <string name="journal_add_item">Aggiungi elemento</string>
     <string name="journal_edit_hint">Trascina un elemento per riordinarlo o spostarlo in un altro gruppo. Tocca un nome per rinominarlo.</string>
-    <string name="sleep_last_night_title">Sonno della notte scorsa</string>
-    <string name="sleep_last_night_subtitle">Rispetto alla tua notte tipica</string>
     <string name="sleep_hours_of_sleep">Ore di sonno</string>
     <string name="sleep_typical_value">Tipico %1$s</string>
     <string name="sleep_trends_title">Tendenze</string>

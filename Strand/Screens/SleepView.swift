@@ -136,7 +136,7 @@ struct SleepView: View {
     @State private var showSleepCustomize = false
 
     /// The analytical cards to render, in saved order minus the hidden set. Night detail is not among them
-    /// here: on this screen its metrics are the pinned "Last night's sleep" block under the hero, so
+    /// here: on this screen its metrics are the pinned metrics card under the hero, so
     /// listing it again would show every value twice. (Today still hosts it as a card.)
     private var sleepVisibleSections: [SleepSection] {
         SleepLayoutPrefs.visibleOrder(orderRaw: sleepSectionOrderRaw, hiddenRaw: sleepHiddenSectionsRaw)

@@ -2944,8 +2944,6 @@
     <string name="journal_add">Add</string>
     <string name="journal_add_item">Add item</string>
     <string name="journal_edit_hint">Drag an item to reorder it or move it to another group. Tap a name to rename it.</string>
-    <string name="sleep_last_night_title">Last night\'s sleep</string>
-    <string name="sleep_last_night_subtitle">Compared with your typical night</string>
     <string name="sleep_hours_of_sleep">Hours of sleep</string>
     <string name="sleep_typical_value">Typical %1$s</string>
     <string name="sleep_trends_title">Trends</string>

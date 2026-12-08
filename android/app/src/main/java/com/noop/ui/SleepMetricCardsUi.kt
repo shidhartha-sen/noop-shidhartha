@@ -13,13 +13,22 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Air
+import androidx.compose.material.icons.filled.AutoAwesome
+import androidx.compose.material.icons.filled.Bedtime
+import androidx.compose.material.icons.filled.CalendarMonth
+import androidx.compose.material.icons.filled.History
+import androidx.compose.material.icons.filled.HourglassBottom
+import androidx.compose.material.icons.filled.Hotel
+import androidx.compose.material3.Icon
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -39,7 +48,6 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.noop.analytics.SleepDebtLedger
@@ -159,127 +167,90 @@ private fun MetricGrid(m: SleepModel, onMetricClick: (String) -> Unit = {}) {
     }
 }
 
-// MARK: - Sleep screen opening block (contributors + last night's sleep)
+// MARK: - Sleep screen opening block (every metric of the night)
 
 /**
- * The Sleep screen's opening block, directly under the score hero: the score's contributors as one list
- * card (a small pointer ties it to the gauge), then "Last night's sleep" as one full-width card per
- * metric, Hours of sleep leading. Reads the SAME [SleepModel] values and formatters as the Night detail
- * grid Today hosts, so the two can never disagree. Twin of the Apple `NightDetailCard(layout: .summary)`.
+ * The Sleep screen's opening block, directly under the score hero: every metric of the night as ONE list
+ * card (a small pointer ties it to the gauge). Each row is an icon, the label with its comparison to the
+ * typical night underneath, and the value; a tappable row opens that metric's detail. Reads the SAME
+ * [SleepModel] values and formatters as the Night detail grid Today hosts, so the two can never disagree.
+ * Twin of the Apple `NightDetailCard(layout: .summary)`.
  */
 @Composable
 internal fun SleepSummaryHostCard(m: SleepModel, onMetricClick: (String) -> Unit = {}) {
-    Column(verticalArrangement = Arrangement.spacedBy(Metrics.sectionGap)) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
-            val pointerColor = Palette.cardTop
-            Canvas(Modifier.size(width = 22.dp, height = 10.dp)) {
-                val path = androidx.compose.ui.graphics.Path().apply {
-                    moveTo(size.width / 2f, 0f)
-                    lineTo(size.width, size.height)
-                    lineTo(0f, size.height)
-                    close()
-                }
-                drawPath(path, pointerColor)
+    Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
+        val pointerColor = Palette.cardTop
+        Canvas(Modifier.size(width = 22.dp, height = 10.dp)) {
+            val path = androidx.compose.ui.graphics.Path().apply {
+                moveTo(size.width / 2f, 0f)
+                lineTo(size.width, size.height)
+                lineTo(0f, size.height)
+                close()
             }
-            NoopCard(padding = 0.dp, modifier = Modifier.fillMaxWidth()) {
-                Column {
-                    ContributorRow("Hours vs Needed", pctValue(m.hoursVsNeeded.latest))
-                    ContributorDivider()
-                    ContributorRow("Consistency", pctValue(m.consistency.latest))
-                    ContributorDivider()
-                    ContributorRow("Efficiency", pctValue(m.efficiency.latest))
-                    ContributorDivider()
-                    ContributorRow("Restorative", pctValue(m.restorative.latest))
-                }
-            }
+            drawPath(path, pointerColor)
         }
-
-        Column(verticalArrangement = Arrangement.spacedBy(Metrics.gap)) {
+        NoopCard(padding = 0.dp, modifier = Modifier.fillMaxWidth()) {
             Column {
-                Text(uiString(R.string.sleep_last_night_title), style = NoopType.title2, color = Palette.textPrimary)
-                Text(uiString(R.string.sleep_last_night_subtitle), style = NoopType.footnote, color = Palette.textSecondary)
-            }
-            val asleep = m.stages.asleep
-            NoopCard(padding = 0.dp, modifier = Modifier.fillMaxWidth()) {
-                Column {
-                    MetricRow(
-                        uiString(R.string.sleep_hours_of_sleep),
-                        value = if (asleep > 0) durationText(asleep) else "—",
-                        caption = m.typicalTotalMin?.let { uiString(R.string.sleep_typical_value, durationText(it)) },
-                        accent = Palette.restColor, spark = m.trendHours,
-                    )
-                    ContributorDivider()
-                    MetricRow(
-                        "Hours vs Needed",
-                        value = pctValue(m.hoursVsNeeded.latest),
-                        caption = tileCaption(m.hoursVsNeeded.latestDay, m.hoursVsNeeded.latest, m.hoursVsNeeded.typical, "%"),
-                        accent = m.hoursVsNeeded.latest?.let { Palette.recoveryColor(minOf(100.0, it)) } ?: Palette.textPrimary,
-                        spark = m.hoursVsNeeded.series,
-                        onClick = { onMetricClick("hours_vs_needed") },
-                    )
-                    ContributorDivider()
-                    MetricRow(
-                        "Consistency",
-                        value = pctValue(m.consistency.latest),
-                        caption = tileCaption(m.consistency.latestDay, m.consistency.latest, m.consistency.typical, "%"),
-                        accent = m.consistency.latest?.let { Palette.recoveryColor(it) } ?: Palette.textPrimary,
-                        spark = m.consistency.series,
-                        onClick = { onMetricClick("consistency") },
-                    )
-                    ContributorDivider()
-                    MetricRow(
-                        "Efficiency",
-                        value = pctValue(m.efficiency.latest),
-                        caption = tileCaption(m.efficiency.latestDay, m.efficiency.latest, m.efficiency.typical, "%"),
-                        accent = Palette.statusPositive,
-                        spark = m.efficiency.series,
-                        onClick = { onMetricClick("efficiency") },
-                    )
-                    ContributorDivider()
-                    MetricRow(
-                        "Restorative",
-                        value = pctValue(m.restorative.latest),
-                        caption = tileCaption(m.restorative.latestDay, m.restorative.latest, m.restorative.typical, "%"),
-                        accent = Palette.sleepREM,
-                        spark = m.restorative.series,
-                        onClick = { onMetricClick("restorative") },
-                    )
-                    ContributorDivider()
-                    MetricRow(
-                        "Respiratory",
-                        value = m.respiratory.latest?.let { String.format(Locale.US, "%.1f", it) } ?: "—",
-                        caption = tileCaption(m.respiratory.latestDay, m.respiratory.latest, m.respiratory.typical, " rpm", decimals = 1),
-                        accent = Palette.metricPurple,
-                        spark = m.respiratory.series,
-                        onClick = { onMetricClick("respiratory") },
-                    )
-                    ContributorDivider()
-                    MetricRow(
-                        "Sleep Debt",
-                        value = m.sleepDebt.latest?.let { durationText(it) } ?: "—",
-                        caption = debtCaption(m.sleepDebt.latest),
-                        accent = debtColor(m.sleepDebt.latest),
-                        spark = m.sleepDebt.series,
-                        onClick = { onMetricClick("sleep_debt") },
-                    )
-                }
+                val asleep = m.stages.asleep
+                ContributorRow(
+                    Icons.Filled.Bedtime, uiString(R.string.sleep_hours_of_sleep),
+                    value = if (asleep > 0) durationText(asleep) else "—",
+                    caption = m.typicalTotalMin?.let { uiString(R.string.sleep_typical_value, durationText(it)) },
+                )
+                ContributorDivider()
+                ContributorRow(
+                    Icons.Filled.HourglassBottom, "Hours vs Needed",
+                    value = pctValue(m.hoursVsNeeded.latest),
+                    caption = tileCaption(m.hoursVsNeeded.latestDay, m.hoursVsNeeded.latest, m.hoursVsNeeded.typical, "%"),
+                    onClick = { onMetricClick("hours_vs_needed") },
+                )
+                ContributorDivider()
+                ContributorRow(
+                    Icons.Filled.CalendarMonth, "Consistency",
+                    value = pctValue(m.consistency.latest),
+                    caption = tileCaption(m.consistency.latestDay, m.consistency.latest, m.consistency.typical, "%"),
+                    onClick = { onMetricClick("consistency") },
+                )
+                ContributorDivider()
+                ContributorRow(
+                    Icons.Filled.Hotel, "Efficiency",
+                    value = pctValue(m.efficiency.latest),
+                    caption = tileCaption(m.efficiency.latestDay, m.efficiency.latest, m.efficiency.typical, "%"),
+                    onClick = { onMetricClick("efficiency") },
+                )
+                ContributorDivider()
+                ContributorRow(
+                    Icons.Filled.AutoAwesome, "Restorative",
+                    value = pctValue(m.restorative.latest),
+                    caption = tileCaption(m.restorative.latestDay, m.restorative.latest, m.restorative.typical, "%"),
+                    onClick = { onMetricClick("restorative") },
+                )
+                ContributorDivider()
+                ContributorRow(
+                    Icons.Filled.Air, "Respiratory",
+                    value = m.respiratory.latest?.let { String.format(Locale.US, "%.1f", it) } ?: "—",
+                    caption = tileCaption(m.respiratory.latestDay, m.respiratory.latest, m.respiratory.typical, " rpm", decimals = 1),
+                    onClick = { onMetricClick("respiratory") },
+                )
+                ContributorDivider()
+                ContributorRow(
+                    Icons.Filled.History, "Sleep Debt",
+                    value = m.sleepDebt.latest?.let { durationText(it) } ?: "—",
+                    caption = debtCaption(m.sleepDebt.latest),
+                    onClick = { onMetricClick("sleep_debt") },
+                )
             }
         }
     }
 }
 
-/**
- * One compact metric line: label with its comparison underneath, then a small trend line and the value on
- * the right. Same values and captions as the grid tiles, in a fraction of the height. Twin of the Apple
- * `NightDetailCard.metricRow`.
- */
+/** One metric line: icon, uppercase label with its comparison underneath, value on the right. */
 @Composable
-private fun MetricRow(
+private fun ContributorRow(
+    icon: ImageVector,
     label: String,
     value: String,
     caption: String?,
-    accent: Color,
-    spark: List<Double>,
     onClick: (() -> Unit)? = null,
 ) {
     val interaction = remember { MutableInteractionSource() }
@@ -291,11 +262,12 @@ private fun MetricRow(
                     .clickable(interactionSource = interaction, indication = null, onClick = onClick)
                 else Modifier,
             )
-            .padding(horizontal = Metrics.cardPadding, vertical = 12.dp)
+            .padding(horizontal = Metrics.cardPadding, vertical = 14.dp)
             .semantics(mergeDescendants = true) {},
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
+        Icon(icon, contentDescription = null, tint = Palette.textSecondary, modifier = Modifier.size(Metrics.iconSmall))
         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
             Overline(label)
             if (caption != null) {
@@ -303,33 +275,7 @@ private fun MetricRow(
                     overflow = TextOverflow.Ellipsis)
             }
         }
-        val tail = spark.takeLast(30)
-        if (tail.size >= 2) {
-            Sparkline(values = tail, color = accent, modifier = Modifier.width(64.dp).height(Metrics.sparkHeight))
-        }
-        Text(
-            value,
-            style = NoopType.headline,
-            color = accent,
-            maxLines = 1,
-            textAlign = TextAlign.End,
-            modifier = Modifier.widthIn(min = 64.dp),
-        )
-    }
-}
-
-/** One contributor line: uppercase label on the left, value on the right. */
-@Composable
-private fun ContributorRow(label: String, value: String) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = Metrics.cardPadding, vertical = 16.dp)
-            .semantics(mergeDescendants = true) {},
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Overline(label, modifier = Modifier.weight(1f))
-        Text(value, style = NoopType.bodyNumber, color = Palette.textPrimary)
+        Text(value, style = NoopType.bodyNumber, color = Palette.textPrimary, maxLines = 1)
     }
 }
 
