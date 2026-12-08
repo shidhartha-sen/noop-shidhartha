@@ -29,6 +29,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.rounded.Air
 import androidx.compose.material.icons.rounded.FavoriteBorder
 import androidx.compose.material.icons.rounded.MonitorHeart
@@ -2031,7 +2032,28 @@ fun VitalDetailScreen(vm: AppViewModel, key: String, embedded: Boolean = false) 
     // Today screen uses.
     val showDayCycleBackground = remember { NoopPrefs.showDayCycleBackground(context) }
     val skyBehindCards = remember { NoopPrefs.skyBehindCards(context) }
+    // Charge and Effort carry a Share + Info pair in the header (the Sleep header's Share + Alarms shape).
+    // Share sends the latest reading as one line; Info raises a small sheet explaining the score.
+    val scoreActions = !embedded && key in METRIC_SCORE_HERO_KEYS
+    var showInfo by remember(key) { mutableStateOf(false) }
+    val latestReading = detail?.readings?.maxByOrNull { it.day }
+    val shareText = if (scoreActions && detail != null && latestReading != null) {
+        listOf(
+            detail.title + " " + detail.format(latestReading.value),
+            metricScoreHeroWord(key, latestReading.value),
+            uiString(R.string.l10n_health_screen_as_of_latest_first_726f20bb, latestReading.day),
+        ).joinToString(", ")
+    } else null
+    if (showInfo && detail != null) MetricInfoSheet(key, detail.title) { showInfo = false }
     VitalDetailFrame(
+        trailing = if (scoreActions) ({
+            HeaderActionPair(
+                shareText = shareText,
+                icon = Icons.Outlined.Info,
+                label = uiString(R.string.l10n_today_screen_how_domain_label_is_calculated_8897768c, detail?.title ?: ""),
+                onClick = { showInfo = true },
+            )
+        }) else null,
         embedded = embedded,
         title = detail?.title ?: if (isStepsDetail) uiString(R.string.l10n_health_screen_steps_cdde4f20) else "Vital Signs",
         subtitle = when {
@@ -2388,6 +2410,7 @@ private fun VitalDetailFrame(
     subtitle: String,
     topBackground: (@Composable () -> Unit)?,
     fullBleedBackground: Boolean,
+    trailing: (@Composable () -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     if (embedded) {
@@ -2402,6 +2425,7 @@ private fun VitalDetailFrame(
             subtitle = subtitle,
             topBackground = topBackground,
             fullBleedBackground = fullBleedBackground,
+            trailing = trailing,
             content = content,
         )
     }

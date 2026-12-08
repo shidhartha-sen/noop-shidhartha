@@ -2893,4 +2893,6 @@
     <string name="sleep_hours_of_sleep">睡眠时长</string>
     <string name="sleep_typical_value">通常 %1$s</string>
     <string name="sleep_trends_title">趋势</string>
+    <string name="metric_info_charge_body">你的恢复程度。主要依据昨晚的心率变异性（HRV）与你个人基线的对比，并结合静息心率、睡眠、呼吸频率和皮肤温度。NOOP 需要几个夜晚来了解你的基线。</string>
+    <string name="metric_info_effort_body">你的心脏今天有多努力。处于更高心率区间的时间权重更大，采用对数 0–100 量表：轻松的日子得分较低，全力以赴的一天接近 100。步数和活动能量计入长时间的轻松活动。</string>
 </resources>

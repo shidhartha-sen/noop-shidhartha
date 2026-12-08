@@ -2922,4 +2922,6 @@
     <string name="sleep_hours_of_sleep">Heures de sommeil</string>
     <string name="sleep_typical_value">Habituel %1$s</string>
     <string name="sleep_trends_title">Tendances</string>
+    <string name="metric_info_charge_body">Votre niveau de récupération. Il repose surtout sur la VFC de la nuit dernière par rapport à votre propre référence, ainsi que sur la fréquence cardiaque au repos, le sommeil, la fréquence respiratoire et la température cutanée. NOOP a besoin de quelques nuits pour apprendre votre référence.</string>
+    <string name="metric_info_effort_body">L\'effort fourni par votre cœur aujourd\'hui. Le temps passé dans les zones de fréquence cardiaque élevées compte davantage, sur une échelle logarithmique de 0 à 100 : les journées calmes restent basses et une journée à fond approche 100. Les pas et l\'énergie active comptent l\'activité longue et douce.</string>
 </resources>

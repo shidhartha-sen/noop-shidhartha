@@ -1032,50 +1032,16 @@ fun SleepScreen(
     }
 }
 
-/** The Sleep header's action pair: Share (the displayed night as one plain line, through the system
- *  share sheet) and Alarms (a direct route to the alarm screen, with or without recorded nights), joined
- *  in one neutral capsule. Twin of the Apple top-bar group. Share is hidden until a night resolves. */
+/** The Sleep header's action pair: Share (the displayed night as one plain line) and Alarms (a direct route
+ *  to the alarm screen, with or without recorded nights). Twin of the Apple top-bar group. */
 @Composable
 private fun SleepTopActions(shareText: String?, onOpenAlarms: () -> Unit) {
-    val context = LocalContext.current
-    val alarmsLabel = stringResource(R.string.nav_alarms)
-    val shareLabel = stringResource(R.string.coach_share_action)
-    Row(
-        modifier = Modifier
-            .height(44.dp)
-            .clip(CircleShape)
-            .background(Palette.cardTop)
-            .border(1.dp, Palette.cardHighlight, CircleShape),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        if (shareText != null) {
-            Box(
-                modifier = Modifier
-                    .size(44.dp)
-                    .clickable(onClickLabel = shareLabel) {
-                        val send = Intent(Intent.ACTION_SEND).apply {
-                            type = "text/plain"
-                            putExtra(Intent.EXTRA_TEXT, shareText)
-                        }
-                        context.startActivity(Intent.createChooser(send, null))
-                    }
-                    .semantics { contentDescription = shareLabel },
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(Icons.Filled.Share, contentDescription = null, tint = Palette.textPrimary, modifier = Modifier.size(Metrics.iconSmall))
-            }
-            Box(Modifier.width(1.dp).height(20.dp).background(Palette.cardHighlight))
-        }
-        Box(
-            modifier = Modifier
-                .size(44.dp)
-                .clickable(onClickLabel = alarmsLabel, onClick = onOpenAlarms)
-                .semantics { contentDescription = alarmsLabel },
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(Icons.Filled.Alarm, contentDescription = null, tint = Palette.textPrimary, modifier = Modifier.size(Metrics.iconSmall))
-        }
-    }
+    HeaderActionPair(
+        shareText = shareText,
+        icon = Icons.Filled.Alarm,
+        label = stringResource(R.string.nav_alarms),
+        onClick = onOpenAlarms,
+    )
 }
 
 // MARK: - 0b. SLEEP MARKS — tap to log "going to sleep" / "I'm awake" (#461, Phase 1)

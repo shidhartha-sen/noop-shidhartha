@@ -2923,4 +2923,6 @@
     <string name="sleep_hours_of_sleep">Horas de sueño</string>
     <string name="sleep_typical_value">Habitual %1$s</string>
     <string name="sleep_trends_title">Tendencias</string>
+    <string name="metric_info_charge_body">Lo recuperado que estás. Se basa sobre todo en la VFC de anoche frente a tu propia referencia, además de la frecuencia cardiaca en reposo, el sueño, la frecuencia respiratoria y la temperatura de la piel. NOOP necesita algunas noches para aprender tu referencia.</string>
+    <string name="metric_info_effort_body">Lo mucho que ha trabajado tu corazón hoy. El tiempo en zonas de frecuencia cardiaca más altas cuenta más, en una escala logarítmica de 0–100, así que los días suaves quedan bajos y un día al máximo se acerca a 100. Los pasos y la energía activa cuentan la actividad larga y suave.</string>
 </resources>

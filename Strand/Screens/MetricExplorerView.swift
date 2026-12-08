@@ -790,6 +790,8 @@ struct MetricDetailView: View {
     /// Draw-in fraction for the hero ring gauge (0–100 scores). Set to the real fraction
     /// in `.onAppear` with a soft ease, exactly as TodayView animates its rings.
     @State private var heroAnimatedFraction: Double = 0
+    /// True while the Charge / Effort detail's small Info sheet is up.
+    @State private var showInfo = false
     /// Full ascending series for this metric — ALL history.
     @State private var series: [(day: String, value: Double)] = []
     /// day → the RAW source id that supplied that day's value (task #8). Loaded from `resolvedSeries`
@@ -1116,6 +1118,28 @@ struct MetricDetailView: View {
             .ignoresSafeArea()
         }
         .navigationTitle(metric.title)
+        // Charge and Effort pair Share with Info in the top bar, the way Sleep pairs Share with Alarms:
+        // neutral, in one group. Share sends the latest reading as one plain line; Info raises a small
+        // sheet saying in a few lines what the score is and what drives it.
+        .toolbar {
+            if isScoreHeroMetric && !embedded {
+                ToolbarItemGroup(placement: Self.actionsPlacement) {
+                    if let line = shareLine(latest(in: win)) {
+                        ShareLink(item: line) {
+                            Image(systemName: "square.and.arrow.up").foregroundStyle(StrandPalette.textPrimary)
+                        }
+                        .accessibilityLabel(Text("Share"))
+                        .tint(StrandPalette.textPrimary)
+                    }
+                    Button { showInfo = true } label: {
+                        Image(systemName: "info.circle").foregroundStyle(StrandPalette.textPrimary)
+                    }
+                    .accessibilityLabel(Text("How \(metric.title) is calculated"))
+                    .tint(StrandPalette.textPrimary)
+                }
+            }
+        }
+        .sheet(isPresented: $showInfo) { scoreInfoSheet }
         .task(id: loadTaskID) { await load() }
         // Range changes the window, hence the correlation inputs — recompute the
         // cached scan rather than letting `correlationCard` run it inside body.
@@ -1309,6 +1333,53 @@ struct MetricDetailView: View {
     }
 
     // MARK: Scenic hero
+
+    /// The Info sheet: the score's name and a few lines on what it measures, about a third of the screen
+    /// tall. Twin of Android `MetricInfoSheet`.
+    private var scoreInfoSheet: some View {
+        VStack(alignment: .leading, spacing: NoopMetrics.space3) {
+            Text(metric.title)
+                .font(StrandFont.title2)
+                .foregroundStyle(StrandPalette.textPrimary)
+                .accessibilityAddTraits(.isHeader)
+            Text(metric.key == HeroRingMetric.effort
+                 ? String(localized: "How hard your heart worked today. Time in harder heart-rate zones counts more, on a logarithmic 0–100 scale, so easy days sit low and an all-out day nears 100. Steps and active energy count long, easy activity.")
+                 : String(localized: "How recovered you are. It is led by last night's HRV against your own baseline, plus resting heart rate, sleep, breathing rate and skin temperature. NOOP needs a few nights to learn your baseline."))
+                .font(StrandFont.body)
+                .foregroundStyle(StrandPalette.textSecondary)
+                .fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 0)
+        }
+        .padding(.horizontal, 24)
+        .padding(.top, 28)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        #if os(iOS)
+        .presentationDetents([.fraction(0.34)])
+        .presentationDragIndicator(.visible)
+        #else
+        .frame(minWidth: 380, minHeight: 200)
+        #endif
+    }
+
+    /// Where the Share + Info pair sits: the top bar's trailing edge on iOS, the primary-action slot on macOS.
+    #if os(iOS)
+    private static let actionsPlacement: ToolbarItemPlacement = .topBarTrailing
+    #else
+    private static let actionsPlacement: ToolbarItemPlacement = .primaryAction
+    #endif
+
+    /// The latest reading as one plain line for the share sheet: the score on the user's scale, its state
+    /// word, and the day it is from. The same figures and word the hero shows. nil with no reading.
+    private func shareLine(_ point: (day: String, value: Double)?) -> String? {
+        guard let point else { return nil }
+        let isEffort = metric.key == HeroRingMetric.effort
+        let shown = isEffort ? UnitFormatter.effortValue(point.value, scale: effortScale) : point.value
+        let maxValue: Double = isEffort && effortScale == .whoop ? 21 : 100
+        var parts = [metric.title + " " + fmt(point.value),
+                     MetricScoreHeroWords.word(key: metric.key, value: shown, maxValue: maxValue)]
+        if let d = parseDay(point.day) { parts.append(String(localized: "as of \(longDate(d))")) }
+        return parts.joined(separator: ", ")
+    }
 
     /// Charge and Effort open on the SAME hero as the Sleep screen: a centred title, the 184pt liquid score
     /// gauge with its scale under the number, and a short state word, floating on the canvas rather than

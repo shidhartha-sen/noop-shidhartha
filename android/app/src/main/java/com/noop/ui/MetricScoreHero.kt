@@ -5,6 +5,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -83,6 +84,36 @@ internal fun MetricScoreHero(
                 Text(word, style = NoopType.subhead, color = Palette.textSecondary)
                 Text(asOf, style = NoopType.footnote, color = Palette.textTertiary)
             }
+        }
+    }
+}
+
+/**
+ * The Charge / Effort detail's Info sheet: the score's name and a few lines on what it measures, about a third
+ * of the screen tall. Twin of Apple `MetricDetailView.scoreInfoSheet`.
+ */
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
+@Composable
+internal fun MetricInfoSheet(key: String, title: String, onDismiss: () -> Unit) {
+    val sheetState = androidx.compose.material3.rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    androidx.compose.material3.ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        sheetState = sheetState,
+        containerColor = Palette.surfaceRaised,
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .fillMaxHeight(0.34f)
+                .padding(horizontal = Metrics.space24),
+            verticalArrangement = Arrangement.spacedBy(Metrics.space12),
+        ) {
+            Text(title, style = NoopType.title2, color = Palette.textPrimary)
+            Text(
+                uiString(if (key == HERO_EFFORT_METRIC_KEY) R.string.metric_info_effort_body else R.string.metric_info_charge_body),
+                style = NoopType.body,
+                color = Palette.textSecondary,
+            )
         }
     }
 }
