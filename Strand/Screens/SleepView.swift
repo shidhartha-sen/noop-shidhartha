@@ -188,7 +188,6 @@ struct SleepView: View {
                         // The score's trend is the arrangeable `.trends` card, last by default.
                         NightDetailCard(model: resolved, layout: .summary)
                             .staggeredAppear(index: 1)
-                        alarmsEntry
                         // #sleep-layout: the analytical cards render in the user's saved order minus the
                         // hidden set, below the pinned opening block. Reordered via the Arrange sheet.
                         ForEach(Array(sleepVisibleSections.enumerated()), id: \.element) { idx, section in
@@ -197,7 +196,6 @@ struct SleepView: View {
                     }
                 } else {
                     emptyState
-                    alarmsEntry
                 }
             }
             // LiquidScoreGauge owns its own count-up animation (same as Home heroes).
@@ -298,6 +296,16 @@ struct SleepView: View {
             // Manually add a missed nap (#508): same picker, but the chosen window is staged from raw and
             // stored as its OWN separate session — never folded into main sleep (which would mislabel the
             // awake daytime gap as light sleep).
+            // Alarms sit in the top bar, a direct route to the one alarm screen whether or not a night has
+            // been recorded yet.
+            .toolbar {
+                ToolbarItem(placement: Self.alarmsPlacement) {
+                    Button { router.openAlarms() } label: {
+                        Image(systemName: "alarm")
+                    }
+                    .accessibilityLabel(Text("Alarms"))
+                }
+            }
             .sheet(isPresented: $showSleepCustomize) {
                 SleepCustomizationSheet(
                     sectionOrderRaw: $sleepSectionOrderRaw,
@@ -334,33 +342,12 @@ struct SleepView: View {
         }
     }
 
-    /// A direct route to the one alarm screen, available even before a night is recorded.
-    private var alarmsEntry: some View {
-        // Button OUTSIDE the card, as `InsightsView.whatMovesYouLink` and `LabBookView` do: with it inside,
-        // only the row content answers a tap and the card's own padding is dead, so the same edge tap works
-        // on Android (where the whole `NoopCard` is clickable) and does nothing here.
-        Button { router.openAlarms() } label: {
-            NoopCard(tint: StrandPalette.restColor) {
-                HStack(spacing: NoopMetrics.gap) {
-                    Image(systemName: "alarm.fill")
-                        .foregroundStyle(StrandPalette.restColor)
-                        .accessibilityHidden(true)
-                    Text("Alarms")
-                        .font(StrandFont.headline)
-                        .foregroundStyle(StrandPalette.textPrimary)
-                    Spacer()
-                    Image(systemName: "chevron.right")
-                        .foregroundStyle(StrandPalette.textTertiary)
-                        .accessibilityHidden(true)
-                }
-            }
-            .contentShape(Rectangle())
-        }
-        // The settle-inward every tappable liquid card gets (`InsightsView.whatMovesYouLink`,
-        // `LabBookView`, `TodayView`). `.plain` would leave an edge tap with no feedback at all, where
-        // Android's `Modifier.clickable` ripples.
-        .tapButtonStyle(LiquidPressStyle())
-    }
+    /// Where the Alarms button sits: the top bar's trailing edge on iOS, the primary-action slot on macOS.
+    #if os(iOS)
+    private static let alarmsPlacement: ToolbarItemPlacement = .topBarTrailing
+    #else
+    private static let alarmsPlacement: ToolbarItemPlacement = .primaryAction
+    #endif
 
     // MARK: - 0. REST HERO — scenic backdrop + sleep-performance gauge (Bevel)
 
