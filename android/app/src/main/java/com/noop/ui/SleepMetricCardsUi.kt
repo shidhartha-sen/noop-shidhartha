@@ -225,20 +225,6 @@ internal fun SleepSummaryHostCard(m: SleepModel, onMetricClick: (String) -> Unit
                     caption = tileCaption(m.restorative.latestDay, m.restorative.latest, m.restorative.typical, "%"),
                     onClick = { onMetricClick("restorative") },
                 )
-                ContributorDivider()
-                ContributorRow(
-                    Icons.Filled.Air, "Respiratory",
-                    value = m.respiratory.latest?.let { String.format(Locale.US, "%.1f", it) } ?: "—",
-                    caption = tileCaption(m.respiratory.latestDay, m.respiratory.latest, m.respiratory.typical, " rpm", decimals = 1),
-                    onClick = { onMetricClick("respiratory") },
-                )
-                ContributorDivider()
-                ContributorRow(
-                    Icons.Filled.History, "Sleep Debt",
-                    value = m.sleepDebt.latest?.let { durationText(it) } ?: "—",
-                    caption = debtCaption(m.sleepDebt.latest),
-                    onClick = { onMetricClick("sleep_debt") },
-                )
             }
         }
     }

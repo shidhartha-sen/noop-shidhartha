@@ -40,8 +40,6 @@ struct NightDetailCard: View {
         let cons  = model.consistency
         let need  = model.hoursVsNeeded
         let rest  = model.restorative
-        let resp  = model.respiratory
-        let debt  = model.sleepDebt
         let asleep = model.night.stages.asleep
 
         // Every metric of the night in ONE list card under the score hero, its pointer tying it to the
@@ -71,14 +69,6 @@ struct NightDetailCard: View {
                     contributorRow(icon: "sparkles", label: "Restorative", value: pctValue(rest.latest),
                                    caption: tileCaption(latestDay: rest.latestDay, latest: rest.latest,
                                                         typical: rest.typical, suffix: "%"))
-                    rowDivider
-                    contributorRow(icon: "lungs", label: "Respiratory", value: rrValue(resp.latest),
-                                   caption: tileCaption(latestDay: resp.latestDay, latest: resp.latest,
-                                                        typical: resp.typical, suffix: " rpm", decimals: 1))
-                    rowDivider
-                    contributorRow(icon: "clock.arrow.circlepath", label: "Sleep Debt",
-                                   value: debt.latest.map { durationText($0) } ?? "—",
-                                   caption: nightDetailDebtCaption(debt.latest))
                 }
             }
         }
