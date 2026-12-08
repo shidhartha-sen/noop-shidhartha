@@ -1,5 +1,6 @@
 package com.noop.ui
 
+import android.content.Intent
 import com.noop.R
 import androidx.compose.ui.res.stringResource
 import android.app.TimePickerDialog
@@ -28,6 +29,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Alarm
+import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.Bedtime
 import androidx.compose.material.icons.filled.DeleteOutline
 import androidx.compose.material.icons.filled.Edit
@@ -607,7 +609,14 @@ fun SleepScreen(
         title = uiString(R.string.l10n_sleep_screen_sleep_3cac34e6),
         subtitle = "Last night, read in two seconds.",
         listState = sleepListState,   // #sleep-layout: the hold-to-drag frame loop drives this list state
-        trailing = { SleepAlarmsButton(onOpenAlarms) },
+        trailing = {
+            val ctx = LocalContext.current
+            val shareText = resultSnapshot?.let {
+                ctx.getString(R.string.l10n_body_clock_dial_card_s_asleep_e2c94f07, durationText(it.asleepMinutes)) +
+                    ", " + clockTimeLabel(it.onset, is24h) + "\u2013" + clockTimeLabel(it.wake, is24h)
+            }
+            SleepTopActions(shareText, onOpenAlarms)
+        },
         // LIQUID SKY BACKDROP (the pilot pattern — LiquidScreenSky.kt): the static time-of-day liquid sky
         // settles into the theme canvas behind the header + hero, bled full-width up behind the status bar
         // via the scaffold's topBackground plumbing. Gated on the day-cycle preference exactly like Today
@@ -1023,22 +1032,49 @@ fun SleepScreen(
     }
 }
 
-/** The round Alarms button in the Sleep header: a direct route to the alarm screen, with or without
- *  recorded nights. Twin of the Apple top-bar Alarms button. */
+/** The Sleep header's action pair: Share (the displayed night as one plain line, through the system
+ *  share sheet) and Alarms (a direct route to the alarm screen, with or without recorded nights), joined
+ *  in one neutral capsule. Twin of the Apple top-bar group. Share is hidden until a night resolves. */
 @Composable
-private fun SleepAlarmsButton(onOpenAlarms: () -> Unit) {
-    val label = stringResource(R.string.nav_alarms)
-    Box(
+private fun SleepTopActions(shareText: String?, onOpenAlarms: () -> Unit) {
+    val context = LocalContext.current
+    val alarmsLabel = stringResource(R.string.nav_alarms)
+    val shareLabel = stringResource(R.string.coach_share_action)
+    Row(
         modifier = Modifier
-            .size(44.dp)
+            .height(44.dp)
             .clip(CircleShape)
             .background(Palette.cardTop)
-            .border(1.dp, Palette.cardHighlight, CircleShape)
-            .clickable(onClickLabel = label, onClick = onOpenAlarms)
-            .semantics { contentDescription = label },
-        contentAlignment = Alignment.Center,
+            .border(1.dp, Palette.cardHighlight, CircleShape),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(Icons.Filled.Alarm, contentDescription = null, tint = Palette.textPrimary, modifier = Modifier.size(Metrics.iconSmall))
+        if (shareText != null) {
+            Box(
+                modifier = Modifier
+                    .size(44.dp)
+                    .clickable(onClickLabel = shareLabel) {
+                        val send = Intent(Intent.ACTION_SEND).apply {
+                            type = "text/plain"
+                            putExtra(Intent.EXTRA_TEXT, shareText)
+                        }
+                        context.startActivity(Intent.createChooser(send, null))
+                    }
+                    .semantics { contentDescription = shareLabel },
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(Icons.Filled.Share, contentDescription = null, tint = Palette.textPrimary, modifier = Modifier.size(Metrics.iconSmall))
+            }
+            Box(Modifier.width(1.dp).height(20.dp).background(Palette.cardHighlight))
+        }
+        Box(
+            modifier = Modifier
+                .size(44.dp)
+                .clickable(onClickLabel = alarmsLabel, onClick = onOpenAlarms)
+                .semantics { contentDescription = alarmsLabel },
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(Icons.Filled.Alarm, contentDescription = null, tint = Palette.textPrimary, modifier = Modifier.size(Metrics.iconSmall))
+        }
     }
 }
 

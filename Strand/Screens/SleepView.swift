@@ -298,12 +298,22 @@ struct SleepView: View {
             // awake daytime gap as light sleep).
             // Alarms sit in the top bar, a direct route to the one alarm screen whether or not a night has
             // been recorded yet.
+            // Share sits beside it in one group, neutral rather than accent-tinted, and only once a night
+            // has resolved (there is nothing to share before then).
             .toolbar {
-                ToolbarItem(placement: Self.alarmsPlacement) {
+                ToolbarItemGroup(placement: Self.alarmsPlacement) {
+                    if let resolved {
+                        ShareLink(item: shareSummary(heroNight(resolved))) {
+                            Image(systemName: "square.and.arrow.up").foregroundStyle(StrandPalette.textPrimary)
+                        }
+                        .accessibilityLabel(Text("Share"))
+                        .tint(StrandPalette.textPrimary)
+                    }
                     Button { router.openAlarms() } label: {
-                        Image(systemName: "alarm")
+                        Image(systemName: "alarm").foregroundStyle(StrandPalette.textPrimary)
                     }
                     .accessibilityLabel(Text("Alarms"))
+                    .tint(StrandPalette.textPrimary)
                 }
             }
             .sheet(isPresented: $showSleepCustomize) {
@@ -340,6 +350,12 @@ struct SleepView: View {
                 MetricDetailView(metric: metric, embedded: true)
             }
         }
+    }
+
+    /// The displayed night as one plain line for the share sheet: time asleep, then onset to wake, on the
+    /// app's own clock (the same `onsetText` / `wakeText` the timeline shows).
+    private func shareSummary(_ night: Night) -> String {
+        String(localized: "\(durationText(night.stages.asleep)) asleep") + ", \(night.onsetText)\u{2013}\(night.wakeText)"
     }
 
     /// Where the Alarms button sits: the top bar's trailing edge on iOS, the primary-action slot on macOS.
