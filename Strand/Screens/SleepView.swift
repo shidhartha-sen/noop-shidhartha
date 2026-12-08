@@ -111,7 +111,6 @@ struct SleepView: View {
     /// re-derived here — so the explainer says exactly what the selector decided. (spec 2026-06-20 C1)
     /// The stable detected key of the nap whose "why this is a nap" popover is open, or nil. Keyed by
     /// the nap's own `startTs` so one popover shows at a time even with several nap rows. (C1)
-    @State private var napWhyStartTs: Int?
 
     /// WHOOP-style stage highlight: tapping a stage row under the timeline lights that stage up on the
     /// chart and recedes the rest (tap again to clear). Display-only selection state. (ryanAtriumAi #988)
@@ -523,7 +522,12 @@ struct SleepView: View {
         // PERF: `circadianPhase` lives on `AppModel`, isolated into its own leaf (`BodyClockDialSection`)
         // rather than read via an `appModel: AppModel` property on this screen — see the NOTE above.
         BodyClockDialSection(actualBedHour: Self.localClockHour(model.night.session.effectiveStartTs),
-                              actualWakeHour: Self.localClockHour(model.night.session.endTs))
+                              actualWakeHour: Self.localClockHour(model.night.session.endTs),
+                              naps: napBlocks(model.night).map {
+                                  (start: Self.localClockHour($0.effectiveStartTs), end: Self.localClockHour($0.endTs))
+                              },
+                              headerAction: AnyView(napButton(model.night)),
+                              fallback: AnyView(napFallbackCard(model.night)))
     }
 
     /// A unix second as a fractional local clock hour — the dial's only input beyond the phase estimate.
@@ -705,12 +709,10 @@ struct SleepView: View {
                 nightNavHeader(trailing: model.night.spanLabel)
                 sleepWindowRow(model.night)
                 stageCard(model.night, intervals: model.intervals)
-                napSection(model.night)
             } else if let night = navNight {
                 nightNavHeader(trailing: night.spanLabel)
                 sleepWindowRow(night)
                 stageCard(night, intervals: night.intervals)
-                napSection(night)
             } else if let session = sessionRow(at: nightOffset) {
                 // Stage-less stub purely to reuse Night's date/time formatting.
                 let stub = Night(session: session, stages: Stages(awake: 0, light: 0, deep: 0, rem: 0),
@@ -725,7 +727,6 @@ struct SleepView: View {
                     tint: StrandPalette.restColor,
                     chart: { noStagePlaceholder }
                 )
-                napSection(stub)
             }
         }
         // Stale-highlight guard: browsing to another night clears the stage selection. Attached to
@@ -733,132 +734,71 @@ struct SleepView: View {
         .onChange(of: nightOffset) { _ in selectedStage = nil }
     }
 
-    /// Naps card (#508): each of the day's sleep blocks OTHER than the night's main block, individually
-    /// editable + deletable with the SAME durable mechanism main sleep uses, plus an "Add nap" affordance.
-    /// A nap is always its own session row (never folded into main sleep), so editing or adding one here
-    /// never touches the night's main hypnogram and the awake daytime is never mislabelled as light sleep.
-    @ViewBuilder
-    private func napSection(_ night: Night) -> some View {
-        // The day's main sleep is the bridged main-night GROUP (#561): a briefly-interrupted / biphasic
-        // night's sibling fragments are part of the night, NOT naps. Only blocks OUTSIDE that group are
-        // naps. This matches the hero and AnalyticsEngine.analyzeDay; the old `!= editTarget.startTs` split
-        // labelled the bridged siblings as phantom naps (#555). The summary stays explainable: Main X /
-        // Nap(s) Y / Total Z, with Main = the whole bridged night. (#508, #518, #555)
+    /// The day's naps (#508): its sleep blocks OUTSIDE the bridged main-night group (#561). A briefly
+    /// interrupted / biphasic night's sibling fragments are part of the night, NOT naps; this matches the
+    /// hero and AnalyticsEngine.analyzeDay, so the bridged siblings never read as phantom naps (#555).
+    private func napBlocks(_ night: Night) -> [CachedSleepSession] {
         let groupStarts = night.mainGroupStarts
-        let naps = night.sourceBlocks
+        return night.sourceBlocks
             .filter { !groupStarts.contains($0.startTs) }
             .sorted { $0.effectiveStartTs < $1.effectiveStartTs }
-        let mainMin = night.stages.total
-        let napMin = naps.reduce(0.0) { $0 + Double($1.endTs - $1.effectiveStartTs) / 60.0 }
-        NoopCard(padding: NoopMetrics.cardInnerPadding, tint: StrandPalette.restColor) {
-            VStack(alignment: .leading, spacing: NoopMetrics.cardInnerSpacing) {
-                HStack {
-                    SectionHeader("Naps", overline: "Daytime sleep", trailing: nil)
-                    Spacer(minLength: 8)
-                    Button { addNap = AddNapSeed(forNight: night) } label: {
-                        Label("Add nap", systemImage: "plus.circle.fill")
-                            .font(StrandFont.subhead)
-                            .foregroundStyle(StrandPalette.restColor)
-                    }
-                    .tapButtonStyle(LiquidPressStyle())
-                    .accessibilityLabel("Add a nap")
-                }
-                // Daily split (#518): only meaningful once the day has a nap; a single-night day reads
-                // exactly as before. Total = main + naps, the time that drives the day's Rest.
-                if !naps.isEmpty {
-                    napSummaryRow(mainMin: mainMin, napMin: napMin)
-                    Divider().overlay(StrandPalette.hairline)
-                }
-                if naps.isEmpty {
-                    Text("No naps recorded for this day.")
+    }
+
+    /// Where the nap control lives while the body clock has no readable rhythm to draw: the card's header
+    /// alone, so naps can still be added and edited before the dial has anything to show.
+    private func napFallbackCard(_ night: Night) -> some View {
+        NoopCard {
+            HStack(alignment: .center) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Naps").strandOverline()
+                    Text(napBlocks(night).isEmpty
+                         ? String(localized: "No naps recorded for this day.")
+                         : napBlocks(night).map(napWindowText).joined(separator: ", "))
                         .font(StrandFont.footnote)
                         .foregroundStyle(StrandPalette.textTertiary)
-                } else {
+                }
+                Spacer(minLength: 8)
+                napButton(night)
+            }
+        }
+    }
+
+    /// The body clock card's top-right nap control. With no naps it adds one; with naps it opens a menu to
+    /// add another or edit an existing one in the SAME `SleepTimeEditor` main sleep uses (#318/#395/#508),
+    /// so a nap moved onto the dial stays correctable and deletable.
+    @ViewBuilder
+    private func napButton(_ night: Night) -> some View {
+        let naps = napBlocks(night)
+        let icon = Image(systemName: "powersleep")
+            .font(StrandFont.headline)
+            .foregroundStyle(StrandPalette.textPrimary)
+            .frame(minWidth: 44, minHeight: 44)
+            .contentShape(Rectangle())
+        if naps.isEmpty {
+            Button { addNap = AddNapSeed(forNight: night) } label: { icon }
+                .tapButtonStyle(LiquidPressStyle())
+                .accessibilityLabel("Add a nap")
+        } else {
+            Menu {
+                Button { addNap = AddNapSeed(forNight: night) } label: {
+                    Label("Add nap", systemImage: "plus")
+                }
+                Section("Naps") {
                     ForEach(naps, id: \.startTs) { nap in
-                        napRow(nap)
-                        if nap.startTs != naps.last?.startTs {
-                            Divider().overlay(StrandPalette.hairline)
+                        Button {
+                            wakeEdit = WakeEdit(detectedStartTs: nap.startTs,
+                                                bedTs: nap.effectiveStartTs,
+                                                wakeTs: nap.endTs,
+                                                stagesJSON: nap.stagesJSON,
+                                                userEdited: true)   // a nap row is always manually added → no tombstone on delete
+                        } label: {
+                            Label(napWindowText(nap), systemImage: "pencil")
                         }
                     }
                 }
-            }
-        }
-    }
-
-    /// The Main / Naps / Total split for a day that has at least one nap, so what drives the day's Rest
-    /// total is explainable at a glance. Minutes formatted with the shared `durationText`. (#518)
-    @ViewBuilder
-    private func napSummaryRow(mainMin: Double, napMin: Double) -> some View {
-        HStack(spacing: 0) {
-            napSummaryCell(label: "Main sleep", value: durationText(mainMin))
-            Spacer(minLength: 8)
-            napSummaryCell(label: "Nap(s)", value: durationText(napMin))
-            Spacer(minLength: 8)
-            napSummaryCell(label: "Total", value: durationText(mainMin + napMin))
-        }
-        .frame(maxWidth: .infinity)
-        .accessibilityElement(children: .combine)
-    }
-
-    private func napSummaryCell(label: LocalizedStringKey, value: String) -> some View {
-        VStack(alignment: .leading, spacing: 1) {
-            Text(label).strandOverline()
-            Text(value).font(StrandFont.number(18)).foregroundStyle(StrandPalette.textPrimary)
-        }
-    }
-
-    /// One nap row: its clock window + an edit affordance opening the SAME `SleepTimeEditor` main sleep
-    /// uses. Editing a nap re-stages it from raw over the corrected window and sticks (`userEdited`), and
-    /// can never spawn a duplicate (the detected `startTs` PK is immutable) — exactly the #318/#395 path,
-    /// here keyed on the nap's own row. (#508)
-    @ViewBuilder
-    private func napRow(_ nap: CachedSleepSession) -> some View {
-        let isEdited = nap.userEdited
-        HStack(spacing: 10) {
-            Image(systemName: "powersleep")
-                .font(StrandFont.headline)
-                .foregroundStyle(StrandPalette.restColor)
-                .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 1) {
-                Text(napWindowText(nap)).font(StrandFont.body).foregroundStyle(StrandPalette.textPrimary)
-                Text(durationText(Double(nap.endTs - nap.effectiveStartTs) / 60.0))
-                    .strandOverline()
-            }
-            Spacer(minLength: 8)
-            // C1 — "why this is a nap" explainer: the nap-row nudge that everything other than the chosen
-            // main block is logged as a nap, with the Edit next-step. Keyed by the nap's stable startTs so
-            // one popover shows at a time across several nap rows. (spec 2026-06-20)
-            Button { napWhyStartTs = (napWhyStartTs == nap.startTs) ? nil : nap.startTs } label: {
-                Image(systemName: "info.circle")
-                    .font(StrandFont.headline)
-                    .foregroundStyle(StrandPalette.restColor)
-                    .frame(minWidth: 44, minHeight: 44)
-                    .contentShape(Rectangle())
-            }
-            .tapButtonStyle(LiquidPressStyle())
-            .help("Why this is logged as a nap")
-            .accessibilityLabel("Why this is logged as a nap")
-            .popover(isPresented: Binding(
-                get: { napWhyStartTs == nap.startTs },
-                set: { if !$0 { napWhyStartTs = nil } }), arrowEdge: .bottom) {
-                whyPopover(text: "", napSuffix: true)
-            }
-            Button {
-                wakeEdit = WakeEdit(detectedStartTs: nap.startTs,
-                                    bedTs: nap.effectiveStartTs,
-                                    wakeTs: nap.endTs,
-                                    stagesJSON: nap.stagesJSON,
-                                    userEdited: true)   // a nap row is always manually added → no tombstone on delete
-            } label: {
-                Image(systemName: isEdited ? "pencil.circle.fill" : "pencil.circle")
-                    .font(StrandFont.headline)
-                    .foregroundStyle(StrandPalette.restColor)
-                    .frame(minWidth: 44, minHeight: 44)
-                    .contentShape(Rectangle())
-            }
-            .tapButtonStyle(LiquidPressStyle())
-            .help("Edit nap times")
-            .accessibilityLabel(isEdited ? "Edit nap times (edited)" : "Edit nap times")
+            } label: { icon }
+            .menuIndicator(.hidden)
+            .accessibilityLabel("Naps")
         }
     }
 
@@ -1254,42 +1194,6 @@ struct SleepView: View {
             // String vs LocalizedStringKey SwiftUI footgun) to show it verbatim, not as a lookup key.
             SourceBadge("\(nightSource(night))", tint: StrandPalette.restColor)
         }
-    }
-
-    /// A compact explainer popover for a nap row: why it is logged as a nap, and how to fix it if not.
-    /// Plain English, no jargon, no em-dashes. Sized for both macOS and iOS, and kept a real popover on
-    /// iPhone (which would otherwise present it as a near-empty full-screen sheet). (spec 2026-06-20 C1)
-    @ViewBuilder
-    private func whyPopover(text: String, napSuffix: Bool) -> some View {
-        VStack(alignment: .leading, spacing: NoopMetrics.space2) {
-            HStack(spacing: NoopMetrics.space2) {
-                Image(systemName: "moon.stars.fill")
-                    .foregroundStyle(StrandPalette.restColor)
-                    .accessibilityHidden(true)
-                Text(napSuffix ? "About this nap" : "About your main sleep")
-                    .font(StrandFont.subhead.weight(.semibold))
-                    .foregroundStyle(StrandPalette.textPrimary)
-            }
-            if !text.isEmpty {
-                Text(text)
-                    .font(StrandFont.footnote)
-                    .foregroundStyle(StrandPalette.textSecondary)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            if napSuffix {
-                Text("Logged as a nap. Wrong? Tap Edit to adjust your sleep and wake times.")
-                    .font(StrandFont.footnote)
-                    .foregroundStyle(StrandPalette.textTertiary)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-        }
-        .padding(NoopMetrics.cardInnerPadding)
-        .frame(width: 260)
-        .background(NoopPanelSurface(cornerRadius: NoopVisualStyle.compactRadius, elevated: true))
-        .accessibilityElement(children: .combine)
-        #if os(iOS)
-        .presentationCompactAdaptation(.popover)
-        #endif
     }
 
     private func sleepTime(icon: String, label: LocalizedStringKey, value: String) -> some View {

@@ -13,12 +13,19 @@ struct BodyClockDialSection: View {
     @EnvironmentObject var appModel: AppModel
     let actualBedHour: Double
     let actualWakeHour: Double
+    var naps: [(start: Double, end: Double)] = []
+    var headerAction: AnyView? = nil
+    /// Drawn instead of the dial while there is no readable rhythm, so the nap control stays reachable.
+    var fallback: AnyView? = nil
 
     /// Drawn only for a fit that is at least `.wide`: an `.unreadable` rhythm has no phase to compare a
     /// night against, and an empty ring would read as a broken chart rather than as "not enough data".
     var body: some View {
         if let phase = appModel.circadianPhase, phase.confidence != .unreadable {
-            BodyClockDialCard(estimate: phase, actualBedHour: actualBedHour, actualWakeHour: actualWakeHour)
+            BodyClockDialCard(estimate: phase, actualBedHour: actualBedHour, actualWakeHour: actualWakeHour,
+                              naps: naps, headerAction: headerAction)
+        } else if let fallback {
+            fallback
         }
     }
 }
