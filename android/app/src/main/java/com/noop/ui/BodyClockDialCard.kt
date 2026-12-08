@@ -6,10 +6,10 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
@@ -86,9 +86,6 @@ internal object BodyClockDialBands {
     const val DISC = 90f
 }
 
-/** Height of the dial area; the bands scale with the rim it yields. Twin of Swift `dialHeight`. */
-private val DialHeight = 300.dp
-
 /**
  * The dial card. [actualBedHour] / [actualWakeHour] are the night's own clock hours (0..<24, fractional),
  * taken from the scored session by the caller. Twin of Apple `BodyClockDialCard`.
@@ -145,7 +142,9 @@ fun BodyClockDialCard(
             }
 
             Box(
-                modifier = Modifier.fillMaxWidth().height(DialHeight),
+                // Square, as wide as the card: the dial grows with the screen instead of sitting in a
+                // fixed 300 dp box with empty margins either side. Twin of the Swift aspectRatio(1).
+                modifier = Modifier.fillMaxWidth().aspectRatio(1f),
                 contentAlignment = Alignment.Center,
             ) {
                 Dial(
@@ -228,7 +227,7 @@ private fun Dial(
     Canvas(modifier = modifier) {
         val side = min(size.width, size.height)
         val centre = Offset(size.width / 2f, size.height / 2f)
-        val rim = side / 2f - 10.dp.toPx()
+        val rim = side / 2f - 5.dp.toPx()
         val k = rim / BodyClockDialBands.TUNED_RIM.dp.toPx()
         val laneOuter = rim - BodyClockDialBands.LANE_OUTER.dp.toPx() * k
         val laneInner = rim - BodyClockDialBands.LANE_INNER.dp.toPx() * k
