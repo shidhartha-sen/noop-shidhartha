@@ -2,6 +2,13 @@ package com.noop.ui
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.height
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Bedtime
+import androidx.compose.material.icons.filled.WbSunny
+import androidx.compose.material3.Icon
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -46,11 +53,11 @@ import kotlin.math.sin
 
 // MARK: - 24 h body-clock dial (#1680)
 //
-// Layout, top to bottom: the night's two clock times (each with the body clock's best time under it), the
-// dial, a two-item legend, the verdict sentence and the chronotype. The dial is a watch-face bezel
+// Layout, top to bottom: the night's two clock times (moon and sun, as on the Sleep window row), the dial,
+// a two-item legend and the verdict sentence. The dial is a watch-face bezel
 // (quarter-hour ticks, numerals every three hours) around ONE lane: the ideal window is a flat band in that
 // lane and the night slept is a solid arc down its middle, so how far the arc runs outside the band IS the
-// offset, and the centre prints it. Flat fills only: no gradients, no glow, no icons.
+// offset, and the centre prints it. Flat fills only: no gradients, no glow, and no icons on the dial itself.
 //
 // VOCABULARY. The caption measures sleepWindowOffsetHours — the distance between the band and the arc
 // DRAWN — and NOT offsetVsScheduleMinutes, which compares the clock to the wearer's habitual schedule and
@@ -124,19 +131,19 @@ fun BodyClockDialCard(
                 )
             }
 
-            Row(modifier = Modifier.fillMaxWidth()) {
+            Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 TimeColumn(
+                    icon = Icons.Filled.Bedtime,
                     label = uiString(R.string.l10n_sleep_screen_asleep_b9692bbe),
                     time = clockHourLabel(actualBedHour, uses24Hour),
-                    best = clockHourLabel(ideal.bedHour, uses24Hour),
-                    bestColour = windowColour,
                     modifier = Modifier.weight(1f),
                 )
+                Box(Modifier.width(1.dp).height(30.dp).background(Palette.hairline))
+                Spacer(Modifier.width(Metrics.space12))
                 TimeColumn(
+                    icon = Icons.Filled.WbSunny,
                     label = uiString(R.string.l10n_sleep_screen_woke_cfbb59a8),
                     time = clockHourLabel(actualWakeHour, uses24Hour),
-                    best = clockHourLabel(ideal.wakeHour, uses24Hour),
-                    bestColour = windowColour,
                     modifier = Modifier.weight(1f),
                 )
             }
@@ -166,24 +173,20 @@ fun BodyClockDialCard(
 
             Text(alignmentText(offsetMinutes, inSync), style = NoopType.title2, color = Palette.textPrimary)
 
-            CircadianEngine.chronotype(estimate)?.let { c ->
-                Text(chronotypeText(c), style = NoopType.footnote, color = Palette.textTertiary)
-            }
         }
     }
 }
 
-/** Fell asleep / woke, with the body clock's best time for a night of this length under it. */
+/** Fell asleep / woke, laid out like the Sleep window row: the moon or sun, an overline, the time. */
 @Composable
-private fun TimeColumn(label: String, time: String, best: String, bestColour: Color, modifier: Modifier) {
-    Column(modifier = modifier, horizontalAlignment = Alignment.CenterHorizontally) {
-        Overline(label)
-        Text(time, style = NoopType.number(30f, FontWeight.Bold), color = Palette.textPrimary, maxLines = 1)
-        Text(
-            uiString(R.string.l10n_body_clock_dial_card_best_s_5d3f2a1c, best),
-            style = NoopType.footnote.copy(fontWeight = FontWeight.SemiBold),
-            color = bestColour,
-        )
+private fun TimeColumn(icon: ImageVector, label: String, time: String, modifier: Modifier) {
+    Row(modifier = modifier, verticalAlignment = Alignment.CenterVertically) {
+        Icon(icon, contentDescription = null, tint = Palette.restColor, modifier = Modifier.size(20.dp))
+        Spacer(Modifier.width(Metrics.space10))
+        Column {
+            Overline(label)
+            Text(time, style = NoopType.number(22f), color = Palette.textPrimary, maxLines = 1)
+        }
     }
 }
 
@@ -444,9 +447,3 @@ private fun alignmentText(offsetMinutes: Int, inSync: Boolean): String {
     return if (offsetMinutes > 0) uiString(R.string.l10n_body_clock_dial_card_1_s_later_than_your_body_50b7d966, amount) else uiString(R.string.l10n_body_clock_dial_card_1_s_earlier_than_your_body_68877f50, amount)
 }
 
-@Composable
-private fun chronotypeText(c: CircadianEngine.Chronotype): String = when (c) {
-    CircadianEngine.Chronotype.MORNING -> uiString(R.string.l10n_body_clock_dial_card_morning_type_289dd7bf)
-    CircadianEngine.Chronotype.INTERMEDIATE -> uiString(R.string.l10n_body_clock_dial_card_intermediate_type_a7b6b74c)
-    CircadianEngine.Chronotype.EVENING -> uiString(R.string.l10n_body_clock_dial_card_evening_type_3e1ce111)
-}

@@ -4,11 +4,11 @@ import StrandDesign
 
 /// A 24 h dial comparing the night actually slept against the chronotype-ideal window (#1680).
 ///
-/// Layout, top to bottom: the night's two clock times (each with the body clock's best time under it),
-/// the dial, a two-item legend, the verdict sentence and the chronotype. The dial is a watch-face bezel
+/// Layout, top to bottom: the night's two clock times (moon and sun, as on the Sleep window row), the
+/// dial, a two-item legend and the verdict sentence. The dial is a watch-face bezel
 /// (quarter-hour ticks, numerals every three hours) around ONE lane: the ideal window is a flat band in
 /// that lane and the night slept is a solid arc down its middle, so how far the arc runs outside the band
-/// IS the offset, and the centre prints it. Flat fills only: no gradients, no glow, no icons.
+/// IS the offset, and the centre prints it. Flat fills only: no gradients, no glow, and no icons on the dial itself.
 ///
 /// VOCABULARY. The caption measures `sleepWindowOffsetHours` — the distance between the band and the arc
 /// DRAWN — and NOT `offsetVsScheduleMinutes`, which compares the clock to the wearer's habitual schedule
@@ -64,7 +64,7 @@ struct BodyClockDialCard: View {
             NoopCard {
                 VStack(alignment: .leading, spacing: NoopMetrics.gap) {
                     header
-                    times(ideal)
+                    times
                     ZStack {
                         dial(ideal)
                             .accessibilityElement(children: .ignore)
@@ -83,11 +83,6 @@ struct BodyClockDialCard: View {
                         .font(StrandFont.title2)
                         .foregroundStyle(StrandPalette.textPrimary)
                         .fixedSize(horizontal: false, vertical: true)
-                    if let chronotype = CircadianEngine.chronotype(estimate) {
-                        Text(chronotypeText(chronotype))
-                            .font(StrandFont.footnote)
-                            .foregroundStyle(StrandPalette.textTertiary)
-                    }
                 }
             }
             .accessibilityElement(children: .contain)
@@ -105,30 +100,35 @@ struct BodyClockDialCard: View {
 
     // MARK: - Times
 
-    /// Fell asleep / woke, each with the body clock's best time for a night of this length under it.
-    private func times(_ ideal: (bedHour: Double, wakeHour: Double)) -> some View {
-        HStack(alignment: .top, spacing: 8) {
-            timeColumn(label: String(localized: "Asleep"), hour: actualBedHour, best: ideal.bedHour)
-            timeColumn(label: String(localized: "Woke"), hour: actualWakeHour, best: ideal.wakeHour)
-        }
-    }
-
-    private func timeColumn(label: String, hour: Double, best: Double) -> some View {
-        VStack(spacing: 2) {
-            Text(label.uppercased())
-                .font(StrandFont.overline)
-                .tracking(StrandFont.overlineTracking)
-                .foregroundStyle(StrandPalette.textSecondary)
-            Text(Self.clockLabel(hour: hour))
-                .font(StrandFont.number(30, weight: .bold))
-                .foregroundStyle(StrandPalette.textPrimary)
-                .lineLimit(1)
-                .minimumScaleFactor(0.7)
-            Text(String(localized: "Best \(Self.clockLabel(hour: best))"))
-                .font(StrandFont.footnote.weight(.semibold))
-                .foregroundStyle(windowColour)
+    /// Fell asleep / woke, laid out like the Sleep screen's own window row: the moon and sun, an overline,
+    /// and the time in the app's Clock format.
+    private var times: some View {
+        HStack(spacing: 0) {
+            timeColumn(icon: "moon.zzz.fill", label: String(localized: "Asleep"), hour: actualBedHour)
+            Spacer(minLength: 12)
+            Rectangle().fill(StrandPalette.hairline).frame(width: 1, height: 30)
+            Spacer(minLength: 12)
+            timeColumn(icon: "sun.max.fill", label: String(localized: "Woke"), hour: actualWakeHour)
+            Spacer(minLength: 0)
         }
         .frame(maxWidth: .infinity)
+    }
+
+    private func timeColumn(icon: String, label: String, hour: Double) -> some View {
+        HStack(spacing: 10) {
+            Image(systemName: icon)
+                .font(StrandFont.headline)
+                .foregroundStyle(StrandPalette.restColor)
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 1) {
+                Text(label).strandOverline()
+                Text(Self.clockLabel(hour: hour))
+                    .font(StrandFont.number(22))
+                    .foregroundStyle(StrandPalette.textPrimary)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+            }
+        }
         .accessibilityElement(children: .combine)
     }
 
@@ -379,13 +379,6 @@ struct BodyClockDialCard: View {
             : String(localized: "\(amount) earlier than your body clock")
     }
 
-    private func chronotypeText(_ c: CircadianEngine.Chronotype) -> String {
-        switch c {
-        case .morning:      return String(localized: "Morning type")
-        case .intermediate: return String(localized: "Intermediate type")
-        case .evening:      return String(localized: "Evening type")
-        }
-    }
 }
 
 /// One dial numeral in the wearer's clock format: "06" on a 24-hour clock, "6 AM" on a 12-hour one
