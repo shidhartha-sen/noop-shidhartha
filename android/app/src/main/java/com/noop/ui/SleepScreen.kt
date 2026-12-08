@@ -1312,7 +1312,10 @@ private fun RestHero(score: Double?, asleepMin: Double?, source: String, overlin
                         Text(uiString(R.string.l10n_sleep_screen_asleep_last_night_b969b068), style = NoopType.subhead, color = Palette.textSecondary)
                     }
                 }
-                SourceBadge(text = source, tint = Palette.restColor)
+                // Only a Whoop / Oura provenance chip earns a place in the hero: the plain "On-device" case
+                // is the default and said nothing (the night's provenance still reads in the sleep-window
+                // footer). Twin of Apple SleepView.heroIsOnDevice.
+                if (source != "On-device") SourceBadge(text = source, tint = Palette.restColor)
             }
         }
     }

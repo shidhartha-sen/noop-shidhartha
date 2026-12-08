@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -76,12 +75,6 @@ private fun StageBreakdownRow(stage: String, minutes: Double, total: Double, col
                     uiString(R.string.l10n_sleep_screen_stage_durationtext_minutes_percent_percent_of_477dbf14, stage, durationText(minutes), percent)
             },
     ) {
-        Box(
-            modifier = Modifier
-                .size(12.dp)
-                .clip(RoundedCornerShape(3.dp))
-                .background(color),
-        )
         Text(
             stage.uppercase(Locale.getDefault()),
             style = NoopType.overline,
@@ -105,7 +98,7 @@ private fun StageBreakdownRow(stage: String, minutes: Double, total: Double, col
             frac = fraction,
             tint = color,
             animated = false,
-            height = 8.dp,
+            height = 16.dp,
             modifier = Modifier.weight(1f),
         )
         Text(

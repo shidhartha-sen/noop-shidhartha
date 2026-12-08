@@ -613,12 +613,24 @@ private fun DrawScope.drawRoundRectFill(color: Color, frac: Float) {
  */
 @Composable
 internal fun AsleepDurationHostCard(hours: List<Double>, dates: List<String>) {
+    AsleepDurationHostCardBody(hours.takeLast(ASLEEP_CHART_NIGHTS), dates.takeLast(ASLEEP_CHART_NIGHTS))
+}
+
+/**
+ * How many nights the Hours-asleep bar charts plot. Kept short so each bar is wide enough to read on a
+ * phone; the model still carries the longer trailing window for the debt chart. Twin of the iOS
+ * `AsleepDurationCard.chartNights`.
+ */
+internal const val ASLEEP_CHART_NIGHTS = 7
+
+@Composable
+private fun AsleepDurationHostCardBody(hours: List<Double>, dates: List<String>) {
     val avg = hours.sleepAverageOrNull()
     Column(verticalArrangement = Arrangement.spacedBy(Metrics.gap)) {
-        SectionHeader("Asleep duration", overline = "Sleep", trailing = "Last 14 days")
+        SectionHeader("Asleep duration", overline = "Sleep", trailing = "Last 7 nights")
         SleepChartCard(
             title = uiString(R.string.l10n_sleep_screen_hours_asleep_06f68993),
-            subtitle = "Per night, trailing 14 days",
+            subtitle = "Per night, last 7 nights",
             trailing = avg?.let { String.format(Locale.US, "%.1f h avg", it) },
             tint = Palette.restColor,
             footer = {
@@ -655,13 +667,14 @@ internal fun AsleepDurationHostCard(hours: List<Double>, dates: List<String>) {
 
 @Composable
 internal fun DurationTrend(m: SleepModel) {
-    val pts = m.trendHours
+    val pts = m.trendHours.takeLast(ASLEEP_CHART_NIGHTS)
+    val ptDates = m.trendDates.takeLast(ASLEEP_CHART_NIGHTS)
     val avg = pts.sleepAverageOrNull()
     Column(verticalArrangement = Arrangement.spacedBy(Metrics.gap)) {
-        SectionHeader("Trend", overline = "Sleep", trailing = "Last 14 days")
+        SectionHeader("Trend", overline = "Sleep")
         SleepChartCard(
             title = uiString(R.string.l10n_sleep_screen_hours_asleep_06f68993),
-            subtitle = "Per night, trailing 14 days",
+            subtitle = "Per night, last 7 nights",
             trailing = avg?.let { String.format(Locale.US, "%.1f h avg", it) },
             tint = Palette.restColor,
             footer = {
@@ -688,11 +701,11 @@ internal fun DurationTrend(m: SleepModel) {
                         selectionEnabled = true,
                         // #691: on tap, show the DATE alongside the value (the shared chart's tooltip),
                         // matching the other trend graphs. trendDates is index-aligned with the values.
-                        selectionLabels = m.trendDates.map(::shortDayLabel),
+                        selectionLabels = ptDates.map(::shortDayLabel),
                         // #1662: same hours format as the Avg/Min/Max row above.
                         formatValue = { String.format(Locale.US, "%.1f h", it) },
                     )
-                    DateAxisRow(m.trendDates)
+                    DateAxisRow(ptDates)
                 }
             } else {
                 TrendPlaceholder()

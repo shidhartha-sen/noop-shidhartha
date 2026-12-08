@@ -48,14 +48,18 @@ struct AsleepDurationData {
 struct AsleepDurationCard: View {
     let data: AsleepDurationData
 
+    /// How many nights the bar chart plots. Kept short so each bar is wide enough to read on a phone.
+    /// Twin of Android `ASLEEP_CHART_NIGHTS`.
+    static let chartNights = 7
+
     var body: some View {
-        let pts = data.points
+        let pts = Array(data.points.suffix(Self.chartNights))
         let avg = data.typicalTotalMin.map { $0 / 60.0 }
         VStack(alignment: .leading, spacing: NoopMetrics.gap) {
             SectionHeader("Asleep duration", overline: "Trend")
             ChartCard(
                 title: "Hours asleep",
-                subtitle: String(localized: "Per night, trailing 30 days"),
+                subtitle: String(localized: "Per night, last 7 nights"),
                 trailing: avg.map { String(localized: "\(String(format: "%.1f", $0)) h avg") },
                 height: NoopMetrics.chartHeight,
                 tint: StrandPalette.restColor,
