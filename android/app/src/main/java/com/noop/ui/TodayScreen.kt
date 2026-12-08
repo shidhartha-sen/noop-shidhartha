@@ -3284,11 +3284,13 @@ private fun HeroRingColumn(
                 .clip(RoundedCornerShape(50))
                 // The label opens what the ring opens, so the whole score column is one target (twin of the
                 // iOS HeroScoreCell); it opens the scoring guide only when the ring has nowhere to go.
-                .clickable { (onRingTap ?: onInfo)() }
+                .clickable(
+                    onClickLabel = uiString(R.string.l10n_today_screen_how_domain_label_is_calculated_8897768c, domainLabel),
+                ) { (onRingTap ?: onInfo)() }
                 .padding(vertical = Metrics.space2),
             contentAlignment = Alignment.Center,
         ) {
-            // Keep the word centred on the ring independently of the trailing chevron. Giving the label
+            // Keep the word centred on the ring. Giving the label
             // the complete fixed score-column width prevents longer translations (for example ERHOLUNG)
             // from pushing the third column right or being clipped at the screen edge.
             // 2026-11-28 reference look: a grey title-case headline under the bigger gauge, not an overline
@@ -3306,18 +3308,10 @@ private fun HeroRingColumn(
                     //
                     // Symmetric at 16 rather than 18 because the width matters: it is the margin
                     // `AutoSizeValue` shrinks into before it ellipsises, and #1502 was a German "ERHOLUNG"
-                    // cut to "R…". 16 clears the 14.dp chevron by 2.
+                    // cut to "R…". (The trailing chevron it once cleared is gone; the label alone opens the ring.)
                     .padding(horizontal = Metrics.space16),
                 minScale = 0.7f,
                 textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-            )
-            Icon(
-                Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                contentDescription = uiString(R.string.l10n_today_screen_how_domain_label_is_calculated_8897768c, domainLabel),
-                tint = Palette.textSecondary.copy(alpha = 0.6f),
-                modifier = Modifier
-                    .align(Alignment.CenterEnd)
-                    .size(Metrics.space14),
             )
         }
         if (caption != null) {
