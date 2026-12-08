@@ -2623,6 +2623,11 @@
     <string name="l10n_body_clock_dial_card_body_clock_dial_03cdbc31">生物钟表盘</string>
     <string name="l10n_body_clock_dial_card_last_night_6eaba4dd">昨夜</string>
     <string name="l10n_body_clock_dial_card_your_clock_1b91f5ee">你的生物钟</string>
+    <string name="l10n_body_clock_dial_card_best_s_5d3f2a1c">最佳 %1$s</string>
+    <string name="l10n_body_clock_dial_card_late_4f8a2d10">偏晚</string>
+    <string name="l10n_body_clock_dial_card_early_a93b7e55">偏早</string>
+    <string name="l10n_body_clock_dial_card_on_time_7c1e9b42">准时</string>
+    <string name="l10n_body_clock_dial_card_s_asleep_e2c94f07">睡眠 %1$s</string>
     <string name="vo2max_method_change_caption">线条在估算方法发生变化或未记录之处中断。</string>
     <string name="l10n_app_changelog_a_whoop_5_that_stays_connected_7b490eee">不再频繁掉线的 WHOOP 5、睡眠页上的生物钟，以及能分清「否」与「未记录」的日志</string>
     <string name="l10n_app_changelog_choose_a_12_hour_clock_sleep_8a19db5c">自选 12 小时制、从无运动数据的手环读取睡眠，以及不再靠猜测的手环日志</string>
@@ -2885,8 +2890,6 @@
     <string name="journal_add">添加</string>
     <string name="journal_add_item">添加项目</string>
     <string name="journal_edit_hint">拖动项目可重新排序或移到其他分组。轻点名称可重命名。</string>
-    <string name="sleep_last_night_title">昨晚的睡眠</string>
-    <string name="sleep_last_night_subtitle">与你的典型夜晚相比</string>
     <string name="sleep_hours_of_sleep">睡眠时长</string>
     <string name="sleep_typical_value">通常 %1$s</string>
     <string name="sleep_trends_title">趋势</string>

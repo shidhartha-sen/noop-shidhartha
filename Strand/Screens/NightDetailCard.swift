@@ -17,8 +17,7 @@ import WhoopStore
 /// rendered from the shared [SleepModel].
 struct NightDetailCard: View {
     /// How the card lays out. `.grid` is the compact dashboard grid Today hosts; `.summary` is the Sleep
-    /// screen's opening block: a contributors list attached under the score hero, then "Last night's sleep"
-    /// as one full-width card per metric (Hours of sleep leading). Both read the SAME model values and the
+    /// screen's opening block: every metric of the night as one list card attached under the score hero. Both read the SAME model values and the
     /// same formatting helpers, so the two can never disagree.
     enum Layout { case grid, summary }
 
@@ -45,117 +44,77 @@ struct NightDetailCard: View {
         let debt  = model.sleepDebt
         let asleep = model.night.stages.asleep
 
-        return VStack(alignment: .leading, spacing: NoopMetrics.sectionSpacing) {
-            // Contributors: the inputs behind the score above, as one list card whose pointer ties it to
-            // the hero gauge.
-            VStack(spacing: 0) {
-                ContributorPointer()
-                    .fill(StrandPalette.surfaceRaised)
-                    .frame(width: 22, height: 10)
-                NoopCard(padding: 0) {
-                    VStack(spacing: 0) {
-                        contributorRow(icon: "hourglass", label: "Hours vs Needed", value: pctValue(need.latest))
-                        Divider().overlay(StrandPalette.hairline).padding(.horizontal, NoopMetrics.cardPadding)
-                        contributorRow(icon: "calendar", label: "Consistency", value: pctValue(cons.latest))
-                        Divider().overlay(StrandPalette.hairline).padding(.horizontal, NoopMetrics.cardPadding)
-                        contributorRow(icon: "bed.double", label: "Efficiency", value: pctValue(eff.latest))
-                        Divider().overlay(StrandPalette.hairline).padding(.horizontal, NoopMetrics.cardPadding)
-                        contributorRow(icon: "sparkles", label: "Restorative", value: pctValue(rest.latest))
-                    }
+        // Every metric of the night in ONE list card under the score hero, its pointer tying it to the
+        // gauge: icon, label (with its comparison to the typical night underneath), value.
+        return VStack(spacing: 0) {
+            ContributorPointer()
+                .fill(StrandPalette.surfaceRaised)
+                .frame(width: 22, height: 10)
+            NoopCard(padding: 0) {
+                VStack(spacing: 0) {
+                    contributorRow(icon: "moon.zzz", label: "Hours of sleep",
+                                   value: asleep > 0 ? durationText(asleep) : "—",
+                                   caption: model.typicalTotalMin.map { String(localized: "Typical \(durationText($0))") })
+                    rowDivider
+                    contributorRow(icon: "hourglass", label: "Hours vs Needed", value: pctValue(need.latest),
+                                   caption: tileCaption(latestDay: need.latestDay, latest: need.latest,
+                                                        typical: need.typical, suffix: "%"))
+                    rowDivider
+                    contributorRow(icon: "calendar", label: "Consistency", value: pctValue(cons.latest),
+                                   caption: tileCaption(latestDay: cons.latestDay, latest: cons.latest,
+                                                        typical: cons.typical, suffix: "%"))
+                    rowDivider
+                    contributorRow(icon: "bed.double", label: "Efficiency", value: pctValue(eff.latest),
+                                   caption: tileCaption(latestDay: eff.latestDay, latest: eff.latest,
+                                                        typical: eff.typical, suffix: "%"))
+                    rowDivider
+                    contributorRow(icon: "sparkles", label: "Restorative", value: pctValue(rest.latest),
+                                   caption: tileCaption(latestDay: rest.latestDay, latest: rest.latest,
+                                                        typical: rest.typical, suffix: "%"))
+                    rowDivider
+                    contributorRow(icon: "lungs", label: "Respiratory", value: rrValue(resp.latest),
+                                   caption: tileCaption(latestDay: resp.latestDay, latest: resp.latest,
+                                                        typical: resp.typical, suffix: " rpm", decimals: 1))
+                    rowDivider
+                    contributorRow(icon: "clock.arrow.circlepath", label: "Sleep Debt",
+                                   value: debt.latest.map { durationText($0) } ?? "—",
+                                   caption: nightDetailDebtCaption(debt.latest))
                 }
-            }
-
-            VStack(alignment: .leading, spacing: NoopMetrics.gap) {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("Last night's sleep")
-                        .font(StrandFont.title2)
-                        .foregroundStyle(StrandPalette.textPrimary)
-                        .accessibilityAddTraits(.isHeader)
-                    Text("Compared with your typical night")
-                        .font(StrandFont.footnote)
-                        .foregroundStyle(StrandPalette.textSecondary)
-                }
-
-                StatTile(
-                    label: "Hours of sleep",
-                    value: asleep > 0 ? durationText(asleep) : "—",
-                    caption: model.typicalTotalMin.map { String(localized: "Typical \(durationText($0))") },
-                    accent: StrandPalette.restColor,
-                    sparkline: spark(model.trendPoints.map(\.value)),
-                    sparkColor: StrandPalette.restColor)
-
-                StatTile(
-                    label: "Hours vs Needed",
-                    value: pctValue(need.latest),
-                    caption: tileCaption(latestDay: need.latestDay, latest: need.latest,
-                                         typical: need.typical, suffix: "%"),
-                    accent: need.latest.map { StrandPalette.recoveryColor(min(100, $0)) } ?? StrandPalette.textPrimary,
-                    sparkline: spark(need.series),
-                    sparkColor: StrandPalette.restColor)
-
-                StatTile(
-                    label: "Consistency",
-                    value: pctValue(cons.latest),
-                    caption: tileCaption(latestDay: cons.latestDay, latest: cons.latest,
-                                         typical: cons.typical, suffix: "%"),
-                    accent: cons.latest.map { StrandPalette.recoveryColor($0) } ?? StrandPalette.textPrimary,
-                    sparkline: spark(cons.series),
-                    sparkColor: StrandPalette.metricCyan)
-
-                StatTile(
-                    label: "Efficiency",
-                    value: pctValue(eff.latest),
-                    caption: tileCaption(latestDay: eff.latestDay, latest: eff.latest,
-                                         typical: eff.typical, suffix: "%"),
-                    accent: StrandPalette.statusPositive,
-                    sparkline: spark(eff.series),
-                    sparkColor: StrandPalette.statusPositive)
-
-                StatTile(
-                    label: "Restorative",
-                    value: pctValue(rest.latest),
-                    caption: tileCaption(latestDay: rest.latestDay, latest: rest.latest,
-                                         typical: rest.typical, suffix: "%"),
-                    accent: StrandPalette.sleepREM,
-                    sparkline: spark(rest.series),
-                    sparkColor: StrandPalette.sleepREM)
-
-                StatTile(
-                    label: "Respiratory",
-                    value: rrValue(resp.latest),
-                    caption: tileCaption(latestDay: resp.latestDay, latest: resp.latest,
-                                         typical: resp.typical, suffix: " rpm", decimals: 1),
-                    accent: StrandPalette.metricPurple,
-                    sparkline: spark(resp.series),
-                    sparkColor: StrandPalette.metricPurple)
-
-                StatTile(
-                    label: "Sleep Debt",
-                    value: debt.latest.map { durationText($0) } ?? "—",
-                    caption: nightDetailDebtCaption(debt.latest),
-                    accent: nightDetailDebtColor(debt.latest),
-                    sparkline: spark(debt.series),
-                    sparkColor: StrandPalette.metricRose)
             }
         }
     }
 
-    /// One contributor line: icon, uppercase label, value on the right.
-    private func contributorRow(icon: String, label: LocalizedStringKey, value: String) -> some View {
+    private var rowDivider: some View {
+        Divider().overlay(StrandPalette.hairline).padding(.horizontal, NoopMetrics.cardPadding)
+    }
+
+    /// One metric line: icon, uppercase label with its comparison underneath, value on the right.
+    private func contributorRow(icon: String, label: LocalizedStringKey, value: String,
+                                caption: String?) -> some View {
         HStack(spacing: 12) {
             Image(systemName: icon)
                 .font(.system(size: 15, weight: .medium))
                 .foregroundStyle(StrandPalette.textSecondary)
                 .frame(width: 22)
                 .accessibilityHidden(true)
-            Text(label).strandOverline()
+            VStack(alignment: .leading, spacing: 3) {
+                Text(label).strandOverline()
+                if let caption {
+                    Text(caption)
+                        .font(StrandFont.footnote)
+                        .foregroundStyle(StrandPalette.textTertiary)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.8)
+                }
+            }
             Spacer(minLength: 8)
             Text(value)
                 .font(StrandFont.number(17))
                 .foregroundStyle(StrandPalette.textPrimary)
+                .lineLimit(1)
         }
         .padding(.horizontal, NoopMetrics.cardPadding)
-        .padding(.vertical, 16)
+        .padding(.vertical, 14)
         .accessibilityElement(children: .combine)
     }
 

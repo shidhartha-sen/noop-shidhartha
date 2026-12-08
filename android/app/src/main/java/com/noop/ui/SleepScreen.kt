@@ -10,6 +10,7 @@ import com.noop.analytics.SleepWindowReclip
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -28,7 +29,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Alarm
 import androidx.compose.material.icons.filled.Bedtime
-import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.DeleteOutline
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Info
@@ -607,6 +607,7 @@ fun SleepScreen(
         title = uiString(R.string.l10n_sleep_screen_sleep_3cac34e6),
         subtitle = "Last night, read in two seconds.",
         listState = sleepListState,   // #sleep-layout: the hold-to-drag frame loop drives this list state
+        trailing = { SleepAlarmsButton(onOpenAlarms) },
         // LIQUID SKY BACKDROP (the pilot pattern — LiquidScreenSky.kt): the static time-of-day liquid sky
         // settles into the theme canvas behind the header + hero, bled full-width up behind the status bar
         // via the scaffold's topBackground plumbing. Gated on the day-cycle preference exactly like Today
@@ -704,7 +705,6 @@ fun SleepScreen(
             item {
                 SleepEmptyState()
             }
-            item { SleepAlarmsEntry(onOpenAlarms) }
         } else {
             // REST HERO — a scenic indigo backdrop with the night's sleep-performance score as a
             // layered BevelGauge (Rest gradient), else a big rounded hours-slept headline. Mirrors the
@@ -724,21 +724,13 @@ fun SleepScreen(
                     overline = nightLabel,
                 )
             }
-            // The opening block, pinned under the hero: the score's contributors, then last night's
-            // metrics one card each, then the score's trend. Twin of the Apple SleepView opening block.
+            // The opening block, pinned under the hero: every metric of the night in one card. The
+            // score's trend is the arrangeable TRENDS card, last by default. Twin of the Apple SleepView.
             tilesModel?.let { m ->
                 item(key = "sleep_summary") {
                     SleepSummaryHostCard(m, onMetricClick = { detailMetricKey = it })
                 }
             }
-            item(key = "sleep_performance_trend") {
-                Column(verticalArrangement = Arrangement.spacedBy(Metrics.gap)) {
-                    Spacer(Modifier.height(Metrics.selectorTopUp))
-                    Text(uiString(R.string.sleep_trends_title), style = NoopType.title2, color = Palette.textPrimary)
-                    VitalDetailScreen(vm = vm, key = HERO_REST_METRIC_KEY, embedded = true)
-                }
-            }
-            item { SleepAlarmsEntry(onOpenAlarms) }
             // #sleep-layout: a compact "Arrange" affordance (the same Tune entry Today uses) opens the
             // reorder / show-hide sheet. Pinned just above the arrangeable cards.
             item {
@@ -1006,6 +998,17 @@ fun SleepScreen(
                 // Gated on tilesModel to preserve the pre-refactor visibility (both cards shared one
                 // `tilesModel?.let` wrapper) — the card reads `sleeps`, not the model, but must not appear
                 // in the #940 phantom-edit state (night != null, tilesModel == null) where it didn't before.
+                // The sleep-performance trend, the page Today's Rest gauge used to open on its own. Last
+                // by default, and arrangeable like every other card.
+                SleepSection.TRENDS -> item(key = k) {
+                    SleepReorderableSection(k, sleepListState, sleepSectionDrag, persistSleepOrder) {
+                        Column(verticalArrangement = Arrangement.spacedBy(Metrics.gap)) {
+                            Spacer(Modifier.height(Metrics.selectorTopUp))
+                            Text(uiString(R.string.sleep_trends_title), style = NoopType.title2, color = Palette.textPrimary)
+                            VitalDetailScreen(vm = vm, key = HERO_REST_METRIC_KEY, embedded = true)
+                        }
+                    }
+                }
                 SleepSection.CONSISTENCY -> if (tilesModel != null) item(key = k) {
                     SleepReorderableSection(k, sleepListState, sleepSectionDrag, persistSleepOrder) {
                         Column {
@@ -1020,16 +1023,22 @@ fun SleepScreen(
     }
 }
 
-/** The existing alarm settings, reachable from Sleep with or without recorded nights. */
+/** The round Alarms button in the Sleep header: a direct route to the alarm screen, with or without
+ *  recorded nights. Twin of the Apple top-bar Alarms button. */
 @Composable
-private fun SleepAlarmsEntry(onOpenAlarms: () -> Unit) {
-    NoopCard(modifier = Modifier.clickable(onClick = onOpenAlarms), tint = Palette.restColor) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Metrics.gap)) {
-            Icon(Icons.Filled.Alarm, contentDescription = null, tint = Palette.restColor)
-            Text(stringResource(R.string.nav_alarms), style = NoopType.headline, color = Palette.textPrimary,
-                 modifier = Modifier.weight(1f))
-            Icon(Icons.Filled.ChevronRight, contentDescription = null, tint = Palette.textTertiary)
-        }
+private fun SleepAlarmsButton(onOpenAlarms: () -> Unit) {
+    val label = stringResource(R.string.nav_alarms)
+    Box(
+        modifier = Modifier
+            .size(44.dp)
+            .clip(CircleShape)
+            .background(Palette.cardTop)
+            .border(1.dp, Palette.cardHighlight, CircleShape)
+            .clickable(onClickLabel = label, onClick = onOpenAlarms)
+            .semantics { contentDescription = label },
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(Icons.Filled.Alarm, contentDescription = null, tint = Palette.textPrimary, modifier = Modifier.size(Metrics.iconSmall))
     }
 }
 
@@ -1303,7 +1312,10 @@ private fun RestHero(score: Double?, asleepMin: Double?, source: String, overlin
                         Text(uiString(R.string.l10n_sleep_screen_asleep_last_night_b969b068), style = NoopType.subhead, color = Palette.textSecondary)
                     }
                 }
-                SourceBadge(text = source, tint = Palette.restColor)
+                // Only a Whoop / Oura provenance chip earns a place in the hero: the plain "On-device" case
+                // is the default and said nothing (the night's provenance still reads in the sleep-window
+                // footer). Twin of Apple SleepView.heroIsOnDevice.
+                if (source != "On-device") SourceBadge(text = source, tint = Palette.restColor)
             }
         }
     }

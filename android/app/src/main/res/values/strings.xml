@@ -2752,6 +2752,11 @@
     <string name="l10n_body_clock_dial_card_body_clock_dial_03cdbc31">Body clock dial</string>
     <string name="l10n_body_clock_dial_card_last_night_6eaba4dd">Last night</string>
     <string name="l10n_body_clock_dial_card_your_clock_1b91f5ee">Your clock</string>
+    <string name="l10n_body_clock_dial_card_best_s_5d3f2a1c">Best %1$s</string>
+    <string name="l10n_body_clock_dial_card_late_4f8a2d10">Late</string>
+    <string name="l10n_body_clock_dial_card_early_a93b7e55">Early</string>
+    <string name="l10n_body_clock_dial_card_on_time_7c1e9b42">On time</string>
+    <string name="l10n_body_clock_dial_card_s_asleep_e2c94f07">%1$s asleep</string>
     <string name="vo2max_method_change_caption">The line breaks where the estimation method changed or was not recorded.</string>
     <string name="l10n_app_changelog_a_whoop_5_that_stays_connected_7b490eee">A WHOOP 5 that stays connected, your body clock on the Sleep screen, and a Journal that knows No from nothing</string>
     <string name="l10n_app_changelog_choose_a_12_hour_clock_sleep_8a19db5c">Choose a 12-hour clock, sleep from straps that bank no motion, and a strap log that stops guessing</string>
@@ -2944,8 +2949,6 @@
     <string name="journal_add">Add</string>
     <string name="journal_add_item">Add item</string>
     <string name="journal_edit_hint">Drag an item to reorder it or move it to another group. Tap a name to rename it.</string>
-    <string name="sleep_last_night_title">Last night\'s sleep</string>
-    <string name="sleep_last_night_subtitle">Compared with your typical night</string>
     <string name="sleep_hours_of_sleep">Hours of sleep</string>
     <string name="sleep_typical_value">Typical %1$s</string>
     <string name="sleep_trends_title">Trends</string>

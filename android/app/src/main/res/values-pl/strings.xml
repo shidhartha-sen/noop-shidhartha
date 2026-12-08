@@ -2727,6 +2727,11 @@
     <string name="l10n_body_clock_dial_card_body_clock_dial_03cdbc31">Tarcza zegara biologicznego</string>
     <string name="l10n_body_clock_dial_card_last_night_6eaba4dd">Ostatnia noc</string>
     <string name="l10n_body_clock_dial_card_your_clock_1b91f5ee">Twój zegar</string>
+    <string name="l10n_body_clock_dial_card_best_s_5d3f2a1c">Najlepiej %1$s</string>
+    <string name="l10n_body_clock_dial_card_late_4f8a2d10">Później</string>
+    <string name="l10n_body_clock_dial_card_early_a93b7e55">Wcześniej</string>
+    <string name="l10n_body_clock_dial_card_on_time_7c1e9b42">W porę</string>
+    <string name="l10n_body_clock_dial_card_s_asleep_e2c94f07">%1$s snu</string>
     <string name="vo2max_method_change_caption">Linia jest przerwana tam, gdzie metoda szacowania zmieniła się lub nie została zapisana.</string>
     <string name="l10n_app_changelog_a_whoop_5_that_stays_connected_7b490eee">WHOOP 5, który nie traci połączenia, zegar biologiczny na ekranie snu i dziennik odróżniający Nie od braku wpisu</string>
     <string name="l10n_app_changelog_choose_a_12_hour_clock_sleep_8a19db5c">Wybierz zegar 12-godzinny, sen z opasek bez danych o ruchu i dziennik, który przestaje zgadywać</string>
@@ -2931,8 +2936,6 @@
     <string name="journal_add">Dodać</string>
     <string name="journal_add_item">Dodaj pozycję</string>
     <string name="journal_edit_hint">Przeciągnij pozycję, aby zmienić kolejność lub przenieść ją do innej grupy. Stuknij nazwę, aby ją zmienić.</string>
-    <string name="sleep_last_night_title">Sen ostatniej nocy</string>
-    <string name="sleep_last_night_subtitle">W porównaniu z typową nocą</string>
     <string name="sleep_hours_of_sleep">Godziny snu</string>
     <string name="sleep_typical_value">Typowo %1$s</string>
     <string name="sleep_trends_title">Trendy</string>

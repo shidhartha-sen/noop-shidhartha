@@ -449,7 +449,7 @@ object Metrics {
     val stageStripHeight = 34.dp
     val motionStripHeight = 40.dp   // #407 — the subordinate movement/restlessness trace under the hypnogram
     // iOS #988 port — WHOOP-style per-stage sleep timeline rows (design 2026-07-10).
-    val stageRowTrackHeight = 20.dp  // hatched night track + solid stage segments
+    val stageRowTrackHeight = 30.dp  // hatched night track + solid stage segments
     val stageRowCorner = 10.dp       // row background rounding
     val stageRowPadH = 10.dp         // row inner horizontal padding — MotionStrip/axis share it so epochs align
     val stageRowPadV = 8.dp          // row inner vertical padding

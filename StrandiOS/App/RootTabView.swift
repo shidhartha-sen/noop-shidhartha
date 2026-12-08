@@ -113,6 +113,8 @@ struct RootTabView: View {
                 // The round "+" beside the bar is a button, not a page: it toggles the quick-action panel
                 // and never becomes the selected tab.
                 if tag == Self.quickActionsTag {
+                    // The "+" never changes `selectedTab`, so the tab-change tick below never reaches it.
+                    StrandHaptic.selection.play()
                     withAnimation(Self.panelSpring) { quickPanelOpen.toggle() }
                     return
                 }

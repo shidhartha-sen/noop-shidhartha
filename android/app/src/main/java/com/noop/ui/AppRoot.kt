@@ -1260,6 +1260,7 @@ private fun GlassBottomBar(
                     CircleShape,
                 ),
         ) {
+            val haptic = LocalHapticFeedback.current
             val label = if (quickActionsOpen) {
                 uiString(R.string.l10n_devices_screen_close_bbfa773e)
             } else {
@@ -1268,7 +1269,11 @@ private fun GlassBottomBar(
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .clickable(onClick = onQuickActions)
+                    .clickable(onClick = {
+                        // The "+" opens a panel rather than switching tabs, so it gets its own tick.
+                        haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                        onQuickActions()
+                    })
                     .semantics { contentDescription = label },
                 contentAlignment = Alignment.Center,
             ) {

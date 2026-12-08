@@ -2553,6 +2553,11 @@
     <string name="l10n_body_clock_dial_card_body_clock_dial_03cdbc31">Циферблат биологических часов</string>
     <string name="l10n_body_clock_dial_card_last_night_6eaba4dd">Последняя ночь</string>
     <string name="l10n_body_clock_dial_card_your_clock_1b91f5ee">Ваши часы</string>
+    <string name="l10n_body_clock_dial_card_best_s_5d3f2a1c">Лучше %1$s</string>
+    <string name="l10n_body_clock_dial_card_late_4f8a2d10">Позже</string>
+    <string name="l10n_body_clock_dial_card_early_a93b7e55">Раньше</string>
+    <string name="l10n_body_clock_dial_card_on_time_7c1e9b42">Вовремя</string>
+    <string name="l10n_body_clock_dial_card_s_asleep_e2c94f07">%1$s сна</string>
     <string name="vo2max_method_change_caption">Линия прерывается там, где метод оценки изменился или не был записан.</string>
     <string name="l10n_app_changelog_a_whoop_5_that_stays_connected_7b490eee">WHOOP 5, который остаётся на связи, ваши биологические часы на экране «Сон» и Журнал, отличающий «Нет» от пустоты</string>
     <string name="l10n_app_changelog_choose_a_12_hour_clock_sleep_8a19db5c">Выбор 12-часового формата, сон с браслетов без записи движения и журнал браслета, который перестал гадать</string>
@@ -2810,8 +2815,6 @@
     <string name="journal_add">Добавить</string>
     <string name="journal_add_item">Добавить пункт</string>
     <string name="journal_edit_hint">Перетащите пункт, чтобы изменить порядок или переместить его в другую группу. Нажмите на название, чтобы переименовать.</string>
-    <string name="sleep_last_night_title">Сон прошлой ночью</string>
-    <string name="sleep_last_night_subtitle">По сравнению с вашей обычной ночью</string>
     <string name="sleep_hours_of_sleep">Часы сна</string>
     <string name="sleep_typical_value">Обычно %1$s</string>
     <string name="sleep_trends_title">Тренды</string>

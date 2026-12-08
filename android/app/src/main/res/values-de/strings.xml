@@ -2730,6 +2730,11 @@
     <string name="l10n_body_clock_dial_card_body_clock_dial_03cdbc31">Zifferblatt der inneren Uhr</string>
     <string name="l10n_body_clock_dial_card_last_night_6eaba4dd">Letzte Nacht</string>
     <string name="l10n_body_clock_dial_card_your_clock_1b91f5ee">Deine innere Uhr</string>
+    <string name="l10n_body_clock_dial_card_best_s_5d3f2a1c">Ideal %1$s</string>
+    <string name="l10n_body_clock_dial_card_late_4f8a2d10">Später</string>
+    <string name="l10n_body_clock_dial_card_early_a93b7e55">Früher</string>
+    <string name="l10n_body_clock_dial_card_on_time_7c1e9b42">Im Takt</string>
+    <string name="l10n_body_clock_dial_card_s_asleep_e2c94f07">%1$s geschlafen</string>
     <string name="vo2max_method_change_caption">Die Linie bricht dort ab, wo sich die Schätzmethode geändert hat oder nicht erfasst wurde.</string>
     <string name="l10n_app_changelog_a_whoop_5_that_stays_connected_7b490eee">Eine WHOOP 5, die verbunden bleibt, deine innere Uhr im Schlaf-Screen und ein Journal, das Nein von gar nichts unterscheidet</string>
     <string name="l10n_app_changelog_choose_a_12_hour_clock_sleep_8a19db5c">Wähle dein Zeitformat, Schlaf von Straps ohne Bewegungsdaten und ein Strap-Log, das nicht mehr rät</string>
@@ -2928,8 +2933,6 @@
     <string name="journal_add">Hinzufügen</string>
     <string name="journal_add_item">Eintrag hinzufügen</string>
     <string name="journal_edit_hint">Ziehe einen Eintrag, um ihn neu anzuordnen oder in eine andere Gruppe zu verschieben. Tippe auf einen Namen, um ihn umzubenennen.</string>
-    <string name="sleep_last_night_title">Schlaf letzte Nacht</string>
-    <string name="sleep_last_night_subtitle">Im Vergleich zu deiner typischen Nacht</string>
     <string name="sleep_hours_of_sleep">Schlafstunden</string>
     <string name="sleep_typical_value">Typisch %1$s</string>
     <string name="sleep_trends_title">Trends</string>

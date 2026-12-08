@@ -136,7 +136,7 @@ struct SleepView: View {
     @State private var showSleepCustomize = false
 
     /// The analytical cards to render, in saved order minus the hidden set. Night detail is not among them
-    /// here: on this screen its metrics are the pinned "Last night's sleep" block under the hero, so
+    /// here: on this screen its metrics are the pinned metrics card under the hero, so
     /// listing it again would show every value twice. (Today still hosts it as a card.)
     private var sleepVisibleSections: [SleepSection] {
         SleepLayoutPrefs.visibleOrder(orderRaw: sleepSectionOrderRaw, hiddenRaw: sleepHiddenSectionsRaw)
@@ -184,22 +184,18 @@ struct SleepView: View {
                             .padding(.horizontal, -16)
                             .padding(.top, -24)
                             .staggeredAppear(index: 0)
-                        // The opening block, pinned under the hero: the score's contributors, then last
-                        // night's metrics one card each, then the score's trend.
+                        // The opening block, pinned under the hero: every metric of the night in one card.
+                        // The score's trend is the arrangeable `.trends` card, last by default.
                         NightDetailCard(model: resolved, layout: .summary)
                             .staggeredAppear(index: 1)
-                        performanceTrend
-                            .staggeredAppear(index: 2)
-                        alarmsEntry
                         // #sleep-layout: the analytical cards render in the user's saved order minus the
                         // hidden set, below the pinned opening block. Reordered via the Arrange sheet.
                         ForEach(Array(sleepVisibleSections.enumerated()), id: \.element) { idx, section in
-                            sleepSectionView(section, resolved).staggeredAppear(index: idx + 3)
+                            sleepSectionView(section, resolved).staggeredAppear(index: idx + 2)
                         }
                     }
                 } else {
                     emptyState
-                    alarmsEntry
                 }
             }
             // LiquidScoreGauge owns its own count-up animation (same as Home heroes).
@@ -300,6 +296,16 @@ struct SleepView: View {
             // Manually add a missed nap (#508): same picker, but the chosen window is staged from raw and
             // stored as its OWN separate session — never folded into main sleep (which would mislabel the
             // awake daytime gap as light sleep).
+            // Alarms sit in the top bar, a direct route to the one alarm screen whether or not a night has
+            // been recorded yet.
+            .toolbar {
+                ToolbarItem(placement: Self.alarmsPlacement) {
+                    Button { router.openAlarms() } label: {
+                        Image(systemName: "alarm")
+                    }
+                    .accessibilityLabel(Text("Alarms"))
+                }
+            }
             .sheet(isPresented: $showSleepCustomize) {
                 SleepCustomizationSheet(
                     sectionOrderRaw: $sleepSectionOrderRaw,
@@ -336,33 +342,12 @@ struct SleepView: View {
         }
     }
 
-    /// A direct route to the one alarm screen, available even before a night is recorded.
-    private var alarmsEntry: some View {
-        // Button OUTSIDE the card, as `InsightsView.whatMovesYouLink` and `LabBookView` do: with it inside,
-        // only the row content answers a tap and the card's own padding is dead, so the same edge tap works
-        // on Android (where the whole `NoopCard` is clickable) and does nothing here.
-        Button { router.openAlarms() } label: {
-            NoopCard(tint: StrandPalette.restColor) {
-                HStack(spacing: NoopMetrics.gap) {
-                    Image(systemName: "alarm.fill")
-                        .foregroundStyle(StrandPalette.restColor)
-                        .accessibilityHidden(true)
-                    Text("Alarms")
-                        .font(StrandFont.headline)
-                        .foregroundStyle(StrandPalette.textPrimary)
-                    Spacer()
-                    Image(systemName: "chevron.right")
-                        .foregroundStyle(StrandPalette.textTertiary)
-                        .accessibilityHidden(true)
-                }
-            }
-            .contentShape(Rectangle())
-        }
-        // The settle-inward every tappable liquid card gets (`InsightsView.whatMovesYouLink`,
-        // `LabBookView`, `TodayView`). `.plain` would leave an edge tap with no feedback at all, where
-        // Android's `Modifier.clickable` ripples.
-        .tapButtonStyle(LiquidPressStyle())
-    }
+    /// Where the Alarms button sits: the top bar's trailing edge on iOS, the primary-action slot on macOS.
+    #if os(iOS)
+    private static let alarmsPlacement: ToolbarItemPlacement = .topBarTrailing
+    #else
+    private static let alarmsPlacement: ToolbarItemPlacement = .primaryAction
+    #endif
 
     // MARK: - 0. REST HERO — scenic backdrop + sleep-performance gauge (Bevel)
 
@@ -507,6 +492,7 @@ struct SleepView: View {
         case .sleepDebt:       SleepDebtLedgerCard(model: model)
         case .stagesVsTypical: StagesVsTypicalCard(model: model)
         case .asleepDuration:  durationTrend(model)
+        case .trends:          performanceTrend
         }
     }
 
@@ -599,11 +585,16 @@ struct SleepView: View {
                 .accessibilityElement(children: .combine)
             }
 
-            SourceBadge(
-                score != nil ? heroSource(for: night) : (repo.activeDeviceIsOura ? "Oura" : "On-device"),
-                tint: StrandPalette.restColor
-            )
-            .padding(.top, 8)
+            // Only a Whoop / Oura provenance chip earns a place in the hero: the plain "On-device" case is
+            // the default and said nothing, so it is left out (the night's provenance still reads in the
+            // sleep-window footer).
+            if !heroIsOnDevice(score: score, night: night) {
+                SourceBadge(
+                    score != nil ? heroSource(for: night) : "Oura",
+                    tint: StrandPalette.restColor
+                )
+                .padding(.top, 8)
+            }
 
             // Subtle Customize at the hero foot — functional, not competing with the gauge.
             sleepArrangeAffordance
@@ -632,6 +623,16 @@ struct SleepView: View {
         case ..<85:  return String(localized: "Good")
         default:     return String(localized: "Optimal")
         }
+    }
+
+    /// True when the hero's provenance would read the plain "On-device" (no WHOOP import for the night's
+    /// wake-day and no live Oura strap). Same branches as `heroSource(for:)` and the score-less fallback.
+    /// Twin of Android `restHeroSource(...) == "On-device"`.
+    private func heroIsOnDevice(score: Double?, night: Night) -> Bool {
+        if repo.activeDeviceIsOura { return false }
+        guard score != nil else { return true }
+        let wakeDay = Repository.localDayKey(Date(timeIntervalSince1970: TimeInterval(night.session.endTs)))
+        return repo.importedSleep[wakeDay]?.performancePct == nil
     }
 
     /// Whether a SPECIFIC night's sleep-performance score is WHOOP's own imported figure, an Oura
@@ -1367,10 +1368,10 @@ struct SleepView: View {
         }
     }
 
-    // MARK: - WHOOP stage rows (swatch + UPPERCASE stage + coloured % + bar + duration)
+    // MARK: - WHOOP stage rows (UPPERCASE stage + coloured % + bar + duration)
 
     /// The four stage rows that replace the old footer "label · value" grid, read like WHOOP's sleep
-    /// detail: a colour swatch, the UPPERCASE stage name, the share-of-night % in the stage colour, a
+    /// detail: the UPPERCASE stage name, the share-of-night % in the stage colour, a
     /// proportional bar in the stage colour over a faint track, and the right-aligned duration. Same data
     /// as the prior footer (`s.rem` / `s.deep` / `s.light` / `s.awake` over `s.total`) — no new numbers.
     @ViewBuilder
@@ -1408,10 +1409,6 @@ struct SleepView: View {
         let isSelected = selectedStage == stage
         let othersSelected = selectedStage != nil && !isSelected
         HStack(spacing: 10) {
-            RoundedRectangle(cornerRadius: 3, style: .continuous)
-                .fill(color)
-                .frame(width: 12, height: 12)
-                .accessibilityHidden(true)
             Text(stage.label.uppercased())
                 .font(StrandFont.overline)
                 .tracking(StrandFont.overlineTracking)
@@ -1423,7 +1420,7 @@ struct SleepView: View {
                 .frame(width: 38, alignment: .leading)
             // The NOOP signature: a segmented PipBar that counts up to the share-of-night fraction,
             // tinted in the stage colour over the canonical inset track. Flat, crisp, no glow.
-            PipBar(value: fraction * 100, segments: 20, tint: color, height: 8)
+            PipBar(value: fraction * 100, segments: 20, tint: color, height: 16)
             Text(durationText(minutes))
                 .font(StrandFont.captionNumber)
                 .foregroundStyle(StrandPalette.textPrimary)
@@ -1657,7 +1654,7 @@ struct SleepView: View {
                 }
                 .clipShape(RoundedRectangle(cornerRadius: 4, style: .continuous))
             }
-            .frame(height: 20)
+            .frame(height: 30)
         }
         .padding(.vertical, 8)
         .padding(.horizontal, 10)

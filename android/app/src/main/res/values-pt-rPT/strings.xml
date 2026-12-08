@@ -2709,6 +2709,11 @@
     <string name="l10n_body_clock_dial_card_body_clock_dial_03cdbc31">Mostrador do relógio biológico</string>
     <string name="l10n_body_clock_dial_card_last_night_6eaba4dd">A noite passada</string>
     <string name="l10n_body_clock_dial_card_your_clock_1b91f5ee">O seu relógio</string>
+    <string name="l10n_body_clock_dial_card_best_s_5d3f2a1c">Ideal %1$s</string>
+    <string name="l10n_body_clock_dial_card_late_4f8a2d10">Tarde</string>
+    <string name="l10n_body_clock_dial_card_early_a93b7e55">Cedo</string>
+    <string name="l10n_body_clock_dial_card_on_time_7c1e9b42">A horas</string>
+    <string name="l10n_body_clock_dial_card_s_asleep_e2c94f07">%1$s a dormir</string>
     <string name="vo2max_method_change_caption">A linha é interrompida onde o método de estimativa mudou ou não foi registado.</string>
     <string name="l10n_app_changelog_a_whoop_5_that_stays_connected_7b490eee">Uma WHOOP 5 que se mantém ligada, o seu relógio interno no ecrã de Sono e um diário que distingue Não de nada</string>
     <string name="l10n_app_changelog_choose_a_12_hour_clock_sleep_8a19db5c">Escolha o relógio de 12 horas, sono a partir de pulseiras sem dados de movimento e um registo que deixa de adivinhar</string>
@@ -2907,8 +2912,6 @@
     <string name="journal_add">Adicionar</string>
     <string name="journal_add_item">Adicionar item</string>
     <string name="journal_edit_hint">Arraste um item para o reordenar ou mover para outro grupo. Toque num nome para o mudar.</string>
-    <string name="sleep_last_night_title">Sono da última noite</string>
-    <string name="sleep_last_night_subtitle">Comparado com a tua noite habitual</string>
     <string name="sleep_hours_of_sleep">Horas de sono</string>
     <string name="sleep_typical_value">Habitual %1$s</string>
     <string name="sleep_trends_title">Tendências</string>
