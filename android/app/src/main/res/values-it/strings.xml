@@ -2891,4 +2891,6 @@
     <string name="sleep_hours_of_sleep">Ore di sonno</string>
     <string name="sleep_typical_value">Tipico %1$s</string>
     <string name="sleep_trends_title">Tendenze</string>
+    <string name="metric_info_charge_body">Quanto sei recuperato. Si basa soprattutto sull\'HRV della notte scorsa rispetto alla tua linea di base, più frequenza cardiaca a riposo, sonno, frequenza respiratoria e temperatura cutanea. NOOP ha bisogno di alcune notti per imparare la tua linea di base.</string>
+    <string name="metric_info_effort_body">Quanto ha lavorato il tuo cuore oggi. Il tempo nelle zone di frequenza cardiaca più alte conta di più, su una scala logaritmica 0–100, quindi i giorni leggeri restano bassi e un giorno al massimo si avvicina a 100. Passi ed energia attiva contano l\'attività lunga e leggera.</string>
 </resources>

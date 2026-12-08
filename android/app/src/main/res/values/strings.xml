@@ -2952,4 +2952,6 @@
     <string name="sleep_hours_of_sleep">Hours of sleep</string>
     <string name="sleep_typical_value">Typical %1$s</string>
     <string name="sleep_trends_title">Trends</string>
+    <string name="metric_info_charge_body">How recovered you are. It is led by last night\'s HRV against your own baseline, plus resting heart rate, sleep, breathing rate and skin temperature. NOOP needs a few nights to learn your baseline.</string>
+    <string name="metric_info_effort_body">How hard your heart worked today. Time in harder heart-rate zones counts more, on a logarithmic 0–100 scale, so easy days sit low and an all-out day nears 100. Steps and active energy count long, easy activity.</string>
 </resources>

@@ -2298,7 +2298,7 @@ private struct HeroScoreCell: View {
         }
     }
 
-    /// The score's name with a chevron, under the gauge.
+    /// The score's name under the gauge (no chevron: the whole column is already one tap target).
     private var labelRow: some View {
         HStack(spacing: 3) {
             // #74: one line, shrink-to-fit rather than wrap under large Dynamic Type (mirrors the
@@ -2306,7 +2306,6 @@ private struct HeroScoreCell: View {
             // Reference look: the label reads as a grey title under the bigger gauge, not an overline.
             Text(label).font(StrandFont.headline)
                 .lineLimit(1).minimumScaleFactor(0.7)
-            Image(systemName: "chevron.right").font(.system(size: 11, weight: .semibold)).opacity(0.6)
         }
         // Theme-aware hero label (#1160): normal text token — readable on Dark and Light
         // panel surfaces alike (was onDark* when the hero fill was pinned dark).

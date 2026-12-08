@@ -2939,4 +2939,6 @@
     <string name="sleep_hours_of_sleep">Godziny snu</string>
     <string name="sleep_typical_value">Typowo %1$s</string>
     <string name="sleep_trends_title">Trendy</string>
+    <string name="metric_info_charge_body">Jak bardzo jesteś zregenerowany. Opiera się głównie na HRV z ostatniej nocy w porównaniu z Twoją własną linią bazową, a także na tętnie spoczynkowym, śnie, częstości oddechu i temperaturze skóry. NOOP potrzebuje kilku nocy, aby poznać Twoją linię bazową.</string>
+    <string name="metric_info_effort_body">Jak ciężko pracowało dziś Twoje serce. Czas w wyższych strefach tętna liczy się bardziej, na logarytmicznej skali 0–100, więc lekkie dni są nisko, a dzień na maksa zbliża się do 100. Kroki i aktywna energia uwzględniają długą, lekką aktywność.</string>
 </resources>

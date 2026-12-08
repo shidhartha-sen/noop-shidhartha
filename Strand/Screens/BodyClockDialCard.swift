@@ -75,7 +75,9 @@ struct BodyClockDialCard: View {
                             .accessibilityHidden(true)
                     }
                     .frame(maxWidth: .infinity)
-                    .frame(height: Self.dialHeight)
+                    // Square, as wide as the card: the dial grows with the screen instead of sitting in
+                    // a fixed 300 pt box with empty margins either side.
+                    .aspectRatio(1, contentMode: .fit)
                     legend
                     Text(alignmentText)
                         .font(StrandFont.title2)
@@ -140,8 +142,6 @@ struct BodyClockDialCard: View {
 
     // MARK: - Dial
 
-    static let dialHeight: CGFloat = 300
-
     /// Midnight at the top, clocking round to the right — the orientation every 24 h dial uses, so the
     /// ring reads without a legend. SwiftUI's zero angle is at 3 o'clock, hence the −90.
     private func angle(_ hour: Double) -> Angle { .degrees(hour / 24 * 360 - 90) }
@@ -164,7 +164,7 @@ struct BodyClockDialCard: View {
         let rim: CGFloat
         let scale: CGFloat
 
-        /// The rim the offsets were tuned against: a 300 pt dial, so `side / 2 - 10`.
+        /// The rim the offsets were tuned against: a 290 pt dial, so `side / 2 - 5`.
         static let tunedRim: CGFloat = 140
         static let sixHourTick: CGFloat = 10
         static let hourTick: CGFloat = 6
@@ -181,7 +181,7 @@ struct BodyClockDialCard: View {
         init(size: CGSize) {
             let side: CGFloat = min(size.width, size.height)
             centre = CGPoint(x: size.width / 2, y: size.height / 2)
-            rim = side / 2 - 10
+            rim = side / 2 - 5
             scale = rim / DialGeometry.tunedRim
         }
 
