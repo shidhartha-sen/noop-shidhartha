@@ -184,17 +184,15 @@ struct SleepView: View {
                             .padding(.horizontal, -16)
                             .padding(.top, -24)
                             .staggeredAppear(index: 0)
-                        // The opening block, pinned under the hero: the score's contributors, then last
-                        // night's metrics one card each, then the score's trend.
+                        // The opening block, pinned under the hero: every metric of the night in one card.
+                        // The score's trend is the arrangeable `.trends` card, last by default.
                         NightDetailCard(model: resolved, layout: .summary)
                             .staggeredAppear(index: 1)
-                        performanceTrend
-                            .staggeredAppear(index: 2)
                         alarmsEntry
                         // #sleep-layout: the analytical cards render in the user's saved order minus the
                         // hidden set, below the pinned opening block. Reordered via the Arrange sheet.
                         ForEach(Array(sleepVisibleSections.enumerated()), id: \.element) { idx, section in
-                            sleepSectionView(section, resolved).staggeredAppear(index: idx + 3)
+                            sleepSectionView(section, resolved).staggeredAppear(index: idx + 2)
                         }
                     }
                 } else {
@@ -507,6 +505,7 @@ struct SleepView: View {
         case .sleepDebt:       SleepDebtLedgerCard(model: model)
         case .stagesVsTypical: StagesVsTypicalCard(model: model)
         case .asleepDuration:  durationTrend(model)
+        case .trends:          performanceTrend
         }
     }
 

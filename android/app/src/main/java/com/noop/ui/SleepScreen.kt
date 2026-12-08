@@ -724,18 +724,11 @@ fun SleepScreen(
                     overline = nightLabel,
                 )
             }
-            // The opening block, pinned under the hero: the score's contributors, then last night's
-            // metrics one card each, then the score's trend. Twin of the Apple SleepView opening block.
+            // The opening block, pinned under the hero: every metric of the night in one card. The
+            // score's trend is the arrangeable TRENDS card, last by default. Twin of the Apple SleepView.
             tilesModel?.let { m ->
                 item(key = "sleep_summary") {
                     SleepSummaryHostCard(m, onMetricClick = { detailMetricKey = it })
-                }
-            }
-            item(key = "sleep_performance_trend") {
-                Column(verticalArrangement = Arrangement.spacedBy(Metrics.gap)) {
-                    Spacer(Modifier.height(Metrics.selectorTopUp))
-                    Text(uiString(R.string.sleep_trends_title), style = NoopType.title2, color = Palette.textPrimary)
-                    VitalDetailScreen(vm = vm, key = HERO_REST_METRIC_KEY, embedded = true)
                 }
             }
             item { SleepAlarmsEntry(onOpenAlarms) }
@@ -1006,6 +999,17 @@ fun SleepScreen(
                 // Gated on tilesModel to preserve the pre-refactor visibility (both cards shared one
                 // `tilesModel?.let` wrapper) — the card reads `sleeps`, not the model, but must not appear
                 // in the #940 phantom-edit state (night != null, tilesModel == null) where it didn't before.
+                // The sleep-performance trend, the page Today's Rest gauge used to open on its own. Last
+                // by default, and arrangeable like every other card.
+                SleepSection.TRENDS -> item(key = k) {
+                    SleepReorderableSection(k, sleepListState, sleepSectionDrag, persistSleepOrder) {
+                        Column(verticalArrangement = Arrangement.spacedBy(Metrics.gap)) {
+                            Spacer(Modifier.height(Metrics.selectorTopUp))
+                            Text(uiString(R.string.sleep_trends_title), style = NoopType.title2, color = Palette.textPrimary)
+                            VitalDetailScreen(vm = vm, key = HERO_REST_METRIC_KEY, embedded = true)
+                        }
+                    }
+                }
                 SleepSection.CONSISTENCY -> if (tilesModel != null) item(key = k) {
                     SleepReorderableSection(k, sleepListState, sleepSectionDrag, persistSleepOrder) {
                         Column {

@@ -28,7 +28,8 @@ class SleepLayoutPrefsTest {
         )
         val encoded = SleepLayoutPrefs.encode(reordered)
         assertEquals("bodyClock,nightDetail,sleepMarks,asleepDuration,stages,sleepDebt,stagesVsTypical,hoursVsNeeded,consistency", encoded)
-        assertEquals(reordered, SleepLayoutPrefs.decodeOrder(encoded))
+        // `trends` is absent from the saved order, so decode appends it at its default (last) position.
+        assertEquals(reordered + SleepSection.TRENDS, SleepLayoutPrefs.decodeOrder(encoded))
     }
 
     /** A saved order that leads with `asleepDuration` and ends on `sleepMarks` keeps those two placements
@@ -42,7 +43,7 @@ class SleepLayoutPrefsTest {
             listOf(
                 SleepSection.STAGES, SleepSection.BODY_CLOCK, SleepSection.NIGHT_DETAIL, SleepSection.SLEEP_DEBT,
                 SleepSection.STAGES_VS_TYPICAL, SleepSection.ASLEEP_DURATION, SleepSection.SLEEP_MARKS,
-                SleepSection.HOURS_VS_NEEDED, SleepSection.CONSISTENCY,
+                SleepSection.HOURS_VS_NEEDED, SleepSection.CONSISTENCY, SleepSection.TRENDS,
             ),
             decoded,
         )
@@ -78,6 +79,7 @@ class SleepLayoutPrefsTest {
             listOf(
                 SleepSection.BODY_CLOCK, SleepSection.NIGHT_DETAIL, SleepSection.SLEEP_MARKS, SleepSection.STAGES,
                 SleepSection.STAGES_VS_TYPICAL, SleepSection.HOURS_VS_NEEDED, SleepSection.CONSISTENCY,
+                SleepSection.TRENDS,
             ),
             SleepLayoutPrefs.visibleOrder(order, "asleepDuration,sleepDebt"),
         )
@@ -105,7 +107,7 @@ class SleepLayoutPrefsTest {
         assertEquals("raw keys must be unique (they're the persisted identity)", raws.size, raws.toSet().size)
         // Pin the exact wire strings — they cross the .noopbak boundary and must match macOS byte-for-byte.
         assertEquals(
-            listOf("sleepMarks", "stages", "bodyClock", "nightDetail", "sleepDebt", "stagesVsTypical", "asleepDuration", "hoursVsNeeded", "consistency"),
+            listOf("sleepMarks", "stages", "bodyClock", "nightDetail", "sleepDebt", "stagesVsTypical", "asleepDuration", "hoursVsNeeded", "consistency", "trends"),
             raws,
         )
     }
