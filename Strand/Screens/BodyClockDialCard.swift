@@ -5,7 +5,7 @@ import StrandDesign
 /// A 24 h dial comparing the night actually slept against the chronotype-ideal window (#1680).
 ///
 /// Layout, top to bottom: the night's two clock times (moon and sun, as on the Sleep window row), the
-/// dial, a two-item legend and the verdict sentence. The dial is a watch-face bezel
+/// dial (the day's naps drawn beside the night), the legend and the verdict sentence. The dial is a watch-face bezel
 /// (quarter-hour ticks, numerals every three hours) around ONE lane: the ideal window is a flat band in
 /// that lane and the night slept is a solid arc down its middle, so how far the arc runs outside the band
 /// IS the offset, and the centre prints it. Flat fills only: no gradients, no glow, and no icons on the dial itself.
@@ -29,6 +29,10 @@ struct BodyClockDialCard: View {
     /// The night's own bed/wake clock hours (0..<24, fractional), from the scored session.
     let actualBedHour: Double
     let actualWakeHour: Double
+    /// The day's naps as (start, end) clock hours, drawn on the dial beside the night. Empty with none.
+    var naps: [(start: Double, end: Double)] = []
+    /// The header's top-right control (the Sleep screen's nap button). Nil draws none.
+    var headerAction: AnyView? = nil
 
     private var nightColour: Color { StrandPalette.restLine }
     private var windowColour: Color { StrandPalette.metricCyan }
@@ -90,11 +94,15 @@ struct BodyClockDialCard: View {
     }
 
     private var header: some View {
-        VStack(alignment: .leading, spacing: 2) {
-            Text("Body clock").strandOverline()
-            Text("Last night against your clock")
-                .font(StrandFont.footnote)
-                .foregroundStyle(StrandPalette.textTertiary)
+        HStack(alignment: .top) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text("Body clock").strandOverline()
+                Text("Last night against your clock")
+                    .font(StrandFont.footnote)
+                    .foregroundStyle(StrandPalette.textTertiary)
+            }
+            Spacer(minLength: 8)
+            if let headerAction { headerAction }
         }
     }
 
@@ -201,6 +209,7 @@ struct BodyClockDialCard: View {
             drawNumerals(ctx, g)
             drawLane(ctx, g)
             drawWindow(ctx, g, ideal)
+            drawNaps(ctx, g)
             drawNight(ctx, g)
             drawDisc(ctx, g)
         }
@@ -302,6 +311,17 @@ struct BodyClockDialCard: View {
                    style: StrokeStyle(lineWidth: DialGeometry.nightWidth * g.scale, lineCap: .round))
     }
 
+    /// The day's naps: thinner arcs down the same lane, in a lighter shade of the night's colour.
+    private func drawNaps(_ ctx: GraphicsContext, _ g: DialGeometry) {
+        for nap in naps {
+            ctx.stroke(arcPath(g, radius: g.laneMid, from: nap.start, to: nap.end),
+                       with: .color(napColour),
+                       style: StrokeStyle(lineWidth: DialGeometry.nightWidth * 0.6 * g.scale, lineCap: .round))
+        }
+    }
+
+    private var napColour: Color { nightColour.opacity(0.55) }
+
     /// The centre disc's hairline, which frames the readout.
     private func drawDisc(_ ctx: GraphicsContext, _ g: DialGeometry) {
         ctx.stroke(circle(g, g.disc), with: .color(StrandPalette.hairline), lineWidth: 1)
@@ -358,6 +378,12 @@ struct BodyClockDialCard: View {
             HStack(spacing: 6) {
                 Capsule().fill(nightColour).frame(width: 18, height: 6)
                 Text("Last night").font(StrandFont.footnote).foregroundStyle(StrandPalette.textTertiary)
+            }
+            if !naps.isEmpty {
+                HStack(spacing: 6) {
+                    Capsule().fill(napColour).frame(width: 18, height: 4)
+                    Text("Naps").font(StrandFont.footnote).foregroundStyle(StrandPalette.textTertiary)
+                }
             }
             HStack(spacing: 6) {
                 Rectangle().fill(windowColour.opacity(0.28)).frame(width: 18, height: 10)

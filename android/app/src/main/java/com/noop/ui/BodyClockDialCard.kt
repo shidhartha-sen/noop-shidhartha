@@ -54,7 +54,7 @@ import kotlin.math.sin
 // MARK: - 24 h body-clock dial (#1680)
 //
 // Layout, top to bottom: the night's two clock times (moon and sun, as on the Sleep window row), the dial,
-// a two-item legend and the verdict sentence. The dial is a watch-face bezel
+// the legend and the verdict sentence. The day's naps are drawn beside the night as thinner arcs. The dial is a watch-face bezel
 // (quarter-hour ticks, numerals every three hours) around ONE lane: the ideal window is a flat band in that
 // lane and the night slept is a solid arc down its middle, so how far the arc runs outside the band IS the
 // offset, and the centre prints it. Flat fills only: no gradients, no glow, and no icons on the dial itself.
@@ -102,6 +102,10 @@ fun BodyClockDialCard(
     estimate: CircadianEngine.PhaseEstimate,
     actualBedHour: Double,
     actualWakeHour: Double,
+    // The day's naps as (start, end) clock hours, drawn beside the night. Empty with none.
+    naps: List<Pair<Double, Double>> = emptyList(),
+    // The header's top-right control (the Sleep screen's nap button). Null draws none.
+    headerAction: (@Composable () -> Unit)? = null,
 ) {
     val nightColour = Palette.restLine
     val windowColour = Palette.metricCyan
@@ -122,13 +126,16 @@ fun BodyClockDialCard(
 
     NoopCard {
         Column(verticalArrangement = Arrangement.spacedBy(Metrics.gap)) {
-            Column {
-                Overline(uiString(R.string.l10n_body_clock_dial_card_body_clock_b0b9b988))
-                Text(
-                    uiString(R.string.l10n_body_clock_dial_card_last_night_against_your_clock_9183a37c),
-                    style = NoopType.footnote,
-                    color = Palette.textTertiary,
-                )
+            Row(verticalAlignment = Alignment.Top) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Overline(uiString(R.string.l10n_body_clock_dial_card_body_clock_b0b9b988))
+                    Text(
+                        uiString(R.string.l10n_body_clock_dial_card_last_night_against_your_clock_9183a37c),
+                        style = NoopType.footnote,
+                        color = Palette.textTertiary,
+                    )
+                }
+                headerAction?.invoke()
             }
 
             Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -164,12 +171,13 @@ fun BodyClockDialCard(
                     pm = amPm[1],
                     nightColour = nightColour,
                     windowColour = windowColour,
+                    naps = naps,
                     modifier = Modifier.fillMaxSize().semantics { contentDescription = dialLabel },
                 )
                 CentreReadout(offsetMinutes, inSync, (durationHours * 60).roundToInt(), windowColour)
             }
 
-            DialLegend(nightColour, windowColour)
+            DialLegend(nightColour, windowColour, showNaps = naps.isNotEmpty())
 
             Text(alignmentText(offsetMinutes, inSync), style = NoopType.title2, color = Palette.textPrimary)
 
@@ -201,6 +209,7 @@ private fun Dial(
     pm: String,
     nightColour: Color,
     windowColour: Color,
+    naps: List<Pair<Double, Double>>,
     modifier: Modifier,
 ) {
     // Numerals sized in dp, NOT sp: the dial's radii do not grow with the system font scale, so an sp size
@@ -295,6 +304,19 @@ private fun Dial(
         radial(centre, idealBed, laneInner, laneOuter, windowColour, 2.dp.toPx())
         radial(centre, idealWake, laneInner, laneOuter, windowColour, 2.dp.toPx())
 
+        // The day's naps: thinner arcs down the same lane, in a lighter shade of the night's colour.
+        for ((napStart, napEnd) in naps) {
+            drawArc(
+                color = nightColour.copy(alpha = NAP_ALPHA),
+                startAngle = hourAngleDegrees(napStart).toFloat(),
+                sweepAngle = (sweepHours(napStart, napEnd) / 24.0 * 360.0).toFloat(),
+                useCenter = false,
+                topLeft = Offset(centre.x - laneMid, centre.y - laneMid),
+                size = Size(laneMid * 2, laneMid * 2),
+                style = Stroke(width = BodyClockDialBands.NIGHT_WIDTH.dp.toPx() * 0.6f * k, cap = StrokeCap.Round),
+            )
+        }
+
         // The night slept: one solid arc down the middle of the lane, round-capped.
         drawArc(
             color = nightColour,
@@ -375,7 +397,7 @@ private fun CentreReadout(offsetMinutes: Int, inSync: Boolean, asleepMinutes: In
  * hairlines) so the mapping cannot drift from the drawing. Twin of Apple `legend`.
  */
 @Composable
-private fun DialLegend(nightColour: Color, windowColour: Color) {
+private fun DialLegend(nightColour: Color, windowColour: Color, showNaps: Boolean) {
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.Center,
@@ -384,6 +406,12 @@ private fun DialLegend(nightColour: Color, windowColour: Color) {
         Box(Modifier.size(width = 18.dp, height = 6.dp).clip(RoundedCornerShape(3.dp)).background(nightColour))
         Spacer(Modifier.width(6.dp))
         Text(uiString(R.string.l10n_body_clock_dial_card_last_night_6eaba4dd), style = NoopType.footnote, color = Palette.textTertiary)
+        if (showNaps) {
+            Spacer(Modifier.width(18.dp))
+            Box(Modifier.size(width = 18.dp, height = 4.dp).clip(RoundedCornerShape(2.dp)).background(nightColour.copy(alpha = NAP_ALPHA)))
+            Spacer(Modifier.width(6.dp))
+            Text(uiString(R.string.l10n_sleep_screen_naps_2f83e350), style = NoopType.footnote, color = Palette.textTertiary)
+        }
         Spacer(Modifier.width(18.dp))
         Canvas(modifier = Modifier.size(width = 18.dp, height = 10.dp)) {
             drawRect(windowColour.copy(alpha = 0.28f))
@@ -394,6 +422,9 @@ private fun DialLegend(nightColour: Color, windowColour: Color) {
         Text(uiString(R.string.l10n_body_clock_dial_card_your_clock_1b91f5ee), style = NoopType.footnote, color = Palette.textTertiary)
     }
 }
+
+/** How much of the night's colour a nap arc carries: the same hue, lighter. Twin of Swift `napColour`. */
+private const val NAP_ALPHA = 0.55f
 
 /** A unix second as a fractional LOCAL clock hour — the dial's only input beyond the phase estimate. */
 internal fun localClockHour(ts: Long): Double {
