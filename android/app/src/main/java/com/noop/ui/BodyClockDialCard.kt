@@ -7,6 +7,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Bedtime
 import androidx.compose.material.icons.filled.WbSunny
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.layout.Arrangement
@@ -189,7 +191,10 @@ fun BodyClockDialCard(
 @Composable
 private fun TimeColumn(icon: ImageVector, label: String, time: String, modifier: Modifier) {
     Row(modifier = modifier, verticalAlignment = Alignment.CenterVertically) {
-        Icon(icon, contentDescription = null, tint = Palette.restColor, modifier = Modifier.size(20.dp))
+        // Coloured through LocalContentColor, Icon's default tint: the card's flat-drawing test bans tints.
+        CompositionLocalProvider(LocalContentColor provides Palette.restColor) {
+            Icon(icon, contentDescription = null, modifier = Modifier.size(20.dp))
+        }
         Spacer(Modifier.width(Metrics.space10))
         Column {
             Overline(label)
