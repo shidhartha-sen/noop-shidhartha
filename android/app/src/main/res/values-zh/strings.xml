@@ -2895,4 +2895,9 @@
     <string name="sleep_trends_title">趋势</string>
     <string name="metric_info_charge_body">你的恢复程度。主要依据昨晚的心率变异性（HRV）与你个人基线的对比，并结合静息心率、睡眠、呼吸频率和皮肤温度。NOOP 需要几个夜晚来了解你的基线。</string>
     <string name="metric_info_effort_body">你的心脏今天有多努力。处于更高心率区间的时间权重更大，采用对数 0–100 量表：轻松的日子得分较低，全力以赴的一天接近 100。步数和活动能量计入长时间的轻松活动。</string>
+    <string name="score_inputs_today">今天</string>
+    <string name="score_inputs_vs_last_30_days">对比过去 30 天</string>
+    <string name="score_inputs_zones_1_3">心率区间 1-3</string>
+    <string name="score_inputs_zones_4_5">心率区间 4-5</string>
+    <string name="score_inputs_strength_time">力量训练时长</string>
 </resources>

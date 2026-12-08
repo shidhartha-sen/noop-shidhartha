@@ -335,4 +335,7 @@ data class DayResult(
      * defaulted so every existing construction site is unchanged. Mirrors Swift `DayResult.mainNightBlocks`.
      */
     val mainNightBlocks: List<SleepStageTotals.NightBlock> = emptyList(),
+    /** The Effort day's minutes per Edwards zone ([StrainScorer.dayZoneMinutes], over the same HR, HRmax and
+     *  resting HR the strain score used), or null when the score refused the day. */
+    val zoneMinutes: List<Double>? = null,
 )

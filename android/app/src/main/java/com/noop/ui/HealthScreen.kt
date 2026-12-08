@@ -2019,6 +2019,13 @@ fun VitalDetailScreen(vm: AppViewModel, key: String, embedded: Boolean = false) 
     else remember(days, key, tempUnit, effortScale, spo2CandidateByDay, skinTempPreferred) {
         buildVitalDetail(days, key, tempUnit, effortScale, spo2CandidateByDay, skinTempPreferred)
     }
+    // Charge and Effort list their inputs under the hero, today against the 30 days before. The CALL stays
+    // unconditional (see strapFamily above); only the loading inside it is gated to those two details.
+    val workouts by vm.workouts.collectAsStateWithLifecycle()
+    LaunchedEffect(key, embedded) { if (!embedded && key == HERO_EFFORT_METRIC_KEY) vm.loadWorkouts() }
+    val scoreInputSeries by produceState(emptyMap<String, Map<String, Double>>(), key, days, workouts, embedded) {
+        value = if (!embedded && key in METRIC_SCORE_HERO_KEYS) loadScoreInputSeries(vm, key, days, workouts) else emptyMap()
+    }
     // Embedded (on the Sleep screen, under "Trends") it opens on a week; pushed as a page, on a month.
     var range by remember { mutableStateOf(if (embedded) VitalDetailRange.WEEK else VitalDetailRange.MONTH) }
 
@@ -2202,6 +2209,9 @@ fun VitalDetailScreen(vm: AppViewModel, key: String, embedded: Boolean = false) 
             // (which names the page this used to be) is dropped there.
             overline = if (embedded) null else "Vital Signs",
             trailing = stepsSeries?.let { "${it.buckets.size} bars" } ?: "${filteredReadings.size} readings",
+        )
+        if (scoreHero) ScoreInputsCard(
+            scoreInputRows(key, scoreInputSeries, localDayString(System.currentTimeMillis() / 1000)),
         )
         NoopCard {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {

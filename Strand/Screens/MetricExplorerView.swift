@@ -794,6 +794,9 @@ struct MetricDetailView: View {
     @State private var showInfo = false
     /// Full ascending series for this metric — ALL history.
     @State private var series: [(day: String, value: Double)] = []
+    /// Charge / Effort detail only: each input's values by day, keyed by input id, for the inputs card.
+    /// Charge's inputs read through the SAME `exploreSeries` each metric's own detail reads.
+    @State private var inputSeries: [String: [String: Double]] = [:]
     /// day → the RAW source id that supplied that day's value (task #8). Loaded from `resolvedSeries`
     /// alongside `series` and used ONLY for the readings-table provenance column, so the plotted line
     /// (which rides `series`/`exploreSeries`) is never changed by adding source labels.
@@ -1049,6 +1052,7 @@ struct MetricDetailView: View {
                         }
                     } else if isScoreHeroMetric {
                         scoreHero(effectiveRange: effRange, windowed: win, windowFellBack: fellBack)
+                        ScoreInputsCard(rows: scoreInputRows())
                     } else {
                         heroHeader(effectiveRange: effRange, windowed: win, windowFellBack: fellBack)
                     }
@@ -1309,6 +1313,13 @@ struct MetricDetailView: View {
         // with no snap-back. See `coercedSelection`.
         loaded = true
 
+        // The inputs card's series, read before the slow scan below so the card fills with the hero.
+        if isScoreHeroMetric {
+            let inputs = await loadScoreInputs()
+            guard !Task.isCancelled else { return }
+            inputSeries = inputs
+        }
+
         // Phase 2 — the cross-catalog scan behind the correlation card, now that the screen is up.
         // `Task.isCancelled` is checked per metric so navigating away mid-scan stops it: the task is
         // bound to `loadTaskID`, and without the check a quick in-and-out would keep 59 main-actor
@@ -1359,6 +1370,92 @@ struct MetricDetailView: View {
         #else
         .frame(minWidth: 380, minHeight: 200)
         #endif
+    }
+
+    /// What feeds Charge, in the order the card lists it. Twin of Android `CHARGE_INPUT_KEYS`.
+    static let chargeInputKeys = ["hrv", "rhr", "resp_rate", "sleep_performance"]
+    static let strengthInputKey = "strength_min"
+    static let stepsInputKey = "steps"
+
+    /// Every input's values by day. Charge: its four catalog metrics. Effort: zone minutes (written by the
+    /// scoring pass), strength-workout minutes folded per local day, and the same resolved steps the Steps
+    /// detail plots.
+    private func loadScoreInputs() async -> [String: [String: Double]] {
+        func byDay(_ pts: [(day: String, value: Double)]) -> [String: Double] {
+            Dictionary(pts.map { ($0.day, $0.value) }, uniquingKeysWith: { _, last in last })
+        }
+        var out: [String: [String: Double]] = [:]
+        if metric.key == HeroRingMetric.charge {
+            for key in Self.chargeInputKeys {
+                out[key] = byDay(await repo.exploreSeries(key: key, source: metric.source))
+            }
+        } else {
+            for key in [HRZoneSplit.lowKey, HRZoneSplit.highKey] {
+                out[key] = byDay(await repo.exploreSeries(key: key, source: "my-whoop"))
+            }
+            var strength: [String: Double] = [:]
+            for w in await repo.workoutRows(days: ScoreInputCompare.windowDays + 2) where StrengthSports.isStrength(w.sport) {
+                let day = Repository.localDayKey(Date(timeIntervalSince1970: TimeInterval(w.startTs)))
+                let minutes = (w.durationS ?? Double(w.endTs - w.startTs)) / 60
+                strength[day, default: 0] += Swift.max(0, minutes)
+            }
+            out[Self.strengthInputKey] = strength
+            out[Self.stepsInputKey] = byDay(await repo.resolvedSteps(from: "0000-01-01", to: "9999-12-31").values)
+        }
+        return out
+    }
+
+    /// The inputs card's rows for TODAY (the local calendar day), each against its 30 days before.
+    private func scoreInputRows() -> [ScoreInputRow] {
+        let today = Repository.localDayKey(Date())
+        func row(_ id: String, icon: String, title: String, absentIsZero: Bool = false,
+                 format: (Double) -> String) -> ScoreInputRow {
+            let series = inputSeries[id] ?? [:]
+            let value = series[today] ?? (absentIsZero ? 0 : nil)
+            var history = series
+            if absentIsZero {
+                // A day with no strength workout is a day of zero strength time, not a missing day.
+                for n in 1...ScoreInputCompare.windowDays {
+                    if let d = ScoreInputCompare.day(today, minus: n), history[d] == nil { history[d] = 0 }
+                }
+            }
+            return ScoreInputRow(id: id, icon: icon, title: title,
+                                 valueText: value.map(format) ?? "—",
+                                 direction: ScoreInputCompare.direction(
+                                     today: value, mean: ScoreInputCompare.priorMean(history, day: today)))
+        }
+        if metric.key == HeroRingMetric.charge {
+            return Self.chargeInputKeys.compactMap { key in
+                guard let m = MetricCatalog.all.first(where: { $0.key == key && $0.source == metric.source })
+                else { return nil }
+                return row(key, icon: m.icon, title: m.title) { v in
+                    let text = m.format(v, system: unitSystem, temperature: temperatureUnit, effortScale: effortScale)
+                    if m.unit.isEmpty { return text }
+                    return m.unit == "%" ? text + "%" : text + " " + m.unit
+                }
+            }
+        }
+        let steps = NumberFormatter()
+        steps.numberStyle = .decimal
+        steps.maximumFractionDigits = 0
+        return [
+            row(HRZoneSplit.lowKey, icon: "heart", title: String(localized: "Heart rate zones 1-3"),
+                format: Self.minutesText),
+            row(HRZoneSplit.highKey, icon: "heart.fill", title: String(localized: "Heart rate zones 4-5"),
+                format: Self.minutesText),
+            row(Self.strengthInputKey, icon: "dumbbell", title: String(localized: "Strength activity time"),
+                absentIsZero: true, format: Self.minutesText),
+            row(Self.stepsInputKey, icon: "shoeprints.fill", title: String(localized: "Steps")) {
+                steps.string(from: NSNumber(value: $0.rounded())) ?? String(Int($0.rounded()))
+            },
+        ]
+    }
+
+    /// Minutes as "45m" or "1h 5m", the app's duration wording.
+    private static func minutesText(_ minutes: Double) -> String {
+        let m = Swift.max(0, Int(minutes.rounded()))
+        if m < 60 { return String(localized: "\(m)m") }
+        return String(localized: "\(m / 60)h \(m % 60)m")
     }
 
     /// Where the Share + Info pair sits: the top bar's trailing edge on iOS, the primary-action slot on macOS.
@@ -1436,9 +1533,17 @@ struct MetricDetailView: View {
             .accessibilityLabel(Text(verbatim: [metric.title, latestPoint.map { fmt($0.value) } ?? "—", word ?? ""].joined(separator: ", ")))
 
             VStack(alignment: .leading, spacing: 8) {
-                SegmentedPillControl(ExploreRange.allCases, selection: selectionBinding,
-                                     adaptsToAvailableWidth: true,
-                                     isEnabled: isUnlocked) { $0.label }
+                // The system segmented control (Liquid Glass on iOS 26), offering only the unlocked ranges:
+                // a native segment cannot be shown disabled, and the hint below names why the rest are absent.
+                Picker(selection: selectionBinding) {
+                    ForEach(ExploreRange.allCases.filter(isUnlocked), id: \.self) { r in
+                        Text(r.label).tag(r)
+                    }
+                } label: {
+                    Text(metric.title)
+                }
+                .pickerStyle(.segmented)
+                .labelsHidden()
                 let caption = rangeCaption(effectiveRange: effectiveRange,
                                            windowed: windowed,
                                            windowFellBack: windowFellBack)

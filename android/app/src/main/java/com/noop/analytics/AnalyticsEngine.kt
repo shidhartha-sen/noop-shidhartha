@@ -883,6 +883,7 @@ object AnalyticsEngine {
             diag = strainDiag,
             day = day,
         )
+        val zoneMinutes = StrainScorer.dayZoneMinutes(dayHr ?: hr, effMaxHR, restForStrain)
         // #2438 step 0 asks two things of a contributed log: whether the day was scored against the
         // user's own setting or against the age formula, and how far the day's own heart rate ran above
         // that. The `effort score` line above answers neither — it collapses override and Tanaka into one
@@ -1098,6 +1099,7 @@ object AnalyticsEngine {
             gravitySparse = gravitySparse,
             detectionFunnel = detectionFunnel,
             mainNightBlocks = mainGroup.map { SleepStageTotals.NightBlock(it.start, it.end) },
+            zoneMinutes = zoneMinutes,
         )
     }
 

@@ -383,6 +383,26 @@ object StrainScorer {
     }
 
     /**
+     * The day's minutes in each Edwards zone (`[0]` below zone 1, `[1..5]` zones 1 to 5), behind the SAME
+     * gates [strain] scores behind: null when the stream is too thin to score or HRmax does not clear resting
+     * HR, so a refused day has no zones rather than six zeros. Shown as the Effort detail's "zones 1-3" and
+     * "zones 4-5" rows. Byte-identical to the Swift twin `StrainScorer.dayZoneMinutes`.
+     */
+    fun dayZoneMinutes(hr: List<HrSample>, maxHR: Double?, restingHR: Double): List<Double>? {
+        val effMax = maxHR ?: defaultMaxHR().toDouble()
+        val enoughData = when {
+            hr.size >= minReadings -> true
+            hr.size >= minSparseReadings -> {
+                val tss = hr.map { it.ts }
+                (tss.maxOrNull() ?: 0L) - (tss.minOrNull() ?: 0L) >= minSpanSeconds
+            }
+            else -> false
+        }
+        if (!enoughData || effMax <= restingHR) return null
+        return zoneMinutes(hr, restingHR, effMax - restingHR, sampleDurationsMinutes(hr))
+    }
+
+    /**
      * Minutes in each Edwards zone, indexed by the zone's own weight: `[0]` is time BELOW zone 1,
      * `[1..5]` are zones 1 to 5.
      *

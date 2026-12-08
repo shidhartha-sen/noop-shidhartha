@@ -939,7 +939,9 @@ final class IntelligenceEngine: ObservableObject {
                             hrvDiag: String?,
                             // #1545: carried beside `workouts` because it explains the times that list is
                             // EMPTY, and the emit happens in the main-actor loop below, not here.
-                            detectionFunnel: WorkoutDetector.DetectionFunnel?)] = []   // #195: carried from loop 1
+                            detectionFunnel: WorkoutDetector.DetectionFunnel?,
+                            // The Effort day's minutes per Edwards zone, for the Effort detail's zone rows.
+                            zoneMinutes: [Double]?)] = []   // #195: carried from loop 1
         // Nightly values harvested in pass 1, keyed by day, to seed the pass-2 baseline.
         var nightlyHrvByDay: [String: Double?] = [:]
         var nightlyRhrByDay: [String: Double?] = [:]
@@ -1976,7 +1978,8 @@ final class IntelligenceEngine: ObservableObject {
                                  sessionMotion: res.sessionMotionByStart,
                                  sessionSleepState: res.sessionSleepStateByStart,
                                  hrvDiag: scan.hrvDiag,
-                                 detectionFunnel: res.detectionFunnel))
+                                 detectionFunnel: res.detectionFunnel,
+                                 zoneMinutes: res.zoneMinutes))
         }
 
         markPostLoopPhase("dayReplay")
@@ -2314,6 +2317,12 @@ final class IntelligenceEngine: ObservableObject {
             dailies.append(daily)
             if let rest = AnalyticsEngine.Rest.composite(daily: daily) {
                 restPoints.append(MetricPoint(day: daily.day, key: "sleep_performance", value: rest))
+            }
+            // The Effort detail's zone rows: minutes in zones 1-3 and 4-5 for the day, under the "-noop"
+            // computed ID beside the Rest composite. Written only for a day the strain score accepted.
+            if let pair = HRZoneSplit.split(night.zoneMinutes) {
+                restPoints.append(MetricPoint(day: daily.day, key: HRZoneSplit.lowKey, value: pair.low))
+                restPoints.append(MetricPoint(day: daily.day, key: HRZoneSplit.highKey, value: pair.high))
             }
             if let onset = physiologicalSteps.onsetByWakeDay[daily.day] {
                 restPoints.append(MetricPoint(day: daily.day,

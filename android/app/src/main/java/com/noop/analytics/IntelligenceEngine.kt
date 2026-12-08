@@ -1706,6 +1706,13 @@ object IntelligenceEngine {
             RestScorer.restFromDaily(daily)?.let { rest ->
                 restRows.add(MetricSeriesRow(deviceId = computedId, day = daily.day, key = "sleep_performance", value = rest))
             }
+            // The Effort detail's zone rows: minutes in zones 1-3 and 4-5 for the day, under the "-noop"
+            // computed ID beside the Rest composite. Written only for a day the strain score accepted.
+            // Twin of the Swift IntelligenceEngine write.
+            HRZoneSplit.split(res.zoneMinutes)?.let { (low, high) ->
+                restRows.add(MetricSeriesRow(deviceId = computedId, day = daily.day, key = HRZoneSplit.LOW_KEY, value = low))
+                restRows.add(MetricSeriesRow(deviceId = computedId, day = daily.day, key = HRZoneSplit.HIGH_KEY, value = high))
+            }
             // #103: persist the SpO₂ candidate @82 nightly mean to metricSeries as "spo2_candidate" so the
             // Blood Oxygen tile can surface it as a "strap estimate (unverified)" fallback when the toggle
             // is ON. Written under the "-noop" computed device ID, never to `spo2Pct`.

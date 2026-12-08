@@ -369,6 +369,26 @@ public enum StrainScorer {
         return out
     }
 
+    /// The day's minutes in each Edwards zone (`[0]` below zone 1, `[1...5]` zones 1 to 5), behind the SAME
+    /// gates `strain` scores behind: nil when the stream is too thin to score or HRmax does not clear resting
+    /// HR, so a refused day has no zones rather than six zeros. Shown as the Effort detail's "zones 1-3" and
+    /// "zones 4-5" rows. Byte-identical to the Kotlin twin `StrainScorer.dayZoneMinutes`.
+    public static func dayZoneMinutes(_ hr: [HRSample], maxHR: Double?, restingHR: Double) -> [Double]? {
+        let effMax = maxHR ?? Double(defaultMaxHR())
+        let enoughData: Bool
+        if hr.count >= minReadings {
+            enoughData = true
+        } else if hr.count >= minSparseReadings {
+            let tss = hr.map { $0.ts }
+            enoughData = ((tss.max() ?? 0) - (tss.min() ?? 0)) >= minSpanSeconds
+        } else {
+            enoughData = false
+        }
+        guard enoughData, effMax > restingHR else { return nil }
+        return zoneMinutes(hr, restingHR: restingHR, hrReserve: effMax - restingHR,
+                           durations: sampleDurationsMinutes(hr))
+    }
+
     /// - Parameter floorRatePerMinute: per-minute rate treated as "no effort" and subtracted from EVERY
     ///   sample, floored at zero (#1624). Zero — the default — is the original, unfloored Banister recipe,
     ///   so every existing caller and test is byte-identical. Pass `banisterBaselineRatePerMinute` to
