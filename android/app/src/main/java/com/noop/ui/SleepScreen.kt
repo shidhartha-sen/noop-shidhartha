@@ -1366,7 +1366,13 @@ private fun RestHero(score: Double?, asleepMin: Double?, source: String, overlin
  * always loaded when this is drawn (the no-score branch shows the hours headline instead).
  */
 @Composable
-private fun SleepHeroVessel(fraction: Double, value: Double, tint: Color, diameter: Dp) {
+internal fun SleepHeroVessel(
+    fraction: Double,
+    value: Double,
+    tint: Color,
+    diameter: Dp,
+    format: (Double) -> String = { it.roundToInt().toString() },
+) {
     Box(modifier = Modifier.size(diameter), contentAlignment = Alignment.Center) {
         LiquidVessel(
             value = fraction.coerceIn(0.0, 1.0),
@@ -1379,7 +1385,7 @@ private fun SleepHeroVessel(fraction: Double, value: Double, tint: Color, diamet
         val numberSp = (diameter.value * 0.27f).coerceIn(20f, 52f)
         CountUpText(
             value = value,
-            format = { it.roundToInt().toString() },
+            format = format,
             style = NoopType.number(numberSp, weight = FontWeight.Bold)
                 .copy(shadow = Shadow(color = Color.Black.copy(alpha = 0.5f), offset = Offset(0f, 1f), blurRadius = 6f)),
             color = Color.White,

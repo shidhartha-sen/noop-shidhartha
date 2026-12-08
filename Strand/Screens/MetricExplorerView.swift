@@ -1045,6 +1045,8 @@ struct MetricDetailView: View {
                                 .font(StrandFont.footnote)
                                 .foregroundStyle(StrandPalette.textTertiary)
                         }
+                    } else if isScoreHeroMetric {
+                        scoreHero(effectiveRange: effRange, windowed: win, windowFellBack: fellBack)
                     } else {
                         heroHeader(effectiveRange: effRange, windowed: win, windowFellBack: fellBack)
                     }
@@ -1307,6 +1309,82 @@ struct MetricDetailView: View {
     }
 
     // MARK: Scenic hero
+
+    /// Charge and Effort open on the SAME hero as the Sleep screen: a centred title, the 184pt liquid score
+    /// gauge with its scale under the number, and a short state word, floating on the canvas rather than
+    /// boxed in a panel. The range pill, reading count and lock hint follow beneath, as on every detail.
+    private var isScoreHeroMetric: Bool {
+        metric.key == HeroRingMetric.charge || metric.key == HeroRingMetric.effort
+    }
+
+    @ViewBuilder
+    private func scoreHero(effectiveRange: ExploreRange,
+                           windowed: [(day: String, value: Double)],
+                           windowFellBack: Bool) -> some View {
+        let latestPoint = latest(in: windowed)
+        let isEffort = metric.key == HeroRingMetric.effort
+        let whoopScale = isEffort && effortScale == .whoop
+        let shown = latestPoint.map { isEffort ? UnitFormatter.effortValue($0.value, scale: effortScale) : $0.value }
+        let maxValue: Double = whoopScale ? 21 : 100
+        let tint: Color = isEffort
+            ? StrandPalette.effortColor
+            : (latestPoint.map { StrandPalette.recoveryColor($0.value) } ?? StrandPalette.chargeColor)
+        let word: String? = shown.map { MetricScoreHeroWords.word(key: metric.key, value: $0, maxValue: maxValue) }
+        let asOf: String? = latestPoint.flatMap { parseDay($0.day) }.map { String(localized: "as of \(longDate($0))") }
+
+        VStack(spacing: 0) {
+            Text(metric.title)
+                .font(StrandFont.rounded(24, weight: .semibold))
+                .foregroundStyle(StrandPalette.textPrimary)
+                .padding(.top, 6)
+                .accessibilityAddTraits(.isHeader)
+
+            VStack(spacing: 8) {
+                LiquidScoreGauge(
+                    score: shown,
+                    tint: tint,
+                    diameter: 184,
+                    animated: true,
+                    maxValue: maxValue,
+                    decimals: whoopScale ? 1 : 0,
+                    captionText: whoopScale ? String(localized: "of 21") : String(localized: "of 100")
+                )
+                if let word {
+                    Text(word)
+                        .font(StrandFont.subhead.weight(.semibold))
+                        .foregroundStyle(StrandPalette.textSecondary)
+                }
+                if let asOf {
+                    Text(asOf)
+                        .font(StrandFont.footnote)
+                        .foregroundStyle(StrandPalette.textTertiary)
+                }
+            }
+            .padding(.top, 8)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(Text(verbatim: [metric.title, latestPoint.map { fmt($0.value) } ?? "—", word ?? ""].joined(separator: ", ")))
+
+            VStack(alignment: .leading, spacing: 8) {
+                SegmentedPillControl(ExploreRange.allCases, selection: selectionBinding,
+                                     adaptsToAvailableWidth: true,
+                                     isEnabled: isUnlocked) { $0.label }
+                let caption = rangeCaption(effectiveRange: effectiveRange,
+                                           windowed: windowed,
+                                           windowFellBack: windowFellBack)
+                Text(caption)
+                    .font(StrandFont.footnote)
+                    .foregroundStyle(windowFellBack ? StrandPalette.statusWarning : StrandPalette.textTertiary)
+                    .accessibilityLabel(caption)
+                if hasLockedRanges {
+                    Text("Longer ranges unlock as more history builds.")
+                        .font(StrandFont.footnote)
+                        .foregroundStyle(StrandPalette.textTertiary)
+                }
+            }
+            .padding(.top, NoopMetrics.sectionGap)
+        }
+        .frame(maxWidth: .infinity)
+    }
 
     /// The detail's opening hero: the metric's latest value as either the signature liquid
     /// LiquidVessel gauge (for 0–100 scores, filled to the score with the number counting up over
@@ -1965,3 +2043,22 @@ private func explorerPreviewRepo() -> Repository {
     .preferredColorScheme(.dark)
 }
 #endif
+
+/// The state word under the Charge / Effort score hero. Charge uses the Today synthesis bands
+/// (Depleted / Low / Steady / Strong / Peak); Effort uses the strain gauge's load bands, read off the fill
+/// fraction so the 0–100 and 0–21 scales agree. Twin of Android `metricScoreHeroWord`.
+enum MetricScoreHeroWords {
+    static func word(key: String, value: Double, maxValue: Double) -> String {
+        if key == HeroRingMetric.effort {
+            let raw = StrainGauge.stateLabel(forFraction: maxValue > 0 ? value / maxValue : 0).lowercased()
+            return raw.prefix(1).uppercased() + raw.dropFirst()
+        }
+        switch value {
+        case ..<25:  return String(localized: "Depleted")
+        case ..<50:  return String(localized: "Low")
+        case ..<70:  return String(localized: "Steady")
+        case ..<88:  return String(localized: "Strong")
+        default:     return String(localized: "Peak")
+        }
+    }
+}

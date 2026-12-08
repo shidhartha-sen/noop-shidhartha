@@ -2164,7 +2164,17 @@ fun VitalDetailScreen(vm: AppViewModel, key: String, embedded: Boolean = false) 
         val max = values.maxOrNull()
         val avg = values.average()
 
-        if (!isStepsDetail) SectionHeader(
+        // Charge and Effort open on the Sleep screen's hero (the 184dp vessel, the state word), so the three
+        // Today rings each land on the same opening. The card below then drops its own "Latest" row.
+        val scoreHero = !embedded && key in METRIC_SCORE_HERO_KEYS
+        if (scoreHero) MetricScoreHero(
+            key = key,
+            title = detail.title,
+            rawValue = latest.second,
+            format = detail.format,
+            asOf = uiString(R.string.l10n_health_screen_as_of_latest_first_726f20bb, latestLabel),
+            trailing = "${filteredReadings.size} readings",
+        ) else if (!isStepsDetail) SectionHeader(
             detail.title,
             // Hosted on the Sleep screen, the card sits under Sleep's own hero, so the "Vital Signs" overline
             // (which names the page this used to be) is dropped there.
@@ -2173,7 +2183,7 @@ fun VitalDetailScreen(vm: AppViewModel, key: String, embedded: Boolean = false) 
         )
         NoopCard {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Row(verticalAlignment = Alignment.Top) {
+                if (!scoreHero) Row(verticalAlignment = Alignment.Top) {
                     Column(modifier = Modifier.weight(1f)) {
                         Overline(uiString(R.string.steps_latest))
                         Text(
