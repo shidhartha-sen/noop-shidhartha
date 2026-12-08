@@ -24,8 +24,8 @@ class BodyClockDialLayoutTest {
         val k = rim / BodyClockDialBands.TUNED_RIM
         val b = BodyClockDialBands
         return listOf(
-            Band("ticks", rim - b.SIX_HOUR_TICK * k, rim),
-            Band("numerals", rim - b.NUMERAL_DEPTH * k, rim - (b.SIX_HOUR_TICK + b.NUMERAL_GAP) * k),
+            Band("numerals", rim - b.NUMERAL_BAND * k, rim),
+            Band("ticks", rim - (b.TICK_OUTER + b.SIX_HOUR_TICK) * k, rim - b.TICK_OUTER * k),
             Band("lane", rim - b.LANE_INNER * k, rim - b.LANE_OUTER * k),
             Band("centre disc", 0.0, rim - b.DISC * k),
         )
@@ -48,6 +48,12 @@ class BodyClockDialLayoutTest {
         for (rim in rimsToCheck) {
             assertTrue("at rim $rim the centre disc collapses", bands(rim).last().to > 0.0)
         }
+    }
+
+    /** The tick ring all but touches the lane: the longest ticks end no more than 2 dp outside it. Twin of Apple. */
+    @Test fun theTickRingAlmostTouchesTheLane() {
+        val gap = BodyClockDialBands.LANE_OUTER - (BodyClockDialBands.TICK_OUTER + BodyClockDialBands.SIX_HOUR_TICK)
+        assertTrue(gap > 0f && gap <= 2f)
     }
 
     /** The night arc runs down the lane's middle, so it must be narrower than the lane the window fills. */

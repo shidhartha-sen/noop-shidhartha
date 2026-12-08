@@ -169,14 +169,18 @@ struct BodyClockDialCard: View {
         static let sixHourTick: CGFloat = 10
         static let hourTick: CGFloat = 6
         static let quarterTick: CGFloat = 3
-        /// Gap between the six-hour ticks and the OUTER edge of a numeral.
+        /// The outer band the numerals sit in, from the rim inward: wide enough for a "6 PM" read sideways
+        /// at 3 or 9 o'clock.
+        static let numeralBand: CGFloat = 30
+        /// Gap between a numeral's INNER edge and the tick ring's outer edge.
         static let numeralGap: CGFloat = 3
-        /// The deepest a numeral may reach, from the rim: a "12 AM" read sideways at 3 or 9 o'clock.
-        static let numeralDepth: CGFloat = 43
-        static let laneOuterOffset: CGFloat = 46
-        static let laneInnerOffset: CGFloat = 80
+        /// The tick ring's outer edge, from the rim: just inside the numeral band.
+        static let tickOuterOffset: CGFloat = numeralBand + numeralGap
+        /// The lane starts a hair inside the longest ticks, so the tick ring all but touches it.
+        static let laneOuterOffset: CGFloat = tickOuterOffset + sixHourTick + 1.5
+        static let laneInnerOffset: CGFloat = laneOuterOffset + 34
         static let nightWidth: CGFloat = 16
-        static let discOffset: CGFloat = 90
+        static let discOffset: CGFloat = laneInnerOffset + 10
 
         init(size: CGSize) {
             let side: CGFloat = min(size.width, size.height)
@@ -185,8 +189,10 @@ struct BodyClockDialCard: View {
             scale = rim / DialGeometry.tunedRim
         }
 
-        /// Where a numeral's outer edge sits: just inside the six-hour ticks.
-        var numeralOuter: CGFloat { rim - (DialGeometry.sixHourTick + DialGeometry.numeralGap) * scale }
+        /// The tick ring's outer edge; ticks run inward from here toward the lane.
+        var tickOuter: CGFloat { rim - DialGeometry.tickOuterOffset * scale }
+        /// Where a numeral's inner edge sits: just outside the tick ring.
+        var numeralInner: CGFloat { tickOuter + DialGeometry.numeralGap * scale }
         var laneOuter: CGFloat { rim - DialGeometry.laneOuterOffset * scale }
         var laneInner: CGFloat { rim - DialGeometry.laneInnerOffset * scale }
         var laneMid: CGFloat { (laneOuter + laneInner) / 2 }
@@ -229,10 +235,11 @@ struct BodyClockDialCard: View {
         return p
     }
 
-    /// The rim hairline and 96 ticks: quarter-hours faint, hours longer, every six hours longest and in
-    /// the primary text colour, so midnight, 06, noon and 18 anchor the ring at a glance.
+    /// The tick ring's hairline and 96 ticks running inward from it toward the lane: quarter-hours faint,
+    /// hours longer, every six hours longest and in the primary text colour, so midnight, 06, noon and 18
+    /// anchor the ring at a glance. The longest ticks all but touch the lane.
     private func drawBezel(_ ctx: GraphicsContext, _ g: DialGeometry) {
-        ctx.stroke(circle(g, g.rim), with: .color(StrandPalette.hairline), lineWidth: 1)
+        ctx.stroke(circle(g, g.tickOuter), with: .color(StrandPalette.hairline), lineWidth: 1)
         for i in 0..<96 {
             let hour: Double = Double(i) / 4
             let isSixHour: Bool = i % 24 == 0
@@ -242,15 +249,16 @@ struct BodyClockDialCard: View {
             let tickColour: Color = isSixHour ? StrandPalette.textPrimary
                 : isHour ? StrandPalette.textTertiary : StrandPalette.textTertiary.opacity(0.45)
             let width: CGFloat = isSixHour ? 2 : isHour ? 1.2 : 0.8
-            ctx.stroke(radial(g, hour: hour, from: g.rim - len, to: g.rim), with: .color(tickColour),
+            ctx.stroke(radial(g, hour: hour, from: g.tickOuter - len, to: g.tickOuter), with: .color(tickColour),
                        style: StrokeStyle(lineWidth: width, lineCap: .round))
         }
     }
 
     /// Numerals every three hours, in the app's Clock format setting. On a 12-hour clock only the six-hour
     /// marks carry AM/PM ("6 AM"); the three-hour ones read "3" and "9", placed by their neighbours, which
-    /// keeps the widest label short enough to clear the lane. Each label is MEASURED and pulled inward by
-    /// its own extent along the radius, so its outer edge sits just inside the ticks whatever its width.
+    /// keeps the widest label inside the numeral band. The numerals ring the OUTSIDE of the ticks: each label
+    /// is MEASURED and pushed outward by its own extent along the radius, so its inner edge sits just outside
+    /// the tick ring whatever its width.
     /// A FIXED point size, not a text
     /// style: the dial's radii do not scale with Dynamic Type, so a scaling style would grow the numerals
     /// into the ticks at accessibility sizes. Colour via the resolved text's shading, because
@@ -272,7 +280,7 @@ struct BodyClockDialCard: View {
             let c: CGFloat = CGFloat(cos(a))
             let s: CGFloat = CGFloat(sin(a))
             let extent: CGFloat = abs(c) * box.width / 2 + abs(s) * box.height / 2
-            let r: CGFloat = g.numeralOuter - extent
+            let r: CGFloat = g.numeralInner + extent
             ctx.draw(numeral, at: CGPoint(x: g.centre.x + c * r, y: g.centre.y + s * r), anchor: .center)
         }
     }

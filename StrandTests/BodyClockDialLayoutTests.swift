@@ -24,9 +24,9 @@ final class BodyClockDialLayoutTests: XCTestCase {
     private func bands(rim: Double) -> [Band] {
         let k = rim / Double(G.tunedRim)
         return [
-            Band(name: "ticks", from: rim - Double(G.sixHourTick) * k, to: rim),
-            Band(name: "numerals", from: rim - Double(G.numeralDepth) * k,
-                 to: rim - Double(G.sixHourTick + G.numeralGap) * k),
+            Band(name: "numerals", from: rim - Double(G.numeralBand) * k, to: rim),
+            Band(name: "ticks", from: rim - Double(G.tickOuterOffset + G.sixHourTick) * k,
+                 to: rim - Double(G.tickOuterOffset) * k),
             Band(name: "lane", from: rim - Double(G.laneInnerOffset) * k, to: rim - Double(G.laneOuterOffset) * k),
             Band(name: "centre disc", from: 0, to: rim - Double(G.discOffset) * k),
         ]
@@ -43,6 +43,14 @@ final class BodyClockDialLayoutTests: XCTestCase {
                 XCTAssertGreaterThan(gap, 0, "at rim \(rim), \(innerBand.name) runs into \(outerBand.name): gap is \(gap)")
             }
         }
+    }
+
+    /// The tick ring all but touches the lane: the longest ticks end no more than 2 pt (at the tuned size)
+    /// outside it, so the two read as one ring.
+    func testTheTickRingAlmostTouchesTheLane() {
+        let gap = G.laneOuterOffset - (G.tickOuterOffset + G.sixHourTick)
+        XCTAssertGreaterThan(gap, 0)
+        XCTAssertLessThanOrEqual(gap, 2)
     }
 
     /// The centre disc must keep a positive radius at every size, or the readout has nowhere to sit.

@@ -76,14 +76,17 @@ internal object BodyClockDialBands {
     const val SIX_HOUR_TICK = 10f
     const val HOUR_TICK = 6f
     const val QUARTER_TICK = 3f
-    /** Gap between the six-hour ticks and the OUTER edge of a numeral. */
+    /** The outer band the numerals sit in, from the rim inward: wide enough for a "6 PM" read sideways. */
+    const val NUMERAL_BAND = 30f
+    /** Gap between a numeral's INNER edge and the tick ring's outer edge. */
     const val NUMERAL_GAP = 3f
-    /** The deepest a numeral may reach, from the rim: a "12 AM" read sideways at 3 or 9 o'clock. */
-    const val NUMERAL_DEPTH = 43f
-    const val LANE_OUTER = 46f
-    const val LANE_INNER = 80f
+    /** The tick ring's outer edge, from the rim: just inside the numeral band. */
+    const val TICK_OUTER = NUMERAL_BAND + NUMERAL_GAP
+    /** The lane starts a hair inside the longest ticks, so the tick ring all but touches it. */
+    const val LANE_OUTER = TICK_OUTER + SIX_HOUR_TICK + 1.5f
+    const val LANE_INNER = LANE_OUTER + 34f
     const val NIGHT_WIDTH = 16f
-    const val DISC = 90f
+    const val DISC = LANE_INNER + 10f
 }
 
 /**
@@ -233,11 +236,13 @@ private fun Dial(
         val laneInner = rim - BodyClockDialBands.LANE_INNER.dp.toPx() * k
         val laneMid = (laneOuter + laneInner) / 2f
         val laneWidth = laneOuter - laneInner
-        val numeralOuter = rim - (BodyClockDialBands.SIX_HOUR_TICK + BodyClockDialBands.NUMERAL_GAP).dp.toPx() * k
+        val tickOuter = rim - BodyClockDialBands.TICK_OUTER.dp.toPx() * k
+        val numeralInner = tickOuter + BodyClockDialBands.NUMERAL_GAP.dp.toPx() * k
 
-        // Rim hairline and 96 ticks: quarter-hours faint, hours longer, every six hours longest and in the
-        // primary text colour, so midnight, 06, noon and 18 anchor the ring at a glance.
-        drawCircle(hairline, radius = rim, center = centre, style = Stroke(width = 1.dp.toPx()))
+        // The tick ring's hairline and 96 ticks running inward from it toward the lane: quarter-hours faint,
+        // hours longer, every six hours longest and in the primary text colour, so midnight, 06, noon and 18
+        // anchor the ring at a glance. The longest ticks all but touch the lane.
+        drawCircle(hairline, radius = tickOuter, center = centre, style = Stroke(width = 1.dp.toPx()))
         for (i in 0 until 96) {
             val sixHour = i % 24 == 0
             val hour = i % 4 == 0
@@ -247,7 +252,7 @@ private fun Dial(
                 else -> BodyClockDialBands.QUARTER_TICK
             }.dp.toPx() * k
             radial(
-                centre, i / 4.0, rim - len, rim,
+                centre, i / 4.0, tickOuter - len, tickOuter,
                 colour = when {
                     sixHour -> primary
                     hour -> tertiary
@@ -257,9 +262,10 @@ private fun Dial(
             )
         }
 
-        // Numerals every three hours, in the app's Clock format. Each is MEASURED and pulled inward by its
-        // own extent along the radius so its outer edge sits just inside the ticks whatever its width; on
-        // a 12-hour clock only the six-hour marks carry AM/PM, keeping the widest label clear of the lane.
+        // Numerals every three hours, in the app's Clock format, ringing the OUTSIDE of the ticks. Each is
+        // MEASURED and pushed outward by its own extent along the radius so its inner edge sits just outside
+        // the tick ring whatever its width; on a 12-hour clock only the six-hour marks carry AM/PM, keeping
+        // the widest label inside the numeral band.
         for (step in 0 until 8) {
             val h = step * 3
             val major = h % 6 == 0
@@ -270,7 +276,7 @@ private fun Dial(
             val s = sin(a).toFloat()
             val w = paint.measureText(text)
             val ht = paint.textSize
-            val r = numeralOuter - (abs(c) * w / 2f + abs(s) * ht / 2f)
+            val r = numeralInner + (abs(c) * w / 2f + abs(s) * ht / 2f)
             drawContext.canvas.nativeCanvas.drawText(
                 text, centre.x + c * r, centre.y + s * r + ht * 0.35f, paint,
             )
