@@ -76,68 +76,98 @@ struct NightDetailCard: View {
                         .foregroundStyle(StrandPalette.textSecondary)
                 }
 
-                StatTile(
-                    label: "Hours of sleep",
-                    value: asleep > 0 ? durationText(asleep) : "—",
-                    caption: model.typicalTotalMin.map { String(localized: "Typical \(durationText($0))") },
-                    accent: StrandPalette.restColor,
-                    sparkline: spark(model.trendPoints.map(\.value)),
-                    sparkColor: StrandPalette.restColor)
-
-                StatTile(
-                    label: "Hours vs Needed",
-                    value: pctValue(need.latest),
-                    caption: tileCaption(latestDay: need.latestDay, latest: need.latest,
-                                         typical: need.typical, suffix: "%"),
-                    accent: need.latest.map { StrandPalette.recoveryColor(min(100, $0)) } ?? StrandPalette.textPrimary,
-                    sparkline: spark(need.series),
-                    sparkColor: StrandPalette.restColor)
-
-                StatTile(
-                    label: "Consistency",
-                    value: pctValue(cons.latest),
-                    caption: tileCaption(latestDay: cons.latestDay, latest: cons.latest,
-                                         typical: cons.typical, suffix: "%"),
-                    accent: cons.latest.map { StrandPalette.recoveryColor($0) } ?? StrandPalette.textPrimary,
-                    sparkline: spark(cons.series),
-                    sparkColor: StrandPalette.metricCyan)
-
-                StatTile(
-                    label: "Efficiency",
-                    value: pctValue(eff.latest),
-                    caption: tileCaption(latestDay: eff.latestDay, latest: eff.latest,
-                                         typical: eff.typical, suffix: "%"),
-                    accent: StrandPalette.statusPositive,
-                    sparkline: spark(eff.series),
-                    sparkColor: StrandPalette.statusPositive)
-
-                StatTile(
-                    label: "Restorative",
-                    value: pctValue(rest.latest),
-                    caption: tileCaption(latestDay: rest.latestDay, latest: rest.latest,
-                                         typical: rest.typical, suffix: "%"),
-                    accent: StrandPalette.sleepREM,
-                    sparkline: spark(rest.series),
-                    sparkColor: StrandPalette.sleepREM)
-
-                StatTile(
-                    label: "Respiratory",
-                    value: rrValue(resp.latest),
-                    caption: tileCaption(latestDay: resp.latestDay, latest: resp.latest,
-                                         typical: resp.typical, suffix: " rpm", decimals: 1),
-                    accent: StrandPalette.metricPurple,
-                    sparkline: spark(resp.series),
-                    sparkColor: StrandPalette.metricPurple)
-
-                StatTile(
-                    label: "Sleep Debt",
-                    value: debt.latest.map { durationText($0) } ?? "—",
-                    caption: nightDetailDebtCaption(debt.latest),
-                    accent: nightDetailDebtColor(debt.latest),
-                    sparkline: spark(debt.series),
-                    sparkColor: StrandPalette.metricRose)
+                NoopCard(padding: 0) {
+                    VStack(spacing: 0) {
+                        metricRow("Hours of sleep",
+                                  value: asleep > 0 ? durationText(asleep) : "—",
+                                  caption: model.typicalTotalMin.map { String(localized: "Typical \(durationText($0))") },
+                                  accent: StrandPalette.restColor,
+                                  spark: model.trendPoints.map(\.value))
+                        rowDivider
+                        metricRow("Hours vs Needed",
+                                  value: pctValue(need.latest),
+                                  caption: tileCaption(latestDay: need.latestDay, latest: need.latest,
+                                                       typical: need.typical, suffix: "%"),
+                                  accent: need.latest.map { StrandPalette.recoveryColor(min(100, $0)) } ?? StrandPalette.textPrimary,
+                                  spark: need.series)
+                        rowDivider
+                        metricRow("Consistency",
+                                  value: pctValue(cons.latest),
+                                  caption: tileCaption(latestDay: cons.latestDay, latest: cons.latest,
+                                                       typical: cons.typical, suffix: "%"),
+                                  accent: cons.latest.map { StrandPalette.recoveryColor($0) } ?? StrandPalette.textPrimary,
+                                  spark: cons.series)
+                        rowDivider
+                        metricRow("Efficiency",
+                                  value: pctValue(eff.latest),
+                                  caption: tileCaption(latestDay: eff.latestDay, latest: eff.latest,
+                                                       typical: eff.typical, suffix: "%"),
+                                  accent: StrandPalette.statusPositive,
+                                  spark: eff.series)
+                        rowDivider
+                        metricRow("Restorative",
+                                  value: pctValue(rest.latest),
+                                  caption: tileCaption(latestDay: rest.latestDay, latest: rest.latest,
+                                                       typical: rest.typical, suffix: "%"),
+                                  accent: StrandPalette.sleepREM,
+                                  spark: rest.series)
+                        rowDivider
+                        metricRow("Respiratory",
+                                  value: rrValue(resp.latest),
+                                  caption: tileCaption(latestDay: resp.latestDay, latest: resp.latest,
+                                                       typical: resp.typical, suffix: " rpm", decimals: 1),
+                                  accent: StrandPalette.metricPurple,
+                                  spark: resp.series)
+                        rowDivider
+                        metricRow("Sleep Debt",
+                                  value: debt.latest.map { durationText($0) } ?? "—",
+                                  caption: nightDetailDebtCaption(debt.latest),
+                                  accent: nightDetailDebtColor(debt.latest),
+                                  spark: debt.series)
+                    }
+                }
             }
         }
+    }
+
+    private var rowDivider: some View {
+        Divider().overlay(StrandPalette.hairline).padding(.horizontal, NoopMetrics.cardPadding)
+    }
+
+    /// One compact metric line: label with its comparison underneath, then a small trend line and the
+    /// value on the right. Same values and captions as the grid tiles, in a fraction of the height.
+    private func metricRow(_ label: LocalizedStringKey, value: String, caption: String?,
+                           accent: Color, spark series: [Double]) -> some View {
+        HStack(spacing: 12) {
+            VStack(alignment: .leading, spacing: 3) {
+                Text(label).strandOverline()
+                if let caption {
+                    Text(caption)
+                        .font(StrandFont.footnote)
+                        .foregroundStyle(StrandPalette.textTertiary)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.8)
+                }
+            }
+            Spacer(minLength: 8)
+            #if !os(watchOS)
+            if let values = spark(series) {
+                Sparkline(values: values, gradient: Gradient(colors: [accent, accent]),
+                          lineWidth: 1.5, showsArea: false, showsHead: true, showsHover: false)
+                    .frame(width: 64, height: 22)
+                    .accessibilityHidden(true)
+            }
+            #endif
+            Text(value)
+                .font(StrandFont.number(20))
+                .foregroundStyle(accent)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+                .frame(minWidth: 64, alignment: .trailing)
+        }
+        .padding(.horizontal, NoopMetrics.cardPadding)
+        .padding(.vertical, 12)
+        .accessibilityElement(children: .combine)
     }
 
     /// One contributor line: icon, uppercase label, value on the right.
