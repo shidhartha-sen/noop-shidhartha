@@ -89,7 +89,7 @@ struct CoachView: View {
                 chatScreen
             } else {
                 ScreenScaffold(title: "Coach",
-                               subtitle: "Ask about your charge, effort, rest and workouts, grounded in your own numbers.",
+                               subtitle: "Ask about your charge, effort, rest and workouts. Answers use your own numbers.",
                                // Liquid finish: the same full-bleed day-of-sky backdrop Today + the other liquid
                                // tabs carry, so the setup card sits in one atmosphere with them.
                                topBackground: liquidScaffoldSky()) {

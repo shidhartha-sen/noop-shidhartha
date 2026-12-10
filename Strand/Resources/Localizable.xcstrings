@@ -34619,7 +34619,7 @@
         }
       }
     },
-    "Ask about your charge, effort, rest and workouts, grounded in your own numbers.": {
+    "Ask about your charge, effort, rest and workouts. Answers use your own numbers.": {
       "localizations": {
         "de": {
           "stringUnit": {
@@ -111775,7 +111775,7 @@
         }
       }
     },
-    "No cardio load yet. Effort builds once your heart rate climbs into your effort zone (around 50% of your heart-rate reserve). A calm day honestly reads near zero.": {
+    "No cardio load yet. Effort builds once your heart rate climbs into your effort zone (around 50% of your heart-rate reserve). A calm day reads near zero.": {
       "localizations": {
         "de": {
           "stringUnit": {
@@ -111834,7 +111834,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "No cardio load yet. Strain builds once your heart rate climbs into your effort zone (around 50% of your heart-rate reserve). A calm day honestly reads near zero."
+            "value": "No cardio load yet. Effort builds once your heart rate climbs into your effort zone (around 50% of your heart-rate reserve). A calm day reads near zero."
           }
         }
       }
@@ -118272,7 +118272,7 @@
         }
       }
     },
-    "Nothing's flagging. Train to feel - your body's holding steady.": {
+    "Nothing's flagging. Train by feel; your body is holding steady.": {
       "localizations": {
         "de": {
           "stringUnit": {
@@ -148236,7 +148236,7 @@
         }
       }
     },
-    "Several signals are down at once. Treat today as recovery - easy movement, real sleep tonight.": {
+    "Several signals are down at once. Treat today as recovery: easy movement and a full night's sleep.": {
       "localizations": {
         "de": {
           "stringUnit": {
@@ -154898,7 +154898,7 @@
         }
       }
     },
-    "Start a live session. Beta. Silent strap coaching against today's Charge.": {
+    "Start a live session (beta). The strap coaches you silently against today's Charge.": {
       "localizations": {
         "de": {
           "stringUnit": {
@@ -154957,7 +154957,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Start a live session. Beta. Silent strap coaching against today's Recovery."
+            "value": "Start a live session (beta). The strap coaches you silently against today's Charge."
           }
         }
       }
@@ -186608,7 +186608,7 @@
         }
       }
     },
-    "You're in balance with your baseline, so moderate strain is well-judged": {
+    "You're in balance with your baseline, so moderate strain suits today": {
       "localizations": {
         "de": {
           "stringUnit": {
@@ -188442,7 +188442,7 @@
         }
       }
     },
-    "Your live heart rate is working from the strap, and charge, effort and rest build from it over your next few nights of wear, sharpening as it learns your baseline. Want your full history instantly? Import your WHOOP export in Data Sources and it backfills in about a minute.": {
+    "Live heart rate is coming from the strap. Charge, effort and rest build over your next few nights of wear and get more accurate as NOOP learns your baseline. To see your full history now, import your WHOOP export in Data Sources. It takes about a minute.": {
       "localizations": {
         "de": {
           "stringUnit": {
@@ -189326,7 +189326,7 @@
         }
       }
     },
-    "Your signals are aligned and your load is supported. A harder session is well backed today.": {
+    "Your signals agree and your training load is sustainable. Today can take a harder session.": {
       "localizations": {
         "de": {
           "stringUnit": {
@@ -195654,7 +195654,7 @@
         }
       }
     },
-    "low - similar strain every day raises strain/illness risk": {
+    "low: similar strain every day raises strain and illness risk": {
       "localizations": {
         "de": {
           "stringUnit": {
@@ -201841,7 +201841,7 @@
         }
       }
     },
-    "up vs baseline - sometimes an early sign of getting sick": {
+    "up vs baseline, sometimes an early sign of getting sick": {
       "localizations": {
         "de": {
           "stringUnit": {

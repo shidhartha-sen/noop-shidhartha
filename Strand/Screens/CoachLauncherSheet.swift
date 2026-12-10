@@ -54,7 +54,7 @@ struct CoachLauncherSheet: View {
 
     @ViewBuilder
     private var configured: some View {
-        Text("Ask about your charge, effort, rest and workouts, grounded in your own numbers.")
+        Text("Ask about your charge, effort, rest and workouts. Answers use your own numbers.")
             .font(StrandFont.footnote)
             .foregroundStyle(StrandPalette.textTertiary)
 

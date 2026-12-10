@@ -1504,7 +1504,7 @@ struct TodayView: View {
                     if !scoresBuildingDismissed {
                         DataPendingNote(
                             title: "Live now. Your scores are building.",
-                            message: "Your live heart rate is working from the strap, and charge, effort and rest build from it over your next few nights of wear, sharpening as it learns your baseline. Want your full history instantly? Import your WHOOP export in Data Sources and it backfills in about a minute."
+                            message: "Live heart rate is coming from the strap. Charge, effort and rest build over your next few nights of wear and get more accurate as NOOP learns your baseline. To see your full history now, import your WHOOP export in Data Sources. It takes about a minute."
                         )
                         // A small × dismisses the card INTO the Updates inbox (restorable from there).
                         .overlay(alignment: .topTrailing) {
@@ -1815,13 +1815,13 @@ struct TodayView: View {
     private func readinessSummaryText(_ level: ReadinessEngine.Level) -> String {
         switch level {
         case .primed:
-            return String(localized: "Your signals are aligned and your load is supported. A harder session is well backed today.")
+            return String(localized: "Your signals agree and your training load is sustainable. Today can take a harder session.")
         case .balanced:
-            return String(localized: "Nothing's flagging. Train to feel - your body's holding steady.")
+            return String(localized: "Nothing's flagging. Train by feel; your body is holding steady.")
         case .strained:
             return String(localized: "One of your signals is flagging. You can train, but keep it controlled and bank the recovery.")
         case .rundown:
-            return String(localized: "Several signals are down at once. Treat today as recovery - easy movement, real sleep tonight.")
+            return String(localized: "Several signals are down at once. Treat today as recovery: easy movement and a full night's sleep.")
         case .insufficient:
             return String(localized: "A few more nights of data and your readiness read will sharpen.")
         }
@@ -1875,9 +1875,9 @@ struct TodayView: View {
         case ("rhr", .good): return String(localized: "at or below baseline")
         case ("rhr", .watch): return String(localized: "running a little high")
         case ("rhr", .bad): return String(localized: "elevated - overtraining or illness can do this")
-        case ("respRate", .bad): return String(localized: "up vs baseline - sometimes an early sign of getting sick")
+        case ("respRate", .bad): return String(localized: "up vs baseline, sometimes an early sign of getting sick")
         case ("respRate", .watch): return String(localized: "slightly raised vs baseline")
-        case ("monotony", _): return String(localized: "low - similar strain every day raises strain/illness risk")
+        case ("monotony", _): return String(localized: "low: similar strain every day raises strain and illness risk")
         default: return String(localized: "in your normal range")
         }
     }
@@ -2005,7 +2005,7 @@ struct TodayView: View {
             }
         }
         .tapButtonStyle(.plain)
-        .accessibilityLabel("Start a live session. Beta. Silent strap coaching against today's Charge.")
+        .accessibilityLabel("Start a live session (beta). The strap coaches you silently against today's Charge.")
     }
 
     private var recoveryVitalsSection: some View {
@@ -3108,7 +3108,7 @@ struct TodayView: View {
         guard let pct = hrvBaselineDeltaPct(d) else { return synthesisDetail(d) }
         let lead: String
         if pct >= 8 { lead = String(localized: "Your nervous system is well-recovered, so you're primed to push") }
-        else if pct >= -8 { lead = String(localized: "You're in balance with your baseline, so moderate strain is well-judged") }
+        else if pct >= -8 { lead = String(localized: "You're in balance with your baseline, so moderate strain suits today") }
         else { lead = String(localized: "HRV is below your baseline, so ease into the day") }
         return lead + ". " + synthesisDetail(d)
     }
@@ -3520,7 +3520,7 @@ struct TodayView: View {
     /// own overlay, a past day isn't annotated).
     private var effortZeroNote: String? {
         guard selectedDayOffset == 0, let s = effortStrain(displayDay), s < 1.0 else { return nil }
-        return String(localized: "No cardio load yet. Effort builds once your heart rate climbs into your effort zone (around 50% of your heart-rate reserve). A calm day honestly reads near zero.")
+        return String(localized: "No cardio load yet. Effort builds once your heart rate climbs into your effort zone (around 50% of your heart-rate reserve). A calm day reads near zero.")
     }
 
     /// Strain value to feed the Effort gauge, on the SELECTED display scale (#313). The effective

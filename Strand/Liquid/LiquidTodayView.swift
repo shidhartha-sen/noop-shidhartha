@@ -697,7 +697,7 @@ struct LiquidTodayView: View {
             .background(NoopPanelSurface(cornerRadius: 18, surfaceOpacity: cardOpacity))
         }
         .tapButtonStyle(LiquidPressStyle())
-        .accessibilityLabel("Start a live session. Beta. Silent strap coaching against today's Charge.")
+        .accessibilityLabel("Start a live session (beta). The strap coaches you silently against today's Charge.")
     }
 
     private var heroCard: some View {
@@ -1165,7 +1165,7 @@ struct LiquidTodayView: View {
     /// String Catalog entry verbatim — one key serves both Today screens.
     private var effortZeroNote: String? {
         guard EffortDisplay.showsZeroNote(strain: effortStrain(displayDay), isToday: selectedDayOffset == 0) else { return nil }
-        return String(localized: "No cardio load yet. Effort builds once your heart rate climbs into your effort zone (around 50% of your heart-rate reserve). A calm day honestly reads near zero.")
+        return String(localized: "No cardio load yet. Effort builds once your heart rate climbs into your effort zone (around 50% of your heart-rate reserve). A calm day reads near zero.")
     }
 
     private var synthesisSection: some View {
