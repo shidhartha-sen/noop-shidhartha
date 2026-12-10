@@ -45,7 +45,7 @@ struct LiftProgramEditorSheet: View {
     var body: some View {
         ScreenScaffold(
             title: isNew ? "New program" : "Edit program",
-            subtitle: "Your targets for each exercise. What you actually lift is recorded when you run it."
+            subtitle: "Your targets for each exercise. What you lift is recorded when you run it."
         ) {
             VStack(alignment: .leading, spacing: NoopMetrics.sectionGap) {
                 detailsSection

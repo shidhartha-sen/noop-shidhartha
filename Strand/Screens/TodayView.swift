@@ -1860,21 +1860,21 @@ struct TodayView: View {
             let ratio = readinessNumber(chronic > 0 ? acute / chronic : 0, decimals: 2)
             switch signal.flag {
             case .good: return String(localized: "in the sweet spot (acute:chronic \(ratio))")
-            case .bad: return String(localized: "spiking (acute:chronic \(ratio)) - higher injury risk")
+            case .bad: return String(localized: "spiking (acute:chronic \(ratio)), higher injury risk")
             case .watch: return acute < chronic
-                ? String(localized: "ramping down (acute:chronic \(ratio)) - room to build")
-                : String(localized: "building fast (acute:chronic \(ratio)) - watch fatigue")
+                ? String(localized: "ramping down (acute:chronic \(ratio)), room to build")
+                : String(localized: "building fast (acute:chronic \(ratio)), watch fatigue")
             case .neutral: return String(localized: "in the sweet spot (acute:chronic \(ratio))")
             }
         }
         switch (signal.key, signal.flag) {
-        case ("hrv", .good): return String(localized: "above your baseline - well recovered")
+        case ("hrv", .good): return String(localized: "above your baseline, well recovered")
         case ("hrv", .neutral), ("rhr", .neutral): return String(localized: "in your normal range")
         case ("hrv", .watch): return String(localized: "a touch below baseline")
-        case ("hrv", .bad): return String(localized: "suppressed - a sign of autonomic fatigue")
+        case ("hrv", .bad): return String(localized: "suppressed, a sign of autonomic fatigue")
         case ("rhr", .good): return String(localized: "at or below baseline")
         case ("rhr", .watch): return String(localized: "running a little high")
-        case ("rhr", .bad): return String(localized: "elevated - overtraining or illness can do this")
+        case ("rhr", .bad): return String(localized: "elevated, which overtraining or illness can cause")
         case ("respRate", .bad): return String(localized: "up vs baseline, sometimes an early sign of getting sick")
         case ("respRate", .watch): return String(localized: "slightly raised vs baseline")
         case ("monotony", _): return String(localized: "low: similar strain every day raises strain and illness risk")

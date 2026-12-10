@@ -326,7 +326,7 @@ struct HowNoopWorksView: View {
     }
 
     private var footerNote: some View {
-        Text("NOOP never makes up a number. When it can't compute one honestly it tells you what's missing and what to do, rather than showing a fake value.")
+        Text("NOOP never makes up a number. When it can't compute one, it tells you what's missing and what to do.")
             .font(StrandFont.footnote)
             .foregroundStyle(StrandPalette.textTertiary)
             .fixedSize(horizontal: false, vertical: true)

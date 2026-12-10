@@ -1508,7 +1508,7 @@ final class AppModel: ObservableObject {
     static func postSmartAlarm() {
         #if os(iOS)
         postWristAlert(identifier: "smart-alarm-wake", title: String(localized: "Smart alarm"),
-                       body: String(localized: "Good morning. Your smart alarm just woke you."))
+                       body: String(localized: "Good morning. Your smart alarm woke you."))
         #endif
     }
 

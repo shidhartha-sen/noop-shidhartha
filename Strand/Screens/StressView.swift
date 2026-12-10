@@ -1006,8 +1006,8 @@ enum StressMath {
         case .medium:
             if rhrUp || hrvDn {
                 return rhrUp
-                    ? String(localized: "Slightly off baseline (resting HR is a touch high), so you're moderately activated. Nothing alarming; just don't overreach.")
-                    : String(localized: "Slightly off baseline (HRV is a little low), so you're moderately activated. Nothing alarming; just don't overreach.")
+                    ? String(localized: "Slightly off baseline (resting HR is a touch high), so you're moderately activated. Nothing alarming; don't overreach.")
+                    : String(localized: "Slightly off baseline (HRV is a little low), so you're moderately activated. Nothing alarming; don't overreach.")
             }
             return String(localized: "You're sitting around your typical autonomic baseline: moderate stress, a normal, balanced day.")
         case .low:

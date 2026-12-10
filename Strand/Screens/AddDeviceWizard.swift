@@ -496,14 +496,14 @@ struct AddDeviceWizard: View {
         case .amazfit:
             return [
                 String(localized: "Wake your Amazfit / Zepp band and make sure it isn't connected to the Zepp app right now."),
-                String(localized: "NOOP reads live heart rate when the band exposes it. Some bands need a pairing we can't do yet. If so, we'll say so honestly."),
+                String(localized: "NOOP reads live heart rate when the band exposes it. Some bands need a pairing NOOP can't do yet, and it will tell you if so."),
                 String(localized: "Experimental: this is best-effort. If live doesn't work, you can export from Zepp and import the file."),
             ]
         case .miBand:
             return [
                 String(localized: "Wake your Mi Band and make sure it isn't connected to the Mi Fitness / Zepp Life app right now."),
                 String(localized: "NOOP reads live heart rate on bands that don't require pairing. Newer bands need an auth handshake we can't do yet."),
-                String(localized: "Experimental: if your band needs pairing, we'll tell you honestly rather than show a fake reading."),
+                String(localized: "Experimental. If your band needs pairing, NOOP tells you instead of showing a made-up reading."),
             ]
         case .garmin:
             return GarminBroadcast.broadcastHint
@@ -1414,7 +1414,7 @@ struct AddDeviceWizard: View {
             Image(systemName: "flask")
                 .foregroundStyle(StrandPalette.statusWarning)
                 .accessibilityHidden(true)
-            Text("Experimental, best-effort support. We're still testing these, so they might not connect on every device. They never make up data, and they'll tell you honestly when live isn't possible.")
+            Text("Experimental, best-effort support. These are still being tested, so they might not connect on every device. They never make up data, and they'll tell you when live isn't possible.")
                 .font(StrandFont.footnote)
                 .foregroundStyle(StrandPalette.statusWarning)
                 .fixedSize(horizontal: false, vertical: true)

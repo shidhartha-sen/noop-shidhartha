@@ -293,7 +293,7 @@ struct ScoringGuideView: View {
                     StatePill("Building", tone: .warning, showsDot: true)
                     StatePill("Calibrating", tone: .neutral, showsDot: true)
                 }
-                Text("Every score carries a small honesty label. Calibrating means NOOP is still learning your baseline, or doesn't have enough data yet. Building means there's enough to show, but it's thin. Solid means full inputs are present. When NOOP can't compute a score honestly, it shows nothing rather than a fake number.")
+                Text("Every score carries a small confidence label. Calibrating means NOOP is still learning your baseline, or doesn't have enough data yet. Building means there's enough to show, but it's thin. Solid means full inputs are present. When NOOP can't compute a score, it shows nothing instead of a made-up number.")
                     .font(StrandFont.subhead)
                     .foregroundStyle(StrandPalette.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)

@@ -2534,7 +2534,7 @@
         }
       }
     },
-    "Your targets for each exercise. What you actually lift is recorded when you run it.": { "localizations": {
+    "Your targets for each exercise. What you lift is recorded when you run it.": { "localizations": {
       "de": {"stringUnit": {"state": "translated", "value": "Deine Ziele für jede Übung. Was du tatsächlich hebst, wird beim Durchführen aufgezeichnet."}}, "es": {"stringUnit": {"state": "translated", "value": "Tus objetivos para cada ejercicio. Lo que realmente levantas se registra al ejecutarlo."}}, "fr": {"stringUnit": {"state": "translated", "value": "Tes objectifs pour chaque exercice. Ce que tu soulèves vraiment est enregistré pendant la séance."}}, "it": {"stringUnit": {"state": "translated", "value": "I tuoi obiettivi per ogni esercizio. Ciò che sollevi davvero viene registrato durante la sessione."}}, "pl": {"stringUnit": {"state": "translated", "value": "Twoje cele dla każdego ćwiczenia. To, co faktycznie podnosisz, zapisuje się podczas treningu."}}, "pt-PT": {"stringUnit": {"state": "translated", "value": "Os teus objetivos para cada exercício. O que levantas mesmo é registado quando o executas."}}, "ru": {"stringUnit": {"state": "translated", "value": "Твои цели для каждого упражнения. Что ты поднял на самом деле, записывается во время тренировки."}}, "zh-Hans": {"stringUnit": {"state": "translated", "value": "每个动作的目标。你实际举起的重量会在训练时记录。"}}, "zh-Hant": {"stringUnit": {"state": "translated", "value": "每個動作的目標。你實際舉起的重量會在訓練時記錄。"}}
     } },
     "measured from heart rate": { "localizations": {
@@ -13313,36 +13313,36 @@
         }
       }
     },
-    "%lld logged caffeines are past your bedtime cutoff. They may still be on board and keep you up. Just a timing heads-up.": {
+    "%lld logged caffeines are past your bedtime cutoff. They may still be on board and keep you up.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "%lld erfasste Koffein-Einnahmen liegen nach deiner Schlafenszeit-Grenze. Sie können noch wirken und dich wachhalten. Nur ein Hinweis zum Timing."
+            "value": "%lld erfasste Koffein-Einnahmen liegen nach deiner Schlafenszeit-Grenze. Sie können noch wirken und dich wachhalten."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "%lld cafeínas registradas pasan tu hora límite antes de dormir. Puede que sigan en tu sistema y te mantengan despierto. Solo un aviso de horario."
+            "value": "%lld cafeínas registradas pasan tu hora límite antes de dormir. Puede que sigan en tu sistema y te mantengan despierto."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "%lld prises de caféine enregistrées dépassent votre limite avant le coucher. Elles peuvent encore agir et vous empêcher de dormir. Juste un avertissement sur le timing."
+            "value": "%lld prises de caféine enregistrées dépassent votre limite avant le coucher. Elles peuvent encore agir et vous empêcher de dormir."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "%lld caffeine registrate superano il tuo limite prima di dormire. Potrebbero essere ancora in circolo e tenerti sveglio. Solo un avviso sui tempi."
+            "value": "%lld caffeine registrate superano il tuo limite prima di dormire. Potrebbero essere ancora in circolo e tenerti sveglio."
           }
         },
         "pt-PT": {
           "stringUnit": {
             "state": "translated",
-            "value": "%lld cafeínas registadas já passaram o limite da hora de deitar. Podem ainda estar a bordo e mantê-lo acordado. Apenas um aviso de tempo."
+            "value": "%lld cafeínas registadas já passaram o limite da hora de deitar. Podem ainda estar a bordo e mantê-lo acordado."
           }
         },
         "ru": {
@@ -13378,19 +13378,19 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "%lld 条咖啡因记录已超过你的睡前截止时间。它们可能仍在起效，让你难以入睡。只是个时间提醒。"
+            "value": "%lld 条咖啡因记录已超过你的睡前截止时间。它们可能仍在起效，让你难以入睡。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "有 %lld 筆咖啡因記錄超過了你的就寢截止時間。它們可能還在體內作用，讓你睡不著。只是提醒你留意時間。"
+            "value": "有 %lld 筆咖啡因記錄超過了你的就寢截止時間。它們可能還在體內作用，讓你睡不著。"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Zarejestrowana ilość kofeiny %lld przekroczyła limit pory snu. Mogą nadal być na pokładzie i utrzymać Cię na wodzy. Tylko informacja o czasie."
+            "value": "Zarejestrowana ilość kofeiny %lld przekroczyła limit pory snu. Mogą nadal być na pokładzie i utrzymać Cię na wodzy."
           }
         }
       }
@@ -24530,7 +24530,7 @@
         }
       }
     },
-    "A couple of metrics depend on which Apple Watch you wear. Wrist temperature, which feeds skin temp, arrived with Series 8, so older watches don't report it. Blood oxygen is the bigger one: Apple removed the SpO₂ sensor from the newest US units over a patent dispute, so those simply don't measure it.": {
+    "A couple of metrics depend on which Apple Watch you wear. Wrist temperature, which feeds skin temp, arrived with Series 8, so older watches don't report it. Blood oxygen matters more: Apple removed the SpO₂ sensor from the newest US units over a patent dispute, so those don't measure it.": {
       "localizations": {
         "de": {
           "stringUnit": {
@@ -25052,60 +25052,60 @@
         }
       }
     },
-    "A logged caffeine is past your bedtime cutoff. It may still be on board and keep you up. Just a timing heads-up.": {
+    "A logged caffeine is past your bedtime cutoff. It may still be on board and keep you up.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Eine erfasste Koffein-Einnahme liegt nach deiner Schlafenszeit-Grenze. Sie kann noch wirken und dich wachhalten. Nur ein Hinweis zum Timing."
+            "value": "Eine erfasste Koffein-Einnahme liegt nach deiner Schlafenszeit-Grenze. Sie kann noch wirken und dich wachhalten."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Una cafeína registrada supera tu límite antes de dormir. Puede que siga activa y te mantenga despierto. Solo un aviso de horario."
+            "value": "Una cafeína registrada supera tu límite antes de dormir. Puede que siga activa y te mantenga despierto."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Une caféine enregistrée dépasse votre limite avant le coucher. Elle peut encore être active et vous garder éveillé. Juste un avertissement sur le timing."
+            "value": "Une caféine enregistrée dépasse votre limite avant le coucher. Elle peut encore être active et vous garder éveillé."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Una caffeina registrata è oltre il tuo limite serale. Potrebbe essere ancora in circolo e tenerti sveglio. Solo un avviso sui tempi."
+            "value": "Una caffeina registrata è oltre il tuo limite serale. Potrebbe essere ancora in circolo e tenerti sveglio."
           }
         },
         "pt-PT": {
           "stringUnit": {
             "state": "translated",
-            "value": "Uma cafeína registada já passou o limite da hora de dormir. Pode ainda estar a bordo e mantê-lo acordado. Apenas um aviso de tempo."
+            "value": "Uma cafeína registada já passou o limite da hora de dormir. Pode ainda estar a bordo e mantê-lo acordado."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Записанный кофеин превышает ваш предельный срок перед сном. Он всё ещё может действовать и мешать заснуть. Это просто предупреждение по времени."
+            "value": "Записанный кофеин превышает ваш предельный срок перед сном. Он всё ещё может действовать и мешать заснуть."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "有一条咖啡因记录超过了你的就寝截止时间。它可能仍在起效并让你睡不着。只是一个时间上的提醒。"
+            "value": "有一条咖啡因记录超过了你的就寝截止时间。它可能仍在起效并让你睡不着。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "一筆記錄的咖啡因已超過你的就寢截止時間。它可能還在體內作用，讓你睡不著。只是提醒一下時間點。"
+            "value": "一筆記錄的咖啡因已超過你的就寢截止時間。它可能還在體內作用，讓你睡不著。"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Zarejestrowana ilość kofeiny przekroczyła limit dotyczący pory snu. Może nadal być na pokładzie i podtrzymać Cię na duchu. Tylko informacja o czasie."
+            "value": "Zarejestrowana ilość kofeiny przekroczyła limit dotyczący pory snu. Może nadal być na pokładzie i podtrzymać Cię na duchu."
           }
         }
       }
@@ -34318,7 +34318,7 @@
         }
       }
     },
-    "Armed on the strap itself, so it can buzz at your wake time even if your phone is asleep or NOOP is closed. Sends the exact alarm command the official app sends, confirmed buzzing on a real WHOOP 4.0 (community wire capture + on-device test, #535). Keep a backup alarm for anything you truly can't miss.": {
+    "Armed on the strap itself, so it can buzz at your wake time even if your phone is asleep or NOOP is closed. Sends the exact alarm command the official app sends, confirmed buzzing on a real WHOOP 4.0 (community wire capture + on-device test, #535). Keep a backup alarm for anything you can't miss.": {
       "localizations": {
         "de": {
           "stringUnit": {
@@ -34434,7 +34434,7 @@
         }
       }
     },
-    "Arms the strap to buzz at your wake time, even if NOOP is closed. Sends the exact alarm command the official app sends, confirmed buzzing on a real WHOOP 4.0 (community wire capture + on-device test, #535). Keep a backup alarm for anything you truly can't miss.": {
+    "Arms the strap to buzz at your wake time, even if NOOP is closed. Sends the exact alarm command the official app sends, confirmed buzzing on a real WHOOP 4.0 (community wire capture + on-device test, #535). Keep a backup alarm for anything you can't miss.": {
       "localizations": {
         "de": {
           "stringUnit": {
@@ -38088,7 +38088,7 @@
         }
       }
     },
-    "Backup failed - re-pick the folder and try again.": {
+    "Backup failed. Re-pick the folder and try again.": {
       "localizations": {
         "de": {
           "stringUnit": {
@@ -53923,7 +53923,7 @@
         }
       }
     },
-    "Computed live from your Apple Watch via Health. Recovery needs about a week of nights to calibrate, and every watch-derived score is labelled with its confidence. Only the metrics your watch actually records are listed above.": {
+    "Computed live from your Apple Watch via Health. Recovery needs about a week of nights to calibrate, and every watch-derived score is labelled with its confidence. Only the metrics your watch records are listed above.": {
       "localizations": {
         "de": {
           "stringUnit": {
@@ -71045,7 +71045,7 @@
         }
       }
     },
-    "Every score carries a small honesty label. Calibrating means NOOP is still learning your baseline, or doesn't have enough data yet. Building means there's enough to show, but it's thin. Solid means full inputs are present. When NOOP can't compute a score honestly, it shows nothing rather than a fake number.": {
+    "Every score carries a small confidence label. Calibrating means NOOP is still learning your baseline, or doesn't have enough data yet. Building means there's enough to show, but it's thin. Solid means full inputs are present. When NOOP can't compute a score, it shows nothing instead of a made-up number.": {
       "localizations": {
         "de": {
           "stringUnit": {
@@ -72462,7 +72462,7 @@
         }
       }
     },
-    "Experimental, best-effort support. We're still testing these, so they might not connect on every device. They never make up data, and they'll tell you honestly when live isn't possible.": {
+    "Experimental, best-effort support. These are still being tested, so they might not connect on every device. They never make up data, and they'll tell you when live isn't possible.": {
       "localizations": {
         "de": {
           "stringUnit": {
@@ -72573,7 +72573,7 @@
         }
       }
     },
-    "Experimental: if your band needs pairing, we'll tell you honestly rather than show a fake reading.": {
+    "Experimental. If your band needs pairing, NOOP tells you instead of showing a made-up reading.": {
       "localizations": {
         "de": {
           "stringUnit": {
@@ -72631,7 +72631,7 @@
         }
       }
     },
-    "Experimental: live heart rate where the band exposes it. Some bands need a pairing we can't do yet. NOOP will say so honestly and never show a made-up number. No sleep, recovery, skin temp, SpO₂ or steps.": {
+    "Experimental. Live heart rate where the band exposes it. Some bands need a pairing NOOP can't do yet; NOOP will say so and never show a made-up number. No sleep, recovery, skin temp, SpO₂ or steps.": {
       "localizations": {
         "de": {
           "stringUnit": {
@@ -78079,7 +78079,7 @@
         }
       }
     },
-    "Good morning. Your smart alarm just woke you.": {
+    "Good morning. Your smart alarm woke you.": {
       "localizations": {
         "de": {
           "stringUnit": {
@@ -99732,7 +99732,7 @@
         }
       }
     },
-    "Logging ahead for tomorrow: today's activities inform tomorrow's recovery, just as yesterday's are reflected in today's. Tomorrow's answers line up with tomorrow's morning.": {
+    "Logging ahead for tomorrow. Today's activities feed tomorrow's recovery, the same way yesterday's show up in today's. Tomorrow's answers line up with tomorrow's morning.": {
       "localizations": {
         "de": {
           "stringUnit": {
@@ -107749,7 +107749,7 @@
         }
       }
     },
-    "NOOP never makes up a number. When it can't compute one honestly it tells you what's missing and what to do, rather than showing a fake value.": {
+    "NOOP never makes up a number. When it can't compute one, it tells you what's missing and what to do.": {
       "localizations": {
         "de": {
           "stringUnit": {
@@ -108162,7 +108162,7 @@
         }
       }
     },
-    "NOOP reads live heart rate when the band exposes it. Some bands need a pairing we can't do yet. If so, we'll say so honestly.": {
+    "NOOP reads live heart rate when the band exposes it. Some bands need a pairing NOOP can't do yet, and it will tell you if so.": {
       "localizations": {
         "de": {
           "stringUnit": {
@@ -131421,7 +131421,7 @@
         }
       }
     },
-    "Ranked, lag-aware: which of your habits actually move your Charge, plus your personal alcohol/caffeine dose-response.": {
+    "Ranked and lag-aware: which of your habits move your Charge, plus your personal alcohol and caffeine dose-response.": {
       "localizations": {
         "de": {
           "stringUnit": {
@@ -131480,7 +131480,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ranked, lag-aware: which of your habits actually move your Recovery, plus your personal alcohol/caffeine dose-response."
+            "value": "Ranked and lag-aware: which of your habits move your Charge, plus your personal alcohol and caffeine dose-response."
           }
         }
       }
@@ -144543,7 +144543,7 @@
         }
       }
     },
-    "Save a full backup to a folder you choose - point it at Google Drive, iCloud or Dropbox for off-device sync.": {
+    "Save a full backup to a folder you choose. Point it at Google Drive, iCloud or Dropbox for off-device sync.": {
       "localizations": {
         "de": {
           "stringUnit": {
@@ -152791,7 +152791,7 @@
         }
       }
     },
-    "Slightly off baseline (HRV is a little low), so you're moderately activated. Nothing alarming; just don't overreach.": {
+    "Slightly off baseline (HRV is a little low), so you're moderately activated. Nothing alarming; don't overreach.": {
       "localizations": {
         "de": {
           "stringUnit": {
@@ -152849,7 +152849,7 @@
         }
       }
     },
-    "Slightly off baseline (resting HR is a touch high), so you're moderately activated. Nothing alarming; just don't overreach.": {
+    "Slightly off baseline (resting HR is a touch high), so you're moderately activated. Nothing alarming; don't overreach.": {
       "localizations": {
         "de": {
           "stringUnit": {
@@ -166345,7 +166345,7 @@
         }
       }
     },
-    "The strap buzzes a gentle rhythm just below your current heart rate, a felt metronome to relax toward. It trails your heart down rather than yanking it, and stops on its own.": {
+    "The strap buzzes a gentle rhythm a little below your current heart rate, a metronome you can feel and relax toward. It trails your heart rate down gradually and stops on its own.": {
       "localizations": {
         "de": {
           "stringUnit": {
@@ -172764,7 +172764,7 @@
         }
       }
     },
-    "Trend only where supported, and Apple removed the SpO₂ sensor from the newest US units, so on those it simply isn't there. NOOP shows nothing rather than a fake reading.": {
+    "Trend only where supported. Apple removed the SpO₂ sensor from the newest US units, so those show nothing here instead of a made-up reading.": {
       "localizations": {
         "de": {
           "stringUnit": {
@@ -191215,7 +191215,7 @@
         }
       }
     },
-    "above your baseline - well recovered": {
+    "above your baseline, well recovered": {
       "localizations": {
         "de": {
           "stringUnit": {
@@ -192515,7 +192515,7 @@
         }
       }
     },
-    "building fast (acute:chronic %@) - watch fatigue": {
+    "building fast (acute:chronic %@), watch fatigue": {
       "localizations": {
         "de": {
           "stringUnit": {
@@ -193711,7 +193711,7 @@
         }
       }
     },
-    "elevated - overtraining or illness can do this": {
+    "elevated, which overtraining or illness can cause": {
       "localizations": {
         "de": {
           "stringUnit": {
@@ -199132,7 +199132,7 @@
         }
       }
     },
-    "ramping down (acute:chronic %@) - room to build": {
+    "ramping down (acute:chronic %@), room to build": {
       "localizations": {
         "de": {
           "stringUnit": {
@@ -200234,7 +200234,7 @@
         }
       }
     },
-    "spiking (acute:chronic %@) - higher injury risk": {
+    "spiking (acute:chronic %@), higher injury risk": {
       "localizations": {
         "de": {
           "stringUnit": {
@@ -200640,7 +200640,7 @@
         }
       }
     },
-    "suppressed - a sign of autonomic fatigue": {
+    "suppressed, a sign of autonomic fatigue": {
       "localizations": {
         "de": {
           "stringUnit": {

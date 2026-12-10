@@ -29,7 +29,7 @@ struct BackupSyncView: View {
     var body: some View {
         ScreenScaffold(
             title: "Backup & Sync",
-            subtitle: "Save a full backup to a folder you choose - point it at Google Drive, iCloud or Dropbox for off-device sync."
+            subtitle: "Save a full backup to a folder you choose. Point it at Google Drive, iCloud or Dropbox for off-device sync."
         ) {
             VStack(alignment: .leading, spacing: NoopMetrics.sectionGap) {
                 folderCard
@@ -238,7 +238,7 @@ struct BackupSyncView: View {
                 alertTitle = ok ? String(localized: "Backed up") : String(localized: "Backup problem")
                 alertMessage = ok
                     ? String(localized: "Saved a backup to your folder.")
-                    : String(localized: "Backup failed - re-pick the folder and try again.")
+                    : String(localized: "Backup failed. Re-pick the folder and try again.")
                 showAlert = true
             }
         }

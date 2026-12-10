@@ -1264,7 +1264,7 @@ private struct CalmModeView: View {
                         StatePill("Strap needed", tone: .warning, showsDot: true)
                     }
                 }
-                Text("The strap buzzes a gentle rhythm just below your current heart rate, a felt metronome to relax toward. It trails your heart down rather than yanking it, and stops on its own.")
+                Text("The strap buzzes a gentle rhythm a little below your current heart rate, a metronome you can feel and relax toward. It trails your heart rate down gradually and stops on its own.")
                     .font(StrandFont.subhead)
                     .foregroundStyle(StrandPalette.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
