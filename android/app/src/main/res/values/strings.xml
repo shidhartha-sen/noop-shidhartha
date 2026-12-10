@@ -9,7 +9,7 @@
     <string name="widget_stress_description">Today\'s stress as an hour-by-hour curve.</string>
     <string name="widget_compact_name">NOOP Compact</string>
     <string name="widget_compact_description">Compact Sleep, Recovery and Strain widget, with live heart rate and strap battery.</string>
-    <string name="widget_error">NOOP widget couldn\'t draw — it will recover on the next update.</string>
+    <string name="widget_error">NOOP widget couldn\'t draw. It will recover on the next update.</string>
 
     <!-- Navigation: bottom-bar tabs, the More page rows, and the top-bar screen titles. These are the
          localized display labels for the Destination enum; the underlying route ids stay English and
@@ -258,7 +258,7 @@
     <string name="explore_all_history">all history</string>
     <string name="explore_no_prior_window">no prior %1$s</string>
     <string name="explore_empty_metric">No %1$s recorded yet. Sync your strap to populate this trend.</string>
-    <string name="explore_single_reading">Only one reading in range — widen the window to see a trend.</string>
+    <string name="explore_single_reading">Only one reading in range. Widen the window to see a trend.</string>
     <string name="explore_chart_window">Window</string>
     <string name="explore_chart_points">Points</string>
 
@@ -279,12 +279,12 @@
 
     <!-- Power saving (#477) -->
     <string name="fast_link_phy">Faster Bluetooth link (experimental)</string>
-    <string name="fast_link_phy_desc">Ask for a faster Bluetooth radio mode while your strap hands over its stored history. Sends the same data in less airtime, so it may sync sooner and use a little less strap battery — but your strap has to support it, and it trades some range for speed. New and unproven: if syncing gets flaky when your phone is further away, turn it back off.</string>
+    <string name="fast_link_phy_desc">Ask for a faster Bluetooth radio mode while your strap hands over its stored history. It sends the same data in less airtime, so it may sync sooner and use a little less strap battery. Your strap has to support it, and it trades some range for speed. This is new and unproven. If syncing gets flaky when your phone is further away, turn it back off.</string>
     <string name="fast_history_sync">Faster history sync (experimental)</string>
-    <string name="fast_history_sync_desc">Ask Android for a faster Bluetooth link while your strap hands over its stored history, so a big backlog catches up sooner. Only during the sync itself — your live heart rate and the overnight stream are untouched. New and unproven: if it doesn\'t help, or costs more battery than it\'s worth, turn it back off and say so on the issue tracker.</string>
-    <string name="keep_alive_needed_vendor">Your phone (%1$s) can stop background apps to save battery, which can make NOOP miss overnight sleep and recovery data. Tap Allow to whitelist NOOP.\n\nAndroid will ask “Stop optimising battery usage?” and warn that NOOP may drain your battery — that\'s its standard wording for any app allowed to run in the background. Tap Allow. The battery goes on the overnight sync you already switched on above; this only stops Android cutting it short.</string>
+    <string name="fast_history_sync_desc">Ask Android for a faster Bluetooth link while your strap hands over its stored history, so a big backlog catches up sooner. Only during the sync itself; live heart rate and the overnight stream are untouched. This is new and unproven. If it doesn\'t help, or costs more battery than it\'s worth, turn it back off and say so on the issue tracker.</string>
+    <string name="keep_alive_needed_vendor">Your phone (%1$s) can stop background apps to save battery, which can make NOOP miss overnight sleep and recovery data. Tap Allow to whitelist NOOP.\n\nAndroid will ask “Stop optimising battery usage?” and warn that NOOP may drain your battery. That is its standard wording for any app allowed to run in the background. Tap Allow. The battery goes on the overnight sync you already switched on above; this only stops Android cutting it short.</string>
     <string name="power_saving">Power saving</string>
-    <string name="power_saving_blurb">Ease the load on your strap when its battery is running low. The strap keeps banking data on its own, so nothing is lost — NOOP just talks to it less often to help it last until you can charge it.</string>
+    <string name="power_saving_blurb">Ease the load on your strap when its battery is running low. The strap keeps banking data on its own, so nothing is lost. NOOP talks to it less often to help it last until you can charge it.</string>
     <string name="power_saving_mode">Power saving mode</string>
     <string name="power_saving_mode_desc">Slows background strap-sync (every 45 min instead of 15) while your strap\'s battery is low. No data is lost. The strap banks everything, so sync batches into larger, less frequent pulls.</string>
     <string name="power_saving_kick_in">Kick in at (strap battery)</string>
@@ -384,7 +384,7 @@
     <string name="l10n_backup_sync_screen_replace_this_device_s_data_with_b8679c51">Replace this device\'s data with one of your backups. This overwrites current data, so back up first if unsure.</string>
     <string name="l10n_backup_sync_screen_restore_3cbe6d6b">Restore</string>
     <string name="l10n_backup_sync_screen_restore_from_a_backup_c28917c6">Restore from a backup…</string>
-    <string name="l10n_backup_sync_screen_roughly_when_the_daily_backup_runs_71de04e1">Roughly when the daily backup runs (best-effort — the system may slide it a little).</string>
+    <string name="l10n_backup_sync_screen_roughly_when_the_daily_backup_runs_71de04e1">Roughly when the daily backup runs. The system may shift it a little.</string>
     <string name="l10n_backup_sync_screen_these_backups_are_unencrypted_too_if_53e70fe8">These backups are unencrypted too. If this folder syncs to Drive, Dropbox or iCloud, the readable file goes there as well, so only point it at a service you trust.</string>
     <string name="l10n_backup_sync_screen_tip_a_desktop_drive_dropbox_app_2eaff1e3">Tip: a desktop Drive / Dropbox app auto-syncs a chosen folder. On the phone, save to a folder a sync app (e.g. FolderSync / Autosync) keeps in your cloud.</string>
     <string name="l10n_backup_sync_screen_writes_a_fresh_dated_backup_to_bd964fc5">Writes a fresh dated backup to your folder once a day at the time below, keeping the latest %1$s. Off by default - flip it on if you want it.</string>
@@ -549,7 +549,7 @@
     <string name="l10n_devices_screen_battery_info_probe_result_592_b97c0bb8">Battery-info probe result (#592)</string>
     <string name="l10n_devices_screen_battery_pack_probe_151_re_d722af00">Battery-pack probe (151 RE)…</string>
     <string name="l10n_devices_screen_battery_pack_probe_result_151_df43dff2">Battery-pack probe result (151)</string>
-    <string name="l10n_devices_screen_battery_pack_probe_explainer_40b3470d">Sends the read-only battery-pack command (151) and decodes the strap\'s reply — the pack\'s charge, serial and Bluetooth address. Nothing is written to the strap and nothing feeds your data. A WHOOP 4.0 has no pack command and is expected to stay silent; that silence is itself a useful result.</string>
+    <string name="l10n_devices_screen_battery_pack_probe_explainer_40b3470d">Sends the read-only battery-pack command (151) and decodes the strap\'s reply: the pack\'s charge, serial and Bluetooth address. Nothing is written to the strap and nothing feeds your data. A WHOOP 4.0 has no pack command and should stay silent, which is itself a useful result.</string>
     <string name="l10n_devices_screen_body_location_probe_690_re_7def8c39">Body-location probe (#690 RE)…</string>
     <string name="l10n_devices_screen_body_location_probe_result_690_60c5ee79">Body-location probe result (#690)</string>
     <string name="l10n_devices_screen_body_location_probe_explainer_a9363239">Sends the read-only body-location command (0x54) and dumps the strap\'s full raw reply to the strap log, decoding the record (revision / location / confidence / status) on WHOOP 4.0. Nothing is written to the strap, and it never changes wear detection or scoring.</string>
@@ -612,7 +612,7 @@
     <string name="l10n_health_screen_no_strap_connected_fb37b99e">No strap connected</string>
     <string name="l10n_health_screen_not_enough_history_in_this_range_2da72f80">Not enough history in this range</string>
     <string name="l10n_health_screen_not_enough_history_yet_0e2f93b6">Not enough history yet</string>
-    <string name="l10n_health_screen_one_reading_so_far_your_trend_eaad57f2">One reading so far — your trend chart fills in here once a second reading lands.</string>
+    <string name="l10n_health_screen_one_reading_so_far_your_trend_eaad57f2">One reading so far. Your trend chart fills in here once a second reading lands.</string>
     <string name="l10n_health_screen_out_of_100_da0953a8">out of 100</string>
     <string name="l10n_health_screen_respiratory_1cd8c175">Respiratory</string>
     <string name="l10n_health_screen_resting_hr_26677094">Resting HR</string>
@@ -1077,7 +1077,7 @@
     <string name="l10n_today_screen_dismiss_70afe9ef">Dismiss</string>
     <string name="l10n_today_screen_done_e9b450d1">Done</string>
     <string name="l10n_today_screen_driver_label_driver_valuetext_driver_baselinetext_067bc963">%1$s, %2$s, %3$s,</string>
-    <string name="l10n_today_screen_hold_a_section_and_drag_it_1d6e2441">Hold a section and drag it to reorder — here, or directly on the Today cards.</string>
+    <string name="l10n_today_screen_hold_a_section_and_drag_it_1d6e2441">Hold a section and drag it to reorder, here or directly on the Today cards.</string>
     <string name="l10n_today_screen_how_charge_is_calculated_142d5e8e">How Recovery is calculated</string>
     <string name="l10n_today_screen_how_charge_is_calculated_the_method_3ea7548b">How Recovery is calculated. The method behind the score.</string>
     <string name="l10n_today_screen_label_readout_3f166607">%1$s %2$s</string>
@@ -1704,7 +1704,7 @@
     <string name="l10n_settings_screen_sleep_sorting_scores_recording_and_where_832378b5">Sleep sorting, scores, recording, and where your numbers come from.</string>
     <string name="l10n_settings_screen_sleep_staging_v2_3a007e4a">Sleep staging V2</string>
     <string name="l10n_settings_screen_sleep_staging_v2_a4176770">Sleep staging (V2)</string>
-    <string name="l10n_settings_screen_some_phones_also_need_auto_start_79b7147b">Some phones also need auto-start enabled — open that screen</string>
+    <string name="l10n_settings_screen_some_phones_also_need_auto_start_79b7147b">Some phones also need auto-start enabled. Open that screen</string>
     <string name="l10n_settings_screen_step_calibration_351c09bf">Step calibration</string>
     <string name="l10n_settings_screen_steps_estimate_calibration_stepssummary_opens_the_d6fbf995">Steps estimate calibration. %1$s. Opens the calibration screen.</string>
     <string name="l10n_settings_screen_steps_estimate_ce7a604d">Steps estimate</string>
@@ -1952,8 +1952,8 @@
     <string name="settings_disclosure_expanded">Expanded</string>
     <string name="settings_disclosure_collapsed">Collapsed</string>
     <string name="l10n_data_sources_screen_last_shared_6bf8389c">"Last shared "%1$s</string>
-    <string name="l10n_data_sources_screen_sharing_paused_health_connect_permission_was_e8950315">Sharing paused — Health Connect permission was revoked. Tap to re-grant.</string>
-    <string name="l10n_data_sources_screen_last_share_didn_t_finish_noop_0d6c27f0">Last share didn’t finish — NOOP will retry automatically.</string>
+    <string name="l10n_data_sources_screen_sharing_paused_health_connect_permission_was_e8950315">Sharing paused because Health Connect permission was revoked. Tap to re-grant.</string>
+    <string name="l10n_data_sources_screen_last_share_didn_t_finish_noop_0d6c27f0">Last share didn’t finish. NOOP will retry automatically.</string>
     <string name="settings_streak_title">Streak</string>
     <plurals name="settings_streak_run">
         <item quantity="one">%1$d day in a row</item>
@@ -1968,7 +1968,7 @@
          recording near 10% SoC, so the 15% low alert on its own leaves no second warning before the
          data stops. Twin of the Swift BatteryNotifier copy. -->
     <string name="battery_critical_title">Charge your WHOOP now</string>
-    <string name="battery_critical_body">%1$d%% left. The strap stops recording near 10%% — it won\'t capture tonight unless you charge it.</string>
+    <string name="battery_critical_body">%1$d%% left. The strap stops recording near 10%%, so it won\'t capture tonight unless you charge it.</string>
     <string name="battery_bedtime_title">Won\'t last the night</string>
     <string name="battery_bedtime_body">%1$s of recording left, but tonight needs about %2$s. Charge before bed.</string>
 
@@ -2020,7 +2020,7 @@
     <string name="l10n_health_screen_raw_counts_only_needs_an_import_d0e33552">Raw counts only. Needs an import</string>
     <string name="l10n_settings_screen_turn_deep_data_back_off_r22disable">Turn deep data back off</string>
     <string name="l10n_settings_screen_r22disable_needs_bond">Needs the full encrypted bond: close the official WHOOP app and pair the strap to NOOP first (a live-HR-only link can’t carry the write).</string>
-    <string name="l10n_settings_screen_r22disable_reason">Writes the off value to all 16 flags and reads each one back, so you see what the strap stores rather than just that it acked. The off value is inferred from the flag NOOP already turns off this way for Garmin broadcast — it has never been seen on an R22 flag, so NOOP tries one flag first and stops if the strap refuses it. Clearing the flags is not the same as watching the deep records stop: check that by syncing afterwards.</string>
+    <string name="l10n_settings_screen_r22disable_reason">Writes the off value to all 16 flags and reads each one back, so you see what the strap stores and not only that it acked. The off value is inferred from the flag NOOP already turns off this way for Garmin broadcast. It has never been seen on an R22 flag, so NOOP tries one flag first and stops if the strap refuses it. Clearing the flags is not the same as watching the deep records stop; check that by syncing afterwards.</string>
     <string name="l10n_settings_screen_r22disable_running">Clearing R22 flags and reading each one back…</string>
     <string name="l10n_settings_screen_r22disable_dismiss">Dismiss disable report</string>
     <string name="l10n_settings_screen_r22disable_confirm_title">Clear the R22 flags on your strap?</string>
@@ -2104,8 +2104,8 @@
     <string name="stress_timeline_caption_day">The line is each waking hour\'s 0–3 proxy, scored against your own calm hours today. The bar below splits your day into calm, moderate and high stress time.</string>
     <string name="stress_timeline_caption_personal">The line is each waking hour\'s 0–3 proxy, scored against your personal daytime baseline (how your own days usually run). The bar below splits your day into calm, moderate and high stress time.</string>
     <plurals name="stress_hours_excluded_moving">
-        <item quantity="one">%1$d hour excluded — you were moving.</item>
-        <item quantity="other">%1$d hours excluded — you were moving.</item>
+        <item quantity="one">%1$d hour excluded because you were moving.</item>
+        <item quantity="other">%1$d hours excluded because you were moving.</item>
     </plurals>
     <string name="score_state_title_needs_strap">Needs the strap</string>
     <string name="score_state_title_last_night">Last night · %1$s</string>
@@ -2129,8 +2129,8 @@
     <string name="haptics_workout_label">Workout start &amp; end</string>
     <string name="notif_timer_alarm_title">Timer &amp; alarm</string>
     <string name="l10n_settings_screen_ecg_raw_data_gate_whoop_mg_only">ECG raw-data gate (WHOOP MG only)</string>
-    <string name="l10n_settings_screen_ecg_gate_blurb">Your strap listed its own device-config keys, and one of them is enable_raw_data_w_ecg. On an MG with no ECG subscription it reads \'0\' — while all three ECG commands answer SUCCESS and send no data at all (#891). This is the leading guess for what\'s holding ECG shut. Nobody knows whether flipping it actually produces ECG data: finding out is the point, and \"still nothing\" is a useful answer worth posting to #891.</string>
-    <string name="l10n_settings_screen_ecg_gate_persistent_warning">This writes a setting that STAYS ON YOUR STRAP until you change it back — it isn\'t an app preference, and closing NOOP won\'t undo it. \"Turn gate off\" writes \'0\' again, in one tap. Only this one key is ever written; the other six your strap listed are never touched.</string>
+    <string name="l10n_settings_screen_ecg_gate_blurb">Your strap listed its own device-config keys, and one of them is enable_raw_data_w_ecg. On an MG with no ECG subscription it reads \'0\', while all three ECG commands answer SUCCESS and send no data at all (#891). This is the leading guess for what\'s holding ECG shut. Nobody knows whether flipping it produces ECG data. That is what this tests, and \"still nothing\" is a useful answer worth posting to #891.</string>
+    <string name="l10n_settings_screen_ecg_gate_persistent_warning">This writes a setting that STAYS ON YOUR STRAP until you change it back. It isn\'t an app preference, and closing NOOP won\'t undo it. \"Turn gate off\" writes \'0\' again, in one tap. Only this one key is ever written; the other six your strap listed are never touched.</string>
     <string name="l10n_settings_screen_ecg_gate_turn_on">Turn gate on (write \'1\')</string>
     <string name="l10n_settings_screen_ecg_gate_turn_off">Turn gate off (write \'0\')</string>
     <string name="l10n_settings_screen_accent">Accent</string>
@@ -2200,7 +2200,7 @@
     <string name="l10n_breathe_screen_elapsed_target_b1c2d3e4">%1$s / %2$s</string>
     <!-- breath protocol catalog (generated) -->
     <string name="breath_presence_intro_title">The Presence Process</string>
-    <string name="breath_presence_intro_body">Consciously Connected Breathing (CCB): inhale and exhale in one continuous loop with no hold at the top or bottom. Find a comfortable rhythm — connectedness matters more than intensity. Typical practice is about 15 minutes, twice daily. Regular is the sustainable starter tempo; Mid is a quicker start for later rounds; Punching Through is only when you need to push through drowsiness or stuckness (not a beginner default).</string>
+    <string name="breath_presence_intro_body">Consciously Connected Breathing (CCB): inhale and exhale in one continuous loop with no hold at the top or bottom. Find a comfortable rhythm; staying connected matters more than intensity. Typical practice is about 15 minutes, twice daily. Regular is the sustainable starter tempo. Mid is a quicker start for later rounds. Punching Through is only for pushing through drowsiness or stuckness (not a beginner default).</string>
     <string name="breath_stage_belly_in">Belly in</string>
     <string name="breath_stage_belly_out">Belly out</string>
     <string name="breath_stage_exhale_left">Exhale left</string>
@@ -2216,11 +2216,11 @@
     <string name="breath_proto_relax_4_6_session_hint">Try 5–10 minutes.</string>
     <string name="breath_proto_coherence_5_5_title">Coherence 5.5</string>
     <string name="breath_proto_coherence_5_5_subtitle">Equal breath · ~5.5 br/min coherence</string>
-    <string name="breath_proto_coherence_5_5_edu">Equal inhale and exhale at about 5.5 breaths per minute — a common coherence / resonance starting point. Steady, balanced pacing for settling heart-rate variability during a session.</string>
+    <string name="breath_proto_coherence_5_5_edu">Equal inhale and exhale at about 5.5 breaths per minute, a common coherence or resonance starting point. Steady, balanced pacing for settling heart-rate variability during a session.</string>
     <string name="breath_proto_coherence_5_5_session_hint">Try about 10 minutes.</string>
     <string name="breath_proto_box_4_4_4_4_title">Box 4-4-4-4</string>
     <string name="breath_proto_box_4_4_4_4_subtitle">Square breath · steady focus</string>
-    <string name="breath_proto_box_4_4_4_4_edu">Box (square) breathing: inhale, hold, exhale, hold — each for 4 seconds. A structured rhythm often used for focus and settling under stress. Sit comfortably and keep the counts even.</string>
+    <string name="breath_proto_box_4_4_4_4_edu">Box (square) breathing: inhale, hold, exhale, hold, each for 4 seconds. A structured rhythm often used for focus and settling under stress. Sit comfortably and keep the counts even.</string>
     <string name="breath_proto_box_4_4_4_4_session_hint">About 5 minutes per session; repeat as needed.</string>
     <string name="breath_proto_deep_4_2_6_title">Deep Breathing</string>
     <string name="breath_proto_deep_4_2_6_subtitle">Slow inhale · soft hold · long exhale</string>
@@ -2232,7 +2232,7 @@
     <string name="breath_proto_diaphragmatic_4_2_6_session_hint">5–10 minutes daily.</string>
     <string name="breath_proto_nadi_shodhana_title">Alternate Nostril</string>
     <string name="breath_proto_nadi_shodhana_subtitle">Nadi Shodhana · left/right cycle</string>
-    <string name="breath_proto_nadi_shodhana_edu">Alternate-nostril breathing: inhale left, hold, exhale right, inhale right, hold, exhale left — about 4 seconds each step. Use a finger to gently close one nostril at a time. Labels cue which side; go at a calm pace.</string>
+    <string name="breath_proto_nadi_shodhana_edu">Alternate-nostril breathing: inhale left, hold, exhale right, inhale right, hold, exhale left, about 4 seconds each step. Use a finger to gently close one nostril at a time. Labels cue which side; go at a calm pace.</string>
     <string name="breath_proto_nadi_shodhana_session_hint">5–10 minutes.</string>
     <string name="breath_proto_four_seven_eight_title">4-7-8</string>
     <string name="breath_proto_four_seven_eight_subtitle">Inhale 4 · hold 7 · exhale 8</string>
@@ -2241,12 +2241,12 @@
     <string name="breath_proto_four_seven_eight_caution">If you feel dizzy or uncomfortable, stop and breathe normally.</string>
     <string name="breath_proto_buteyko_title">Buteyko</string>
     <string name="breath_proto_buteyko_subtitle">Gentle nasal · light air hunger</string>
-    <string name="breath_proto_buteyko_edu">Buteyko-style reduced breathing: small nasal inhale (~2.5s), relaxed nasal exhale (~3.5s), short comfortable hold (~3.5s). Keep it quiet and light — not a big gasp.</string>
+    <string name="breath_proto_buteyko_edu">Buteyko-style reduced breathing: small nasal inhale (~2.5s), relaxed nasal exhale (~3.5s), short comfortable hold (~3.5s). Keep it quiet and light, not a big gasp.</string>
     <string name="breath_proto_buteyko_session_hint">3–20 minutes, as comfortable.</string>
     <string name="breath_proto_buteyko_caution">Stay in a comfortable range; never force breath holds.</string>
     <string name="breath_proto_tummo_title">Tummo</string>
     <string name="breath_proto_tummo_subtitle">Forced exhale · holds · slow in/out</string>
-    <string name="breath_proto_tummo_edu">A paced Tummo-inspired cycle using mid-range timings: short forced exhale, empty hold, slow inhale, full hold, slow exhale. Advanced and intense — keep sessions short and stop if strained.</string>
+    <string name="breath_proto_tummo_edu">A paced Tummo-inspired cycle using mid-range timings: short forced exhale, empty hold, slow inhale, full hold, slow exhale. Advanced and intense, so keep sessions short and stop if strained.</string>
     <string name="breath_proto_tummo_session_hint">5–10 minutes unless experienced.</string>
     <string name="breath_proto_tummo_caution">Advanced. Avoid if pregnant, cardiovascular issues, or unwell. Not medical advice.</string>
     <string name="breath_proto_ujjayi_title">Ujjayi</string>
@@ -2264,7 +2264,7 @@
     <string name="breath_proto_qigong_session_hint">15–30 minutes is traditional; start shorter.</string>
     <string name="breath_proto_soma_title">Soma</string>
     <string name="breath_proto_soma_subtitle">2s in · 2s out · rhythmic</string>
-    <string name="breath_proto_soma_edu">Simple rhythmic connected pacing at 2 seconds in and 2 seconds out — useful when you want a steady musical-feel loop without holds.</string>
+    <string name="breath_proto_soma_edu">Simple connected pacing at 2 seconds in and 2 seconds out. Use it for a steady, musical loop without holds.</string>
     <string name="breath_proto_soma_session_hint">Often 20+ minutes; pick a length that fits.</string>
     <string name="breath_proto_buteyko_reduced_title">Buteyko Reduced</string>
     <string name="breath_proto_buteyko_reduced_subtitle">Lighter · longer soft hold</string>
@@ -2273,26 +2273,26 @@
     <string name="breath_proto_buteyko_reduced_caution">Never push into panic or strong air hunger.</string>
     <string name="breath_proto_coherent_6_6_title">Coherent 6-6</string>
     <string name="breath_proto_coherent_6_6_subtitle">6s in · 6s out · ~5 br/min</string>
-    <string name="breath_proto_coherent_6_6_edu">Coherent breathing at six seconds in and six seconds out (~5 breaths per minute). A slow equal pace aimed at calm and HRV-friendly rhythm — estimate only, not a clinical reading.</string>
+    <string name="breath_proto_coherent_6_6_edu">Coherent breathing at six seconds in and six seconds out (~5 breaths per minute). A slow, equal pace aimed at calm. Estimate only, not a clinical reading.</string>
     <string name="breath_proto_coherent_6_6_session_hint">Start around 10 minutes.</string>
     <string name="breath_proto_kapalabhati_title">Kapalabhati</string>
     <string name="breath_proto_kapalabhati_subtitle">Guided · rapid belly pulses</string>
-    <string name="breath_proto_kapalabhati_edu">Kapalabhati uses rapid, active belly exhales with passive inhales. Timing varies by person — this mode gives you a timer and coaching text only, not a forced metronome. Practice seated, short rounds, rest between.</string>
+    <string name="breath_proto_kapalabhati_edu">Kapalabhati uses rapid, active belly exhales with passive inhales. Timing varies by person, so this mode gives you a timer and coaching text only, with no forced metronome. Practice seated, in short rounds, and rest between.</string>
     <string name="breath_proto_kapalabhati_session_hint">Short rounds (about 30–60s) with rests.</string>
     <string name="breath_proto_kapalabhati_caution">Skip if pregnant, dizzy, or have uncontrolled hypertension. Stop if strained.</string>
     <string name="breath_proto_holotropic_title">Holotropic</string>
     <string name="breath_proto_holotropic_subtitle">Guided · continuous connected</string>
-    <string name="breath_proto_holotropic_edu">Holotropic-style work is continuous, often rapid connected breathing in a supported setting. NOOP only offers a session timer and education — not an auto-pacer — because intensity varies widely and is normally facilitated.</string>
+    <string name="breath_proto_holotropic_edu">Holotropic-style work is continuous, often rapid connected breathing in a supported setting. NOOP offers only a session timer and education, with no auto-pacer, because intensity varies widely and is normally facilitated.</string>
     <string name="breath_proto_holotropic_session_hint">Traditional sessions are long; use a short timer here as a check-in only.</string>
     <string name="breath_proto_holotropic_caution">Not for DIY high-intensity sessions if you have trauma history, cardiovascular issues, or pregnancy without professional guidance.</string>
     <string name="breath_proto_wim_hof_title">Wim Hof</string>
     <string name="breath_proto_wim_hof_subtitle">Guided · rounds + holds</string>
-    <string name="breath_proto_wim_hof_edu">Wim Hof–style rounds typically use ~30 deeper breaths, then an empty hold, then a recovery inhale hold (~15s). Because holds and intensity are personal, this entry is guided: follow a trusted protocol you already know; NOOP times the session and shows reminders — it does not force breath holds.</string>
+    <string name="breath_proto_wim_hof_edu">Wim Hof–style rounds typically use ~30 deeper breaths, then an empty hold, then a recovery inhale hold (~15s). Holds and intensity are personal, so this entry is guided. Follow a trusted protocol you already know. NOOP times the session and shows reminders but never forces breath holds.</string>
     <string name="breath_proto_wim_hof_session_hint">About 15 minutes for a few rounds.</string>
     <string name="breath_proto_wim_hof_caution">Never practice in water or while driving. Stop if dizzy. Not medical advice.</string>
     <string name="breath_proto_shamanic_title">Shamanic Breath</string>
     <string name="breath_proto_shamanic_subtitle">Guided · rhythmic rapid</string>
-    <string name="breath_proto_shamanic_edu">Shamanic-style rhythmic breathing is context-dependent and often facilitated. Use this as a quiet timer with education only — set your own safe intensity.</string>
+    <string name="breath_proto_shamanic_edu">Shamanic-style rhythmic breathing depends on context and is often facilitated. Use this as a quiet timer with education only, and set your own safe intensity.</string>
     <string name="breath_proto_shamanic_session_hint">Pick a length that feels safe.</string>
     <string name="breath_proto_shamanic_caution">Prefer guided settings for intense practice.</string>
     <string name="breath_proto_presence_regular_title">Presence Regular</string>
@@ -2305,7 +2305,7 @@
     <string name="breath_proto_presence_mid_session_hint">15 minutes once you are using Mid as your starter.</string>
     <string name="breath_proto_presence_punching_title">Presence Punching</string>
     <string name="breath_proto_presence_punching_subtitle">CCB · ~1.9s / 1.9s · push-through</string>
-    <string name="breath_proto_presence_punching_edu">Punching Through (~1.9s / 1.9s) is for sleepiness or feeling stuck — not the beginner default. After you are “in it”, you may return to a slower, deeper connected breath.</string>
+    <string name="breath_proto_presence_punching_edu">Punching Through (~1.9s / 1.9s) is for sleepiness or feeling stuck, not the beginner default. Once you are “in it”, you may return to a slower, deeper connected breath.</string>
     <string name="breath_proto_presence_punching_session_hint">Up to 15 minutes; ease off if strained.</string>
     <string name="breath_proto_presence_punching_caution">Not recommended as a beginner default unless the goal is to overcome drowsiness.</string>
     <!-- /breath protocol catalog -->
@@ -2649,7 +2649,7 @@
     <string name="workout_delete_title">Delete this workout?</string>
     <string name="workout_delete_message">This stops recording and permanently discards the workout.</string>
     <string name="l10n_settings_screen_effort_exponential_scale">Strain: exponential intensity scale</string>
-    <string name="l10n_settings_screen_effort_exponential_scale_desc">Scores Strain on an exponential intensity curve (Banister TRIMP) instead of the default heart-rate zones (Edwards). The default earns nothing below half of your heart-rate reserve, so an hour of lifting — where hard sets average out against the rests — can score close to zero. The exponential curve has no floor and weights short, hard efforts far more heavily. Re-scores your history, and both scales reach the same maximum. Off by default.</string>
+    <string name="l10n_settings_screen_effort_exponential_scale_desc">Scores Strain on an exponential intensity curve (Banister TRIMP) instead of the default heart-rate zones (Edwards). The default earns nothing below half of your heart-rate reserve, so an hour of lifting, where hard sets average out against the rests, can score close to zero. The exponential curve has no floor and weights short, hard efforts far more heavily. Re-scores your history; both scales reach the same maximum. Off by default.</string>
     <string name="l10n_app_changelog_an_effort_scale_you_choose_a_a7c2478d">A Strain scale you choose, a ring that gets to sleep, and far fewer wasted re-scores</string>
     <string name="l10n_health_screen_this_vital_needs_at_least_two_0e41b8b0">This vital needs at least two historical readings before NOOP can chart it.</string>
     <string name="l10n_health_screen_the_blood_oxygen_estimate_is_turned_4c403ab2">The blood oxygen estimate is turned off</string>
@@ -2761,7 +2761,7 @@
     <string name="l10n_app_changelog_a_whoop_5_that_stays_connected_7b490eee">A WHOOP 5 that stays connected, your body clock on the Sleep screen, and a Journal that knows No from nothing</string>
     <string name="l10n_app_changelog_choose_a_12_hour_clock_sleep_8a19db5c">Choose a 12-hour clock, sleep from straps that bank no motion, and a strap log that stops guessing</string>
     <string name="l10n_settings_screen_skin_temperature_fc103030">Skin temperature</string>
-    <string name="l10n_health_screen_no_measured_temperature_for_these_nights_showing_the_differe_69d4efae">No measured temperature for these nights — showing the difference from your baseline. A sync re-scores recent nights and fills it in.</string>
+    <string name="l10n_health_screen_no_measured_temperature_for_these_nights_showing_the_differe_69d4efae">No measured temperature for these nights, so this shows the difference from your baseline. A sync re-scores recent nights and fills it in.</string>
     <string name="l10n_health_screen_only_nights_with_a_measured_temperature_are_shown_the_others_b6f7c45b">Only nights with a measured temperature are shown; the others recorded a baseline difference only.</string>
     <string name="l10n_today_screen_this_night_was_staged_from_heart_rate_4d0f1f9b">This night was staged from heart rate alone, with no motion recorded, so HRV and resting heart rate could not be measured. A strap that is not fully paired is the usual cause.</string>
     <string name="settings_day_cycle_title">Day cycle</string>
@@ -2772,7 +2772,7 @@
     <string name="settings_day_cycle_sleep_description">Default. The cycle follows the beginning of your detected main sleep. Before a main sleep is detected, local midnight is used.</string>
     <string name="settings_day_cycle_midnight_description">Uses a conventional local calendar day from 00:00 to 00:00.</string>
     <string name="l10n_settings_screen_bottom_bar_f84098a9">Bottom bar</string>
-    <string name="l10n_settings_screen_how_the_navigation_bar_looks_f186b099">How the navigation bar looks — its size, and how much of the screen shows through it.</string>
+    <string name="l10n_settings_screen_how_the_navigation_bar_looks_f186b099">How the navigation bar looks: its size, and how much of the screen shows through it.</string>
     <string name="l10n_settings_screen_bar_size_2304bfbb">Bar size</string>
     <string name="l10n_settings_screen_bar_transparency_3f648fbb">Bar transparency</string>
     <string name="l10n_settings_screen_how_see_through_the_bar_is_ddb0c208">How see-through the bar is. The faintest step still shows its rim, so it can always be found.</string>
