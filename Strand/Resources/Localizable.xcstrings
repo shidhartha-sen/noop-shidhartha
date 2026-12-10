@@ -130,17 +130,64 @@
         "zh-Hans": {"stringUnit": {"state": "translated", "value": "Oura 戒指：全天心率与 HRV"}},
         "zh-Hant": {"stringUnit": {"state": "translated", "value": "Oura 戒指：全天心率與 HRV"}}
     } },
-    "Your Oura ring only measures daytime heart rate while NOOP keeps it in that mode, and NOOP stops asking whenever the screen has been off for five minutes — which protects the ring's own sleep tracking at night, but also leaves a pocketed phone's day blank on the Heart Rate and HRV charts. On, NOOP keeps asking through the day and stops only for your usual night, learned from your sleep history (an hour before your typical bedtime to an hour after your usual wake), so the night is unchanged. Costs ring battery: the ring runs its own optical sensor all day. Until enough nights are learned it behaves as if off. Off by default.": { "localizations": {
-        "de": {"stringUnit": {"state": "translated", "value": "Dein Oura-Ring misst die Herzfrequenz tagsüber nur, solange NOOP ihn in diesem Modus hält, und NOOP hört damit auf, sobald der Bildschirm fünf Minuten aus war – das schützt nachts das eigene Schlaf-Tracking des Rings, lässt aber den Tag eines Telefons in der Tasche in den Diagrammen für Herzfrequenz und HRV leer. Eingeschaltet fragt NOOP den ganzen Tag weiter und pausiert nur für deine übliche Nacht, gelernt aus deinem Schlafverlauf (eine Stunde vor deiner typischen Schlafenszeit bis eine Stunde nach deinem üblichen Aufwachen), die Nacht bleibt also unverändert. Kostet Ringakku: der Ring betreibt seinen optischen Sensor den ganzen Tag. Bis genug Nächte gelernt sind, verhält es sich wie ausgeschaltet. Standardmäßig aus."}},
-        "es": {"stringUnit": {"state": "translated", "value": "Tu anillo Oura solo mide la frecuencia cardiaca diurna mientras NOOP lo mantiene en ese modo, y NOOP deja de pedirlo cuando la pantalla lleva cinco minutos apagada, lo que protege el propio seguimiento del sueño del anillo por la noche, pero también deja en blanco el día de un teléfono en el bolsillo en las gráficas de frecuencia cardiaca y VFC. Activado, NOOP sigue pidiéndolo durante el día y solo se detiene para tu noche habitual, aprendida de tu historial de sueño (desde una hora antes de tu hora típica de acostarte hasta una hora después de tu despertar habitual), así que la noche no cambia. Consume batería del anillo: su sensor óptico funciona todo el día. Hasta que se aprendan suficientes noches se comporta como si estuviera desactivado. Desactivado por defecto."}},
-        "fr": {"stringUnit": {"state": "translated", "value": "Ta bague Oura ne mesure la fréquence cardiaque de jour que tant que NOOP la maintient dans ce mode, et NOOP cesse de le demander dès que l'écran est éteint depuis cinq minutes – ce qui protège le suivi du sommeil propre à la bague la nuit, mais laisse aussi la journée d'un téléphone resté en poche vide sur les graphiques Fréquence cardiaque et VFC. Activé, NOOP continue de le demander toute la journée et ne s'arrête que pour ta nuit habituelle, apprise de ton historique de sommeil (d'une heure avant ton heure de coucher typique à une heure après ton réveil habituel), la nuit reste donc inchangée. Consomme la batterie de la bague : son capteur optique fonctionne toute la journée. Tant qu'assez de nuits ne sont pas apprises, se comporte comme désactivé. Désactivé par défaut."}},
-        "pt-PT": {"stringUnit": {"state": "translated", "value": "O teu anel Oura só mede a frequência cardíaca diurna enquanto o NOOP o mantém nesse modo, e o NOOP deixa de pedir sempre que o ecrã está apagado há cinco minutos — o que protege o próprio registo de sono do anel à noite, mas também deixa em branco o dia de um telemóvel no bolso nos gráficos de Frequência cardíaca e VFC. Ligado, o NOOP continua a pedir durante o dia e só pára para a tua noite habitual, aprendida do teu histórico de sono (de uma hora antes da tua hora típica de deitar até uma hora depois do teu acordar habitual), pelo que a noite não muda. Gasta bateria do anel: o seu sensor ótico funciona todo o dia. Até serem aprendidas noites suficientes comporta-se como desligado. Desligado por predefinição."}},
-        "it": {"stringUnit": {"state": "translated", "value": "Il tuo anello Oura misura la frequenza cardiaca diurna solo finché NOOP lo mantiene in quella modalità, e NOOP smette di chiederla quando lo schermo è spento da cinque minuti: questo protegge il tracciamento del sonno dell'anello di notte, ma lascia anche vuota la giornata di un telefono in tasca nei grafici Frequenza cardiaca e HRV. Attivo, NOOP continua a chiederla per tutto il giorno e si ferma solo per la tua notte abituale, appresa dalla cronologia del sonno (da un'ora prima dell'ora in cui vai a letto di solito a un'ora dopo il tuo risveglio abituale), quindi la notte non cambia. Consuma batteria dell'anello: il suo sensore ottico lavora tutto il giorno. Finché non sono apprese abbastanza notti si comporta come se fosse disattivato. Disattivato per impostazione predefinita."}},
-        "pl": {"stringUnit": {"state": "translated", "value": "Twój pierścień Oura mierzy tętno w ciągu dnia tylko wtedy, gdy NOOP utrzymuje go w tym trybie, a NOOP przestaje o to prosić, gdy ekran jest wygaszony od pięciu minut – to chroni własne śledzenie snu pierścienia w nocy, ale też zostawia dzień telefonu w kieszeni pusty na wykresach tętna i HRV. Po włączeniu NOOP prosi o to przez cały dzień i zatrzymuje się tylko na twoją zwykłą noc, wyuczoną z historii snu (od godziny przed typową porą zasypiania do godziny po zwykłej pobudce), więc noc pozostaje bez zmian. Zużywa baterię pierścienia: jego czujnik optyczny działa cały dzień. Dopóki nie zostanie wyuczonych dość nocy, zachowuje się jak wyłączone. Domyślnie wyłączone."}},
-        "ru": {"stringUnit": {"state": "translated", "value": "Ваше кольцо Oura измеряет дневной пульс только пока NOOP держит его в этом режиме, а NOOP перестаёт запрашивать его, когда экран выключен пять минут — это защищает собственное отслеживание сна кольца ночью, но оставляет день телефона в кармане пустым на графиках пульса и ВСР. Включено: NOOP запрашивает его весь день и останавливается только на вашу обычную ночь, выученную по истории сна (за час до обычного отхода ко сну и до часа после обычного пробуждения), так что ночь не меняется. Расходует батарею кольца: его оптический датчик работает весь день. Пока не выучено достаточно ночей, ведёт себя как выключенное. По умолчанию выключено."}},
-        "zh-Hans": {"stringUnit": {"state": "translated", "value": "你的 Oura 戒指只有在 NOOP 让它保持该模式时才会测量白天心率，而屏幕关闭五分钟后 NOOP 就会停止请求——这在夜间保护了戒指自身的睡眠追踪，但也会让手机放在口袋里的白天在心率和 HRV 图表上一片空白。开启后，NOOP 全天持续请求，仅在你从睡眠记录中学到的惯常夜间停止（从通常就寝前一小时到通常醒来后一小时），因此夜间不受影响。会消耗戒指电量：戒指的光学传感器全天运行。在学到足够的夜晚之前，其行为与关闭时相同。默认关闭。"}},
-        "zh-Hant": {"stringUnit": {"state": "translated", "value": "你的 Oura 戒指只有在 NOOP 讓它保持該模式時才會測量白天心率，而螢幕關閉五分鐘後 NOOP 就會停止請求——這在夜間保護了戒指自身的睡眠追蹤，但也會讓手機放在口袋裡的白天在心率和 HRV 圖表上一片空白。開啟後，NOOP 全天持續請求，僅在你從睡眠紀錄中學到的慣常夜間停止（從通常就寢前一小時到通常醒來後一小時），因此夜間不受影響。會消耗戒指電量：戒指的光學感測器全天運作。在學到足夠的夜晚之前，其行為與關閉時相同。預設關閉。"}}
-    } },
+    "Your Oura ring only measures daytime heart rate while NOOP keeps it in that mode. NOOP stops asking once the screen has been off for five minutes, which protects the ring's own sleep tracking at night but leaves a pocketed phone's day blank on the Heart Rate and HRV charts. With this on, NOOP keeps asking through the day and stops only for your usual night, learned from your sleep history (an hour before your typical bedtime to an hour after your usual wake), so the night is unchanged. Costs ring battery, since the ring runs its own optical sensor all day. Until enough nights are learned it behaves as if off. Off by default.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dein Oura-Ring misst die Herzfrequenz tagsüber nur, solange NOOP ihn in diesem Modus hält, und NOOP hört damit auf, sobald der Bildschirm fünf Minuten aus war – das schützt nachts das eigene Schlaf-Tracking des Rings, lässt aber den Tag eines Telefons in der Tasche in den Diagrammen für Herzfrequenz und HRV leer. Eingeschaltet fragt NOOP den ganzen Tag weiter und pausiert nur für deine übliche Nacht, gelernt aus deinem Schlafverlauf (eine Stunde vor deiner typischen Schlafenszeit bis eine Stunde nach deinem üblichen Aufwachen), die Nacht bleibt also unverändert. Kostet Ringakku: der Ring betreibt seinen optischen Sensor den ganzen Tag. Bis genug Nächte gelernt sind, verhält es sich wie ausgeschaltet. Standardmäßig aus."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu anillo Oura solo mide la frecuencia cardiaca diurna mientras NOOP lo mantiene en ese modo, y NOOP deja de pedirlo cuando la pantalla lleva cinco minutos apagada, lo que protege el propio seguimiento del sueño del anillo por la noche, pero también deja en blanco el día de un teléfono en el bolsillo en las gráficas de frecuencia cardiaca y VFC. Activado, NOOP sigue pidiéndolo durante el día y solo se detiene para tu noche habitual, aprendida de tu historial de sueño (desde una hora antes de tu hora típica de acostarte hasta una hora después de tu despertar habitual), así que la noche no cambia. Consume batería del anillo: su sensor óptico funciona todo el día. Hasta que se aprendan suficientes noches se comporta como si estuviera desactivado. Desactivado por defecto."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ta bague Oura ne mesure la fréquence cardiaque de jour que tant que NOOP la maintient dans ce mode, et NOOP cesse de le demander dès que l'écran est éteint depuis cinq minutes – ce qui protège le suivi du sommeil propre à la bague la nuit, mais laisse aussi la journée d'un téléphone resté en poche vide sur les graphiques Fréquence cardiaque et VFC. Activé, NOOP continue de le demander toute la journée et ne s'arrête que pour ta nuit habituelle, apprise de ton historique de sommeil (d'une heure avant ton heure de coucher typique à une heure après ton réveil habituel), la nuit reste donc inchangée. Consomme la batterie de la bague : son capteur optique fonctionne toute la journée. Tant qu'assez de nuits ne sont pas apprises, se comporte comme désactivé. Désactivé par défaut."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O teu anel Oura só mede a frequência cardíaca diurna enquanto o NOOP o mantém nesse modo, e o NOOP deixa de pedir sempre que o ecrã está apagado há cinco minutos — o que protege o próprio registo de sono do anel à noite, mas também deixa em branco o dia de um telemóvel no bolso nos gráficos de Frequência cardíaca e VFC. Ligado, o NOOP continua a pedir durante o dia e só pára para a tua noite habitual, aprendida do teu histórico de sono (de uma hora antes da tua hora típica de deitar até uma hora depois do teu acordar habitual), pelo que a noite não muda. Gasta bateria do anel: o seu sensor ótico funciona todo o dia. Até serem aprendidas noites suficientes comporta-se como desligado. Desligado por predefinição."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il tuo anello Oura misura la frequenza cardiaca diurna solo finché NOOP lo mantiene in quella modalità, e NOOP smette di chiederla quando lo schermo è spento da cinque minuti: questo protegge il tracciamento del sonno dell'anello di notte, ma lascia anche vuota la giornata di un telefono in tasca nei grafici Frequenza cardiaca e HRV. Attivo, NOOP continua a chiederla per tutto il giorno e si ferma solo per la tua notte abituale, appresa dalla cronologia del sonno (da un'ora prima dell'ora in cui vai a letto di solito a un'ora dopo il tuo risveglio abituale), quindi la notte non cambia. Consuma batteria dell'anello: il suo sensore ottico lavora tutto il giorno. Finché non sono apprese abbastanza notti si comporta come se fosse disattivato. Disattivato per impostazione predefinita."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Twój pierścień Oura mierzy tętno w ciągu dnia tylko wtedy, gdy NOOP utrzymuje go w tym trybie, a NOOP przestaje o to prosić, gdy ekran jest wygaszony od pięciu minut – to chroni własne śledzenie snu pierścienia w nocy, ale też zostawia dzień telefonu w kieszeni pusty na wykresach tętna i HRV. Po włączeniu NOOP prosi o to przez cały dzień i zatrzymuje się tylko na twoją zwykłą noc, wyuczoną z historii snu (od godziny przed typową porą zasypiania do godziny po zwykłej pobudce), więc noc pozostaje bez zmian. Zużywa baterię pierścienia: jego czujnik optyczny działa cały dzień. Dopóki nie zostanie wyuczonych dość nocy, zachowuje się jak wyłączone. Domyślnie wyłączone."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ваше кольцо Oura измеряет дневной пульс только пока NOOP держит его в этом режиме, а NOOP перестаёт запрашивать его, когда экран выключен пять минут — это защищает собственное отслеживание сна кольца ночью, но оставляет день телефона в кармане пустым на графиках пульса и ВСР. Включено: NOOP запрашивает его весь день и останавливается только на вашу обычную ночь, выученную по истории сна (за час до обычного отхода ко сну и до часа после обычного пробуждения), так что ночь не меняется. Расходует батарею кольца: его оптический датчик работает весь день. Пока не выучено достаточно ночей, ведёт себя как выключенное. По умолчанию выключено."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你的 Oura 戒指只有在 NOOP 让它保持该模式时才会测量白天心率，而屏幕关闭五分钟后 NOOP 就会停止请求——这在夜间保护了戒指自身的睡眠追踪，但也会让手机放在口袋里的白天在心率和 HRV 图表上一片空白。开启后，NOOP 全天持续请求，仅在你从睡眠记录中学到的惯常夜间停止（从通常就寝前一小时到通常醒来后一小时），因此夜间不受影响。会消耗戒指电量：戒指的光学传感器全天运行。在学到足够的夜晚之前，其行为与关闭时相同。默认关闭。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你的 Oura 戒指只有在 NOOP 讓它保持該模式時才會測量白天心率，而螢幕關閉五分鐘後 NOOP 就會停止請求——這在夜間保護了戒指自身的睡眠追蹤，但也會讓手機放在口袋裡的白天在心率和 HRV 圖表上一片空白。開啟後，NOOP 全天持續請求，僅在你從睡眠紀錄中學到的慣常夜間停止（從通常就寢前一小時到通常醒來後一小時），因此夜間不受影響。會消耗戒指電量：戒指的光學感測器全天運作。在學到足夠的夜晚之前，其行為與關閉時相同。預設關閉。"
+          }
+        }
+      }
+    },
         "Ring battery %lld percent": { "localizations": {
           "de": {"stringUnit": {"state": "translated", "value": "Ring-Akku %lld Prozent"}}, "es": {"stringUnit": {"state": "translated", "value": "Batería del anillo %lld por ciento"}}, "fr": {"stringUnit": {"state": "translated", "value": "Batterie de la bague %lld pour cent"}}, "it": {"stringUnit": {"state": "translated", "value": "Batteria dell'anello %lld percento"}}, "pl": {"stringUnit": {"state": "translated", "value": "Bateria pierścienia %lld procent"}}, "pt-PT": {"stringUnit": {"state": "translated", "value": "Bateria do anel %lld por cento"}}, "ru": {"variations": {"plural": {"one": {"stringUnit": {"state": "translated", "value": "Заряд кольца %lld процент"}}, "few": {"stringUnit": {"state": "translated", "value": "Заряд кольца %lld процента"}}, "many": {"stringUnit": {"state": "translated", "value": "Заряд кольца %lld процентов"}}, "other": {"stringUnit": {"state": "translated", "value": "Заряд кольца %lld процента"}}}}}, "zh-Hans": {"stringUnit": {"state": "translated", "value": "戒指电量百分之 %lld"}}, "zh-Hant": {"stringUnit": {"state": "translated", "value": "戒指電量百分之 %lld"}}
         } },
@@ -1003,7 +1050,7 @@
         }
       }
     },
-    "Shown on the Lock Screen and in the Dynamic Island. A switch only hides one: NOOP still measures and records everything.": {
+    "Shown on the Lock Screen and in the Dynamic Island. A switch only hides one. NOOP still measures and records everything.": {
       "localizations": {
         "de": {
           "stringUnit": {
@@ -25353,7 +25400,7 @@
         }
       }
     },
-    "Turning this switch off only stops NOOP sending the unlock. The flags it already wrote stay on the strap until something clears them. NOOP can write the off value to all 16 now and read each one back so you can see what the strap actually stores. Needs the strap connected and bonded.": {
+    "Turning this switch off only stops NOOP sending the unlock. The flags it already wrote stay on the strap until something clears them. NOOP can write the off value to all 16 now and read each one back so you can see what the strap stores. Needs the strap connected and bonded.": {
       "localizations": {
         "de": {
           "stringUnit": {
@@ -26777,7 +26824,7 @@
         }
       }
     },
-    "A standalone companion for your WHOOP. Everything stays on this device: your history, your live stream, your numbers. Nothing is uploaded. NOOP is an independent, experimental project, not the WHOOP app.": {
+    "A standalone companion for your WHOOP. Your history, live stream and numbers stay on this device. Nothing is uploaded. NOOP is an independent, experimental project, not the WHOOP app.": {
       "localizations": {
         "de": {
           "stringUnit": {
@@ -37687,7 +37734,7 @@
         }
       }
     },
-    "Background Bluetooth has OS limits: iOS may pause NOOP when it's not in the foreground, so keep it open while syncing a fresh strap.": {
+    "iOS may pause NOOP when it's in the background, so keep it open while syncing a fresh strap.": {
       "localizations": {
         "de": {
           "stringUnit": {
@@ -75796,7 +75843,7 @@
         }
       }
     },
-    "For a WHOOP 4.0, which sends no step count: NOOP estimates steps from motion, calibrated to your phone. Tap to see how close it is and adjust it.": {
+    "A WHOOP 4.0 sends no step count, so NOOP estimates steps from motion, calibrated to your phone. Tap to see how close it is and adjust it.": {
       "localizations": {
         "de": {
           "stringUnit": {
@@ -77504,7 +77551,7 @@
         }
       }
     },
-    "GitHub: code, releases, issues and the wiki.": {
+    "GitHub has the code, releases, issues and the wiki.": {
       "localizations": {
         "de": {
           "stringUnit": {
@@ -92174,7 +92221,7 @@
         }
       }
     },
-    "Keeps the detailed beat-to-beat heart-rate stream running all day and night, not just while a live screen is open, so NOOP captures much more for overnight HRV, recovery and sleep. Uses more battery: your strap streams heart rate continuously while connected.": {
+    "Keeps the detailed beat-to-beat heart-rate stream running all day and night, even with no live screen open, so NOOP captures much more for overnight HRV, recovery and sleep. Uses more battery, because your strap streams heart rate continuously while connected.": {
       "localizations": {
         "de": {
           "stringUnit": {
@@ -106926,7 +106973,7 @@
         }
       }
     },
-    "NOOP estimates your steps from your WHOOP's motion, calibrated to your phone's step count. It's an estimate, not a step counter. A WHOOP 4.0 doesn't transmit steps.": {
+    "NOOP estimates your steps from your WHOOP's motion, calibrated to your phone's step count. A WHOOP 4.0 doesn't transmit steps, so treat the number as an estimate.": {
       "localizations": {
         "de": {
           "stringUnit": {
@@ -107883,7 +107930,7 @@
         }
       }
     },
-    "NOOP pairs directly with your WHOOP over Bluetooth: no WHOOP app, no cloud.": {
+    "NOOP pairs directly with your WHOOP over Bluetooth. No WHOOP app, no cloud.": {
       "localizations": {
         "de": {
           "stringUnit": {
@@ -109187,60 +109234,60 @@
         }
       }
     },
-    "NOOP: all your data, none of the cloud.": {
+    "All your data stays on your device.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "NOOP: all deine Daten, nichts in der Cloud."
+            "value": "Alle deine Daten bleiben auf deinem Gerät."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "NOOP: todos tus datos, nada en la nube."
+            "value": "Todos tus datos se quedan en tu dispositivo."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "NOOP : toutes vos données, aucun cloud."
+            "value": "Toutes vos données restent sur votre appareil."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "NOOP, tutti i tuoi dati, niente cloud."
+            "value": "Tutti i tuoi dati restano sul tuo dispositivo."
           }
         },
         "pt-PT": {
           "stringUnit": {
             "state": "translated",
-            "value": "NOOP: todos os teus dados, nada da cloud."
+            "value": "Todos os teus dados ficam no teu dispositivo."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "NOOP: все ваши данные, никакого облака."
+            "value": "Все ваши данные остаются на устройстве."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "NOOP，你的全部数据，不上云端。"
+            "value": "你的所有数据都保留在设备上。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "NOOP，你的全部資料，不上雲端。"
+            "value": "你的所有資料都保留在裝置上。"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "NOOP: wszystkie Twoje dane, bez chmury."
+            "value": "Wszystkie Twoje dane zostają na urządzeniu."
           }
         }
       }
@@ -122673,7 +122720,7 @@
         }
       }
     },
-    "Optional: VO₂max builds from about 4 nights of heart rate; a waist makes it more accurate. The Fitness Age itself doesn't need it. Measure around your middle, at the navel.": {
+    "Optional. VO₂max builds from about 4 nights of heart rate; a waist makes it more accurate. Fitness Age doesn't need it. Measure around your middle, at the navel.": {
       "localizations": {
         "de": {
           "stringUnit": {
@@ -141484,7 +141531,7 @@
         }
       }
     },
-    "Reviews each scored wake block for real evidence of getting up (walking cadence, a change in body position) instead of just a heart-rate rise. A wake block with no locomotion and a stable posture — a hot night, a brief turn-over — is folded back into light sleep; a real get-up is left alone. Self-checks how much motion detail your strap actually recorded and stays off on a night that's too sparse to trust (older WHOOP 4.0 firmware, mainly). Off by default; takes effect on the next nights staged.": {
+    "Checks each scored wake block for signs you got up (walking cadence, a change in body position) instead of trusting a heart-rate rise alone. A wake block with no walking and a steady posture, like a hot night or a brief turn-over, is folded back into light sleep. A real get-up is left alone. Stays off on any night where the strap recorded too little motion to judge (mainly older WHOOP 4.0 firmware). Off by default; takes effect on the next nights staged.": {
       "localizations": {
         "de": {
           "stringUnit": {
@@ -142732,7 +142779,7 @@
         }
       }
     },
-    "Runs the continuous HRV stream only during your quiet hours window (22:00–07:00 by default), roughly halving the battery cost. Daytime Stress readings will be sparser. Note: continuous background HRV capture (including daytime naps) is paused outside this window. For on-demand daytime HRV readings (including naps), use the \"Take an HRV reading\" button on the Live screen.": {
+    "Runs the continuous HRV stream only during your quiet hours window (22:00–07:00 by default), roughly halving the battery cost. Daytime Stress readings will be sparser, and background HRV capture (including daytime naps) pauses outside this window. For a daytime HRV reading, use \"Take an HRV reading\" on the Live screen.": {
       "localizations": {
         "de": {
           "stringUnit": {
@@ -168020,7 +168067,7 @@
         }
       }
     },
-    "This is a plain, unencrypted archive — anyone who gets the file can open it with any zip tool. Store it somewhere you trust.": {
+    "This is a plain, unencrypted archive. Anyone who gets the file can open it with any zip tool, so store it somewhere you trust.": {
       "localizations": {
         "de": {
           "stringUnit": {
@@ -168031,7 +168078,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "This is a plain, unencrypted archive — anyone who gets the file can open it with any zip tool. Store it somewhere you trust."
+            "value": "This is a plain, unencrypted archive. Anyone who gets the file can open it with any zip tool, so store it somewhere you trust."
           }
         },
         "es": {
@@ -174671,7 +174718,7 @@
         }
       }
     },
-    "Use NOOP with just an Apple Watch. What it's great at, and where it's lighter than a strap.": {
+    "Use NOOP with only an Apple Watch. What works well, and where it's lighter than a strap.": {
       "localizations": {
         "de": {
           "stringUnit": {
@@ -209583,7 +209630,7 @@
         }
       }
     },
-    "Let the background show through every card. Tune how much just below.": {
+    "Let the background show through every card. Set how much below.": {
       "localizations": {
         "de": {
           "stringUnit": {
@@ -218507,7 +218554,7 @@
         }
       }
     },
-    "Scores Effort on an exponential intensity curve (Banister TRIMP) instead of the default heart-rate zones (Edwards). The default earns nothing below half of your heart-rate reserve, so an hour of lifting — where hard sets average out against the rests — can score close to zero. The exponential curve has no floor and weights short, hard efforts far more heavily. Re-scores your history, and both scales reach the same maximum. Off by default.": {
+    "Scores Effort on an exponential intensity curve (Banister TRIMP) instead of the default heart-rate zones (Edwards). The default earns nothing below half of your heart-rate reserve, so an hour of lifting, where hard sets average out against the rests, can score close to zero. The exponential curve has no floor and weights short, hard efforts far more heavily. Re-scores your history; both scales reach the same maximum. Off by default.": {
       "localizations": {
         "de": {
           "stringUnit": {
@@ -218518,7 +218565,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Scores Strain on an exponential intensity curve (Banister TRIMP) instead of the default heart-rate zones (Edwards). The default earns nothing below half of your heart-rate reserve, so an hour of lifting — where hard sets average out against the rests — can score close to zero. The exponential curve has no floor and weights short, hard efforts far more heavily. Re-scores your history, and both scales reach the same maximum. Off by default."
+            "value": "Scores Effort on an exponential intensity curve (Banister TRIMP) instead of the default heart-rate zones (Edwards). The default earns nothing below half of your heart-rate reserve, so an hour of lifting, where hard sets average out against the rests, can score close to zero. The exponential curve has no floor and weights short, hard efforts far more heavily. Re-scores your history; both scales reach the same maximum. Off by default."
           }
         },
         "es": {
@@ -218596,7 +218643,7 @@
     "Last exported %@ · export remains available": {"localizations":{"de":{"stringUnit":{"state":"translated","value":"Zuletzt exportiert: %@ · Export bleibt verfügbar"}},"es":{"stringUnit":{"state":"translated","value":"Última exportación: %@ · la exportación sigue disponible"}},"fr":{"stringUnit":{"state":"translated","value":"Dernier export : %@ · l’export reste disponible"}},"it":{"stringUnit":{"state":"translated","value":"Ultima esportazione: %@ · l’esportazione resta disponibile"}},"pl":{"stringUnit":{"state":"translated","value":"Ostatnio wyeksportowano: %@ · eksport pozostaje dostępny"}},"pt-PT":{"stringUnit":{"state":"translated","value":"Última exportação: %@ · a exportação continua disponível"}},"ru":{"stringUnit":{"state":"translated","value":"Последний экспорт: %@ · экспорт остаётся доступен"}},"zh-Hans":{"stringUnit":{"state":"translated","value":"上次导出：%@ · 仍可再次导出"}},"zh-Hant":{"stringUnit":{"state":"translated","value":"上次匯出：%@ · 仍可再次匯出"}}}},
     "Export status: %lld raw batches": {"shouldTranslate":false,"localizations":{"de":{"stringUnit":{"state":"translated","value":"Exportstatus: %lld Rohdatenblöcke"}},"es":{"stringUnit":{"state":"translated","value":"Estado: %lld bloques sin procesar"}},"fr":{"stringUnit":{"state":"translated","value":"État : %lld blocs bruts"}},"pt-PT":{"stringUnit":{"state":"translated","value":"Estado: %lld blocos em bruto"}},"it":{"stringUnit":{"state":"translated","value":"Stato esportazione: %lld blocchi di dati grezzi"}},"pl":{"stringUnit":{"state":"translated","value":"Stan eksportu: %lld partii surowych danych"}},"ru":{"stringUnit":{"state":"translated","value":"Состояние экспорта: %lld пакетов сырых данных"}},"zh-Hans":{"stringUnit":{"state":"translated","value":"导出状态：%lld 批原始数据"}},"zh-Hant":{"stringUnit":{"state":"translated","value":"匯出狀態：%lld 批原始資料"}}}},
     "Legacy R22 feature-flag experiment. The strap accepts these writes, but NOOP has not observed them enabling a separate live stream. This is not required for normal WHOOP 5/MG support or for the Raw Data Collector. It writes persistent strap settings and may do nothing on your firmware.": {"shouldTranslate":false,"localizations":{"de":{"stringUnit":{"state":"translated","value":"Altes R22-Experiment. Für normalen 5/MG-Betrieb und den Rohdaten-Collector ist es nicht erforderlich."}},"es":{"stringUnit":{"state":"translated","value":"Experimento R22 antiguo. No es necesario para el uso normal ni para el recopilador de datos."}},"fr":{"stringUnit":{"state":"translated","value":"Ancienne expérience R22. Elle n’est pas requise pour l’usage normal ni pour le collecteur."}},"pt-PT":{"stringUnit":{"state":"translated","value":"Experiência R22 antiga. Não é necessária para o uso normal nem para o coletor."}},"it":{"stringUnit":{"state":"translated","value":"Vecchio esperimento con i flag R22. La fascia accetta queste scritture, ma NOOP non ha osservato l'attivazione di un flusso dal vivo separato. Non è necessario per il normale supporto WHOOP 5/MG né per il Raccoglitore dati grezzi. Scrive impostazioni persistenti sulla fascia e potrebbe non avere effetto sul tuo firmware."}},"pl":{"stringUnit":{"state":"translated","value":"Dawny eksperyment z flagami R22. Pasek przyjmuje te zapisy, ale NOOP nie zaobserwował uruchomienia osobnego strumienia na żywo. Nie jest to wymagane do normalnej obsługi WHOOP 5/MG ani do Kolektora danych surowych. Zapisuje trwałe ustawienia paska i może nie działać na Twoim oprogramowaniu."}},"ru":{"stringUnit":{"state":"translated","value":"Старый эксперимент с флагами R22. Браслет принимает эти записи, но NOOP не наблюдал включения отдельного живого потока. Для обычной поддержки WHOOP 5/MG и Сборщика сырых данных это не требуется. Записывает постоянные настройки браслета и может ничего не дать на вашей прошивке."}},"zh-Hans":{"stringUnit":{"state":"translated","value":"旧的 R22 功能标记实验。手环会接受这些写入，但 NOOP 未观察到由此启用独立的实时数据流。正常的 WHOOP 5/MG 支持和原始数据采集器都不需要它。它会写入持久的手环设置，在你的固件上可能毫无作用。"}},"zh-Hant":{"stringUnit":{"state":"translated","value":"舊的 R22 功能標記實驗。手環會接受這些寫入，但 NOOP 未觀察到因此啟用獨立的即時資料流。正常的 WHOOP 5/MG 支援與原始資料收集器都不需要它。它會寫入持久的手環設定，在你的韌體上可能毫無作用。"}}}},
-    "NOOP estimates your steps from your WHOOP's stored motion, calibrated to your phone's step count. It's an estimate, not a hardware step counter; normal WHOOP 5/MG history sync supplies the motion data.": {"shouldTranslate":false,"localizations":{"de":{"stringUnit":{"state":"translated","value":"NOOP schätzt Schritte aus gespeicherter Bewegung und kalibriert sie mit dem Telefon. Es ist kein Hardware-Schrittzähler."}},"es":{"stringUnit":{"state":"translated","value":"NOOP estima los pasos desde el movimiento y los calibra con el teléfono. No es un contador físico."}},"fr":{"stringUnit":{"state":"translated","value":"NOOP estime les pas depuis le mouvement et les calibre avec le téléphone. Ce n’est pas un compteur matériel."}},"pt-PT":{"stringUnit":{"state":"translated","value":"O NOOP estima os passos a partir do movimento e calibra-os com o telefone. Não é um contador físico."}},"it":{"stringUnit":{"state":"translated","value":"NOOP stima i tuoi passi dal movimento memorizzato dal WHOOP, calibrato sul contapassi del telefono. È una stima, non un contapassi hardware; i dati di movimento arrivano dalla normale sincronizzazione della cronologia WHOOP 5/MG."}},"pl":{"stringUnit":{"state":"translated","value":"NOOP szacuje kroki na podstawie ruchu zapisanego przez WHOOP, kalibrując je licznikiem kroków telefonu. To oszacowanie, a nie sprzętowy krokomierz; dane o ruchu pochodzą ze zwykłej synchronizacji historii WHOOP 5/MG."}},"ru":{"stringUnit":{"state":"translated","value":"NOOP оценивает шаги по сохранённому движению WHOOP, калибруя их по шагомеру телефона. Это оценка, а не аппаратный шагомер; данные о движении приходят из обычной синхронизации истории WHOOP 5/MG."}},"zh-Hans":{"stringUnit":{"state":"translated","value":"NOOP 根据 WHOOP 存储的运动数据估算步数，并以手机步数进行校准。这是估算值，而非硬件计步器；运动数据来自正常的 WHOOP 5/MG 历史同步。"}},"zh-Hant":{"stringUnit":{"state":"translated","value":"NOOP 根據 WHOOP 儲存的運動資料估算步數，並以手機步數進行校準。這是估算值，而非硬體計步器；運動資料來自正常的 WHOOP 5/MG 歷史同步。"}}}},
+    "NOOP estimates your steps from your WHOOP's stored motion, calibrated to your phone's step count. It is an estimate, and normal WHOOP 5/MG history sync supplies the motion data.": {"shouldTranslate": false, "localizations": {"de": {"stringUnit": {"state": "translated", "value": "NOOP schätzt Schritte aus gespeicherter Bewegung und kalibriert sie mit dem Telefon. Es ist kein Hardware-Schrittzähler."}}, "es": {"stringUnit": {"state": "translated", "value": "NOOP estima los pasos desde el movimiento y los calibra con el teléfono. No es un contador físico."}}, "fr": {"stringUnit": {"state": "translated", "value": "NOOP estime les pas depuis le mouvement et les calibre avec le téléphone. Ce n’est pas un compteur matériel."}}, "pt-PT": {"stringUnit": {"state": "translated", "value": "O NOOP estima os passos a partir do movimento e calibra-os com o telefone. Não é um contador físico."}}, "it": {"stringUnit": {"state": "translated", "value": "NOOP stima i tuoi passi dal movimento memorizzato dal WHOOP, calibrato sul contapassi del telefono. È una stima, non un contapassi hardware; i dati di movimento arrivano dalla normale sincronizzazione della cronologia WHOOP 5/MG."}}, "pl": {"stringUnit": {"state": "translated", "value": "NOOP szacuje kroki na podstawie ruchu zapisanego przez WHOOP, kalibrując je licznikiem kroków telefonu. To oszacowanie, a nie sprzętowy krokomierz; dane o ruchu pochodzą ze zwykłej synchronizacji historii WHOOP 5/MG."}}, "ru": {"stringUnit": {"state": "translated", "value": "NOOP оценивает шаги по сохранённому движению WHOOP, калибруя их по шагомеру телефона. Это оценка, а не аппаратный шагомер; данные о движении приходят из обычной синхронизации истории WHOOP 5/MG."}}, "zh-Hans": {"stringUnit": {"state": "translated", "value": "NOOP 根据 WHOOP 存储的运动数据估算步数，并以手机步数进行校准。这是估算值，而非硬件计步器；运动数据来自正常的 WHOOP 5/MG 历史同步。"}}, "zh-Hant": {"stringUnit": {"state": "translated", "value": "NOOP 根據 WHOOP 儲存的運動資料估算步數，並以手機步數進行校準。這是估算值，而非硬體計步器；運動資料來自正常的 WHOOP 5/MG 歷史同步。"}}}},
     "5/MG RAW DATA COLLECTOR": {"shouldTranslate":false,"localizations":{"de":{"stringUnit":{"state":"translated","value":"5/MG-ROHDATEN-COLLECTOR"}},"es":{"stringUnit":{"state":"translated","value":"RECOPILADOR DE DATOS 5/MG"}},"fr":{"stringUnit":{"state":"translated","value":"COLLECTEUR DE DONNÉES 5/MG"}},"pt-PT":{"stringUnit":{"state":"translated","value":"RECOLHA DE DADOS 5/MG"}},"it":{"stringUnit":{"state":"translated","value":"RACCOGLITORE DATI GREZZI 5/MG"}},"pl":{"stringUnit":{"state":"translated","value":"KOLEKTOR DANYCH SUROWYCH 5/MG"}},"ru":{"stringUnit":{"state":"translated","value":"СБОРЩИК СЫРЫХ ДАННЫХ 5/MG"}},"zh-Hans":{"stringUnit":{"state":"translated","value":"5/MG 原始数据采集器"}},"zh-Hant":{"stringUnit":{"state":"translated","value":"5/MG 原始資料收集器"}}}},
     "Record, review, export, and delete bounded 100 Hz motion sessions. Normal sync is unchanged.": {"shouldTranslate":false,"localizations":{"de":{"stringUnit":{"state":"translated","value":"Begrenzte 100-Hz-Sessions aufnehmen, prüfen, exportieren und löschen. Normale Synchronisierung bleibt unverändert."}},"es":{"stringUnit":{"state":"translated","value":"Graba, revisa, exporta y elimina sesiones limitadas a 100 Hz. La sincronización normal no cambia."}},"fr":{"stringUnit":{"state":"translated","value":"Enregistrez, consultez, exportez et supprimez des sessions limitées à 100 Hz. La synchronisation normale ne change pas."}},"pt-PT":{"stringUnit":{"state":"translated","value":"Grave, reveja, exporte e elimine sessões limitadas a 100 Hz. A sincronização normal não muda."}},"it":{"stringUnit":{"state":"translated","value":"Registra, esamina, esporta ed elimina sessioni di movimento a 100 Hz delimitate. La sincronizzazione normale non cambia."}},"pl":{"stringUnit":{"state":"translated","value":"Nagrywaj, przeglądaj, eksportuj i usuwaj ograniczone sesje ruchu 100 Hz. Zwykła synchronizacja pozostaje bez zmian."}},"ru":{"stringUnit":{"state":"translated","value":"Записывайте, просматривайте, экспортируйте и удаляйте ограниченные сессии движения 100 Гц. Обычная синхронизация не меняется."}},"zh-Hans":{"stringUnit":{"state":"translated","value":"记录、查看、导出和删除有时长限制的 100 Hz 运动会话。正常同步不受影响。"}},"zh-Hant":{"stringUnit":{"state":"translated","value":"記錄、檢視、匯出並刪除有時長限制的 100 Hz 運動工作階段。正常同步不受影響。"}}}},
     "Open raw-data collector": {"shouldTranslate":false,"localizations":{"de":{"stringUnit":{"state":"translated","value":"Rohdaten-Collector öffnen"}},"es":{"stringUnit":{"state":"translated","value":"Abrir recopilador de datos"}},"fr":{"stringUnit":{"state":"translated","value":"Ouvrir le collecteur de données"}},"pt-PT":{"stringUnit":{"state":"translated","value":"Abrir recolha de dados"}},"it":{"stringUnit":{"state":"translated","value":"Apri il raccoglitore dati grezzi"}},"pl":{"stringUnit":{"state":"translated","value":"Otwórz kolektor danych surowych"}},"ru":{"stringUnit":{"state":"translated","value":"Открыть сборщик сырых данных"}},"zh-Hans":{"stringUnit":{"state":"translated","value":"打开原始数据采集器"}},"zh-Hant":{"stringUnit":{"state":"translated","value":"開啟原始資料收集器"}}}},
@@ -218658,7 +218705,7 @@
     "iCloud Drive": {"localizations":{"de":{"stringUnit":{"state":"translated","value":"iCloud Drive"}},"es":{"stringUnit":{"state":"translated","value":"iCloud Drive"}},"fr":{"stringUnit":{"state":"translated","value":"iCloud Drive"}},"it":{"stringUnit":{"state":"translated","value":"iCloud Drive"}},"pl":{"stringUnit":{"state":"translated","value":"iCloud Drive"}},"pt-PT":{"stringUnit":{"state":"translated","value":"iCloud Drive"}},"ru":{"stringUnit":{"state":"translated","value":"iCloud Drive"}},"zh-Hans":{"stringUnit":{"state":"translated","value":"iCloud 云盘"}},"zh-Hant":{"stringUnit":{"state":"translated","value":"iCloud 雲碟"}}}},
     "iCloud Drive › %@": {"localizations":{"de":{"stringUnit":{"state":"translated","value":"iCloud Drive › %@"}},"es":{"stringUnit":{"state":"translated","value":"iCloud Drive › %@"}},"fr":{"stringUnit":{"state":"translated","value":"iCloud Drive › %@"}},"it":{"stringUnit":{"state":"translated","value":"iCloud Drive › %@"}},"pl":{"stringUnit":{"state":"translated","value":"iCloud Drive › %@"}},"pt-PT":{"stringUnit":{"state":"translated","value":"iCloud Drive › %@"}},"ru":{"stringUnit":{"state":"translated","value":"iCloud Drive › %@"}},"zh-Hans":{"stringUnit":{"state":"translated","value":"iCloud 云盘 › %@"}},"zh-Hant":{"stringUnit":{"state":"translated","value":"iCloud 雲碟 › %@"}}}},
     "NOOP (in Files)": {"localizations":{"de":{"stringUnit":{"state":"translated","value":"NOOP (in Dateien)"}},"es":{"stringUnit":{"state":"translated","value":"NOOP (en Archivos)"}},"fr":{"stringUnit":{"state":"translated","value":"NOOP (dans Fichiers)"}},"it":{"stringUnit":{"state":"translated","value":"NOOP (in File)"}},"pl":{"stringUnit":{"state":"translated","value":"NOOP (w Plikach)"}},"pt-PT":{"stringUnit":{"state":"translated","value":"NOOP (em Ficheiros)"}},"ru":{"stringUnit":{"state":"translated","value":"NOOP (в Файлах)"}},"zh-Hans":{"stringUnit":{"state":"translated","value":"NOOP（在“文件”中）"}},"zh-Hant":{"stringUnit":{"state":"translated","value":"NOOP（在「檔案」中）"}}}},
-    "Live heart rate is streaming, but your strap is not fully paired. The encrypted pairing is what carries motion, skin temperature, SpO₂ and respiratory rate — without it, sleep is staged from heart rate alone. Buzz, alarms and history sync need it too.": {"localizations":{"de":{"stringUnit":{"state":"translated","value":"Die Live-Herzfrequenz wird übertragen, aber dein Strap ist nicht vollständig gekoppelt. Die verschlüsselte Kopplung liefert Bewegung, Hauttemperatur, SpO₂ und Atemfrequenz — ohne sie wird der Schlaf allein aus der Herzfrequenz abgeleitet. Auch Buzz, Wecker und Verlaufssynchronisierung brauchen sie."}},"es":{"stringUnit":{"state":"translated","value":"La frecuencia cardíaca en vivo se está transmitiendo, pero tu correa no está totalmente emparejada. El emparejamiento cifrado es el que aporta movimiento, temperatura de la piel, SpO₂ y frecuencia respiratoria: sin él, el sueño se calcula solo a partir de la frecuencia cardíaca. El zumbido, las alarmas y la sincronización del historial también lo necesitan."}},"fr":{"stringUnit":{"state":"translated","value":"La fréquence cardiaque en direct est transmise, mais votre bracelet n'est pas entièrement appairé. C'est l'appairage chiffré qui transporte le mouvement, la température cutanée, la SpO₂ et la fréquence respiratoire — sans lui, le sommeil est estimé à partir de la seule fréquence cardiaque. Le buzz, les alarmes et la synchronisation de l'historique en ont besoin aussi."}},"it":{"stringUnit":{"state":"translated","value":"La frequenza cardiaca live viene trasmessa, ma il tuo strap non è completamente associato. È l'associazione cifrata a trasportare movimento, temperatura della pelle, SpO₂ e frequenza respiratoria — senza di essa il sonno viene stimato dalla sola frequenza cardiaca. Anche buzz, sveglie e sincronizzazione della cronologia ne hanno bisogno."}},"pl":{"stringUnit":{"state":"translated","value":"Tętno na żywo jest przesyłane, ale opaska nie jest w pełni sparowana. To szyfrowane parowanie przenosi ruch, temperaturę skóry, SpO₂ i częstość oddechów — bez niego sen jest wyznaczany wyłącznie z tętna. Wibracje, alarmy i synchronizacja historii też go wymagają."}},"pt-PT":{"stringUnit":{"state":"translated","value":"A frequência cardíaca em direto está a ser transmitida, mas a sua pulseira não está totalmente emparelhada. É o emparelhamento encriptado que transporta movimento, temperatura da pele, SpO₂ e taxa respiratória — sem ele, o sono é calculado apenas a partir da frequência cardíaca. O zumbido, os alarmes e a sincronização do histórico também precisam dele."}},"ru":{"stringUnit":{"state":"translated","value":"Пульс передаётся в реальном времени, но ремешок сопряжён не полностью. Именно зашифрованное сопряжение передаёт движение, температуру кожи, SpO₂ и частоту дыхания — без него сон определяется только по пульсу. Вибрация, будильники и синхронизация истории тоже требуют его."}},"zh-Hans":{"stringUnit":{"state":"translated","value":"实时心率正在传输，但你的手环尚未完全配对。加密配对才能传输动作、皮肤温度、SpO₂ 和呼吸频率——没有它，睡眠只能依据心率推算。震动、闹钟和历史同步同样需要它。"}},"zh-Hant":{"stringUnit":{"state":"translated","value":"即時心率正在傳輸，但你的手環尚未完全配對。加密配對才能傳輸動作、皮膚溫度、SpO₂ 和呼吸頻率——沒有它，睡眠只能依據心率推算。震動、鬧鐘和歷史同步同樣需要它。"}}}},
+    "Live heart rate is streaming, but your strap is not fully paired. Without the encrypted pairing there is no motion, skin temperature, SpO₂ or respiratory rate, so sleep is staged from heart rate alone. Buzz, alarms and history sync need it too.": {"localizations": {"de": {"stringUnit": {"state": "translated", "value": "Die Live-Herzfrequenz wird übertragen, aber dein Strap ist nicht vollständig gekoppelt. Die verschlüsselte Kopplung liefert Bewegung, Hauttemperatur, SpO₂ und Atemfrequenz — ohne sie wird der Schlaf allein aus der Herzfrequenz abgeleitet. Auch Buzz, Wecker und Verlaufssynchronisierung brauchen sie."}}, "es": {"stringUnit": {"state": "translated", "value": "La frecuencia cardíaca en vivo se está transmitiendo, pero tu correa no está totalmente emparejada. El emparejamiento cifrado es el que aporta movimiento, temperatura de la piel, SpO₂ y frecuencia respiratoria: sin él, el sueño se calcula solo a partir de la frecuencia cardíaca. El zumbido, las alarmas y la sincronización del historial también lo necesitan."}}, "fr": {"stringUnit": {"state": "translated", "value": "La fréquence cardiaque en direct est transmise, mais votre bracelet n'est pas entièrement appairé. C'est l'appairage chiffré qui transporte le mouvement, la température cutanée, la SpO₂ et la fréquence respiratoire — sans lui, le sommeil est estimé à partir de la seule fréquence cardiaque. Le buzz, les alarmes et la synchronisation de l'historique en ont besoin aussi."}}, "it": {"stringUnit": {"state": "translated", "value": "La frequenza cardiaca live viene trasmessa, ma il tuo strap non è completamente associato. È l'associazione cifrata a trasportare movimento, temperatura della pelle, SpO₂ e frequenza respiratoria — senza di essa il sonno viene stimato dalla sola frequenza cardiaca. Anche buzz, sveglie e sincronizzazione della cronologia ne hanno bisogno."}}, "pl": {"stringUnit": {"state": "translated", "value": "Tętno na żywo jest przesyłane, ale opaska nie jest w pełni sparowana. To szyfrowane parowanie przenosi ruch, temperaturę skóry, SpO₂ i częstość oddechów — bez niego sen jest wyznaczany wyłącznie z tętna. Wibracje, alarmy i synchronizacja historii też go wymagają."}}, "pt-PT": {"stringUnit": {"state": "translated", "value": "A frequência cardíaca em direto está a ser transmitida, mas a sua pulseira não está totalmente emparelhada. É o emparelhamento encriptado que transporta movimento, temperatura da pele, SpO₂ e taxa respiratória — sem ele, o sono é calculado apenas a partir da frequência cardíaca. O zumbido, os alarmes e a sincronização do histórico também precisam dele."}}, "ru": {"stringUnit": {"state": "translated", "value": "Пульс передаётся в реальном времени, но ремешок сопряжён не полностью. Именно зашифрованное сопряжение передаёт движение, температуру кожи, SpO₂ и частоту дыхания — без него сон определяется только по пульсу. Вибрация, будильники и синхронизация истории тоже требуют его."}}, "zh-Hans": {"stringUnit": {"state": "translated", "value": "实时心率正在传输，但你的手环尚未完全配对。加密配对才能传输动作、皮肤温度、SpO₂ 和呼吸频率——没有它，睡眠只能依据心率推算。震动、闹钟和历史同步同样需要它。"}}, "zh-Hant": {"stringUnit": {"state": "translated", "value": "即時心率正在傳輸，但你的手環尚未完全配對。加密配對才能傳輸動作、皮膚溫度、SpO₂ 和呼吸頻率——沒有它，睡眠只能依據心率推算。震動、鬧鐘和歷史同步同樣需要它。"}}}},
     "Clear conversation": {"localizations": {
         "en": {"stringUnit": {"state": "translated", "value": "Clear conversation"}},
         "de": {"stringUnit": {"state": "translated", "value": "Unterhaltung löschen"}},
