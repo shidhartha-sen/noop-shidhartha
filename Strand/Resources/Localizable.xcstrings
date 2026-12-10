@@ -17462,7 +17462,7 @@
         }
       }
     },
-    "%lld%% left. The strap stops recording near 10%% — it won't capture tonight unless you charge it.": {
+    "%lld%% left. The strap stops recording near 10%%, so it won't capture tonight unless you charge it.": {
       "localizations": {
         "de": {
           "stringUnit": {
@@ -25806,7 +25806,7 @@
         }
       }
     },
-    "Writes the off value to all 16 flags and reads each one back, so you see what the strap stores rather than just that it acked. The off value is inferred from the flag NOOP already turns off this way for Garmin broadcast — it has never been seen on an R22 flag, so NOOP tries one flag first and stops if the strap refuses it. Clearing the flags is not the same as watching the deep records stop: check that by syncing afterwards.": {
+    "Writes the off value to all 16 flags and reads each one back, so you see what the strap stores and not only that it acked. The off value is inferred from the flag NOOP already turns off this way for Garmin broadcast. It has never been seen on an R22 flag, so NOOP tries one flag first and stops if the strap refuses it. Clearing the flags is not the same as watching the deep records stop; check that by syncing afterwards.": {
       "localizations": {
         "de": {
           "stringUnit": {
@@ -207066,7 +207066,7 @@
         }
       }
     },
-    "Your strap listed its own device-config keys, and one of them is enable_raw_data_w_ecg. On an MG with no ECG subscription it reads '0' — while all three ECG commands answer SUCCESS and send no data at all (#891). This is the leading guess for what's holding ECG shut. Nobody knows whether flipping it actually produces ECG data: finding out is the point, and \"still nothing\" is a useful answer worth posting to #891.": {
+    "Your strap listed its own device-config keys, and one of them is enable_raw_data_w_ecg. On an MG with no ECG subscription it reads '0', while all three ECG commands answer SUCCESS and send no data at all (#891). This is the leading guess for what's holding ECG shut. Nobody knows whether flipping it produces ECG data. That is what this tests, and \"still nothing\" is a useful answer worth posting to #891.": {
       "localizations": {
         "de": {
           "stringUnit": {
@@ -216004,12 +216004,12 @@
         }
       }
     },
-    "Simple rhythmic connected pacing at 2 seconds in and 2 seconds out — useful when you want a steady musical-feel loop without holds.": {
+    "Simple connected pacing at 2 seconds in and 2 seconds out. Use it for a steady, musical loop without holds.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Simple rhythmic connected pacing at 2 seconds in and 2 seconds out — useful when you want a steady musical-feel loop without holds."
+            "value": "Simple connected pacing at 2 seconds in and 2 seconds out. Use it for a steady, musical loop without holds."
           }
         },
         "de": {
@@ -216196,12 +216196,12 @@
         }
       }
     },
-    "Shamanic-style rhythmic breathing is context-dependent and often facilitated. Use this as a quiet timer with education only — set your own safe intensity.": {
+    "Shamanic-style rhythmic breathing depends on context and is often facilitated. Use this as a quiet timer with education only, and set your own safe intensity.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Shamanic-style rhythmic breathing is context-dependent and often facilitated. Use this as a quiet timer with education only — set your own safe intensity."
+            "value": "Shamanic-style rhythmic breathing depends on context and is often facilitated. Use this as a quiet timer with education only, and set your own safe intensity."
           }
         },
         "de": {
@@ -216388,12 +216388,12 @@
         }
       }
     },
-    "Buteyko-style reduced breathing: small nasal inhale (~2.5s), relaxed nasal exhale (~3.5s), short comfortable hold (~3.5s). Keep it quiet and light — not a big gasp.": {
+    "Buteyko-style reduced breathing: small nasal inhale (~2.5s), relaxed nasal exhale (~3.5s), short comfortable hold (~3.5s). Keep it quiet and light, not a big gasp.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Buteyko-style reduced breathing: small nasal inhale (~2.5s), relaxed nasal exhale (~3.5s), short comfortable hold (~3.5s). Keep it quiet and light — not a big gasp."
+            "value": "Buteyko-style reduced breathing: small nasal inhale (~2.5s), relaxed nasal exhale (~3.5s), short comfortable hold (~3.5s). Keep it quiet and light, not a big gasp."
           }
         },
         "de": {
@@ -216644,12 +216644,12 @@
         }
       }
     },
-    "Coherent breathing at six seconds in and six seconds out (~5 breaths per minute). A slow equal pace aimed at calm and HRV-friendly rhythm — estimate only, not a clinical reading.": {
+    "Coherent breathing at six seconds in and six seconds out (~5 breaths per minute). A slow, equal pace aimed at calm. Estimate only, not a clinical reading.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Coherent breathing at six seconds in and six seconds out (~5 breaths per minute). A slow equal pace aimed at calm and HRV-friendly rhythm — estimate only, not a clinical reading."
+            "value": "Coherent breathing at six seconds in and six seconds out (~5 breaths per minute). A slow, equal pace aimed at calm. Estimate only, not a clinical reading."
           }
         },
         "de": {
@@ -216708,12 +216708,12 @@
         }
       }
     },
-    "Equal inhale and exhale at about 5.5 breaths per minute — a common coherence / resonance starting point. Steady, balanced pacing for settling heart-rate variability during a session.": {
+    "Equal inhale and exhale at about 5.5 breaths per minute, a common coherence or resonance starting point. Steady, balanced pacing for settling heart-rate variability during a session.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Equal inhale and exhale at about 5.5 breaths per minute — a common coherence / resonance starting point. Steady, balanced pacing for settling heart-rate variability during a session."
+            "value": "Equal inhale and exhale at about 5.5 breaths per minute, a common coherence or resonance starting point. Steady, balanced pacing for settling heart-rate variability during a session."
           }
         },
         "de": {
@@ -216772,12 +216772,12 @@
         }
       }
     },
-    "Box (square) breathing: inhale, hold, exhale, hold — each for 4 seconds. A structured rhythm often used for focus and settling under stress. Sit comfortably and keep the counts even.": {
+    "Box (square) breathing: inhale, hold, exhale, hold, each for 4 seconds. A structured rhythm often used for focus and settling under stress. Sit comfortably and keep the counts even.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Box (square) breathing: inhale, hold, exhale, hold — each for 4 seconds. A structured rhythm often used for focus and settling under stress. Sit comfortably and keep the counts even."
+            "value": "Box (square) breathing: inhale, hold, exhale, hold, each for 4 seconds. A structured rhythm often used for focus and settling under stress. Sit comfortably and keep the counts even."
           }
         },
         "de": {
@@ -216836,12 +216836,12 @@
         }
       }
     },
-    "A paced Tummo-inspired cycle using mid-range timings: short forced exhale, empty hold, slow inhale, full hold, slow exhale. Advanced and intense — keep sessions short and stop if strained.": {
+    "A paced Tummo-inspired cycle using mid-range timings: short forced exhale, empty hold, slow inhale, full hold, slow exhale. Advanced and intense, so keep sessions short and stop if strained.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "A paced Tummo-inspired cycle using mid-range timings: short forced exhale, empty hold, slow inhale, full hold, slow exhale. Advanced and intense — keep sessions short and stop if strained."
+            "value": "A paced Tummo-inspired cycle using mid-range timings: short forced exhale, empty hold, slow inhale, full hold, slow exhale. Advanced and intense, so keep sessions short and stop if strained."
           }
         },
         "de": {
@@ -216900,12 +216900,12 @@
         }
       }
     },
-    "Kapalabhati uses rapid, active belly exhales with passive inhales. Timing varies by person — this mode gives you a timer and coaching text only, not a forced metronome. Practice seated, short rounds, rest between.": {
+    "Kapalabhati uses rapid, active belly exhales with passive inhales. Timing varies by person, so this mode gives you a timer and coaching text only, with no forced metronome. Practice seated, in short rounds, and rest between.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kapalabhati uses rapid, active belly exhales with passive inhales. Timing varies by person — this mode gives you a timer and coaching text only, not a forced metronome. Practice seated, short rounds, rest between."
+            "value": "Kapalabhati uses rapid, active belly exhales with passive inhales. Timing varies by person, so this mode gives you a timer and coaching text only, with no forced metronome. Practice seated, in short rounds, and rest between."
           }
         },
         "de": {
@@ -217028,12 +217028,12 @@
         }
       }
     },
-    "Alternate-nostril breathing: inhale left, hold, exhale right, inhale right, hold, exhale left — about 4 seconds each step. Use a finger to gently close one nostril at a time. Labels cue which side; go at a calm pace.": {
+    "Alternate-nostril breathing: inhale left, hold, exhale right, inhale right, hold, exhale left, about 4 seconds each step. Use a finger to gently close one nostril at a time. Labels cue which side; go at a calm pace.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Alternate-nostril breathing: inhale left, hold, exhale right, inhale right, hold, exhale left — about 4 seconds each step. Use a finger to gently close one nostril at a time. Labels cue which side; go at a calm pace."
+            "value": "Alternate-nostril breathing: inhale left, hold, exhale right, inhale right, hold, exhale left, about 4 seconds each step. Use a finger to gently close one nostril at a time. Labels cue which side; go at a calm pace."
           }
         },
         "de": {
@@ -217092,12 +217092,12 @@
         }
       }
     },
-    "Holotropic-style work is continuous, often rapid connected breathing in a supported setting. NOOP only offers a session timer and education — not an auto-pacer — because intensity varies widely and is normally facilitated.": {
+    "Holotropic-style work is continuous, often rapid connected breathing in a supported setting. NOOP offers only a session timer and education, with no auto-pacer, because intensity varies widely and is normally facilitated.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Holotropic-style work is continuous, often rapid connected breathing in a supported setting. NOOP only offers a session timer and education — not an auto-pacer — because intensity varies widely and is normally facilitated."
+            "value": "Holotropic-style work is continuous, often rapid connected breathing in a supported setting. NOOP offers only a session timer and education, with no auto-pacer, because intensity varies widely and is normally facilitated."
           }
         },
         "de": {
@@ -217156,12 +217156,12 @@
         }
       }
     },
-    "Wim Hof–style rounds typically use ~30 deeper breaths, then an empty hold, then a recovery inhale hold (~15s). Because holds and intensity are personal, this entry is guided: follow a trusted protocol you already know; NOOP times the session and shows reminders — it does not force breath holds.": {
+    "Wim Hof–style rounds typically use ~30 deeper breaths, then an empty hold, then a recovery inhale hold (~15s). Holds and intensity are personal, so this entry is guided. Follow a trusted protocol you already know. NOOP times the session and shows reminders but never forces breath holds.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Wim Hof–style rounds typically use ~30 deeper breaths, then an empty hold, then a recovery inhale hold (~15s). Because holds and intensity are personal, this entry is guided: follow a trusted protocol you already know; NOOP times the session and shows reminders — it does not force breath holds."
+            "value": "Wim Hof–style rounds typically use ~30 deeper breaths, then an empty hold, then a recovery inhale hold (~15s). Holds and intensity are personal, so this entry is guided. Follow a trusted protocol you already know. NOOP times the session and shows reminders but never forces breath holds."
           }
         },
         "de": {
@@ -217220,12 +217220,12 @@
         }
       }
     },
-    "Consciously Connected Breathing (CCB): inhale and exhale in one continuous loop with no hold at the top or bottom. Find a comfortable rhythm — connectedness matters more than intensity. Typical practice is about 15 minutes, twice daily. Regular is the sustainable starter tempo; Mid is a quicker start for later rounds; Punching Through is only when you need to push through drowsiness or stuckness (not a beginner default).": {
+    "Consciously Connected Breathing (CCB): inhale and exhale in one continuous loop with no hold at the top or bottom. Find a comfortable rhythm; staying connected matters more than intensity. Typical practice is about 15 minutes, twice daily. Regular is the sustainable starter tempo. Mid is a quicker start for later rounds. Punching Through is only for pushing through drowsiness or stuckness (not a beginner default).": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Consciously Connected Breathing (CCB): inhale and exhale in one continuous loop with no hold at the top or bottom. Find a comfortable rhythm — connectedness matters more than intensity. Typical practice is about 15 minutes, twice daily. Regular is the sustainable starter tempo; Mid is a quicker start for later rounds; Punching Through is only when you need to push through drowsiness or stuckness (not a beginner default)."
+            "value": "Consciously Connected Breathing (CCB): inhale and exhale in one continuous loop with no hold at the top or bottom. Find a comfortable rhythm; staying connected matters more than intensity. Typical practice is about 15 minutes, twice daily. Regular is the sustainable starter tempo. Mid is a quicker start for later rounds. Punching Through is only for pushing through drowsiness or stuckness (not a beginner default)."
           }
         },
         "de": {
@@ -217476,12 +217476,12 @@
         }
       }
     },
-    "Punching Through (~1.9s / 1.9s) is for sleepiness or feeling stuck — not the beginner default. After you are “in it”, you may return to a slower, deeper connected breath.": {
+    "Punching Through (~1.9s / 1.9s) is for sleepiness or feeling stuck, not the beginner default. Once you are “in it”, you may return to a slower, deeper connected breath.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "\n\nPunching Through (~1.9s / 1.9s) is for sleepiness or feeling stuck — not the beginner default. After you are “in it”, you may return to a slower, deeper connected breath."
+            "value": "Punching Through (~1.9s / 1.9s) is for sleepiness or feeling stuck, not the beginner default. Once you are “in it”, you may return to a slower, deeper connected breath."
           }
         },
         "de": {

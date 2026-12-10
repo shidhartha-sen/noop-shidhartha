@@ -238,7 +238,7 @@ enum BatteryNotifier {
         if result.fire {
             post(identifier: "battery-critical",
                  title: String(localized: "Charge your WHOOP now"),
-                 body: String(localized: "\(pct)% left. The strap stops recording near 10% — it won't capture tonight unless you charge it."),
+                 body: String(localized: "\(pct)% left. The strap stops recording near 10%, so it won't capture tonight unless you charge it."),
                  interruptionLevel: .timeSensitive)
         }
     }
