@@ -306,6 +306,13 @@ public enum StrandPalette {
 
     public static var restGradient: Gradient { Gradient(colors: [restDeep, restBright]) }
 
+    /// Score-screen mood washes: the top-of-screen colour each score's detail screen opens under, in
+    /// place of the time-of-day sky. Charge is a cool dawn teal (fresh, rested), Effort a warm ember
+    /// (heat, exertion). Sleep keeps its own night scene. Flat colours, faded to the canvas by
+    /// `ScoreMoodBackdrop`; no glow. Mirrors the Android `Palette.moodCharge` / `moodEffort`.
+    public static let moodCharge = Color(light: "#BFE3DE", dark: "#1F5A5C")
+    public static let moodEffort = Color(light: "#F5D3B0", dark: "#6B3A17")
+
     /// Stress — blue→gold→orange world / Classic green→amber→red.
     public static var stressColor: Color   { isClassic ? Color(light: "#CFA528", dark: "#F2C53D") : Color(light: "#C7891A", dark: "#F0A020") }
     public static var stressDeep: Color    { isClassic ? Color(light: "#2E9E4F", dark: "#46B45A") : Color(light: "#3A80D6", dark: "#4A90E2") }

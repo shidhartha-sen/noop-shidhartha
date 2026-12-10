@@ -63,6 +63,33 @@ fun screenBackdropSlot(
     else -> null
 }
 
+/**
+ * A score screen's mood backdrop: one flat colour washing down from the top and fading into the canvas,
+ * so Charge (dawn teal) and Effort (ember) each open on their own atmosphere instead of the time-of-day
+ * sky. A linear fade only: no glow. Twin of Apple `ScoreMoodBackdrop`.
+ */
+@Composable
+fun ScoreMoodBackdrop(tint: androidx.compose.ui.graphics.Color, height: Dp = 460.dp) {
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(height)
+            .background(Palette.surfaceBase)
+            .background(
+                androidx.compose.ui.graphics.Brush.verticalGradient(
+                    0f to tint,
+                    0.45f to tint.copy(alpha = 0.55f),
+                    1f to tint.copy(alpha = 0f),
+                ),
+            )
+            .clearAndSetSemantics {},
+    )
+}
+
+/** The score screens' backdrop: a custom background image still wins; otherwise the score's mood. */
+fun scoreMoodBackdropSlot(tint: androidx.compose.ui.graphics.Color): @Composable () -> Unit =
+    if (BackgroundImageStore.isActive) { { BackgroundImageBackdrop() } } else { { ScoreMoodBackdrop(tint) } }
+
 /** `fullBleedBackground` for the same precedence: a custom image always bleeds behind the whole scroll;
  *  the sky only when "Sky behind cards" is on. */
 fun screenBackdropFullBleed(

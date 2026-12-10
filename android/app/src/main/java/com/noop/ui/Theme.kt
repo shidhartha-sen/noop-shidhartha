@@ -231,6 +231,14 @@ object Palette {
     /** Gauge-tip / sparkline-head core — white on dark, deep ink on light. */
     val tipCore get() = active.tipCore
 
+    /** Score-screen mood washes: the colour each score's detail screen opens under, in place of the
+     *  time-of-day sky. Charge a cool dawn teal, Effort a warm ember; Sleep keeps its own night scene.
+     *  Flat, faded to the canvas by [ScoreMoodBackdrop]. Mirrors StrandPalette.moodCharge / moodEffort. */
+    val moodCharge get() = if (isLight) Color(0xFFBFE3DE) else Color(0xFF1F5A5C)
+    val moodEffort get() = if (isLight) Color(0xFFF5D3B0) else Color(0xFF6B3A17)
+    /** Sleep's night indigo. Apple draws a moonlit night scene there instead; this is its flat twin. */
+    val moodSleep get() = if (isLight) Color(0xFFCBD3EE) else Color(0xFF1C2350)
+
     // MARK: - Sampling helpers (mirror StrandPalette.sample / recoveryColor)
 
     /** Linear-interpolate two colors in sRGB space (matches StrandPalette.interpolate). */

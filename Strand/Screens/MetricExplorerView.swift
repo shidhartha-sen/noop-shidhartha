@@ -1107,6 +1107,9 @@ struct MetricDetailView: View {
                 // Custom background image (#custom-background) OVERRIDES the sky, full-bleed.
                 if backgroundStore.isActive {
                     BackgroundImageBackdrop()
+                } else if let mood = scoreMoodTint {
+                    // Charge and Effort open on their own mood rather than the time-of-day sky.
+                    ScoreMoodBackdrop(tint: mood)
                 } else if showDayCycleBackground {
                     LiquidSkyStatic(hour: nil, settleStrength: skyBehindCards ? 0.78 : 1)
                         .frame(maxWidth: .infinity)
@@ -1379,6 +1382,16 @@ struct MetricDetailView: View {
                      MetricScoreHeroWords.word(key: metric.key, value: shown, maxValue: maxValue)]
         if let d = parseDay(point.day) { parts.append(String(localized: "as of \(longDate(d))")) }
         return parts.joined(separator: ", ")
+    }
+
+    /// The mood colour of a score screen's backdrop: Charge's dawn teal, Effort's ember. Nil for every
+    /// other metric, which keeps the time-of-day sky.
+    private var scoreMoodTint: Color? {
+        switch metric.key {
+        case HeroRingMetric.charge: return StrandPalette.moodCharge
+        case HeroRingMetric.effort: return StrandPalette.moodEffort
+        default: return nil
+        }
     }
 
     /// Charge and Effort open on the SAME hero as the Sleep screen: a centred title, the 184pt liquid score

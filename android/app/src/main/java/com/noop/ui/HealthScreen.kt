@@ -1946,6 +1946,14 @@ internal fun spo2EmptyState(
     }
 }
 
+/** Charge's and Effort's mood colours for their detail backdrop; null for every other vital (the sky). */
+private fun scoreMoodTint(key: String, embedded: Boolean): androidx.compose.ui.graphics.Color? = when {
+    embedded -> null
+    key == HERO_CHARGE_METRIC_KEY -> Palette.moodCharge
+    key == HERO_EFFORT_METRIC_KEY -> Palette.moodEffort
+    else -> null
+}
+
 @Composable
 fun VitalDetailScreen(vm: AppViewModel, key: String, embedded: Boolean = false) {
     val days by vm.recentDays.collectAsStateWithLifecycle()
@@ -2062,10 +2070,12 @@ fun VitalDetailScreen(vm: AppViewModel, key: String, embedded: Boolean = false) 
             loadedPoints == 1 -> "Your latest reading — trend to follow."
             else -> "Historical trend from cached daily metrics."
         },
-        topBackground = screenBackdropSlot(showDayCycleBackground, skyBehindCards),
+        topBackground = scoreMoodTint(key, embedded)?.let { scoreMoodBackdropSlot(it) }
+            ?: screenBackdropSlot(showDayCycleBackground, skyBehindCards),
         // Sky-behind-cards needs the full-viewport container too — the band container's status-bar
         // offset left the lower cards on plain canvas (tester report).
-        fullBleedBackground = screenBackdropFullBleed(showDayCycleBackground, skyBehindCards),
+        fullBleedBackground = if (scoreMoodTint(key, embedded) != null) BackgroundImageStore.isActive
+            else screenBackdropFullBleed(showDayCycleBackground, skyBehindCards),
     ) {
         if (isSeriesBacked && !seriesLoaded) {
             DataPendingNote(

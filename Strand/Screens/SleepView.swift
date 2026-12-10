@@ -2134,17 +2134,12 @@ private struct SleepPerformanceNightScene: View {
         .init(x: 0.70, y: 0.31, size: 0.6, opacity: 0.18)
     ]
 
-    /// #1319: honour the Settings "Day-cycle background" toggle on the Sleep tab too. The bundled
-    /// moonlit-lake scene used to draw unconditionally here, so an iOS user who turned the toggle off
-    /// still saw it on Sleep — while Home/Today (and the Android Sleep screen) already went plain.
-    @AppStorage(SceneBackgroundPrefs.enabledKey) private var showDayCycleBackground = true
+    /// Sleep's mood backdrop, shown whatever the "Day-cycle background" toggle says: like the Charge and
+    /// Effort mood washes, it is the score screen's own atmosphere, not the time-of-day sky that toggle
+    /// governs. The Android twin is the flat night-indigo `ScoreMoodBackdrop`.
+    var body: some View { nightScene }
 
-    var body: some View {
-        if showDayCycleBackground { nightScene } else { StrandPalette.surfaceBase }
-    }
-
-    /// The bundled night scene (moonlit lake + procedural fallback). Shown only when the day-cycle
-    /// background is enabled; off swaps it for the plain surfaceBase canvas, parity with Home/Today.
+    /// The bundled night scene (moonlit lake + procedural fallback).
     private var nightScene: some View {
         GeometryReader { geo in
             let w = geo.size.width
