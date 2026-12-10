@@ -182,7 +182,7 @@ enum BatteryNotifier {
         if result.fire {
             post(identifier: "battery-runtime",
                  title: String(localized: "Strap battery low"),
-                 body: String(localized: "\(BatteryEstimator.label(hours: remainingHours)) left on your WHOOP — recharge tonight."))
+                 body: String(localized: "\(BatteryEstimator.label(hours: remainingHours) left on your WHOOP. Recharge tonight."))
         }
     }
 

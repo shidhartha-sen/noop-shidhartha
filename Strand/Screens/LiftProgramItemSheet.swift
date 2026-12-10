@@ -208,7 +208,7 @@ struct LiftProgramItemSheet: View {
                         .font(StrandFont.footnote)
                         .foregroundStyle(StrandPalette.textTertiary)
                         .fixedSize(horizontal: false, vertical: true)
-                    Text("Every target is optional — this is the plan, not the record. What you actually lift is entered set by set during the session.")
+                    Text("Every target is optional. This is the plan; what you lift is entered set by set during the session.")
                         .font(StrandFont.footnote)
                         .foregroundStyle(StrandPalette.textTertiary)
                         .fixedSize(horizontal: false, vertical: true)

@@ -9,8 +9,8 @@ import WhoopStore
 func stressActivityMaskedHoursCaption(_ count: Int) -> String? {
     guard count > 0 else { return nil }
     return count == 1
-        ? String(localized: "1 hour excluded — you were moving.")
-        : String(localized: "\(count) hours excluded — you were moving.")
+        ? String(localized: "1 hour excluded because you were moving.")
+        : String(localized: "\(count) hours excluded because you were moving.")
 }
 
 // MARK: - Stress Monitor

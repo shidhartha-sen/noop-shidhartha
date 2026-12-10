@@ -286,11 +286,11 @@
     <string name="power_saving">Power saving</string>
     <string name="power_saving_blurb">Ease the load on your strap when its battery is running low. The strap keeps banking data on its own, so nothing is lost — NOOP just talks to it less often to help it last until you can charge it.</string>
     <string name="power_saving_mode">Power saving mode</string>
-    <string name="power_saving_mode_desc">Slows background strap-sync (every 45 min instead of 15) while your strap\'s battery is low. No data loss — the strap banks everything, so sync just batches into larger, less frequent pulls.</string>
+    <string name="power_saving_mode_desc">Slows background strap-sync (every 45 min instead of 15) while your strap\'s battery is low. No data is lost. The strap banks everything, so sync batches into larger, less frequent pulls.</string>
     <string name="power_saving_kick_in">Kick in at (strap battery)</string>
     <string name="power_saving_pct">%1$d%%</string>
     <string name="power_saving_hrv_pause">Pause HRV capture</string>
-    <string name="power_saving_hrv_pause_desc">While your strap\'s battery is low, stop the always-on background HRV stream — the biggest continuous drain on the strap. A Live screen still shows heart rate, and it re-arms automatically once the strap is charged.</string>
+    <string name="power_saving_hrv_pause_desc">While your strap\'s battery is low, stop the always-on background HRV stream, the biggest continuous drain on the strap. A Live screen still shows heart rate, and the stream re-arms once the strap is charged.</string>
 
     <!-- #453 generated Compose literal migration -->
     <string name="l10n_add_device_wizard_0123456789abcdef0123456789abcdef_b1775a78">0123456789abcdef0123456789abcdef</string>
@@ -385,7 +385,7 @@
     <string name="l10n_backup_sync_screen_restore_3cbe6d6b">Restore</string>
     <string name="l10n_backup_sync_screen_restore_from_a_backup_c28917c6">Restore from a backup…</string>
     <string name="l10n_backup_sync_screen_roughly_when_the_daily_backup_runs_71de04e1">Roughly when the daily backup runs (best-effort — the system may slide it a little).</string>
-    <string name="l10n_backup_sync_screen_these_backups_are_unencrypted_too_if_53e70fe8">These backups are unencrypted too. If this folder syncs to Drive, Dropbox or iCloud, the readable file goes there as well — only point it at a service you trust.</string>
+    <string name="l10n_backup_sync_screen_these_backups_are_unencrypted_too_if_53e70fe8">These backups are unencrypted too. If this folder syncs to Drive, Dropbox or iCloud, the readable file goes there as well, so only point it at a service you trust.</string>
     <string name="l10n_backup_sync_screen_tip_a_desktop_drive_dropbox_app_2eaff1e3">Tip: a desktop Drive / Dropbox app auto-syncs a chosen folder. On the phone, save to a folder a sync app (e.g. FolderSync / Autosync) keeps in your cloud.</string>
     <string name="l10n_backup_sync_screen_writes_a_fresh_dated_backup_to_bd964fc5">Writes a fresh dated backup to your folder once a day at the time below, keeping the latest %1$s. Off by default - flip it on if you want it.</string>
     <string name="l10n_breathe_screen_a_relaxation_rhythm_not_cardiac_control_5c2f10a8">A relaxation rhythm, not cardiac control. It never paces below a safe rate and you can stop anytime. If your heart rate doesn\'t settle, we\'ll say so plainly.</string>
@@ -431,7 +431,7 @@
     <string name="l10n_breathe_screen_guided_k9l0m1n2">Guided</string>
     <string name="l10n_breathe_screen_about_pace_o3p4q5r6">About this pace</string>
     <string name="l10n_breathe_screen_done_s7t8u9v0">Done</string>
-    <string name="l10n_breathe_screen_disclaimer_w1x2y3z4">Estimate only — not medical advice. Stop if you feel unwell.</string>
+    <string name="l10n_breathe_screen_disclaimer_w1x2y3z4">Estimate only, not medical advice. Stop if you feel unwell.</string>
     <string name="l10n_breathe_screen_breathe_in_a5b6c7d8">Breathe in…</string>
     <string name="l10n_breathe_screen_breathe_out_e9f0a1b2">Breathe out…</string>
     <string name="l10n_breathe_screen_follow_cue_c3d4e5f6">Follow the cue…</string>
@@ -556,10 +556,10 @@
     <string name="l10n_devices_screen_feature_flag_probe_761_re_21241d68">Feature-flag probe (#761 RE)…</string>
     <string name="l10n_devices_screen_stop_sync_4a1f2b6e">Stop sync</string>
     <string name="l10n_devices_screen_feature_flag_probe_result_761_c50ef4d4">Feature-flag probe result (#761)</string>
-    <string name="l10n_devices_screen_feature_flag_probe_explainer_58eec30f">Asks the strap to list the feature-flag NAMES its own firmware knows: START_FF_KEY_EXCHANGE (0x75) then SEND_NEXT_FF (0x76) until the strap says it\'s done. Read-only — no flag value is written, and the SET commands are never sent from this probe. The list is shown here and written to the strap log.</string>
+    <string name="l10n_devices_screen_feature_flag_probe_explainer_58eec30f">Asks the strap to list the feature-flag NAMES its own firmware knows: START_FF_KEY_EXCHANGE (0x75) then SEND_NEXT_FF (0x76) until the strap says it\'s done. Read-only: no flag value is written, and the SET commands are never sent from this probe. The list is shown here and written to the strap log.</string>
     <string name="l10n_devices_screen_device_config_read_probe_103_re_837f46de">Device-config read probe (#103 RE)…</string>
     <string name="l10n_devices_screen_device_config_read_probe_result_103_67d02ec9">Device-config read probe result (#103)</string>
-    <string name="l10n_devices_screen_device_config_probe_explainer_dd23169f">Asks the strap for config VALUES: GET_DEVICE_CONFIG_VALUE (0x79) and GET_FF_VALUE (0x80), one key per round-trip. Both commands may simply not exist in this firmware — finding that out is the point. Read-only — no value is written, and the SET commands are never sent from this probe. The result is shown here and written to the strap log.</string>
+    <string name="l10n_devices_screen_device_config_probe_explainer_dd23169f">Asks the strap for config VALUES: GET_DEVICE_CONFIG_VALUE (0x79) and GET_FF_VALUE (0x80), one key per round-trip. This firmware may not have either command, and this probe exists to find out. Read-only: no value is written, and the SET commands are never sent from this probe. The result is shown here and written to the strap log.</string>
     <string name="l10n_devices_screen_battery_probe_explainer_2858bb6a">Two independent protocol tables disagree on the extended-battery opcode (98 vs 87). This sends the curated read-only 98 and dumps the strap\'s full raw reply to the strap log. A battery-style payload confirms 98 on your firmware; a short stub means it stays ambiguous. Nothing is written to the strap. Please export and share the strap log afterwards.</string>
     <string name="l10n_devices_screen_cancel_77dfd213">Cancel</string>
     <string name="l10n_devices_screen_clamped_1f39cebb">%1$s%%</string>
@@ -576,7 +576,7 @@
     <string name="l10n_devices_screen_rename_device_ee233604">Rename device</string>
     <string name="l10n_devices_screen_send_probe_read_only_36b318bc">Send probe (read-only)</string>
     <string name="l10n_devices_screen_save_efc007a3">Save</string>
-    <string name="l10n_devices_screen_the_whoop_4_0_reboot_frame_690a8ff2">The WHOOP 4.0 reboot frame isn\'t confirmed — a normal Restart is ignored (#235). Send each candidate and watch BOTH the strap log and the strap itself. “no disconnect within 12s” means the strap ignored the frame. A “link dropped” line means the frame reached the strap — but a dropped link alone isn\'t a reboot: a real reboot also switches the strap\'s sensor light off for a few seconds, so if the light stayed on it was just a dropped connection, not a reboot. Non-destructive — your data is kept. Please share the log so we can pin the real frame.</string>
+    <string name="l10n_devices_screen_the_whoop_4_0_reboot_frame_690a8ff2">The WHOOP 4.0 reboot frame isn\'t confirmed, and a normal Restart is ignored (#235). Send each candidate and watch BOTH the strap log and the strap itself. “no disconnect within 12s” means the strap ignored the frame. A “link dropped” line means the frame reached the strap, but a dropped link alone isn\'t a reboot. A real reboot also switches the strap\'s sensor light off for a few seconds, so if the light stayed on it was a dropped connection. Non-destructive; your data is kept. Please share the log so we can pin the real frame.</string>
     <string name="l10n_devices_screen_waiting_for_the_straps_reply_5a06e7ac">Waiting for the strap\'s reply…</string>
     <string name="l10n_devices_screen_whoop_4_0_reboot_probe_b51fb50f">WHOOP 4.0 reboot probe</string>
     <string name="l10n_devices_screen_whoop_is_noop_s_primary_fully_1c9e67fd">WHOOP is NOOP\'s primary, fully-supported band. Other heart-rate straps are an early, in-development addition: they stream live heart rate and HRV, but not WHOOP\'s deeper sleep and recovery data.</string>
@@ -1976,7 +1976,7 @@
          BatteryAlertNotifier and therefore English in every locale. Wording and translations are the
          Apple catalog's, moved across unchanged. -->
     <string name="battery_runtime_title">Strap battery low</string>
-    <string name="battery_runtime_body">%1$s left on your WHOOP — recharge tonight.</string>
+    <string name="battery_runtime_body">%1$s left on your WHOOP. Recharge tonight.</string>
     <string name="battery_stale_title">WHOOP last seen low</string>
     <string name="battery_stale_body">%1$d%% when NOOP last heard from it, %2$s ago. Charge it before tonight.</string>
     <string name="battery_low_title">Low battery</string>
@@ -2017,7 +2017,7 @@
     <string name="coach_brief_unavailable_body">Couldn\'t generate today\'s brief. Open Coach to try again.</string>
     <string name="l10n_app_changelog_battery_saver_quiets_the_gauges_translated_bdbe8650">Battery saver quiets the gauges, translated Android notifications, and instant chart loads</string>
     <string name="l10n_health_screen_no_spo_import_or_health_value_408f8c55">No SpO₂ import or Health value</string>
-    <string name="l10n_health_screen_raw_counts_only_needs_an_import_d0e33552">Raw counts only — needs an import</string>
+    <string name="l10n_health_screen_raw_counts_only_needs_an_import_d0e33552">Raw counts only. Needs an import</string>
     <string name="l10n_settings_screen_turn_deep_data_back_off_r22disable">Turn deep data back off</string>
     <string name="l10n_settings_screen_r22disable_needs_bond">Needs the full encrypted bond: close the official WHOOP app and pair the strap to NOOP first (a live-HR-only link can’t carry the write).</string>
     <string name="l10n_settings_screen_r22disable_reason">Writes the off value to all 16 flags and reads each one back, so you see what the strap stores rather than just that it acked. The off value is inferred from the flag NOOP already turns off this way for Garmin broadcast — it has never been seen on an R22 flag, so NOOP tries one flag first and stops if the strap refuses it. Clearing the flags is not the same as watching the deep records stop: check that by syncing afterwards.</string>
@@ -2152,7 +2152,7 @@
     <string name="l10n_devices_screen_forget_device_926e503d">Forget device</string>
     <string name="l10n_devices_screen_forget_this_device_8dbbc3f3">Forget this device?</string>
     <string name="l10n_devices_screen_noop_removes_this_device_503aff9e">NOOP removes this device from your list and deletes its recorded data here. You can re-pair the strap to pull its recent history back.</string>
-    <string name="l10n_backup_sync_screen_auto_backup_hasn_t_run_in_e3cd484e">Auto-backup hasn\'t run in a few days. Check the backup folder is still available — a moved or disconnected cloud folder stops backups silently.</string>
+    <string name="l10n_backup_sync_screen_auto_backup_hasn_t_run_in_e3cd484e">Auto-backup hasn\'t run in a few days. Check the backup folder is still available. A moved or disconnected cloud folder stops backups without warning.</string>
     <string name="cycle_tracker_title">Cycle tracker</string>
     <string name="cycle_tracker_current_estimate">Current estimate</string>
     <string name="cycle_tracker_likely_window">Likely period window: %1$s–%2$s. This is a range, not a fixed date.</string>
@@ -2187,7 +2187,7 @@
     <string name="cycle_phase_learning">Learning your pattern</string>
     <string name="cycle_day_single">· ~day %1$d</string>
     <string name="cycle_day_range">· ~day %1$d–%2$d</string>
-    <string name="skin_temp_missing_caption">No nightly skin-temp yet — needs ~4 worn nights (or import a WHOOP CSV)</string>
+    <string name="skin_temp_missing_caption">No nightly skin-temp yet. Needs about 4 worn nights (or import a WHOOP CSV)</string>
     <string name="skin_temp_delta_title">Skin Temp Δ</string>
     <string name="skin_temp_vs_baseline">vs baseline</string>
     <string name="l10n_app_changelog_make_noop_yours_theme_colours_and_6bdef2a7">Make NOOP yours — theme colours and custom backgrounds, forty more sports with GPS routes, and a calorie heatmap</string>
@@ -2351,7 +2351,7 @@
     <string name="today_readiness_rest">Rest</string>
     <string name="today_no_sources_yet">No sources yet</string>
     <string name="today_synced_from">Synced from: %1$s</string>
-    <string name="today_calibration_restart_cause">Restarted when you recalibrated on %1$s — no need to tap it again.</string>
+    <string name="today_calibration_restart_cause">Restarted when you recalibrated on %1$s. No need to tap it again.</string>
     <string name="today_building_wear_tonight">Building, wear it tonight</string>
     <string name="today_building_moves_with_you">Building, moves as you do</string>
     <string name="today_how_score_named">How %1$s is calculated</string>
@@ -2627,7 +2627,7 @@
     <string name="trends_tl_legend_ctl">CTL · Fitness</string>
     <string name="trends_tl_legend_atl">ATL · Fatigue</string>
     <string name="trends_tl_established">42-day fitness vs 7-day fatigue</string>
-    <string name="trends_tl_building">Building — %1$d of %2$d days</string>
+    <string name="trends_tl_building">Building: %1$d of %2$d days</string>
     <string name="trends_tl_unavailable">Chronic vs acute load</string>
     <string name="trends_tl_needs">Needs %1$d+ consecutive days of Strain to begin. %2$d so far.</string>
     <string name="trends_tl_form">Form</string>
@@ -2636,7 +2636,7 @@
     <string name="settings_waist_footnote_unset">Optional · VO₂max builds from ~4 nights of heart rate; a waist makes it more accurate. The Fitness Age itself doesn’t need it. Measure around your middle, at the navel.</string>
     <string name="settings_waist_footnote_set">Your VO₂max uses your waist for a more accurate estimate</string>
     <string name="power_saving_low_refresh">Low refresh</string>
-    <string name="power_saving_low_refresh_desc">Sync in the background every hour instead of every 15 minutes, whatever the strap\'s charge — fewer reconnections is the biggest saving on a WHOOP 4.0. Nothing is lost: the strap banks everything and hands it over in larger batches. Pull to sync still runs straight away, and live heart rate is untouched.</string>
+    <string name="power_saving_low_refresh_desc">Sync in the background every hour instead of every 15 minutes, whatever the strap\'s charge. Fewer reconnections save the most battery on a WHOOP 4.0. Nothing is lost: the strap banks everything and hands it over in larger batches. Pull to sync still runs straight away, and live heart rate is untouched.</string>
     <string name="nav_power_saving">Power saving</string>
     <string name="l10n_app_changelog_training_load_a_vo_max_without_f9205a67">Training load, a VO₂max without a tape measure, and far less battery spent re-scoring</string>
     <string name="l10n_sleep_screen_sleep_outside_the_new_times_was_6229881e">Sleep outside the new times was removed. NOOP won\'t detect it again.</string>

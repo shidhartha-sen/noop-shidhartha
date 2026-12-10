@@ -156,7 +156,7 @@ struct TrainingLoadCard: View {
         case .established:
             return String(localized: "42-day fitness vs 7-day fatigue")
         case .building:
-            return String(localized: "Building — \(tl.contiguousDays) of \(Self.established) days")
+            return String(localized: "Building: \(tl.contiguousDays) of \(Self.established) days")
         case .unavailable:
             return ""
         }

@@ -83,7 +83,7 @@ struct BackupSyncView: View {
                         .foregroundStyle(StrandPalette.statusWarning)
                         .font(.system(size: 12))
                         .accessibilityHidden(true)
-                    Text("These backups are unencrypted too. If this folder syncs to Drive, Dropbox or iCloud, the readable file goes there as well — only point it at a service you trust.")
+                    Text("These backups are unencrypted too. If this folder syncs to Drive, Dropbox or iCloud, the readable file goes there as well, so only point it at a service you trust.")
                         .font(StrandFont.caption).foregroundStyle(StrandPalette.statusWarning)
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -152,7 +152,7 @@ struct BackupSyncView: View {
                             .foregroundStyle(StrandPalette.statusWarning)
                             .font(.system(size: 12))
                             .accessibilityHidden(true)
-                        Text("Auto-backup hasn't run in a few days. Check the backup folder is still available — a moved or disconnected cloud folder stops backups silently.")
+                        Text("Auto-backup hasn't run in a few days. Check the backup folder is still available. A moved or disconnected cloud folder stops backups without warning.")
                             .font(StrandFont.caption).foregroundStyle(StrandPalette.statusWarning)
                             .fixedSize(horizontal: false, vertical: true)
                     }

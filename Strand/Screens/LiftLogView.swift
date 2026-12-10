@@ -140,7 +140,7 @@ struct LiftLogView: View {
                 Text("No programs yet")
                     .font(StrandFont.headline)
                     .foregroundStyle(StrandPalette.textPrimary)
-                Text("A program is a name and an ordered list of exercises with your targets — working sets, reps, weight, rest and your own technique note.")
+                Text("A program is a name and an ordered list of exercises with your targets: working sets, reps, weight, rest and your own technique note.")
                     .font(StrandFont.footnote)
                     .foregroundStyle(StrandPalette.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -239,7 +239,7 @@ struct LiftLogView: View {
                         }
                         // The band is named and sourced, never phrased as a target NOOP sets for
                         // anyone: this is not a medical device and does not prescribe.
-                        Text("Counted from the muscles you assigned each exercise: direct sets count once, indirect ones half. The tick is about 4 sets a week — below that, studies across GROUPS of people stop reliably detecting growth. It is a research reference, not a target for you, and above it gains continue with strongly diminishing returns and no clear ceiling, so the bar has no \"full\".")
+                        Text("Counted from the muscles you assigned each exercise. Direct sets count once, indirect ones half. The tick is about 4 sets a week; below that, studies across GROUPS of people stop reliably detecting growth. It is a research reference, not a target for you. Above it, gains continue with strongly diminishing returns and no clear ceiling, so the bar has no \"full\".")
                             .font(StrandFont.footnote)
                             .foregroundStyle(StrandPalette.textTertiary)
                             .fixedSize(horizontal: false, vertical: true)

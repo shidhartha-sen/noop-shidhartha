@@ -439,7 +439,7 @@ private struct BreathingContent: View {
                                 .font(StrandFont.footnote)
                                 .foregroundStyle(StrandPalette.statusWarning)
                         }
-                        Text(String(localized: "Estimate only — not medical advice. Stop if you feel unwell."))
+                        Text(String(localized: "Estimate only, not medical advice. Stop if you feel unwell."))
                             .font(StrandFont.caption)
                             .foregroundStyle(StrandPalette.textTertiary)
                     } else {

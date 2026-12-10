@@ -324,8 +324,8 @@ struct LiftSessionView: View {
             }
             .tapButtonStyle(.plain)
             .accessibilityLabel(isWarmup(slot)
-                                ? String(localized: "Warm-up set — tap to make it a working set")
-                                : String(localized: "Set \(slot.setIndex) — tap to mark it a warm-up"))
+                                ? String(localized: "Warm-up set. Tap to make it a working set")
+                                : String(localized: "Set \(slot.setIndex). Tap to mark it a warm-up"))
 
             numberField(slot: slot, field: .weight(slot),
                         text: weightBinding(slot),
@@ -651,7 +651,7 @@ struct LiftSessionView: View {
                             .foregroundStyle(StrandPalette.textPrimary)
                             .numericKeyboard()
                             .focused($focused, equals: .sessionRpe)
-                        Text("This is session RPE. Multiplied by the session's length it gives session load — the one figure that compares across completely different training.")
+                        Text("This is session RPE. Multiplied by the session's length it gives session load, a figure that compares across very different training.")
                             .font(StrandFont.footnote)
                             .foregroundStyle(StrandPalette.textTertiary)
                             .fixedSize(horizontal: false, vertical: true)

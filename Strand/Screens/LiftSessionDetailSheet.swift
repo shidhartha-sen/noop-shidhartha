@@ -362,7 +362,7 @@ struct LiftSessionDetailSheet: View {
                                     .foregroundStyle(StrandPalette.textTertiary)
                             }
                         }
-                        Text("Counted from the muscles you assigned each exercise: direct sets count once, indirect ones count as a half — the method the reference figures were derived under. An estimate from your own labels, not something measured off your body.")
+                        Text("Counted from the muscles you assigned each exercise. Direct sets count once and indirect ones count as a half, the method the reference figures were derived under. This is an estimate from your own labels, not a measurement of your body.")
                             .font(StrandFont.footnote)
                             .foregroundStyle(StrandPalette.textTertiary)
                             .fixedSize(horizontal: false, vertical: true)

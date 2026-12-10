@@ -127,7 +127,7 @@ enum ChargeBreakdownFormat {
     /// user who never tapped it. Pure.
     static func calibrationRestartCause(recalibratedOn day: String?) -> String? {
         guard let day, !day.isEmpty else { return nil }
-        return String(localized: "Restarted when you recalibrated on \(day) — no need to tap it again.")
+        return String(localized: "Restarted when you recalibrated on \(day). No need to tap it again.")
     }
 
     /// The recalibration epoch as a short display day ("19 Jul"), or nil when none is set. Pure — the

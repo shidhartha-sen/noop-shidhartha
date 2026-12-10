@@ -85,7 +85,7 @@ struct LiftProgramImportSheet: View {
                     Text("Fill it in on a computer")
                         .font(StrandFont.headline)
                         .foregroundStyle(StrandPalette.textPrimary)
-                    Text("Download the template from the NOOP repository, fill in one row per exercise, then bring the file here. Excel, Numbers, Google Sheets and LibreOffice all work — .xlsx or .csv.")
+                    Text("Download the template from the NOOP repository, fill in one row per exercise, then bring the file here. Excel, Numbers, Google Sheets and LibreOffice all work, as .xlsx or .csv.")
                         .font(StrandFont.footnote)
                         .foregroundStyle(StrandPalette.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
@@ -148,7 +148,7 @@ struct LiftProgramImportSheet: View {
                                 .foregroundStyle(StrandPalette.textSecondary)
                                 .fixedSize(horizontal: false, vertical: true)
                         }
-                        Text("These lines still import — anything unclassified can be set in the app.")
+                        Text("These lines still import. Anything unclassified can be set in the app.")
                             .font(StrandFont.footnote)
                             .foregroundStyle(StrandPalette.textTertiary)
                             .fixedSize(horizontal: false, vertical: true)
@@ -216,7 +216,7 @@ struct LiftProgramImportSheet: View {
         case .unreadable:
             return String(localized: "That does not look like a spreadsheet. Use the template, saved as .xlsx or .csv.")
         case .missingColumns:
-            return String(localized: "That sheet has no Exercise column. Use the template — the import matches on the header names.")
+            return String(localized: "That sheet has no Exercise column. Use the template, because the import matches on the header names.")
         case .empty:
             return String(localized: "That sheet has no exercises in it yet.")
         case .tooLarge:

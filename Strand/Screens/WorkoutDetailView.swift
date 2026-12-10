@@ -315,8 +315,8 @@ struct WorkoutDetailView: View {
                 }
                 .tapButtonStyle(NoopButtonStyle(.secondary, fullWidth: true))
                 .confirmationDialog("Export route", isPresented: $showRouteExport, titleVisibility: .visible) {
-                    Button("GPX — Strava, Garmin, most apps") { exportRoute(.gpx) }
-                    Button("FIT — Garmin Connect") { exportRoute(.fit) }
+                    Button("GPX (Strava, Garmin, most apps)") { exportRoute(.gpx) }
+                    Button("FIT (Garmin Connect)") { exportRoute(.fit) }
                     Button("Cancel", role: .cancel) {}
                 } message: {
                     Text("Save this route as a standard file you can import into Strava, Garmin Connect, and other apps.")

@@ -374,7 +374,7 @@ enum BodyVitalSigns {
                     : (PuffinExperiment.spo2CandidateDisplayEnabled && spo2Row == nil
                        ? String(localized: "toggle ON · no estimate yet")
                        : (spo2rawRow != nil
-                          ? String(localized: "Raw counts only — needs an import")
+                          ? String(localized: "Raw counts only. Needs an import")
                           : String(localized: "No SpO₂ import or Health value"))),
                 sparkline: spo2IsCandidate ? trail(spo2CandidatePoints) : trail(spo2Points)
             ),
@@ -449,7 +449,7 @@ enum BodyVitalSigns {
                 source: skinRow?.source,
                 // #548/#622: empty is often calibrating (needs ~4 nights for ±deviation) or import-less —
                 // not a silent "broken sensor". Absolute °C still arrives via WHOOP CSV import.
-                missingCaption: String(localized: "No nightly skin-temp yet — needs ~4 worn nights (or import a WHOOP CSV)"),
+                missingCaption: String(localized: "No nightly skin-temp yet. Needs about 4 worn nights (or import a WHOOP CSV)"),
                 // Keep the trail on the displayed value's kind — absolute °C and ±deviation must not
                 // mix on one sparkline (matches the banding partition above).
                 sparkline: trail(skinSeries.filter { VitalBands.isAbsoluteSkinTemp($0.value) == skinIsAbsolute }),

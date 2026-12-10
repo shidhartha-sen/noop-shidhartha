@@ -372,7 +372,7 @@ struct AutomationsView: View {
                     // it off hides the cycle-awareness offer on Today + Health AND stops active tracking;
                     // turning it back on re-offers it. Reversible, so it is never a one-way door.
                     ToggleRow(label: String(localized: "Show cycle awareness"),
-                              help: String(localized: "Shows the cycle-awareness card on Today and in Health. Turn off to hide it entirely — a private choice, never based on your age. You can turn it back on here any time."),
+                              help: String(localized: "Shows the cycle-awareness card on Today and in Health. Turn it off to hide it entirely. This is your choice and never based on your age. You can turn it back on here any time."),
                               isOn: Binding(get: { !cycleHidden },
                                             set: { show in
                                                 cycleHidden = !show
@@ -440,7 +440,7 @@ struct AutomationsView: View {
                  blurb: String(localized: "A once-a-day nudge when your Effort reaches the low end of today's optimal strain range, worked out from your recovery."),
                  active: behavior.strainTargetNudge) {
             ToggleRow(label: String(localized: "Notify when optimal strain is reached"),
-                      help: String(localized: "Posts after your strap syncs and NOOP scores the day — not the exact second you cross it. At most once per day."),
+                      help: String(localized: "Posts after your strap syncs and NOOP scores the day, so not the second you cross it. At most once per day."),
                       isOn: $behavior.strainTargetNudge)
                 .onChangeCompat(of: behavior.strainTargetNudge) { on in
                     if on {

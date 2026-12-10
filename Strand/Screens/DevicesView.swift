@@ -350,7 +350,7 @@ private struct DevicesContent: View {
             }
             Button("Cancel", role: .cancel) { probeTarget = nil }
         } message: { _ in
-            Text("The WHOOP 4.0 reboot frame isn't confirmed — a normal Restart is ignored (#235). Send each candidate and watch BOTH the strap log and the strap itself. “no disconnect within 12s” means the strap ignored the frame. A “link dropped” line means the frame reached the strap — but a dropped link alone isn't a reboot: a real reboot also switches the strap's sensor light off for a few seconds, so if the light stayed on it was just a dropped connection, not a reboot. Non-destructive — your data is kept. Please share the log so we can pin the real frame.")
+            Text("The WHOOP 4.0 reboot frame isn't confirmed, and a normal Restart is ignored (#235). Send each candidate and watch BOTH the strap log and the strap itself. “no disconnect within 12s” means the strap ignored the frame. A “link dropped” line means the frame reached the strap, but a dropped link alone isn't a reboot. A real reboot also switches the strap's sensor light off for a few seconds, so if the light stayed on it was a dropped connection. Non-destructive; your data is kept. Please share the log so we can pin the real frame.")
         }
         // #592 extended-battery opcode probe: read-only, dumps the strap's full raw reply so a capture
         // settles the disputed GET_EXTENDED_BATTERY_INFO number (98 vs an APK decompile's 87).
@@ -1475,7 +1475,7 @@ private struct FeatureFlagProbeSheets: ViewModifier {
                 Button("Send probe (read-only)") { model.probeFeatureFlags(); target = nil }
                 Button("Cancel", role: .cancel) { target = nil }
             } message: { _ in
-                Text("Asks the strap to list the feature-flag NAMES its own firmware knows: START_FF_KEY_EXCHANGE (0x75) then SEND_NEXT_FF (0x76) until the strap says it's done. Read-only — no flag value is written, and the SET commands are never sent from this probe. The list is shown here and written to the strap log.")
+                Text("Asks the strap to list the feature-flag NAMES its own firmware knows: START_FF_KEY_EXCHANGE (0x75) then SEND_NEXT_FF (0x76) until the strap says it's done. Read-only: no flag value is written, and the SET commands are never sent from this probe. The list is shown here and written to the strap log.")
             }
             .sheet(isPresented: Binding(get: { live.featureFlagProbe != nil },
                                         set: { if !$0 { model.clearFeatureFlagProbe() } })) {
@@ -1678,7 +1678,7 @@ private struct DeviceConfigProbeSheets: ViewModifier {
                 Button("Send probe (read-only)") { model.probeDeviceConfigValues(); target = nil }
                 Button("Cancel", role: .cancel) { target = nil }
             } message: { _ in
-                Text("Asks the strap for config VALUES: GET_DEVICE_CONFIG_VALUE (0x79) and GET_FF_VALUE (0x80), one key per round-trip. Both commands may simply not exist in this firmware — finding that out is the point. Read-only — no value is written, and the SET commands are never sent from this probe. The result is shown here and written to the strap log.")
+                Text("Asks the strap for config VALUES: GET_DEVICE_CONFIG_VALUE (0x79) and GET_FF_VALUE (0x80), one key per round-trip. This firmware may not have either command, and this probe exists to find out. Read-only: no value is written, and the SET commands are never sent from this probe. The result is shown here and written to the strap log.")
             }
             .sheet(isPresented: Binding(get: { live.deviceConfigProbe != nil },
                                         set: { if !$0 { model.clearDeviceConfigProbe() } })) {

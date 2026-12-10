@@ -380,7 +380,7 @@ struct LiveSessionSummarySheet: View {
 
     private var cueLine: String {
         if row.pushCount == 0 && row.easeCount == 0 {
-            return String(localized: "None — silence, start to finish")
+            return String(localized: "None. Silent from start to finish")
         }
         var parts: [String] = []
         if row.pushCount > 0 { parts.append(String(localized: "\(row.pushCount) push")) }
@@ -393,7 +393,7 @@ struct LiveSessionSummarySheet: View {
     static func verdict(row: LiveSessionRow) -> String {
         let total = row.inBandSec + row.belowSec + row.aboveSec
         guard total >= 300 else {
-            return String(localized: "Too short to judge — the band needs a few minutes to mean anything.")
+            return String(localized: "Too short to judge. The band needs a few minutes to mean anything.")
         }
         let inFrac = row.inBandSec / total
         if inFrac >= 0.7 {
@@ -403,8 +403,8 @@ struct LiveSessionSummarySheet: View {
             return String(localized: "In and out, but the band won more than it lost.")
         }
         return row.belowSec >= row.aboveSec
-            ? String(localized: "Mostly under the band — there was more in the tank today.")
-            : String(localized: "Mostly over the band — harder than today's Charge could pay for.")
+            ? String(localized: "Mostly under the band. You had more in the tank today.")
+            : String(localized: "Mostly over the band. Harder than today's Charge could pay for.")
     }
 
     /// m:ss off the banked seconds (sessions are an hour-scale affair; no hour arithmetic needed).

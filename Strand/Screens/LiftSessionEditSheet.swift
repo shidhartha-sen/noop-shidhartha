@@ -66,7 +66,7 @@ struct LiftSessionEditSheet: View {
 
     var body: some View {
         ScreenScaffold(title: "Edit sets",
-                       subtitle: "Fix numbers, or add and remove sets. Sets left at 0 reps stay out of the figures, and only this session changes — not the program.") {
+                       subtitle: "Fix numbers, or add and remove sets. Sets left at 0 reps stay out of the figures, and only this session changes, not the program.") {
             VStack(alignment: .leading, spacing: NoopMetrics.sectionGap) {
                 sessionRpeCard
                 ForEach(exercises.indices, id: \.self) { exerciseCard($0) }
@@ -140,8 +140,8 @@ struct LiftSessionEditSheet: View {
             }
             .tapButtonStyle(.plain)
             .accessibilityLabel(warmup
-                                ? String(localized: "Warm-up set — tap to make it a working set")
-                                : String(localized: "Set \(position + 1) — tap to mark it a warm-up"))
+                                ? String(localized: "Warm-up set. Tap to make it a working set")
+                                : String(localized: "Set \(position + 1). Tap to mark it a warm-up"))
             field(.weight(entry.id), text: binding(exercise, entry.id, \.weight))
             field(.reps(entry.id), text: binding(exercise, entry.id, \.reps))
             field(.rpe(entry.id), text: binding(exercise, entry.id, \.rpe))

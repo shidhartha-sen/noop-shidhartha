@@ -27,7 +27,7 @@ struct PowerSavingView: View {
                 NoopCard {
                     VStack(alignment: .leading, spacing: 16) {
                         Text("Power saving").strandOverline()
-                        Text("The strap keeps banking data on its own, so nothing is lost — NOOP just talks to it less often to help it last until you can charge it.")
+                        Text("The strap keeps banking data on its own, so nothing is lost. NOOP talks to it less often to help it last until you can charge it.")
                             .font(StrandFont.caption)
                             .foregroundStyle(StrandPalette.textTertiary)
                             .fixedSize(horizontal: false, vertical: true)
@@ -41,7 +41,7 @@ struct PowerSavingView: View {
                         .toggleStyle(.switch)
                         .tint(StrandPalette.accent)
                         .onChangeCompat(of: powerSavingEnabled) { _ in model.applyPowerSaving() }
-                        Text("Slows background strap-sync (every 45 min instead of 15) while your strap's battery is low. No data loss — the strap banks everything, so sync just batches into larger, less frequent pulls.")
+                        Text("Slows background strap-sync (every 45 min instead of 15) while your strap's battery is low. No data is lost. The strap banks everything, so sync batches into larger, less frequent pulls.")
                             .font(StrandFont.caption)
                             .foregroundStyle(StrandPalette.textTertiary)
                             .fixedSize(horizontal: false, vertical: true)
@@ -77,7 +77,7 @@ struct PowerSavingView: View {
                             .toggleStyle(.switch)
                             .tint(StrandPalette.accent)
                             .onChangeCompat(of: pauseHrvDisabled) { _ in model.applyPowerSaving() }
-                            Text("While your strap's battery is low, stop the always-on background HRV stream — the biggest continuous drain on the strap. A Live screen still shows heart rate, and it re-arms automatically once the strap is charged.")
+                            Text("While your strap's battery is low, stop the always-on background HRV stream, the biggest continuous drain on the strap. A Live screen still shows heart rate, and the stream re-arms once the strap is charged.")
                                 .font(StrandFont.caption)
                                 .foregroundStyle(StrandPalette.textTertiary)
                                 .fixedSize(horizontal: false, vertical: true)
@@ -92,7 +92,7 @@ struct PowerSavingView: View {
                             .toggleStyle(.switch)
                             .tint(StrandPalette.accent)
                             .onChangeCompat(of: lowRefreshEnabled) { _ in model.applyPowerSaving() }
-                            Text("Sync in the background every hour instead of every 15 minutes, whatever the strap's charge — fewer reconnections is the biggest saving on a WHOOP 4.0. Nothing is lost: the strap banks everything and hands it over in larger batches. Pull to sync still runs straight away, and live heart rate is untouched.")
+                            Text("Sync in the background every hour instead of every 15 minutes, whatever the strap's charge. Fewer reconnections save the most battery on a WHOOP 4.0. Nothing is lost: the strap banks everything and hands it over in larger batches. Pull to sync still runs straight away, and live heart rate is untouched.")
                                 .font(StrandFont.caption)
                                 .foregroundStyle(StrandPalette.textTertiary)
                                 .fixedSize(horizontal: false, vertical: true)
