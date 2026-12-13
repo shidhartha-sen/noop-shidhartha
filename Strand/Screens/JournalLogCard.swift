@@ -109,12 +109,12 @@ struct JournalLogCard: View {
             if !editing {
                 ScrollViewReader { proxy in
                     ScrollView(.horizontal, showsIndicators: false) {
-                        HStack(spacing: 6) {
+                        HStack(spacing: NoopMetrics.space1_5) {
                             ForEach(Self.journalDayOffsets, id: \.self) { off in
                                 dayPill(journalDayLabel(off), offset: off).id(off)
                             }
                         }
-                        .padding(.horizontal, 1)   // don't clip the selected pill's ring
+                        .padding(.horizontal, NoopMetrics.spaceHalf)   // don't clip the selected pill's ring
                     }
                     // Defer the initial scroll a tick: scrollTo in onAppear can no-op before the pills lay
                     // out, which would leave the picker on the oldest day instead of the selected one.
@@ -125,7 +125,7 @@ struct JournalLogCard: View {
                 }
             }
             NoopCard(tint: StrandPalette.restColor) {
-                VStack(alignment: .leading, spacing: 10) {
+                VStack(alignment: .leading, spacing: NoopMetrics.space2_5) {
                     Text(editing
                          ? "Rename, regroup, or remove an item to tidy your list. Renaming keeps the original question behind the scenes, so a WHOOP import still lines up. Custom items are deleted; built-in ones are hidden and can be restored below."
                          : dayOffset == -1
@@ -154,9 +154,9 @@ struct JournalLogCard: View {
         // Empty groups hidden outside edit mode; in edit mode all six show so items can be moved in.
         if !groupItems.isEmpty || editing {
             let collapsed = collapsedGroups.contains(group.rawValue)
-            VStack(alignment: .leading, spacing: 8) {
+            VStack(alignment: .leading, spacing: NoopMetrics.space2) {
                 Button { toggleCollapsed(group) } label: {
-                    HStack(spacing: 6) {
+                    HStack(spacing: NoopMetrics.space1_5) {
                         Text(group.title.uppercased())
                             .font(StrandFont.overline)
                             .tracking(StrandFont.overlineTracking)
@@ -203,7 +203,7 @@ struct JournalLogCard: View {
 
     private func numericField(_ item: JournalCatalogItem) -> some View {
         let current = numericAnswers[item.canonical]
-        return HStack(spacing: 6) {
+        return HStack(spacing: NoopMetrics.space1_5) {
             stepperButton("minus", q: item.canonical, current: current)
             NumericLogField(
                 value: current,
@@ -254,7 +254,7 @@ struct JournalLogCard: View {
     // MARK: - Edit-mode controls
 
     private func editControls(_ item: JournalCatalogItem) -> some View {
-        HStack(spacing: 10) {
+        HStack(spacing: NoopMetrics.space2_5) {
             if item.hidden {
                 pillButton("Restore", selected: false) { catalog.restore(item.canonical) }
             } else {
@@ -330,7 +330,7 @@ struct JournalLogCard: View {
     // MARK: - Add row
 
     private var addRow: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: NoopMetrics.space2) {
             HStack {
                 TextField("Add a custom item…", text: $customDraft)
                     .textFieldStyle(.roundedBorder)
@@ -406,8 +406,8 @@ struct JournalLogCard: View {
             Text(label)
                 .font(StrandFont.footnote)
                 .foregroundStyle(selected ? StrandPalette.surfaceBase : StrandPalette.textSecondary)
-                .padding(.horizontal, 12)
-                .padding(.vertical, 5)
+                .padding(.horizontal, NoopMetrics.space3)
+                .padding(.vertical, NoopMetrics.space1)
                 .background(selected ? StrandPalette.restColor : StrandPalette.surfaceInset,
                             in: Capsule())
                 .overlay(Capsule().stroke(selected ? StrandPalette.restColor : StrandPalette.hairline,

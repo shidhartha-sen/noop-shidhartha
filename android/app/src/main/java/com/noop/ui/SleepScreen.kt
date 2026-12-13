@@ -1074,7 +1074,7 @@ internal fun SleepMarkCard(onMark: (SleepMarkType) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(Metrics.gap)) {
         SectionHeader(title = uiString(R.string.l10n_sleep_screen_sleep_marks_8e9b86f0), overline = "Tap to log", trailing = "Phase 1")
         NoopCard(tint = Palette.restColor) {
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(Metrics.space12)) {
                 Text(
                     uiString(R.string.l10n_sleep_screen_tap_when_you_re_heading_to_1f401690),
                     style = NoopType.footnote,
@@ -1090,7 +1090,7 @@ internal fun SleepMarkCard(onMark: (SleepMarkType) -> Unit) {
                         ),
                     ) {
                         Icon(Icons.Filled.Bedtime, contentDescription = null, modifier = Modifier.size(18.dp))
-                        Spacer(Modifier.width(8.dp))
+                        Spacer(Modifier.width(Metrics.space8))
                         Text(uiString(R.string.l10n_sleep_screen_going_to_sleep_9c6c63fd), style = NoopType.subhead)
                     }
                     Button(
@@ -1102,7 +1102,7 @@ internal fun SleepMarkCard(onMark: (SleepMarkType) -> Unit) {
                         ),
                     ) {
                         Icon(Icons.Filled.WbSunny, contentDescription = null, modifier = Modifier.size(18.dp))
-                        Spacer(Modifier.width(8.dp))
+                        Spacer(Modifier.width(Metrics.space8))
                         Text(uiString(R.string.l10n_sleep_screen_i_m_awake_2caf0e7f), style = NoopType.subhead)
                     }
                 }
@@ -1156,7 +1156,7 @@ private fun SleepUndoBanner(undo: SleepUndoState, onUndo: () -> Unit) {
         Row(
             modifier = Modifier.fillMaxWidth().semantics { contentDescription = message },
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            horizontalArrangement = Arrangement.spacedBy(Metrics.space8),
         ) {
             Text(
                 message,
@@ -1626,9 +1626,9 @@ private fun Hero(
 @Composable
 private fun OuraRawStagesNote() {
     Row(
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        horizontalArrangement = Arrangement.spacedBy(Metrics.space8),
         verticalAlignment = Alignment.Top,
-        modifier = Modifier.padding(horizontal = 2.dp),
+        modifier = Modifier.padding(horizontal = Metrics.space2),
     ) {
         SourceBadge(text = "Raw on-device stages", tint = Palette.restColor)
         Text(
@@ -1690,9 +1690,9 @@ internal fun stageStagingIsLowConfidence(
 @Composable
 private fun SleepLowConfidenceNote() {
     Row(
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        horizontalArrangement = Arrangement.spacedBy(Metrics.space8),
         verticalAlignment = Alignment.Top,
-        modifier = Modifier.padding(horizontal = 2.dp),
+        modifier = Modifier.padding(horizontal = Metrics.space2),
     ) {
         SourceBadge(text = uiString(R.string.l10n_sleep_screen_low_confidence_99d4ceae), tint = Palette.statusWarning)
         Text(
@@ -1767,9 +1767,9 @@ internal fun stageSparseNoteApplies(
 @Composable
 private fun SleepIncompleteNote() {
     Row(
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        horizontalArrangement = Arrangement.spacedBy(Metrics.space8),
         verticalAlignment = Alignment.Top,
-        modifier = Modifier.padding(horizontal = 2.dp),
+        modifier = Modifier.padding(horizontal = Metrics.space2),
     ) {
         SourceBadge(text = uiString(R.string.l10n_sleep_screen_may_be_incomplete_7230dc27), tint = Palette.statusWarning)
         Text(
@@ -1797,9 +1797,9 @@ private fun SleepIncompleteNote() {
 @Composable
 private fun SleepPartialNote(coverage: Double) {
     Row(
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        horizontalArrangement = Arrangement.spacedBy(Metrics.space8),
         verticalAlignment = Alignment.Top,
-        modifier = Modifier.padding(horizontal = 2.dp),
+        modifier = Modifier.padding(horizontal = Metrics.space2),
     ) {
         SourceBadge(text = uiString(R.string.l10n_sleep_screen_partly_recorded_f43509ab), tint = Palette.statusWarning)
         Text(

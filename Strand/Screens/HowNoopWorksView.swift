@@ -102,7 +102,7 @@ struct HowNoopWorksView: View {
                     scoringMethodsCard
                     footerNote
                 }
-                .padding(20)
+                .padding(NoopMetrics.space5)
             }
             #if os(iOS)
             // #697/#horizontal-swipe parity, see ScreenScaffold.
@@ -125,8 +125,8 @@ struct HowNoopWorksView: View {
     // MARK: - Header / footer
 
     private var header: some View {
-        HStack(spacing: 12) {
-            VStack(alignment: .leading, spacing: 4) {
+        HStack(spacing: NoopMetrics.space3) {
+            VStack(alignment: .leading, spacing: NoopMetrics.space1) {
                 Text("THE BASICS").font(StrandFont.overline)
                     .tracking(StrandFont.overlineTracking)
                     .foregroundStyle(StrandPalette.textTertiary)
@@ -145,27 +145,27 @@ struct HowNoopWorksView: View {
             .tapButtonStyle(.plain)
             .accessibilityLabel("Close")
         }
-        .padding(20)
+        .padding(NoopMetrics.space5)
     }
 
     private var footerBar: some View {
         HStack {
             Spacer()
             Button(action: onClose) {
-                Text("Got it").frame(minWidth: 120).padding(.vertical, 4)
+                Text("Got it").frame(minWidth: 120).padding(.vertical, NoopMetrics.space1)
             }
             .tapButtonStyle(.borderedProminent)
             .tint(StrandPalette.accent)
             .keyboardShortcut(.defaultAction)
         }
-        .padding(16)
+        .padding(NoopMetrics.space4)
     }
 
     // MARK: - Cards
 
     private var introCard: some View {
         NoopCard {
-            VStack(alignment: .leading, spacing: 14) {
+            VStack(alignment: .leading, spacing: NoopMetrics.space3_5) {
                 Text("THE ONE RULE").font(StrandFont.overline)
                     .tracking(StrandFont.overlineTracking)
                     .foregroundStyle(StrandPalette.textSecondary)
@@ -183,14 +183,14 @@ struct HowNoopWorksView: View {
     /// VoiceOver); the card reads its title and body together.
     private func primerCard(_ section: Section) -> some View {
         NoopCard(tint: section.tint) {
-            VStack(alignment: .leading, spacing: 12) {
-                HStack(spacing: 10) {
+            VStack(alignment: .leading, spacing: NoopMetrics.space3) {
+                HStack(spacing: NoopMetrics.space2_5) {
                     Image(systemName: section.icon)
                         .font(.system(size: 18))
                         .foregroundStyle(section.tint)
                         .frame(width: 24)
                         .accessibilityHidden(true)
-                    VStack(alignment: .leading, spacing: 2) {
+                    VStack(alignment: .leading, spacing: NoopMetrics.spaceHalf) {
                         Text(section.overline)
                             .font(StrandFont.overline)
                             .tracking(StrandFont.overlineTracking)
@@ -270,14 +270,14 @@ struct HowNoopWorksView: View {
     /// family, honest about the approach without claiming a proprietary-identical result.
     private var scoringMethodsCard: some View {
         NoopCard(tint: DomainTheme.charge.color) {
-            VStack(alignment: .leading, spacing: 14) {
-                HStack(spacing: 10) {
+            VStack(alignment: .leading, spacing: NoopMetrics.space3_5) {
+                HStack(spacing: NoopMetrics.space2_5) {
                     Image(systemName: "function")
                         .font(.system(size: 18))
                         .foregroundStyle(DomainTheme.charge.color)
                         .frame(width: 24)
                         .accessibilityHidden(true)
-                    VStack(alignment: .leading, spacing: 2) {
+                    VStack(alignment: .leading, spacing: NoopMetrics.spaceHalf) {
                         Text("METHOD")
                             .font(StrandFont.overline)
                             .tracking(StrandFont.overlineTracking)
@@ -293,7 +293,7 @@ struct HowNoopWorksView: View {
                     .font(StrandFont.subhead)
                     .foregroundStyle(StrandPalette.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
-                VStack(alignment: .leading, spacing: 14) {
+                VStack(alignment: .leading, spacing: NoopMetrics.space3_5) {
                     ForEach(ScoreMethod.allCases) { method in
                         methodRow(method)
                     }
@@ -305,8 +305,8 @@ struct HowNoopWorksView: View {
 
     /// One score-method row: the score name + its method-family overline, then the plain-English method.
     private func methodRow(_ m: ScoreMethod) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
-            HStack(alignment: .firstTextBaseline, spacing: 8) {
+        VStack(alignment: .leading, spacing: NoopMetrics.space1) {
+            HStack(alignment: .firstTextBaseline, spacing: NoopMetrics.space2) {
                 Text(m.name)
                     .font(StrandFont.subhead)
                     .foregroundStyle(StrandPalette.textPrimary)
@@ -331,7 +331,7 @@ struct HowNoopWorksView: View {
             .foregroundStyle(StrandPalette.textTertiary)
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.horizontal, 4)
+            .padding(.horizontal, NoopMetrics.space1)
     }
 }
 

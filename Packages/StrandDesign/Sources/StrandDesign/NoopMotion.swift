@@ -456,10 +456,10 @@ private struct NoopMotionDemo: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 28) {
+            VStack(alignment: .leading, spacing: NoopMetrics.sectionSpacing) {
 
                 // CountUpText — the big score ticks to a new value.
-                VStack(alignment: .leading, spacing: 8) {
+                VStack(alignment: .leading, spacing: NoopMetrics.space2) {
                     Text("COUNT-UP SCORE").strandOverline()
                     CountUpText(value: score,
                                 format: { "\(Int($0.rounded()))" },
@@ -477,9 +477,9 @@ private struct NoopMotionDemo: View {
                 Divider().overlay(StrandPalette.hairline)
 
                 // staggeredAppear — a list ripples in. `id` reset replays it.
-                VStack(alignment: .leading, spacing: 8) {
+                VStack(alignment: .leading, spacing: NoopMetrics.space2) {
                     Text("STAGGERED APPEAR").strandOverline()
-                    VStack(spacing: 10) {
+                    VStack(spacing: NoopMetrics.space2_5) {
                         ForEach(Array(labels.enumerated()), id: \.offset) { i, label in
                             HStack {
                                 Text(label).font(StrandFont.headline)
@@ -487,7 +487,7 @@ private struct NoopMotionDemo: View {
                                 Text("\(42 + i * 7)").font(StrandFont.number(20))
                             }
                             .foregroundStyle(StrandPalette.textPrimary)
-                            .padding(.horizontal, 16).padding(.vertical, 12)
+                            .padding(.horizontal, NoopMetrics.space4).padding(.vertical, NoopMetrics.space3)
                             .background(NoopPanelSurface(cornerRadius: NoopMetrics.tileRadius))
                             .staggeredAppear(index: i)
                         }
@@ -500,15 +500,15 @@ private struct NoopMotionDemo: View {
                 Divider().overlay(StrandPalette.hairline)
 
                 // softCardTransition — insert/remove.
-                VStack(alignment: .leading, spacing: 8) {
+                VStack(alignment: .leading, spacing: NoopMetrics.space2) {
                     Text("SOFT CARD TRANSITION").strandOverline()
-                    VStack(spacing: 10) {
+                    VStack(spacing: NoopMetrics.space2_5) {
                         ForEach(cards, id: \.self) { c in
                             Text("Card \(c)")
                                 .font(StrandFont.headline)
                                 .foregroundStyle(StrandPalette.textPrimary)
                                 .frame(maxWidth: .infinity, alignment: .leading)
-                                .padding(16)
+                                .padding(NoopMetrics.space4)
                                 .background(NoopPanelSurface(cornerRadius: NoopMetrics.tileRadius))
                                 .softCardTransition()
                         }
@@ -524,7 +524,7 @@ private struct NoopMotionDemo: View {
                     .foregroundStyle(StrandPalette.accent)
                 }
             }
-            .padding(28)
+            .padding(NoopMetrics.sectionSpacing)
             .frame(maxWidth: .infinity, alignment: .leading)
         }
         .frame(width: 420, height: 720)

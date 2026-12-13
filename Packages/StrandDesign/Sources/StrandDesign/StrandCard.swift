@@ -209,11 +209,11 @@ public extension View {
 
 #if DEBUG && !os(watchOS)
 #Preview("StrandCard") {
-    VStack(spacing: 16) {
+    VStack(spacing: NoopMetrics.space4) {
         StrandCard {
-            VStack(alignment: .leading, spacing: 8) {
+            VStack(alignment: .leading, spacing: NoopMetrics.space2) {
                 Text("Sleep performance").strandOverline()
-                HStack(alignment: .firstTextBaseline, spacing: 6) {
+                HStack(alignment: .firstTextBaseline, spacing: NoopMetrics.space1_5) {
                     Text("87").font(StrandFont.number(34)).foregroundStyle(StrandPalette.textPrimary)
                     Text("%").font(StrandFont.headline).foregroundStyle(StrandPalette.textTertiary)
                 }
@@ -223,7 +223,7 @@ public extension View {
         }
         StrandCard {
             HStack {
-                VStack(alignment: .leading, spacing: 6) {
+                VStack(alignment: .leading, spacing: NoopMetrics.space1_5) {
                     Text("Resting HR").strandOverline()
                     Text("51 bpm").font(StrandFont.title2).foregroundStyle(StrandPalette.textPrimary)
                 }
@@ -235,7 +235,7 @@ public extension View {
         Text("Hover the cards to see the lift.")
             .font(StrandFont.footnote).foregroundStyle(StrandPalette.textTertiary)
     }
-    .padding(28)
+    .padding(NoopMetrics.sectionSpacing)
     .frame(width: 420, height: 360)
     .background(StrandPalette.surfaceBase)
     .preferredColorScheme(.dark)

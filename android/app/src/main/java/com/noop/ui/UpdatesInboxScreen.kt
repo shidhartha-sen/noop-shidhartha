@@ -97,12 +97,12 @@ fun UpdatesInboxScreen(
             // reached. Safe to wrap because nothing in this screen is itself lazily scrolling; a
             // LazyColumn nested in a verticalScroll would crash on an infinite height constraint.
             .verticalScroll(rememberScrollState())
-            .padding(horizontal = 20.dp)
-            .padding(bottom = 24.dp),
+            .padding(horizontal = Metrics.space20)
+            .padding(bottom = Metrics.space24),
         verticalArrangement = Arrangement.spacedBy(Metrics.sectionGap),
     ) {
         // Header — "INBOX" overline + "Updates" title + a live subtitle.
-        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(Metrics.space4)) {
             Overline("Inbox", color = Palette.textTertiary)
             Text(uiString(R.string.l10n_updates_inbox_screen_updates_c76d1807), style = NoopType.title1, color = Palette.textPrimary)
             Text(subtitle(store), style = NoopType.caption, color = Palette.textSecondary)
@@ -147,7 +147,7 @@ fun UpdatesInboxScreen(
                         tint = Palette.textSecondary,
                         modifier = Modifier.size(Metrics.iconSmall),
                     )
-                    Spacer(Modifier.width(6.dp))
+                    Spacer(Modifier.width(Metrics.space6))
                     Text(uiString(R.string.l10n_updates_inbox_screen_clear_all_c043160a), style = NoopType.subhead, color = Palette.textSecondary)
                 }
                 Spacer(Modifier.weight(1f))
@@ -157,7 +157,7 @@ fun UpdatesInboxScreen(
                     // Filled accent PILL, matching the iOS "Mark all read" button (blue in light, gold in
                     // dark). Icon + label inherit the button's contentColor.
                     shape = RoundedCornerShape(percent = 50),
-                    contentPadding = PaddingValues(horizontal = 18.dp, vertical = 8.dp),
+                    contentPadding = PaddingValues(horizontal = Metrics.space18, vertical = Metrics.space8),
                     colors = ButtonDefaults.buttonColors(
                         containerColor = Palette.accent,
                         contentColor = if (Palette.isLight) Color.White else Palette.goldDeepText,
@@ -170,7 +170,7 @@ fun UpdatesInboxScreen(
                         contentDescription = null,
                         modifier = Modifier.size(Metrics.iconSmall),
                     )
-                    Spacer(Modifier.width(6.dp))
+                    Spacer(Modifier.width(Metrics.space6))
                     Text(uiString(R.string.l10n_updates_inbox_screen_mark_all_read_8958e22c), style = NoopType.subhead)
                 }
             }
@@ -270,12 +270,12 @@ private fun SwipeBackground(direction: SwipeToDismissBoxValue) {
             .fillMaxSize()
             .clip(RoundedCornerShape(Metrics.cardRadius))
             .background(washColor)
-            .padding(horizontal = 24.dp),
+            .padding(horizontal = Metrics.space24),
         contentAlignment = alignment,
     ) {
         if (direction != SwipeToDismissBoxValue.Settled) {
             Row(
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                horizontalArrangement = Arrangement.spacedBy(Metrics.space6),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Icon(
@@ -315,9 +315,9 @@ private fun UpdateRow(
                 }
             },
     ) {
-        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(Metrics.space10)) {
             Row(
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                horizontalArrangement = Arrangement.spacedBy(Metrics.space12),
                 verticalAlignment = Alignment.Top,
             ) {
                 Icon(
@@ -326,11 +326,11 @@ private fun UpdateRow(
                     tint = tint,
                     modifier = Modifier
                         .size(24.dp)
-                        .padding(top = 1.dp),
+                        .padding(top = Metrics.space2),
                 )
                 Column(
                     modifier = Modifier.weight(1f),
-                    verticalArrangement = Arrangement.spacedBy(3.dp),
+                    verticalArrangement = Arrangement.spacedBy(Metrics.space4),
                 ) {
                     Text(item.title, style = NoopType.headline, color = Palette.textPrimary)
                     Text(
@@ -344,14 +344,14 @@ private fun UpdateRow(
                         relativeAgo(item.date / 1000L),
                         style = NoopType.footnote,
                         color = Palette.textTertiary,
-                        modifier = Modifier.padding(top = 1.dp),
+                        modifier = Modifier.padding(top = Metrics.space2),
                     )
                 }
                 if (!item.read) {
                     // Gold unread dot.
                     Box(
                         modifier = Modifier
-                            .padding(top = 5.dp)
+                            .padding(top = Metrics.space4)
                             .size(8.dp)
                             .clip(CircleShape)
                             .background(Palette.gold),
@@ -367,7 +367,7 @@ private fun UpdateRow(
                             tint = Palette.accent,
                             modifier = Modifier.size(Metrics.iconSmall),
                         )
-                        Spacer(Modifier.width(6.dp))
+                        Spacer(Modifier.width(Metrics.space6))
                         Text(uiString(R.string.l10n_updates_inbox_screen_restore_to_today_77c7c8e5), style = NoopType.subhead, color = Palette.accent)
                     }
                 }
@@ -381,9 +381,9 @@ private fun EmptyInboxState() {
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(vertical = 40.dp, horizontal = 12.dp),
+            .padding(vertical = Metrics.space40, horizontal = Metrics.space12),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+        verticalArrangement = Arrangement.spacedBy(Metrics.space12),
     ) {
         Icon(
             Icons.Outlined.NotificationsOff,

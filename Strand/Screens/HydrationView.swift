@@ -102,7 +102,7 @@ struct HydrationView: View {
                 ZStack {
                     LiquidVessel(value: heroFraction, tint: StrandPalette.accent, animated: true)
                         .frame(width: 184, height: 184)
-                    VStack(spacing: 2) {
+                    VStack(spacing: NoopMetrics.spaceHalf) {
                         CountUpText(value: HydrationGoal.litres(fromML: totalML),
                                     format: { String(format: "%.1f", $0) },
                                     font: StrandFont.rounded(40, weight: .bold),
@@ -194,7 +194,7 @@ struct HydrationView: View {
                     VStack(spacing: 0) {
                         ForEach(Array(entries.enumerated()), id: \.element.id) { idx, entry in
                             entryRow(entry)
-                                .padding(.vertical, 6)
+                                .padding(.vertical, NoopMetrics.space1_5)
                             if idx < entries.count - 1 {
                                 Divider().opacity(0.4)
                             }
@@ -216,7 +216,7 @@ struct HydrationView: View {
     /// here would be a lie — the next sync re-reads the same day from Health and the figure would come
     /// straight back. Removing it for real means removing it in the app that logged it.
     @ViewBuilder private var importedRow: some View {
-        HStack(spacing: 10) {
+        HStack(spacing: NoopMetrics.space2_5) {
             Image(systemName: "heart.text.square")
                 .font(StrandFont.subhead)
                 .foregroundStyle(StrandPalette.textSecondary)
@@ -224,13 +224,13 @@ struct HydrationView: View {
             Text("From Apple Health")
                 .font(StrandFont.subhead)
                 .foregroundStyle(StrandPalette.textSecondary)
-            Spacer(minLength: 8)
+            Spacer(minLength: NoopMetrics.space2)
             Text("\(Int(importedML.rounded())) ml")
                 .font(StrandFont.subhead.weight(.semibold))
                 .foregroundStyle(StrandPalette.textPrimary)
                 .monospacedDigit()
         }
-        .padding(.vertical, 6)
+        .padding(.vertical, NoopMetrics.space1_5)
         .accessibilityElement(children: .combine)
         .accessibilityLabel("\(Int(importedML.rounded())) millilitres from Apple Health. Edit it in the app that logged it.")
         if !entries.isEmpty { Divider().opacity(0.4) }
@@ -238,9 +238,9 @@ struct HydrationView: View {
 
     /// One logged-drink row: the time it was logged + its amount (tap to edit) with a trailing trash.
     private func entryRow(_ entry: HydrationEntry) -> some View {
-        HStack(spacing: 10) {
+        HStack(spacing: NoopMetrics.space2_5) {
             Button { editingEntry = entry } label: {
-                HStack(spacing: 10) {
+                HStack(spacing: NoopMetrics.space2_5) {
                     Image(systemName: "drop.fill")
                         .font(StrandFont.subhead)
                         .foregroundStyle(StrandPalette.accent)
@@ -248,7 +248,7 @@ struct HydrationView: View {
                     Text(Self.entryTimeFmt.string(from: entry.loggedAt))
                         .font(StrandFont.subhead)
                         .foregroundStyle(StrandPalette.textSecondary)
-                    Spacer(minLength: 8)
+                    Spacer(minLength: NoopMetrics.space2)
                     Text("\(entry.amountMl) ml")
                         .font(StrandFont.subhead.weight(.semibold))
                         .foregroundStyle(StrandPalette.textPrimary)
@@ -298,9 +298,9 @@ struct HydrationView: View {
             // Scale the bars to the LARGER of the goal and the biggest day, so an over-goal day doesn't clip.
             let ceiling = max(Double(max(goalML, 1)), history.map(\.value).max() ?? 0, 1)
             let lastIndex = history.count - 1
-            HStack(alignment: .bottom, spacing: 10) {
+            HStack(alignment: .bottom, spacing: NoopMetrics.space2_5) {
                 ForEach(Array(history.enumerated()), id: \.element.day) { idx, bar in
-                    VStack(spacing: 6) {
+                    VStack(spacing: NoopMetrics.space1_5) {
                         ZStack(alignment: .bottom) {
                             RoundedRectangle(cornerRadius: NoopMetrics.chipRadius, style: .continuous)
                                 .fill(StrandPalette.textPrimary.opacity(0.10))
@@ -337,7 +337,7 @@ struct HydrationView: View {
                         .foregroundStyle(StrandPalette.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                 } else {
-                    HStack(spacing: 10) {
+                    HStack(spacing: NoopMetrics.space2_5) {
                         Image(systemName: "drop.fill")
                             .font(StrandFont.subhead)
                             .foregroundStyle(StrandPalette.accent)
@@ -345,7 +345,7 @@ struct HydrationView: View {
                         Text("Logged today")
                             .font(StrandFont.subhead)
                             .foregroundStyle(StrandPalette.textPrimary)
-                        Spacer(minLength: 8)
+                        Spacer(minLength: NoopMetrics.space2)
                         Text("\(Int(totalML)) ml")
                             .font(StrandFont.headline.weight(.semibold))
                             .foregroundStyle(StrandPalette.textPrimary)

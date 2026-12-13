@@ -98,7 +98,7 @@ extension Theme {
         }
         .blockquote { configuration in
             configuration.label
-                .padding(.leading, 12)
+                .padding(.leading, NoopMetrics.space3)
                 .markdownTextStyle {
                     ForegroundColor(StrandPalette.textSecondary)
                 }
@@ -117,7 +117,7 @@ extension Theme {
                         FontFamilyVariant(.monospaced)
                         FontSize(.em(0.88))
                     }
-                    .padding(10)
+                    .padding(NoopMetrics.space2_5)
             }
             .background(StrandPalette.surfaceInset)
             .clipShape(RoundedRectangle(cornerRadius: NoopMetrics.chipRadius, style: .continuous))
@@ -148,8 +148,8 @@ extension Theme {
                     FontSize(.em(0.9))
                 }
                 .fixedSize(horizontal: false, vertical: true)
-                .padding(.vertical, 5)
-                .padding(.horizontal, 10)
+                .padding(.vertical, NoopMetrics.space1)
+                .padding(.horizontal, NoopMetrics.space2_5)
                 .relativeLineSpacing(.em(0.2))
         }
 }

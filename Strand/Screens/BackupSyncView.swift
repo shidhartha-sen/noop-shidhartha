@@ -65,7 +65,7 @@ struct BackupSyncView: View {
 
     private var folderCard: some View {
         StrandCard(padding: 20) {
-            VStack(alignment: .leading, spacing: 10) {
+            VStack(alignment: .leading, spacing: NoopMetrics.space2_5) {
                 Text("Backup folder")
                     .font(StrandFont.headline).foregroundStyle(StrandPalette.textPrimary)
                 Text(folderLabel.map { String(localized: "Saving to: \($0)") }
@@ -78,7 +78,7 @@ struct BackupSyncView: View {
                 // #644: these .noopbak snapshots are a plain, unencrypted ZIP — pointing this folder at
                 // a cloud sync app (per the tip above) also uploads that readable file there. Say so
                 // plainly next to the folder picker, before anyone turns auto-backup on.
-                HStack(alignment: .top, spacing: 8) {
+                HStack(alignment: .top, spacing: NoopMetrics.space2) {
                     Image(systemName: "exclamationmark.triangle.fill")
                         .foregroundStyle(StrandPalette.statusWarning)
                         .font(.system(size: 12))
@@ -105,9 +105,9 @@ struct BackupSyncView: View {
 
     private var autoCard: some View {
         StrandCard(padding: 20, tint: auto && folderLabel != nil ? StrandPalette.accent : nil) {
-            VStack(alignment: .leading, spacing: 14) {
-                HStack(alignment: .center, spacing: 16) {
-                    VStack(alignment: .leading, spacing: 2) {
+            VStack(alignment: .leading, spacing: NoopMetrics.space3_5) {
+                HStack(alignment: .center, spacing: NoopMetrics.space4) {
+                    VStack(alignment: .leading, spacing: NoopMetrics.spaceHalf) {
                         Text("Daily auto-backup")
                             .font(StrandFont.body).foregroundStyle(StrandPalette.textPrimary)
                         Text("Backs up to your folder about once a day and keeps the latest \(keep). On this platform it runs when you next open NOOP.")
@@ -122,8 +122,8 @@ struct BackupSyncView: View {
                 }
                 // Retention: how many dated snapshots to keep. Wired to FolderBackup.keepCount; the next
                 // backup prunes the oldest beyond this count (BackupSync.snapshotsToPrune, unchanged).
-                HStack(alignment: .center, spacing: 16) {
-                    VStack(alignment: .leading, spacing: 2) {
+                HStack(alignment: .center, spacing: NoopMetrics.space4) {
+                    VStack(alignment: .leading, spacing: NoopMetrics.spaceHalf) {
                         Text("Keep last snapshots")
                             .font(StrandFont.body).foregroundStyle(StrandPalette.textPrimary)
                         Text("Older backups beyond this many are pruned, oldest first (≈ that many days). If data ever corrupts, restore the newest.")
@@ -147,7 +147,7 @@ struct BackupSyncView: View {
                 if auto, folderLabel != nil, lastMs > 0,
                    BackupSync.isBackupStale(lastBackupMs: lastMs,
                                             nowMs: Int(Date().timeIntervalSince1970 * 1000.0)) {
-                    HStack(alignment: .top, spacing: 8) {
+                    HStack(alignment: .top, spacing: NoopMetrics.space2) {
                         Image(systemName: "exclamationmark.triangle.fill")
                             .foregroundStyle(StrandPalette.statusWarning)
                             .font(.system(size: 12))
@@ -166,7 +166,7 @@ struct BackupSyncView: View {
 
     private var restoreCard: some View {
         StrandCard(padding: 20) {
-            VStack(alignment: .leading, spacing: 10) {
+            VStack(alignment: .leading, spacing: NoopMetrics.space2_5) {
                 Text("Restore")
                     .font(StrandFont.headline).foregroundStyle(StrandPalette.textPrimary)
                 Text("Replace this device's data with one of the backups in your folder. This overwrites current data, so back up first if you're unsure.")
@@ -316,7 +316,7 @@ private struct RestorePickerSheet: View {
             List(snapshots) { snap in
                 Button { onChoose(snap) } label: {
                     HStack {
-                        VStack(alignment: .leading, spacing: 2) {
+                        VStack(alignment: .leading, spacing: NoopMetrics.spaceHalf) {
                             // A hand-named file whose date lookup failed has timeMs 0; show its name as the
                             // primary line rather than "1 Jan 1970". The filename subtitle then only repeats
                             // when we DO have a real date to head the row.

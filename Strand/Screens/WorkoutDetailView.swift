@@ -176,7 +176,7 @@ struct WorkoutDetailView: View {
                 SectionHeader("Heart Rate Recovery", overline: "After high-intensity effort",
                               trailing: String(localized: "Peak \(recovery.endHR) bpm"))
                 NoopCard(tint: StrandPalette.metricRose) {
-                    VStack(alignment: .leading, spacing: 14) {
+                    VStack(alignment: .leading, spacing: NoopMetrics.space3_5) {
                         HStack(spacing: 0) {
                             recoveryStat(String(localized: "1 min"), value: recovery.after1Minute)
                             recoveryStat(String(localized: "2 min"), value: recovery.after2Minutes)
@@ -194,7 +194,7 @@ struct WorkoutDetailView: View {
     }
 
     private func recoveryStat(_ label: String, value: Int?) -> some View {
-        VStack(alignment: .leading, spacing: 3) {
+        VStack(alignment: .leading, spacing: NoopMetrics.space1) {
             Text(label).strandOverline()
             Text(value.map { "\($0)" } ?? "–")
                 .font(StrandFont.number(24))
@@ -215,7 +215,7 @@ struct WorkoutDetailView: View {
 
     private var headerCard: some View {
         NoopCard(tint: StrandPalette.effortColor) {
-            HStack(alignment: .center, spacing: 14) {
+            HStack(alignment: .center, spacing: NoopMetrics.space3_5) {
                 Image(systemName: sportSymbol(row.sport))
                     .font(.system(size: 22, weight: .semibold))
                     .foregroundStyle(StrandPalette.effortColor)
@@ -223,7 +223,7 @@ struct WorkoutDetailView: View {
                     .background(StrandPalette.effortColor.opacity(0.14),
                                 in: RoundedRectangle(cornerRadius: NoopMetrics.tileRadius, style: .continuous))
                     .accessibilityHidden(true)
-                VStack(alignment: .leading, spacing: 3) {
+                VStack(alignment: .leading, spacing: NoopMetrics.space1) {
                     Text(WorkoutSource.displaySport(row.sport))
                         .font(StrandFont.title2)
                         .foregroundStyle(StrandPalette.textPrimary)
@@ -349,7 +349,7 @@ struct WorkoutDetailView: View {
     }
 
     private func routeStat(_ title: String, _ value: String, tint: Color) -> some View {
-        VStack(alignment: .leading, spacing: 3) {
+        VStack(alignment: .leading, spacing: NoopMetrics.space1) {
             Text(title.uppercased()).strandOverline()
             Text(value)
                 .font(StrandFont.number(15))
@@ -471,9 +471,9 @@ struct WorkoutDetailView: View {
                               overline: zonesFromImport ? "Whoop import" : "From strap HR",
                               trailing: String(localized: "\(Int(total.rounded()))m in zone"))
                 NoopCard(tint: StrandPalette.effortColor) {
-                    VStack(alignment: .leading, spacing: 12) {
+                    VStack(alignment: .leading, spacing: NoopMetrics.space3) {
                         GeometryReader { geo in
-                            HStack(spacing: 2) {
+                            HStack(spacing: NoopMetrics.spaceHalf) {
                                 ForEach(0..<5, id: \.self) { i in
                                     Rectangle()
                                         .fill(StrandPalette.hrZoneColor(i + 1))
@@ -509,8 +509,8 @@ struct WorkoutDetailView: View {
     }
 
     private func zoneStat(_ zone: Int, minutes: Double, total: Double) -> some View {
-        VStack(alignment: .leading, spacing: 3) {
-            HStack(spacing: 5) {
+        VStack(alignment: .leading, spacing: NoopMetrics.space1) {
+            HStack(spacing: NoopMetrics.space1) {
                 RoundedRectangle(cornerRadius: NoopMetrics.hairlineRadius, style: .continuous)
                     .fill(StrandPalette.hrZoneColor(zone))
                     .frame(width: 9, height: 9)
@@ -539,7 +539,7 @@ struct WorkoutDetailView: View {
         return VStack(alignment: .leading, spacing: NoopMetrics.gap) {
             SectionHeader("Effort", overline: "This session")
             NoopCard(tint: StrandPalette.effortColor) {
-                HStack(alignment: .center, spacing: 18) {
+                HStack(alignment: .center, spacing: NoopMetrics.space4_5) {
                     ZStack {
                         // Static (posed) vessel — a compact liquid gauge inside a card, so it costs a single
                         // cached frame rather than a live canvas (same call as Trends' pip vessels).

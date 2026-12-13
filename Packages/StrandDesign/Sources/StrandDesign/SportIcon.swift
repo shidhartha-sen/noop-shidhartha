@@ -804,9 +804,9 @@ public func sportSymbol(_ sport: String) -> String {
 #if DEBUG
 #Preview("Workout type icons") {
     ScrollView {
-        LazyVGrid(columns: [GridItem(.adaptive(minimum: 96))], spacing: 16) {
+        LazyVGrid(columns: [GridItem(.adaptive(minimum: 96))], spacing: NoopMetrics.space4) {
             ForEach(KnownWorkoutType.allCases, id: \.rawValue) { type in
-                VStack(spacing: 8) {
+                VStack(spacing: NoopMetrics.space2) {
                     ZStack {
                         Circle().fill(StrandPalette.surfaceRaised)
                         WorkoutTypeIcon(workoutType: type, size: 22, weight: .semibold)

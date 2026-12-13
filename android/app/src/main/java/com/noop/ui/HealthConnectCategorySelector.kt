@@ -27,7 +27,7 @@ internal fun HealthConnectCategorySelector(
 ) {
     Column(
         modifier = Modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+        verticalArrangement = Arrangement.spacedBy(Metrics.space12),
     ) {
         Text(
             uiString(R.string.health_connect_categories_title),
@@ -46,7 +46,7 @@ internal fun HealthConnectCategorySelector(
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(16.dp),
+                horizontalArrangement = Arrangement.spacedBy(Metrics.space16),
             ) {
                 Column(modifier = Modifier.weight(1f)) {
                     Text(

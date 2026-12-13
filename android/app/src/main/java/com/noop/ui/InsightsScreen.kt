@@ -449,7 +449,7 @@ private fun JournalLink(onOpen: () -> Unit) {
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            horizontalArrangement = Arrangement.spacedBy(Metrics.space12),
         ) {
             Box(
                 modifier = Modifier
@@ -465,7 +465,7 @@ private fun JournalLink(onOpen: () -> Unit) {
                     modifier = Modifier.size(16.dp),
                 )
             }
-            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Metrics.space4)) {
                 Overline(uiString(R.string.journal_link_title), color = Palette.textPrimary)
                 Text(
                     uiString(R.string.journal_link_body),
@@ -501,7 +501,7 @@ private fun WhatMovesYouLink(onOpen: () -> Unit) {
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            horizontalArrangement = Arrangement.spacedBy(Metrics.space12),
         ) {
             Box(
                 modifier = Modifier
@@ -517,7 +517,7 @@ private fun WhatMovesYouLink(onOpen: () -> Unit) {
                     modifier = Modifier.size(16.dp),
                 )
             }
-            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Metrics.space4)) {
                 // WHOOP tappable-card title: UPPERCASE tracked WHITE label + a trailing "›" chevron
                 // glyph (mirrors the iOS "WHAT MOVES YOU ›" overline). The descriptive line sits beneath.
                 Overline("What moves you ›", color = Palette.textPrimary)
@@ -623,7 +623,7 @@ private fun ActivityCostCard(cost: com.noop.analytics.ActivityCost) {
                     tint = accent,
                     modifier = Modifier.size(18.dp),
                 )
-                Spacer(Modifier.width(8.dp))
+                Spacer(Modifier.width(Metrics.space8))
                 Text(
                     cost.sport,
                     style = NoopType.headline,
@@ -751,7 +751,7 @@ private fun EffectCard(e: BehaviorEffect, outcome: Outcome) {
                 Row(
                     modifier = Modifier.weight(1f),
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(Metrics.space8),
                 ) {
                     Box(
                         modifier = Modifier
@@ -810,7 +810,7 @@ private fun EffectCard(e: BehaviorEffect, outcome: Outcome) {
                     style = NoopType.captionNumber,
                     color = tintColor,
                 )
-                Spacer(Modifier.width(6.dp))
+                Spacer(Modifier.width(Metrics.space6))
                 Text(
                     effectMagnitudeWord(e.cohensD),
                     style = NoopType.caption,
@@ -932,14 +932,14 @@ private fun ExperimentSetupCard(
         ) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(uiString(R.string.l10n_insights_screen_run_a_clean_personal_test_4da69781), style = NoopType.headline, color = Palette.textPrimary)
-                Spacer(Modifier.height(4.dp))
+                Spacer(Modifier.height(Metrics.space4))
                 Text(
                     uiString(R.string.l10n_insights_screen_pick_one_behaviour_you_log_one_bd34090e),
                     style = NoopType.subhead,
                     color = Palette.textSecondary,
                 )
             }
-            Spacer(Modifier.width(12.dp))
+            Spacer(Modifier.width(Metrics.space12))
         }
 
         if (candidates.isEmpty()) {
@@ -1006,14 +1006,14 @@ private fun ActiveExperimentCard(
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )
-                Spacer(Modifier.height(4.dp))
+                Spacer(Modifier.height(Metrics.space4))
                 Text(
                     uiString(R.string.l10n_insights_screen_started_snapshot_startday_testing_snapshot_outcome_1839ef40, snapshot.startDay, snapshot.outcome.outcomeName.lowercase(Locale.US)),
                     style = NoopType.footnote,
                     color = Palette.textTertiary,
                 )
             }
-            Spacer(Modifier.width(12.dp))
+            Spacer(Modifier.width(Metrics.space12))
             StatePill(
                 snapshot.phaseLabel,
                 tone = snapshot.phaseTone,
@@ -1062,7 +1062,7 @@ private fun ActiveExperimentCard(
         }
 
         // Progress bar + day count + confidence pill.
-        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(Metrics.space6)) {
             // LiquidTube: a genuine SINGLE-value goal bar (day N of the window), so it liquid-fills to
             // `snapshot.progress` in the accent tint. Static (animated = false) — a scrolling explorer must
             // not carry a live Canvas clock. Same fraction, same tint, same accessibility label as the
@@ -1097,7 +1097,7 @@ private fun ActiveExperimentCard(
         // NoopButtonStyle(.primary / .secondary / .destructive) with leading icons).
         Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            horizontalArrangement = Arrangement.spacedBy(Metrics.space10),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             NoopButton(
@@ -1139,8 +1139,8 @@ private fun ExperimentField(title: String, content: @Composable () -> Unit) {
             .clip(RoundedCornerShape(Metrics.cornerChip))
             .background(Palette.surfaceInset)
             .border(1.dp, Palette.hairline, RoundedCornerShape(Metrics.cornerChip))
-            .padding(12.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+            .padding(Metrics.space12),
+        verticalArrangement = Arrangement.spacedBy(Metrics.space8),
     ) {
         Overline(title, color = Palette.textTertiary)
         content()
@@ -1162,8 +1162,8 @@ private fun ExperimentMeasure(
             .clip(RoundedCornerShape(Metrics.cornerChip))
             .background(Palette.surfaceInset)
             .border(1.dp, Palette.hairline, RoundedCornerShape(Metrics.cornerChip))
-            .padding(12.dp),
-        verticalArrangement = Arrangement.spacedBy(6.dp),
+            .padding(Metrics.space12),
+        verticalArrangement = Arrangement.spacedBy(Metrics.space6),
     ) {
         Text(label, style = NoopType.caption, color = Palette.textTertiary, maxLines = 1)
         Text(
@@ -1197,7 +1197,7 @@ private fun ExperimentBehaviourPicker(
                 .border(1.dp, Palette.hairline, RoundedCornerShape(Metrics.cornerChip))
                 .clickable(interactionSource = interaction, indication = null) { expanded = true }
                 .liquidPress(interaction)
-                .padding(horizontal = 12.dp, vertical = 8.dp)
+                .padding(horizontal = Metrics.space12, vertical = Metrics.space8)
                 .semantics { contentDescription = uiString(R.string.l10n_insights_screen_experiment_behaviour_selection_bcb29b58, selection) },
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -1432,14 +1432,14 @@ private fun RelationshipRow(rel: Relationship) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(vertical = 11.dp)
+            .padding(vertical = Metrics.space10)
             .clearAndSetSemantics { contentDescription = sentence },
-        verticalArrangement = Arrangement.spacedBy(10.dp),
+        verticalArrangement = Arrangement.spacedBy(Metrics.space10),
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            horizontalArrangement = Arrangement.spacedBy(Metrics.space8),
         ) {
             Text(
                 rel.title,

@@ -128,13 +128,13 @@ public struct MotionTrace: View {
     let restless = (0..<60).map { i -> Double in
         i % 11 == 0 ? Double.random(in: 0.7...1.0) : Double.random(in: 0...0.2)
     }
-    return VStack(alignment: .leading, spacing: 16) {
+    return VStack(alignment: .leading, spacing: NoopMetrics.space4) {
         Text("Calm night").strandOverline()
         MotionTrace(epochs: calm)
         Text("Restless night").strandOverline()
         MotionTrace(epochs: restless)
     }
-    .padding(28)
+    .padding(NoopMetrics.sectionSpacing)
     .frame(width: 720, height: 280)
     .background(StrandPalette.surfaceBase)
     .preferredColorScheme(.dark)

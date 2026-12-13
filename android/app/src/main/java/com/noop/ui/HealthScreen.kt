@@ -301,7 +301,7 @@ private fun SyncStatusSection(vm: AppViewModel, onSyncNow: () -> Unit) {
         )
 
         NoopCard(tint = Palette.chargeColor) {
-            Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(Metrics.space14)) {
                 // Status line: an in-progress note while syncing (with the live chunk count), an honest
                 // "not connected" pill, a last-synced read-out, else a "ready to sync"/"pairing" pill.
                 when {
@@ -841,7 +841,7 @@ private fun VitalityHero(
     val worst = sorted.lastOrNull()
     // The frosted liquid hero-card wrapper floats the vessel + white count-up over the sky (the pilot).
     LiquidHeroCard {
-        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(Metrics.space12)) {
             Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
                 Column(modifier = Modifier.weight(1f)) {
                     Overline("Vitality")
@@ -1013,7 +1013,7 @@ private fun FitnessAgeHero(
 
     // The frosted liquid hero-card wrapper floats the vessel + white count-up over the sky (the pilot).
     LiquidHeroCard {
-        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(Metrics.space12)) {
             Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
                 Column(modifier = Modifier.weight(1f)) {
                     Overline("Fitness Age")
@@ -1378,7 +1378,7 @@ private fun HeartRateSection(vm: AppViewModel, hrMax: Int) {
                 .timeOfDayBackground(),
         ) {
             NoopCard(padding = Metrics.space18, tint = Palette.metricRose) {
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(Metrics.space12)) {
                 // Card header: title + subtitle on the left, live bpm read-out right.
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -1724,7 +1724,7 @@ private fun VitalTile(
     // heightIn, not height: the pill and sparkline must grow the tile at larger font scales, not clip.
     NoopCard(modifier = modifier.heightIn(min = Metrics.tileHeight), padding = Metrics.space14, tint = accent) {
         Column {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Metrics.space6)) {
                 vitalIcon(vital.key)?.let {
                     Icon(it, contentDescription = null, tint = Palette.textTertiary, modifier = Modifier.size(14.dp))
                 }
@@ -1746,7 +1746,7 @@ private fun VitalTile(
                 if (number != null && value == vital.formattedValue) {
                     Text(
                         vital.unit, style = NoopType.subhead, color = Palette.textTertiary, maxLines = 1,
-                        modifier = Modifier.padding(start = 3.dp, bottom = 6.dp),
+                        modifier = Modifier.padding(start = Metrics.space4, bottom = Metrics.space6),
                     )
                 }
             }
@@ -2113,7 +2113,7 @@ fun VitalDetailScreen(vm: AppViewModel, key: String, embedded: Boolean = false) 
             if (!isStepsDetail && detail != null && detail.points.size == 1) {
                 val one = detail.points.last()   // size 1: the single reading (last == the latest)
                 NoopCard {
-                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Column(verticalArrangement = Arrangement.spacedBy(Metrics.space8)) {
                         Overline("Latest")
                         Text(
                             text = uiString(R.string.l10n_health_screen_detail_format_one_second_detail_unit_6fde90d3, detail.format(one.second), detail.unit).trim(),
@@ -2204,7 +2204,7 @@ fun VitalDetailScreen(vm: AppViewModel, key: String, embedded: Boolean = false) 
             trailing = stepsSeries?.let { "${it.buckets.size} bars" } ?: "${filteredReadings.size} readings",
         )
         NoopCard {
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(Metrics.space12)) {
                 if (!scoreHero) Row(verticalAlignment = Alignment.Top) {
                     Column(modifier = Modifier.weight(1f)) {
                         Overline(uiString(R.string.steps_latest))
@@ -2223,7 +2223,7 @@ fun VitalDetailScreen(vm: AppViewModel, key: String, embedded: Boolean = false) 
                                 text = note,
                                 style = NoopType.footnote,
                                 color = Palette.textTertiary,
-                                modifier = Modifier.padding(top = 6.dp),
+                                modifier = Modifier.padding(top = Metrics.space6),
                             )
                         }
                     }
@@ -2444,7 +2444,7 @@ private fun VitalReadingsTable(rows: List<VitalReadingRow>) {
     NoopCard {
         Column(
             modifier = Modifier.animateContentSize(),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
+            verticalArrangement = Arrangement.spacedBy(Metrics.space10),
         ) {
             Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Overline(uiString(R.string.steps_readings), modifier = Modifier.weight(1f))

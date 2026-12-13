@@ -75,9 +75,9 @@ internal fun SettingsDisclosureGroup(
                     stateDescription = disclosureStateDescription
                 },
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            horizontalArrangement = Arrangement.spacedBy(Metrics.space12),
         ) {
-            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Metrics.space2)) {
                 Text(title, style = NoopType.title2, color = Palette.textPrimary)
                 Text(subtitle, style = NoopType.subhead, color = Palette.textSecondary)
             }
@@ -120,7 +120,7 @@ internal fun SettingsCard(
                 Overline("Settings")
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    horizontalArrangement = Arrangement.spacedBy(Metrics.space10),
                 ) {
                     Icon(icon, contentDescription = null, tint = Palette.accent, modifier = Modifier.size(22.dp))
                     Text(title, style = NoopType.title2, color = Palette.textPrimary)
@@ -149,7 +149,7 @@ internal fun SettingsToggleRow(
     Row(
         modifier = Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(16.dp),
+        horizontalArrangement = Arrangement.spacedBy(Metrics.space16),
     ) {
         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Metrics.space4)) {
             Text(title, style = NoopType.subhead, color = Palette.textPrimary)
@@ -190,7 +190,7 @@ internal fun SettingsFormRow(label: String, control: @Composable () -> Unit) {
             .heightIn(min = 60.dp)
             .padding(vertical = Metrics.space8),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(16.dp),
+        horizontalArrangement = Arrangement.spacedBy(Metrics.space16),
     ) {
         Text(
             label,
@@ -217,7 +217,7 @@ internal fun SettingsRowDivider() {
 @Composable
 internal fun SettingsNoteRow(icon: ImageVector, iconTint: Color, text: String) {
     Row(
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
+        horizontalArrangement = Arrangement.spacedBy(Metrics.space10),
         verticalAlignment = Alignment.Top,
     ) {
         Icon(icon, contentDescription = null, tint = iconTint, modifier = Modifier.size(16.dp))
@@ -229,7 +229,7 @@ internal fun SettingsNoteRow(icon: ImageVector, iconTint: Color, text: String) {
 internal fun SettingsAttributionRow(repo: String, note: String) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        horizontalArrangement = Arrangement.spacedBy(Metrics.space8),
         modifier = Modifier.semantics {
             contentDescription = uiString(R.string.l10n_settings_screen_repo_note_0a694b50, repo, note)
         },

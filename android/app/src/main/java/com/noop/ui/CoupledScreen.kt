@@ -248,7 +248,7 @@ fun CoupledScreen(
             "A classic one-glance read of NOOP's own scores. Same data, different lens.",
             style = NoopType.footnote,
             color = Palette.textTertiary,
-            modifier = Modifier.padding(top = 4.dp),
+            modifier = Modifier.padding(top = Metrics.space4),
         )
     }
 
@@ -334,11 +334,11 @@ private fun HeroCard(
             )
             .semantics { contentDescription = a11y },
     ) {
-        Box(modifier = Modifier.fillMaxWidth().padding(20.dp)) {
+        Box(modifier = Modifier.fillMaxWidth().padding(Metrics.space20)) {
             Column(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(12.dp),
+                verticalArrangement = Arrangement.spacedBy(Metrics.space12),
             ) {
                 Box(modifier = Modifier.size(232.dp), contentAlignment = Alignment.Center) {
                     // The recovery ring becomes a liquid VESSEL filled to the recovery fraction in the sampled
@@ -387,7 +387,7 @@ private fun HeroCentre(recovery: Double?, readinessLevel: ReadinessEngine.Level)
     val sampled = recovery?.let { Palette.recoveryColor(it) } ?: Palette.textTertiary
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(4.dp),
+        verticalArrangement = Arrangement.spacedBy(Metrics.space4),
     ) {
         if (recovery != null) {
             // Count-up number over the vessel — white, tabular, a soft shadow for legibility, hit-transparent
@@ -420,11 +420,11 @@ private fun ReadinessPill(word: String, level: ReadinessEngine.Level) {
         style = NoopType.overline,
         color = tint,
         modifier = Modifier
-            .padding(top = 2.dp)
+            .padding(top = Metrics.space2)
             .clip(RoundedCornerShape(Metrics.cornerPill))
             .background(tint.copy(alpha = 0.12f))
             .border(1.dp, tint.copy(alpha = 0.32f), RoundedCornerShape(Metrics.cornerPill))
-            .padding(horizontal = 12.dp, vertical = 5.dp),
+            .padding(horizontal = Metrics.space12, vertical = Metrics.space4),
     )
 }
 
@@ -444,7 +444,7 @@ private fun StrainCard(dayStrain21: Double?, recovery: Double?, calories: Double
     NoopCard(padding = 20.dp, tint = Palette.effortColor) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(16.dp),
+            horizontalArrangement = Arrangement.spacedBy(Metrics.space16),
         ) {
             // Left: the effort gauge on the 0-21 axis as a liquid VESSEL (the Today HeroScoreVessel idiom),
             // with the band word as an overline above it (the Swift StrainGauge's LIGHT/MODERATE/STRENUOUS/
@@ -483,14 +483,14 @@ private fun StrainCard(dayStrain21: Double?, recovery: Double?, calories: Double
                         animated = false,
                         modifier = Modifier.size(148.dp),
                     )
-                    Text(uiString(R.string.l10n_coupled_screen_no_effort_yet_f622f99d), style = NoopType.footnote, color = Palette.textTertiary, modifier = Modifier.padding(top = 6.dp))
+                    Text(uiString(R.string.l10n_coupled_screen_no_effort_yet_f622f99d), style = NoopType.footnote, color = Palette.textTertiary, modifier = Modifier.padding(top = Metrics.space6))
                 }
             }
 
             // Right: the coupled stat stack.
             Column(
                 modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(14.dp),
+                verticalArrangement = Arrangement.spacedBy(Metrics.space14),
             ) {
                 HeroStat("Day Strain", dayStrain21?.let { String.format(Locale.US, "%.1f", it) } ?: COUPLED_NO_DATA, Palette.effortColor)
                 OptimalStat("Optimal", recovery)
@@ -516,7 +516,7 @@ private fun StrainCard(dayStrain21: Double?, recovery: Double?, calories: Double
 private fun OptimalStat(title: String, recovery: Double?) {
     Column(
         modifier = Modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(4.dp),
+        verticalArrangement = Arrangement.spacedBy(Metrics.space4),
     ) {
         // Takes the title as a parameter and uppercases it here, exactly as [HeroStat] does, rather than
         // inlining "OPTIMAL". Not cosmetic: the four stat titles on this screen are unlocalized literals
@@ -547,7 +547,7 @@ private fun OptimalStat(title: String, recovery: Double?) {
 private fun HeroStat(title: String, value: String, tint: Color) {
     Column(
         modifier = Modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(2.dp),
+        verticalArrangement = Arrangement.spacedBy(Metrics.space2),
     ) {
         Text(title.uppercase(), style = NoopType.overline, color = Palette.textSecondary)
         Text(value, style = NoopType.number(20f), color = tint)
@@ -581,7 +581,7 @@ private fun SleepCard(
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(16.dp),
+            horizontalArrangement = Arrangement.spacedBy(Metrics.space16),
         ) {
             Box(modifier = Modifier.size(96.dp), contentAlignment = Alignment.Center) {
                 // The sleep-performance ring becomes a liquid VESSEL filled to the performance fraction in the
@@ -608,7 +608,7 @@ private fun SleepCard(
 
             Column(
                 modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(4.dp),
+                verticalArrangement = Arrangement.spacedBy(Metrics.space4),
             ) {
                 Text(uiString(R.string.l10n_coupled_screen_sleep_performance_4611539f), style = NoopType.overline, color = Palette.textSecondary)
                 if (asleepMin != null && asleepMin > 0) {

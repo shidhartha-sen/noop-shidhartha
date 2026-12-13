@@ -276,7 +276,7 @@ struct RootView: View {
                 .searchable(text: $searchQuery, placement: .sidebar, prompt: "Search")
 
                 Divider().overlay(StrandPalette.hairline)
-                SidebarStatus().padding(.horizontal, 14).padding(.vertical, 12)
+                SidebarStatus().padding(.horizontal, NoopMetrics.space3_5).padding(.vertical, NoopMetrics.space3)
             }
             // One continuous flat WHOOP-grey surface behind the brand header, the list rows, and the
             // status pill, no black-vs-vibrancy seam (Design Reset, 2026-06-23).
@@ -414,7 +414,7 @@ struct RootView: View {
     }
 
     private var brand: some View {
-        HStack(spacing: 8) {
+        HStack(spacing: NoopMetrics.space2) {
             // In-app logo: the open recovery-ring mark so the wordmark reads as a true lockup
             // (README logo system — mark + "NOOP"). Flat gold gradient, low glow per the v3 restraint.
             BrandMark(size: 22)
@@ -425,7 +425,7 @@ struct RootView: View {
         }
         // Top padding clears the traffic-light controls (the window hides its title bar, so they sit
         // over the sidebar's top edge); the lockup sits just below them.
-        .padding(.horizontal, 16).padding(.top, 30).padding(.bottom, 8)
+        .padding(.horizontal, NoopMetrics.space4).padding(.top, NoopMetrics.space8).padding(.bottom, NoopMetrics.space2)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(StrandPalette.surfaceBase)
     }
@@ -546,12 +546,12 @@ struct BrandMark: View {
 private struct SidebarStatus: View {
     @EnvironmentObject var live: LiveState
     var body: some View {
-        HStack(spacing: 9) {
+        HStack(spacing: NoopMetrics.space2) {
             Circle()
                 .fill(statusColor)
                 .frame(width: 9, height: 9)
                 .shadow(color: statusColor.opacity(0.6), radius: live.connected ? 4 : 0)
-            VStack(alignment: .leading, spacing: 1) {
+            VStack(alignment: .leading, spacing: NoopMetrics.spaceHalf) {
                 Text(statusText)
                     .font(StrandFont.rounded(12, weight: .medium))
                     .foregroundStyle(StrandPalette.textPrimary)
@@ -570,7 +570,7 @@ private struct SidebarStatus: View {
             }
             Spacer()
         }
-        .padding(10)
+        .padding(NoopMetrics.space2_5)
         .background(NoopPanelSurface(cornerRadius: NoopMetrics.tileRadius))
     }
 

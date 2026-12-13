@@ -67,6 +67,12 @@ public enum NoopMetrics {
     public static let space6:  CGFloat = 24
     public static let space8:  CGFloat = 32
     public static let space10: CGFloat = 40
+    // Half steps. The app's dense rows and labels sit on 6/10/14/18; Android's `Metrics` carries the
+    // same values (space6…space18), so both platforms share one scale.
+    public static let space1_5: CGFloat = 6
+    public static let space2_5: CGFloat = 10
+    public static let space3_5: CGFloat = 14
+    public static let space4_5: CGFloat = 18
 
     // MARK: Named layout constants — the canonical margins/heights screens compose with.
     /// Horizontal page margin (the gutter on the left/right edge of a screen). Use via `.screenPadding()`.
@@ -182,7 +188,7 @@ public struct SectionHeader: View {
     }
     public var body: some View {
         HStack(alignment: .firstTextBaseline) {
-            VStack(alignment: .leading, spacing: 2) {
+            VStack(alignment: .leading, spacing: NoopMetrics.spaceHalf) {
                 if let overline { Text(overline).strandOverline() }
                 Text(title).font(StrandFont.title2).foregroundStyle(StrandPalette.textPrimary)
             }
@@ -235,7 +241,7 @@ public struct StatTile<Accessory: View>: View {
             VStack(alignment: .leading, spacing: 0) {
                 // Header row: the metric label, and (right-aligned) the optional accessory laid out in
                 // flow so it reserves its own space rather than floating over the value below (#495).
-                HStack(alignment: .top, spacing: 4) {
+                HStack(alignment: .top, spacing: NoopMetrics.space1) {
                     if let icon {
                         Image(systemName: icon)
                             .font(.system(size: 11, weight: .semibold))
@@ -245,8 +251,8 @@ public struct StatTile<Accessory: View>: View {
                     Spacer(minLength: 0)
                     accessory()
                 }
-                Spacer(minLength: 4)
-                HStack(alignment: .firstTextBaseline, spacing: 6) {
+                Spacer(minLength: NoopMetrics.space1)
+                HStack(alignment: .firstTextBaseline, spacing: NoopMetrics.space1_5) {
                     // The value keeps its caller's accent (it carries state on many tiles). 0.45 keeps the
                     // pre-refresh absolute floor so the larger numeral shrinks rather than truncating.
                     Text(value).font(StrandFont.number(34)).foregroundStyle(accent).lineLimit(1).minimumScaleFactor(0.45)
@@ -258,20 +264,20 @@ public struct StatTile<Accessory: View>: View {
                     if let delta { TrendChip(text: delta, color: deltaColor) }
                 }
                 if let status {
-                    RangeStatusPill(text: status.text, status: status.status).padding(.top, 6)
+                    RangeStatusPill(text: status.text, status: status.status).padding(.top, NoopMetrics.space1_5)
                 }
                 // Sparkline isn't available on watchOS (it relies on chart-hover helpers); the watch
                 // doesn't use StatTile, but guard the reference so the file still compiles there.
                 #if !os(watchOS)
                 if let sparkline, sparkline.count > 1 {
                     Sparkline(values: sparkline, gradient: Gradient(colors: [sparkColor.opacity(0.5), sparkColor]))
-                        .frame(height: 22).padding(.top, 4)
+                        .frame(height: 22).padding(.top, NoopMetrics.space1)
                         .accessibilityHidden(true)
                 }
                 #endif
                 if let caption {
                     Text(caption).font(StrandFont.footnote).foregroundStyle(StrandPalette.textTertiary).lineLimit(1)
-                        .padding(.top, 2)
+                        .padding(.top, NoopMetrics.spaceHalf)
                 }
             }
         }
@@ -323,14 +329,14 @@ public struct TrendChip: View {
         return nil
     }
     public var body: some View {
-        HStack(spacing: 3) {
+        HStack(spacing: NoopMetrics.space1) {
             if let symbol { Image(systemName: symbol).font(.system(size: 8, weight: .bold)) }
             // One line, always: a long chip (e.g. a workout's kcal) truncates rather than wraps, so
             // the pill never grows a tile past its floor. Matches Android's unconditional ellipsize (#934).
             Text(text).font(StrandFont.captionNumber).lineLimit(1)
         }
         .foregroundStyle(color)
-        .padding(.horizontal, 6).padding(.vertical, 2)
+        .padding(.horizontal, NoopMetrics.space1_5).padding(.vertical, NoopMetrics.spaceHalf)
         .background(color.opacity(0.14), in: Capsule(style: .continuous))
         .accessibilityHidden(true)
     }
@@ -357,9 +363,9 @@ public struct ChartCard<ChartBody: View, Footer: View>: View {
 
     public var body: some View {
         NoopCard(tint: tint) {
-            VStack(alignment: .leading, spacing: 12) {
+            VStack(alignment: .leading, spacing: NoopMetrics.space3) {
                 HStack(alignment: .firstTextBaseline) {
-                    VStack(alignment: .leading, spacing: 2) {
+                    VStack(alignment: .leading, spacing: NoopMetrics.spaceHalf) {
                         Text(title).strandOverline()
                         if let subtitle { Text(subtitle).font(StrandFont.footnote).foregroundStyle(StrandPalette.textTertiary) }
                     }
@@ -384,7 +390,7 @@ public struct ChartFooter: View {
     public var body: some View {
         HStack(spacing: 0) {
             ForEach(Array(items.enumerated()), id: \.offset) { _, it in
-                VStack(alignment: .leading, spacing: 2) {
+                VStack(alignment: .leading, spacing: NoopMetrics.spaceHalf) {
                     Text(it.0).textCase(.uppercase).font(StrandFont.footnote).foregroundStyle(StrandPalette.textTertiary)
                     Text(it.1).font(StrandFont.captionNumber).foregroundStyle(StrandPalette.textSecondary)
                 }
@@ -416,7 +422,7 @@ public struct InsightCard: View {
         // Apple-flat: a plain flat card. Identity comes from the COLOURED status headline alone — no extra
         // hue-gradient wash, no border (so it reads identical to every other card on the page).
         return NoopCard(padding: 18, tint: hue) {
-            VStack(alignment: .leading, spacing: 8) {
+            VStack(alignment: .leading, spacing: NoopMetrics.space2) {
                 Text(category).strandOverline()
                     .padding(.trailing, titleTrailingInset)
                 Text(status).font(StrandFont.rounded(28, weight: .bold)).foregroundStyle(statusColor)
@@ -511,7 +517,7 @@ public struct SegmentedPillControl<T: Hashable>: View {
     }
 
     private func track(equalWidth: Bool) -> some View {
-        HStack(spacing: 4) {
+        HStack(spacing: NoopMetrics.space1) {
             ForEach(Array(items.enumerated()), id: \.offset) { _, item in
                 let sel = item == selection
                 let enabled = isEnabled(item)
@@ -565,7 +571,7 @@ public struct SegmentedPillControl<T: Hashable>: View {
                 .accessibilityAddTraits(sel ? .isSelected : [])
             }
         }
-        .padding(3)
+        .padding(NoopMetrics.space1)
         .frame(maxWidth: equalWidth ? .infinity : nil)
         .background {
             let trackShape = RoundedRectangle(cornerRadius: NoopMetrics.tileRadius, style: .continuous)
@@ -603,7 +609,7 @@ public struct SourceBadge: View {
         // The app-wide pill style: a solid lifted fill, no border, primary text. `tint` is kept for
         // source compatibility and no longer colours the badge.
         Text(text).textCase(.uppercase).font(.system(size: 10, weight: .semibold, design: .rounded)).tracking(0.5)
-            .padding(.horizontal, 9).frame(height: NoopMetrics.sourceBadgeHeight)
+            .padding(.horizontal, NoopMetrics.space2).frame(height: NoopMetrics.sourceBadgeHeight)
             .background(NoopVisualStyle.pillFill, in: Capsule(style: .continuous))
             .foregroundStyle(StrandPalette.textPrimary)
     }
@@ -770,14 +776,14 @@ public struct ScoreStatePill: View {
     public var body: some View {
         // The app-wide pill style: a solid lifted fill, no border, dot and text in the primary text
         // colour (a lifecycle state is information, not success or failure).
-        HStack(spacing: 6) {
+        HStack(spacing: NoopMetrics.space1_5) {
             PulseDot(color: StrandPalette.textPrimary, pulsing: state.pulsing, size: 7)
             Text(text ?? state.label)
                 .font(StrandFont.overline)
                 .tracking(0.4)
                 .foregroundStyle(StrandPalette.textPrimary)
         }
-        .padding(.horizontal, 10).padding(.vertical, 5)
+        .padding(.horizontal, NoopMetrics.space2_5).padding(.vertical, NoopMetrics.space1)
         .background(Capsule(style: .continuous).fill(NoopVisualStyle.pillFill))
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(text ?? state.label)

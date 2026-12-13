@@ -271,7 +271,7 @@ private struct BreathingContent: View {
     // MARK: - Status row
 
     private var statusRow: some View {
-        HStack(spacing: 10) {
+        HStack(spacing: NoopMetrics.space2_5) {
             if running {
                 StatePill("Session live", tone: .accent, pulsing: true)
             }
@@ -282,7 +282,7 @@ private struct BreathingContent: View {
 
             Spacer()
 
-            HStack(spacing: 6) {
+            HStack(spacing: NoopMetrics.space1_5) {
                 if let target = sessionLength.targetSeconds {
                     Text("\(timeString(sessionSeconds)) / \(timeString(target))")
                         .font(StrandFont.number(15))
@@ -304,7 +304,7 @@ private struct BreathingContent: View {
 
     private var orbCard: some View {
         StrandCard(padding: 24, tint: StrandPalette.restColor) {
-            VStack(spacing: 18) {
+            VStack(spacing: NoopMetrics.space4_5) {
                 HStack {
                     Text(pace.label.uppercased()).strandOverline()
                     Spacer()
@@ -331,7 +331,7 @@ private struct BreathingContent: View {
                     ScenicHeroBackground(domain: .rest, starCount: 56)
                         .clipShape(RoundedRectangle(cornerRadius: NoopMetrics.cardRadius, style: .continuous))
                     breathingOrb
-                        .padding(.vertical, 6)
+                        .padding(.vertical, NoopMetrics.space1_5)
                 }
                 .frame(height: 320)
                 .frame(maxWidth: .infinity)
@@ -353,12 +353,12 @@ private struct BreathingContent: View {
     /// Opt-in audio pacer toggle, sitting on the orb card so it reads as part of the breathing setup.
     /// Default off; flipping it primes/tears down the tone engine via the onChange hook above.
     private var audioCueToggle: some View {
-        HStack(spacing: 10) {
+        HStack(spacing: NoopMetrics.space2_5) {
             Image(systemName: audioCues ? "speaker.wave.2.fill" : "speaker.slash.fill")
                 .font(StrandFont.footnote)
                 .foregroundStyle(audioCues ? StrandPalette.restBright : StrandPalette.textTertiary)
                 .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 1) {
+            VStack(alignment: .leading, spacing: NoopMetrics.spaceHalf) {
                 Text("Audio cues")
                     .font(StrandFont.footnote)
                     .foregroundStyle(StrandPalette.textSecondary)
@@ -368,7 +368,7 @@ private struct BreathingContent: View {
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
             }
-            Spacer(minLength: 8)
+            Spacer(minLength: NoopMetrics.space2)
             Toggle("", isOn: $audioCues)
                 .labelsHidden().toggleStyle(.switch).tint(StrandPalette.accent)
                 .accessibilityLabel("Audio cues")
@@ -388,7 +388,7 @@ private struct BreathingContent: View {
     }
 
     private var durationPills: some View {
-        VStack(alignment: .leading, spacing: 6) {
+        VStack(alignment: .leading, spacing: NoopMetrics.space1_5) {
             Text(String(localized: "Session length"))
                 .font(StrandFont.caption)
                 .foregroundStyle(StrandPalette.textTertiary)
@@ -414,7 +414,7 @@ private struct BreathingContent: View {
     private var breathEduSheet: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 14) {
+                VStack(alignment: .leading, spacing: NoopMetrics.space3_5) {
                     if let proto = selectedProtocol {
                         Text(String(localized: String.LocalizationValue(proto.title)))
                             .font(StrandFont.title2)
@@ -447,7 +447,7 @@ private struct BreathingContent: View {
                             .font(StrandFont.body)
                     }
                 }
-                .padding(20)
+                .padding(NoopMetrics.space5)
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
             // #697 parity: this screen builds its OWN ScrollView rather than going through
@@ -487,7 +487,7 @@ private struct BreathingContent: View {
                 LiquidVessel(value: orbProgress, tint: StrandPalette.restColor, animated: running)
                     .frame(width: maxDiameter, height: maxDiameter)
 
-                VStack(spacing: 2) {
+                VStack(spacing: NoopMetrics.spaceHalf) {
                     if let bpm = model.bpm {
                         CountUpText(value: Double(bpm),
                                     format: { "\(Int($0.rounded()))" },
@@ -542,7 +542,7 @@ private struct BreathingContent: View {
 
     private func outcomeCard(_ line: String) -> some View {
         StrandCard(padding: 14, tint: StrandPalette.restColor) {
-            HStack(spacing: 10) {
+            HStack(spacing: NoopMetrics.space2_5) {
                 Image(systemName: "wind")
                     .font(StrandFont.footnote)
                     .foregroundStyle(StrandPalette.restBright)
@@ -551,7 +551,7 @@ private struct BreathingContent: View {
                     .font(StrandFont.footnote)
                     .foregroundStyle(StrandPalette.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
-                Spacer(minLength: 8)
+                Spacer(minLength: NoopMetrics.space2)
                 if let chip = outcomeTrend {
                     TrendChip(text: chip.text, color: chip.color)
                 }
@@ -620,8 +620,8 @@ private struct BreathingContent: View {
         StrandCard(padding: 14, tint: StrandPalette.restColor) {
             VStack(alignment: .leading, spacing: 0) {
                 Text(label.uppercased()).strandOverline()
-                Spacer(minLength: 6)
-                HStack(alignment: .firstTextBaseline, spacing: 4) {
+                Spacer(minLength: NoopMetrics.space1_5)
+                HStack(alignment: .firstTextBaseline, spacing: NoopMetrics.space1) {
                     Text(value)
                         .font(StrandFont.number(26))
                         .foregroundStyle(accent)
@@ -636,7 +636,7 @@ private struct BreathingContent: View {
                     .font(StrandFont.footnote)
                     .foregroundStyle(StrandPalette.textTertiary)
                     .lineLimit(1)
-                    .padding(.top, 4)
+                    .padding(.top, NoopMetrics.space1)
             }
         }
         .frame(height: NoopMetrics.tileHeight)
@@ -646,7 +646,7 @@ private struct BreathingContent: View {
 
     private var coherenceCard: some View {
         StrandCard(tint: StrandPalette.restColor) {
-            VStack(alignment: .leading, spacing: 10) {
+            VStack(alignment: .leading, spacing: NoopMetrics.space2_5) {
                 HStack {
                     Text("Coherence estimate").strandOverline()
                     Spacer()
@@ -695,7 +695,7 @@ private struct BreathingContent: View {
     // MARK: - Haptic hint
 
     private var hapticHint: some View {
-        HStack(spacing: 10) {
+        HStack(spacing: NoopMetrics.space2_5) {
             Image(systemName: "applewatch.radiowaves.left.and.right")
                 .foregroundStyle(StrandPalette.statusWarning)
             Text("Connect your strap for haptic guidance. You'll feel one pulse on the inhale, two on the exhale, so you can breathe with your eyes closed.")
@@ -704,7 +704,7 @@ private struct BreathingContent: View {
                 .fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 0)
         }
-        .padding(14)
+        .padding(NoopMetrics.space3_5)
         .background(StrandPalette.statusWarning.opacity(0.08),
                     in: RoundedRectangle(cornerRadius: NoopMetrics.cardRadius, style: .continuous))
         .overlay(
@@ -1049,7 +1049,7 @@ private struct ResonanceModeView: View {
 
     private var explainerCard: some View {
         StrandCard(tint: StrandPalette.restColor) {
-            VStack(alignment: .leading, spacing: 8) {
+            VStack(alignment: .leading, spacing: NoopMetrics.space2) {
                 HStack {
                     Text("Find your resonance pace").strandOverline()
                     Spacer()
@@ -1092,7 +1092,7 @@ private struct ResonanceModeView: View {
 
     private var sweepProgressCard: some View {
         StrandCard(tint: StrandPalette.restColor) {
-            VStack(alignment: .leading, spacing: 12) {
+            VStack(alignment: .leading, spacing: NoopMetrics.space3) {
                 HStack {
                     Text(controller.sweepLabel ?? String(localized: "Sweeping…"))
                         .font(StrandFont.headline)
@@ -1116,7 +1116,7 @@ private struct ResonanceModeView: View {
 
     private func resultCard(_ result: ResonanceEngine.SweepResult) -> some View {
         StrandCard(tint: StrandPalette.restColor) {
-            VStack(alignment: .leading, spacing: 12) {
+            VStack(alignment: .leading, spacing: NoopMetrics.space3) {
                 HStack {
                     Text(result.didLock ? "Your resonance pace" : "Couldn't lock today").strandOverline()
                     Spacer()
@@ -1124,7 +1124,7 @@ private struct ResonanceModeView: View {
                               tone: result.didLock ? .positive : .neutral, showsDot: true)
                 }
 
-                HStack(alignment: .firstTextBaseline, spacing: 6) {
+                HStack(alignment: .firstTextBaseline, spacing: NoopMetrics.space1_5) {
                     CountUpText(value: result.lockedBpm,
                                 format: { String(format: "%.1f", $0) },
                                 font: StrandFont.number(40),
@@ -1154,13 +1154,13 @@ private struct ResonanceModeView: View {
 
     private func lockedCard(_ bpm: Double) -> some View {
         StrandCard(tint: StrandPalette.restColor) {
-            VStack(alignment: .leading, spacing: 8) {
+            VStack(alignment: .leading, spacing: NoopMetrics.space2) {
                 HStack {
                     Text("Your locked pace").strandOverline()
                     Spacer()
                     StatePill("Locked", tone: .positive, showsDot: true)
                 }
-                HStack(alignment: .firstTextBaseline, spacing: 6) {
+                HStack(alignment: .firstTextBaseline, spacing: NoopMetrics.space1_5) {
                     CountUpText(value: bpm,
                                 format: { String(format: "%.1f", $0) },
                                 font: StrandFont.number(34),
@@ -1183,10 +1183,10 @@ private struct ResonanceModeView: View {
     /// is the a11y win; the bars are decorative. Unscored paces read "—".
     private func rsaCurve(_ scores: [ResonanceEngine.PaceScore]) -> some View {
         let maxRsa = scores.compactMap(\.rsaAmplitude).max() ?? 1
-        return VStack(alignment: .leading, spacing: 6) {
+        return VStack(alignment: .leading, spacing: NoopMetrics.space1_5) {
             Text("RSA RESPONSE BY PACE").strandOverline()
             ForEach(scores, id: \.bpm) { s in
-                HStack(spacing: 8) {
+                HStack(spacing: NoopMetrics.space2) {
                     Text(String(format: "%.1f", s.bpm))
                         .font(StrandFont.captionNumber)
                         .foregroundStyle(StrandPalette.textSecondary)
@@ -1216,7 +1216,7 @@ private struct ResonanceModeView: View {
     }
 
     private var connectHint: some View {
-        HStack(spacing: 10) {
+        HStack(spacing: NoopMetrics.space2_5) {
             Image(systemName: "applewatch.radiowaves.left.and.right")
                 .foregroundStyle(StrandPalette.statusWarning)
             Text("Connect your strap for the felt cue. The sweep paces you with one buzz on the inhale, two on the exhale.")
@@ -1225,7 +1225,7 @@ private struct ResonanceModeView: View {
                 .fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 0)
         }
-        .padding(14)
+        .padding(NoopMetrics.space3_5)
         .background(StrandPalette.statusWarning.opacity(0.08),
                     in: RoundedRectangle(cornerRadius: NoopMetrics.cardRadius, style: .continuous))
     }
@@ -1256,7 +1256,7 @@ private struct CalmModeView: View {
 
     private var explainerCard: some View {
         StrandCard(tint: StrandPalette.restColor) {
-            VStack(alignment: .leading, spacing: 8) {
+            VStack(alignment: .leading, spacing: NoopMetrics.space2) {
                 HStack {
                     Text("Calm me").strandOverline()
                     Spacer()
@@ -1305,14 +1305,14 @@ private struct CalmModeView: View {
 
     private var liveCard: some View {
         StrandCard(tint: StrandPalette.restColor) {
-            VStack(spacing: 14) {
+            VStack(spacing: NoopMetrics.space3_5) {
                 HStack {
                     Text("Settling").strandOverline()
                     Spacer()
                     StatePill("Live", tone: .accent, showsDot: true, pulsing: true)
                 }
 
-                HStack(alignment: .firstTextBaseline, spacing: 10) {
+                HStack(alignment: .firstTextBaseline, spacing: NoopMetrics.space2_5) {
                     if let bpm = model.bpm {
                         CountUpText(value: Double(bpm),
                                     format: { "\(Int($0.rounded()))" },
@@ -1326,7 +1326,7 @@ private struct CalmModeView: View {
                     Image(systemName: "arrow.right")
                         .foregroundStyle(StrandPalette.textTertiary)
                         .accessibilityHidden(true)
-                    VStack(alignment: .leading, spacing: 2) {
+                    VStack(alignment: .leading, spacing: NoopMetrics.spaceHalf) {
                         Text("target")
                             .font(StrandFont.footnote)
                             .foregroundStyle(StrandPalette.textTertiary)
@@ -1354,8 +1354,8 @@ private struct CalmModeView: View {
 
     private func outcomeCard(_ line: String) -> some View {
         StrandCard(padding: 14, tint: StrandPalette.restColor) {
-            VStack(alignment: .leading, spacing: 8) {
-                HStack(spacing: 10) {
+            VStack(alignment: .leading, spacing: NoopMetrics.space2) {
+                HStack(spacing: NoopMetrics.space2_5) {
                     Image(systemName: controller.calmDidNotFall ? "minus.circle" : "checkmark.circle")
                         .font(StrandFont.subhead)
                         .foregroundStyle(controller.calmDidNotFall ? StrandPalette.textTertiary : StrandPalette.statusPositive)

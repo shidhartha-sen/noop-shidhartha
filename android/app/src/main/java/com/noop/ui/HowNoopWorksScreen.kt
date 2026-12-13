@@ -145,7 +145,7 @@ fun HowNoopWorksScreen(onClose: () -> Unit) {
                     .weight(1f)
                     .fillMaxWidth()
                     .verticalScroll(scroll)
-                    .padding(20.dp),
+                    .padding(Metrics.space20),
                 verticalArrangement = Arrangement.spacedBy(Metrics.sectionGap),
             ) {
                 IntroCard()
@@ -168,13 +168,13 @@ private fun Header(onClose: () -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(20.dp),
+            .padding(Metrics.space20),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        horizontalArrangement = Arrangement.spacedBy(Metrics.space12),
     ) {
         Column(
             modifier = Modifier.weight(1f),
-            verticalArrangement = Arrangement.spacedBy(4.dp),
+            verticalArrangement = Arrangement.spacedBy(Metrics.space4),
         ) {
             Overline("The basics", color = Palette.textTertiary)
             Text(uiString(R.string.l10n_how_noop_works_screen_how_noop_works_3396b27a), style = NoopType.display(26f), color = Palette.textPrimary)
@@ -200,14 +200,14 @@ private fun Header(onClose: () -> Unit) {
 @Composable
 private fun IntroCard() {
     NoopCard(padding = 20.dp) {
-        Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(Metrics.space14)) {
             Overline("The one rule")
             Text(
                 uiString(R.string.l10n_how_noop_works_screen_noop_never_shows_you_a_number_d1db9958),
                 style = NoopType.subhead,
                 color = Palette.textSecondary,
             )
-            Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(Metrics.space16)) {
                 PrimerSection.values().forEach { LegendDot(it) }
             }
         }
@@ -233,11 +233,11 @@ private fun PrimerCard(section: PrimerSection) {
             modifier = Modifier.semantics {
                 contentDescription = uiString(R.string.l10n_how_noop_works_screen_section_title_section_body_efb1a999, section.title, section.body)
             },
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+            verticalArrangement = Arrangement.spacedBy(Metrics.space12),
         ) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                horizontalArrangement = Arrangement.spacedBy(Metrics.space10),
             ) {
                 Icon(
                     section.icon,
@@ -262,7 +262,7 @@ private fun FooterNote() {
         color = Palette.textTertiary,
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 4.dp),
+            .padding(horizontal = Metrics.space4),
     )
 }
 
@@ -271,7 +271,7 @@ private fun Footer(onClose: () -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(16.dp),
+            .padding(Metrics.space16),
         horizontalArrangement = Arrangement.End,
     ) {
         Button(

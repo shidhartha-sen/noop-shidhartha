@@ -627,7 +627,7 @@ extension Color {
 #if DEBUG
 #Preview("Palette") {
     ScrollView {
-        VStack(alignment: .leading, spacing: 24) {
+        VStack(alignment: .leading, spacing: NoopMetrics.space6) {
             swatchRow("Surfaces", [
                 ("base", StrandPalette.surfaceBase),
                 ("raised", StrandPalette.surfaceRaised),
@@ -659,12 +659,12 @@ extension Color {
                 ("low", StrandPalette.titaniumLow),
                 ("deep", StrandPalette.titaniumDeep),
             ])
-            VStack(alignment: .leading, spacing: 8) {
+            VStack(alignment: .leading, spacing: NoopMetrics.space2) {
                 Text("RECOVERY GRADIENT").font(.caption).foregroundStyle(StrandPalette.textTertiary)
                 LinearGradient(gradient: StrandPalette.recoveryGradient, startPoint: .leading, endPoint: .trailing)
                     .frame(height: 36).clipShape(RoundedRectangle(cornerRadius: NoopMetrics.chipRadius))
             }
-            VStack(alignment: .leading, spacing: 8) {
+            VStack(alignment: .leading, spacing: NoopMetrics.space2) {
                 Text("STRAIN RAMP").font(.caption).foregroundStyle(StrandPalette.textTertiary)
                 LinearGradient(gradient: StrandPalette.strainGradient, startPoint: .leading, endPoint: .trailing)
                     .frame(height: 36).clipShape(RoundedRectangle(cornerRadius: NoopMetrics.chipRadius))
@@ -681,7 +681,7 @@ extension Color {
                 ("Z5", StrandPalette.zone5),
             ])
         }
-        .padding(24)
+        .padding(NoopMetrics.space6)
     }
     .frame(width: 520, height: 760)
     .background(StrandPalette.surfaceBase)
@@ -690,13 +690,13 @@ extension Color {
 
 @ViewBuilder
 private func swatchRow(_ title: String, _ items: [(String, Color)]) -> some View {
-    VStack(alignment: .leading, spacing: 8) {
+    VStack(alignment: .leading, spacing: NoopMetrics.space2) {
         Text(title.uppercased())
             .font(.caption)
             .foregroundStyle(StrandPalette.textTertiary)
-        HStack(spacing: 10) {
+        HStack(spacing: NoopMetrics.space2_5) {
             ForEach(items, id: \.0) { name, color in
-                VStack(spacing: 6) {
+                VStack(spacing: NoopMetrics.space1_5) {
                     RoundedRectangle(cornerRadius: NoopMetrics.chipRadius)
                         .fill(color)
                         .frame(width: 64, height: 48)

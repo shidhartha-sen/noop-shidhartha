@@ -80,7 +80,7 @@ struct LiftLogView: View {
                         .background(StrandPalette.effortColor.opacity(0.14),
                                     in: RoundedRectangle(cornerRadius: NoopMetrics.chipRadius, style: .continuous))
                         .accessibilityHidden(true)
-                    VStack(alignment: .leading, spacing: 2) {
+                    VStack(alignment: .leading, spacing: NoopMetrics.spaceHalf) {
                         Text("Your log book")
                             .font(StrandFont.headline)
                             .foregroundStyle(StrandPalette.textPrimary)
@@ -136,7 +136,7 @@ struct LiftLogView: View {
 
     private var emptyState: some View {
         NoopCard {
-            VStack(alignment: .leading, spacing: 8) {
+            VStack(alignment: .leading, spacing: NoopMetrics.space2) {
                 Text("No programs yet")
                     .font(StrandFont.headline)
                     .foregroundStyle(StrandPalette.textPrimary)
@@ -154,7 +154,7 @@ struct LiftLogView: View {
                 Button {
                     editing = ProgramEditTarget(id: program.id, program: program)
                 } label: {
-                    VStack(alignment: .leading, spacing: 3) {
+                    VStack(alignment: .leading, spacing: NoopMetrics.space1) {
                         Text(program.name)
                             .font(StrandFont.headline)
                             .foregroundStyle(StrandPalette.textPrimary)
@@ -243,7 +243,7 @@ struct LiftLogView: View {
                             .font(StrandFont.footnote)
                             .foregroundStyle(StrandPalette.textTertiary)
                             .fixedSize(horizontal: false, vertical: true)
-                            .padding(.top, 2)
+                            .padding(.top, NoopMetrics.spaceHalf)
                     }
                 }
             }
@@ -275,8 +275,8 @@ struct LiftLogView: View {
         let fill = min(1.0, sets / Self.weeklySetsBarSpan)
         let tick = min(1.0, floor / Self.weeklySetsBarSpan)
 
-        return VStack(alignment: .leading, spacing: 4) {
-            HStack(spacing: 8) {
+        return VStack(alignment: .leading, spacing: NoopMetrics.space1) {
+            HStack(spacing: NoopMetrics.space2) {
                 Text(muscle.displayName)
                     .font(StrandFont.caption)
                     .foregroundStyle(StrandPalette.textSecondary)
@@ -338,7 +338,7 @@ struct LiftLogView: View {
     private func historyRow(_ session: LiftSessionRow) -> some View {
         NoopCard {
             HStack(spacing: NoopMetrics.gap) {
-                VStack(alignment: .leading, spacing: 3) {
+                VStack(alignment: .leading, spacing: NoopMetrics.space1) {
                     Text(session.programName ?? String(localized: "Session"))
                         .font(StrandFont.headline)
                         .foregroundStyle(StrandPalette.textPrimary)

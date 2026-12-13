@@ -216,8 +216,8 @@ struct CoachView: View {
 
     private var setupCard: some View {
         StrandCard(padding: 20) {
-            VStack(alignment: .leading, spacing: 16) {
-                HStack(spacing: 10) {
+            VStack(alignment: .leading, spacing: NoopMetrics.space4) {
+                HStack(spacing: NoopMetrics.space2_5) {
                     Image(systemName: "sparkles")
                         .foregroundStyle(StrandPalette.accent)
                         .accessibilityHidden(true)
@@ -232,7 +232,7 @@ struct CoachView: View {
                     .fixedSize(horizontal: false, vertical: true)
 
                 // Provider
-                VStack(alignment: .leading, spacing: 6) {
+                VStack(alignment: .leading, spacing: NoopMetrics.space1_5) {
                     Text("Provider").strandOverline()
                     Picker("Provider", selection: $coach.provider) {
                         ForEach(AIProvider.allCases) { p in
@@ -250,14 +250,14 @@ struct CoachView: View {
 
                 // Server URL (Custom / local LLM only)
                 if coach.provider == .custom {
-                    VStack(alignment: .leading, spacing: 6) {
+                    VStack(alignment: .leading, spacing: NoopMetrics.space1_5) {
                         Text("Server URL").strandOverline()
                         TextField("http://localhost:11434/v1", text: $coach.customBaseURL)
                             .textFieldStyle(.plain)
                             .font(StrandFont.body)
                             .foregroundStyle(StrandPalette.textPrimary)
-                            .padding(.horizontal, 12)
-                            .padding(.vertical, 9)
+                            .padding(.horizontal, NoopMetrics.space3)
+                            .padding(.vertical, NoopMetrics.space2)
                             .background(StrandPalette.surfaceInset, in: RoundedRectangle(cornerRadius: NoopMetrics.tileRadius, style: .continuous))
                             .overlay(RoundedRectangle(cornerRadius: NoopMetrics.tileRadius, style: .continuous)
                                 .strokeBorder(StrandPalette.hairline, lineWidth: 1))
@@ -269,7 +269,7 @@ struct CoachView: View {
                             .fixedSize(horizontal: false, vertical: true)
                     }
 
-                    VStack(alignment: .leading, spacing: 6) {
+                    VStack(alignment: .leading, spacing: NoopMetrics.space1_5) {
                         Text("Key header").strandOverline()
                         Picker("Key header", selection: $coach.customAuthHeader) {
                             ForEach(CustomAIAuthHeader.allCases) { header in
@@ -293,7 +293,7 @@ struct CoachView: View {
                     modelSelector
 
                     // Key
-                    VStack(alignment: .leading, spacing: 6) {
+                    VStack(alignment: .leading, spacing: NoopMetrics.space1_5) {
                         Text(coach.provider == .custom ? "API key (optional)" : "API key").strandOverline()
                         SecureField(coach.provider == .custom
                                     ? "Only if your server requires one"
@@ -301,8 +301,8 @@ struct CoachView: View {
                             .textFieldStyle(.plain)
                             .font(StrandFont.body)
                             .foregroundStyle(StrandPalette.textPrimary)
-                            .padding(.horizontal, 12)
-                            .padding(.vertical, 9)
+                            .padding(.horizontal, NoopMetrics.space3)
+                            .padding(.vertical, NoopMetrics.space2)
                             .background(StrandPalette.surfaceInset, in: RoundedRectangle(cornerRadius: NoopMetrics.tileRadius, style: .continuous))
                             .overlay(RoundedRectangle(cornerRadius: NoopMetrics.tileRadius, style: .continuous)
                                 .strokeBorder(StrandPalette.hairline, lineWidth: 1))
@@ -340,7 +340,7 @@ struct CoachView: View {
     /// Model selector: a Picker over `coach.availableModels` with a free-text "Custom…" path and a
     /// "Refresh models" button that fetches the provider's live list.
     private var modelSelector: some View {
-        VStack(alignment: .leading, spacing: 6) {
+        VStack(alignment: .leading, spacing: NoopMetrics.space1_5) {
             HStack {
                 Text("Model").strandOverline()
                 Spacer()
@@ -371,13 +371,13 @@ struct CoachView: View {
             .accessibilityLabel("Model")
 
             if customModel {
-                HStack(spacing: 8) {
+                HStack(spacing: NoopMetrics.space2) {
                     TextField("Enter a model id", text: $customModelDraft)
                         .textFieldStyle(.plain)
                         .font(StrandFont.body)
                         .foregroundStyle(StrandPalette.textPrimary)
-                        .padding(.horizontal, 12)
-                        .padding(.vertical, 9)
+                        .padding(.horizontal, NoopMetrics.space3)
+                        .padding(.vertical, NoopMetrics.space2)
                         .background(StrandPalette.surfaceInset, in: RoundedRectangle(cornerRadius: NoopMetrics.tileRadius, style: .continuous))
                         .overlay(RoundedRectangle(cornerRadius: NoopMetrics.tileRadius, style: .continuous)
                             .strokeBorder(StrandPalette.hairline, lineWidth: 1))
@@ -442,8 +442,8 @@ struct CoachView: View {
                         .foregroundStyle(StrandPalette.textPrimary)
                         .textSelection(.enabled)
                         .multilineTextAlignment(.leading)
-                        .padding(.horizontal, 16)
-                        .padding(.vertical, 11)
+                        .padding(.horizontal, NoopMetrics.space4)
+                        .padding(.vertical, NoopMetrics.space2_5)
                         .background(
                             LinearGradient(colors: [StrandPalette.accent.opacity(0.95), StrandPalette.accent.opacity(0.7)],
                                            startPoint: .top, endPoint: .bottom),
@@ -521,7 +521,7 @@ struct CoachView: View {
     }
 
     private var typingIndicator: some View {
-        HStack(spacing: 8) {
+        HStack(spacing: NoopMetrics.space2) {
             ProgressView().controlSize(.small).tint(StrandPalette.accent)
             Text("Coach is thinking…")
                 .font(StrandFont.subhead)
@@ -542,14 +542,14 @@ struct CoachView: View {
             .font(StrandFont.footnote.weight(.semibold))
             .foregroundStyle(StrandPalette.textSecondary)
             .padding(.horizontal, NoopMetrics.space3)
-            .padding(.vertical, 6)
+            .padding(.vertical, NoopMetrics.space1_5)
             .nativeLiquidGlassPanel(Capsule())
             .frame(maxWidth: .infinity)
     }
 
     private func errorBanner(_ message: String) -> some View {
         StrandCard(padding: 14) {
-            HStack(alignment: .top, spacing: 10) {
+            HStack(alignment: .top, spacing: NoopMetrics.space2_5) {
                 Image(systemName: "exclamationmark.triangle.fill")
                     .foregroundStyle(StrandPalette.statusCritical)
                     .accessibilityHidden(true)
@@ -572,7 +572,7 @@ struct CoachView: View {
     /// is trying to avoid. Twin of the Kotlin editor in `CoachChat`.
     private var keyRepairPanel: some View {
         StrandCard(padding: 14) {
-            VStack(alignment: .leading, spacing: 8) {
+            VStack(alignment: .leading, spacing: NoopMetrics.space2) {
                 if coach.keyRejected {
                     Text("Paste the corrected key. Your conversation is kept.")
                         .font(StrandFont.footnote)
@@ -583,8 +583,8 @@ struct CoachView: View {
                     .textFieldStyle(.plain)
                     .font(StrandFont.body)
                     .foregroundStyle(StrandPalette.textPrimary)
-                    .padding(.horizontal, 12)
-                    .padding(.vertical, 9)
+                    .padding(.horizontal, NoopMetrics.space3)
+                    .padding(.vertical, NoopMetrics.space2)
                     .background(StrandPalette.surfaceInset, in: RoundedRectangle(cornerRadius: NoopMetrics.tileRadius, style: .continuous))
                     .overlay(RoundedRectangle(cornerRadius: NoopMetrics.tileRadius, style: .continuous)
                         .strokeBorder(StrandPalette.hairline, lineWidth: 1))
@@ -630,7 +630,7 @@ struct CoachView: View {
     /// deeper without typing. Uses the static `AICoachEngine.followUpSuggestions` list.
     private var followUpChips: some View {
         ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 8) {
+            HStack(spacing: NoopMetrics.space2) {
                 ForEach(AICoachEngine.followUpSuggestions, id: \.self) { prompt in
                     Button {
                         send(prompt)
@@ -638,8 +638,8 @@ struct CoachView: View {
                         Text(prompt)
                             .font(StrandFont.captionNumber)
                             .foregroundStyle(StrandPalette.textSecondary)
-                            .padding(.horizontal, 12)
-                            .padding(.vertical, 7)
+                            .padding(.horizontal, NoopMetrics.space3)
+                            .padding(.vertical, NoopMetrics.space2)
                     }
                     .tapButtonStyle(.plain)
                     .contentShape(Capsule())
@@ -651,7 +651,7 @@ struct CoachView: View {
             // The row runs edge to edge (a carousel), so the first chip is inset to line up with the
             // composer and the replies, the same as the starter cards.
             .padding(.horizontal, NoopMetrics.space4)
-            .padding(.vertical, 1)
+            .padding(.vertical, NoopMetrics.spaceHalf)
         }
     }
 
@@ -853,7 +853,7 @@ struct CoachView: View {
             closeDrawer()   // plays the tap
         } label: {
             // A little smaller than body type so more chats fit, without crowding them.
-            VStack(alignment: .leading, spacing: 3) {
+            VStack(alignment: .leading, spacing: NoopMetrics.space1) {
                 Text(verbatim: conversationTitle(chat))
                     .font(StrandFont.rounded(16, weight: .semibold))
                     .foregroundStyle(StrandPalette.textPrimary)
@@ -1185,7 +1185,7 @@ struct CoachView: View {
                 }
             }
             .padding(.horizontal, NoopMetrics.space4)
-            .padding(.vertical, 1)
+            .padding(.vertical, NoopMetrics.spaceHalf)
         }
     }
 
@@ -1199,7 +1199,7 @@ struct CoachView: View {
                     .font(.system(size: 26, weight: .medium))
                     .foregroundStyle(action.tint)
                     .frame(width: 32, height: 32)
-                VStack(alignment: .leading, spacing: 2) {
+                VStack(alignment: .leading, spacing: NoopMetrics.spaceHalf) {
                     action.title
                         .font(StrandFont.rounded(16, weight: .semibold))
                         .foregroundStyle(StrandPalette.textPrimary)
@@ -1425,12 +1425,12 @@ struct CoachView: View {
     /// no model picker here: the credential is the sign-in, and the models are whatever the signed-in
     /// account lists, which sign-in loads.
     private var chatGPTSignIn: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: NoopMetrics.space3) {
             Text("Uses your ChatGPT Plus or Pro plan instead of an API key. You sign in on OpenAI's page; NOOP never sees your password. Coach requests count toward your plan's limits, and you can set NOOP's own limit in ChatGPT settings.")
                 .font(StrandFont.footnote)
                 .foregroundStyle(StrandPalette.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
-            HStack(spacing: 10) {
+            HStack(spacing: NoopMetrics.space2_5) {
                 NoopButton("Sign in with ChatGPT", systemImage: "person.crop.circle.badge.checkmark",
                            kind: .primary) {
                     Task { await coach.signInWithChatGPT() }

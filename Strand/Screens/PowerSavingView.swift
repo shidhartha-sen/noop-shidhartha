@@ -25,7 +25,7 @@ struct PowerSavingView: View {
                        subtitle: "Ease the load on your strap when its battery is running low.") {
             VStack(alignment: .leading, spacing: NoopMetrics.sectionSpacing) {
                 NoopCard {
-                    VStack(alignment: .leading, spacing: 16) {
+                    VStack(alignment: .leading, spacing: NoopMetrics.space4) {
                         Text("Power saving").strandOverline()
                         Text("The strap keeps banking data on its own, so nothing is lost — NOOP just talks to it less often to help it last until you can charge it.")
                             .font(StrandFont.caption)
@@ -107,6 +107,6 @@ struct PowerSavingView: View {
         Rectangle()
             .fill(StrandPalette.hairline)
             .frame(height: 1)
-            .padding(.vertical, 4)
+            .padding(.vertical, NoopMetrics.space1)
     }
 }

@@ -343,7 +343,7 @@ struct LiquidTodayView: View {
 
                 liquidRefreshIndicator   // grows in the revealed space; a vessel filling with the pull
 
-                VStack(alignment: .leading, spacing: 12) {
+                VStack(alignment: .leading, spacing: NoopMetrics.space3) {
                     scene
                     // The strain/illness early-warning banner, dropped in the liquid Home rewrite. Liquid is
                     // the DEFAULT Today on both platforms (RootTabView.swift's liquidTodayEnabled = true,
@@ -403,7 +403,7 @@ struct LiquidTodayView: View {
                     Color.clear.frame(height: 90) // floating tab-bar clearance
                 }
                 .padding(.horizontal, NoopMetrics.screenHPadding)
-                .padding(.top, 30) // sit the title lower into the sky, not jammed under the status bar
+                .padding(.top, NoopMetrics.space8) // sit the title lower into the sky, not jammed under the status bar
             }
             #if os(macOS)
             // Keep the phone-shaped column readable + centred on the wide mac detail pane. The sky is a
@@ -572,7 +572,7 @@ struct LiquidTodayView: View {
         VStack(alignment: .leading, spacing: 0) {
             ZStack(alignment: .topTrailing) {
                 Button { showDayPicker = true } label: {
-                    VStack(alignment: .leading, spacing: 2) {
+                    VStack(alignment: .leading, spacing: NoopMetrics.spaceHalf) {
                         Text(dayTitle)
                             .font(StrandFont.rounded(28))
                             .foregroundStyle(StrandPalette.textPrimary)
@@ -592,7 +592,7 @@ struct LiquidTodayView: View {
                                displayedComponents: [.date])
                         .datePickerStyle(.graphical)
                         .labelsHidden()
-                        .padding(12)
+                        .padding(NoopMetrics.space3)
                         .frame(minWidth: 320, minHeight: 360)
                         .liquidPopoverAdaptation()
                 }
@@ -660,8 +660,8 @@ struct LiquidTodayView: View {
             // section block below. The wordmark's bottom pad (10) + the section VStack's 12 spacing keeps
             // the default hero-under-wordmark gap at the original 22.
             LiquidWordmark()
-                .padding(.top, 30)
-                .padding(.bottom, 10)
+                .padding(.top, NoopMetrics.space8)
+                .padding(.bottom, NoopMetrics.space2_5)
         }
     }
 
@@ -670,7 +670,7 @@ struct LiquidTodayView: View {
     /// sky scene, quiet by design.
     private var liveSessionStartRow: some View {
         Button { showLiveSession = true } label: {
-            HStack(spacing: 10) {
+            HStack(spacing: NoopMetrics.space2_5) {
                 Image(systemName: "shield.lefthalf.filled")
                     .font(StrandFont.subhead)
                     .foregroundStyle(StrandPalette.metricCyan)
@@ -682,18 +682,18 @@ struct LiquidTodayView: View {
                 Text("BETA")
                     .font(StrandFont.overlineScaled(8.5)).tracking(1.2)
                     .foregroundStyle(StrandPalette.textSecondary)
-                    .padding(.horizontal, 8).padding(.vertical, 2.5)
+                    .padding(.horizontal, NoopMetrics.space2).padding(.vertical, NoopMetrics.spaceHalf)
                     .background(Capsule().fill(StrandPalette.surfaceInset.opacity(0.72))
                         .overlay(Capsule().strokeBorder(
                             StrandPalette.hairline,
                             lineWidth: NoopMetrics.hairlineWidth
                         )))
-                Spacer(minLength: 8)
+                Spacer(minLength: NoopMetrics.space2)
                 Image(systemName: "chevron.right").font(.system(size: 12, weight: .semibold))
                     .foregroundStyle(StrandPalette.textTertiary)
             }
-            .padding(.horizontal, 14)
-            .padding(.vertical, 11)
+            .padding(.horizontal, NoopMetrics.space3_5)
+            .padding(.vertical, NoopMetrics.space2_5)
             .background(NoopPanelSurface(cornerRadius: NoopMetrics.cardRadius, surfaceOpacity: cardOpacity))
         }
         .tapButtonStyle(LiquidPressStyle())
@@ -701,7 +701,7 @@ struct LiquidTodayView: View {
     }
 
     private var heroCard: some View {
-        HStack(alignment: .top, spacing: 4) {
+        HStack(alignment: .top, spacing: NoopMetrics.space1) {
             // #45: the hero Effort must honour the user's Effort scale like every other Effort read-out.
             // Show the value on the chosen scale (0–100 or WHOOP 0–21) with the matching vessel max, and
             // one decimal on the compressed 0–21 axis to match the app-wide `effortDisplay` convention
@@ -753,7 +753,7 @@ struct LiquidTodayView: View {
     // MARK: - Heart rate
 
     private var heartRateSection: some View {
-        VStack(spacing: 8) {
+        VStack(spacing: NoopMetrics.space2) {
             sectionHead("HEART RATE", trailing: "Live")
             // #979: the whole-day HR trend (Deep Timeline) still exists but was buried behind Metrics →
             // Show all → Deep Timeline. The whole live HR card remains a one-tap route into it.
@@ -780,7 +780,7 @@ struct LiquidTodayView: View {
     // MARK: - Your cards
 
     private var yourCardsSection: some View {
-        VStack(spacing: 8) {
+        VStack(spacing: NoopMetrics.space2) {
             HStack {
                 Text("YOUR CARDS").font(StrandFont.overline).tracking(1.6)
                     .foregroundStyle(StrandPalette.textTertiary)
@@ -794,8 +794,8 @@ struct LiquidTodayView: View {
                 }
                 .tapButtonStyle(.plain)
             }
-            .padding(.horizontal, 2)
-            .padding(.top, 4)
+            .padding(.horizontal, NoopMetrics.spaceHalf)
+            .padding(.top, NoopMetrics.space1)
 
             // Data-driven off the SAME @AppStorage the CUSTOMISE editor writes, so add / remove /
             // reorder in Customise reflects on the home screen live. The hydration filter mirrors classic
@@ -1138,23 +1138,23 @@ struct LiquidTodayView: View {
     @ViewBuilder
     private func cardLinkBody(title: String, sub: String, value: String,
                               tint: Color, frac: Double?) -> some View {
-        HStack(spacing: 12) {
+        HStack(spacing: NoopMetrics.space3) {
                 // tapPassesThrough: the vessel's splash gesture would otherwise swallow the enclosing
                 // Button's tap, leaving a dead 30pt disc on the leading edge of a tappable card row.
                 LiquidVessel(value: frac, tint: tint, animated: false, tapPassesThrough: true)
                     .frame(width: 30, height: 30)
-                VStack(alignment: .leading, spacing: 1) {
+                VStack(alignment: .leading, spacing: NoopMetrics.spaceHalf) {
                     Text(title.uppercased()).font(StrandFont.overlineScaled(11)).tracking(1.0)
                         .foregroundStyle(StrandPalette.textPrimary)
                     Text(sub).font(StrandFont.caption).foregroundStyle(StrandPalette.textTertiary)
                 }
-                Spacer(minLength: 8)
+                Spacer(minLength: NoopMetrics.space2)
                 Text(value).font(StrandFont.number(17)).foregroundStyle(StrandPalette.textPrimary)
                 Image(systemName: "chevron.right").font(.system(size: 12, weight: .semibold))
                     .foregroundStyle(StrandPalette.textTertiary)
             }
-            .padding(.horizontal, 14)
-            .padding(.vertical, 11)
+            .padding(.horizontal, NoopMetrics.space3_5)
+            .padding(.vertical, NoopMetrics.space2_5)
         .background(NoopPanelSurface(tint: tint, cornerRadius: NoopMetrics.cardRadius, surfaceOpacity: cardOpacity))
     }
 
@@ -1169,39 +1169,39 @@ struct LiquidTodayView: View {
     }
 
     private var synthesisSection: some View {
-        VStack(spacing: 8) {
+        VStack(spacing: NoopMetrics.space2) {
             HStack {
                 Text(greeting).font(StrandFont.rounded(19)).foregroundStyle(StrandPalette.textPrimary)
                     .lineLimit(1).minimumScaleFactor(0.6)   // yield to the pills rather than push them to wrap
-                Spacer(minLength: 8)
-                HStack(spacing: 8) {
+                Spacer(minLength: NoopMetrics.space2)
+                HStack(spacing: NoopMetrics.space2) {
                     if let word = readinessWord {
                         Text(word)
                             .font(StrandFont.caption.weight(.bold))
                             .foregroundStyle(StrandPalette.chargeColor)
-                            .padding(.horizontal, 13)
-                            .padding(.vertical, 6)
+                            .padding(.horizontal, NoopMetrics.space3)
+                            .padding(.vertical, NoopMetrics.space1_5)
                             .background(Capsule().fill(StrandPalette.chargeColor.opacity(0.14))
                                 .overlay(Capsule().strokeBorder(StrandPalette.chargeColor.opacity(0.3), lineWidth: 1)))
                     }
-                    HStack(spacing: 5) {
+                    HStack(spacing: NoopMetrics.space1) {
                         Circle().fill(StrandPalette.chargeColor).frame(width: 6, height: 6)
                         Text(chargeDisplay.stateLabel)
                             .font(StrandFont.caption.weight(.bold))
                             .foregroundStyle(StrandPalette.chargeColor)
                     }
-                    .padding(.horizontal, 12)
-                    .padding(.vertical, 6)
+                    .padding(.horizontal, NoopMetrics.space3)
+                    .padding(.vertical, NoopMetrics.space1_5)
                     .background(Capsule().strokeBorder(StrandPalette.chargeColor.opacity(0.3), lineWidth: 1))
                 }
                 .fixedSize(horizontal: true, vertical: false)   // pills keep their natural width — no "Calibrating" wrap
             }
-            .padding(.horizontal, 2)
-            .padding(.top, 4)
+            .padding(.horizontal, NoopMetrics.spaceHalf)
+            .padding(.top, NoopMetrics.space1)
 
             Button { withAnimation(.easeInOut(duration: 0.2)) { synthesisExpanded.toggle() } } label: {
                 card {
-                    VStack(alignment: .leading, spacing: 8) {
+                    VStack(alignment: .leading, spacing: NoopMetrics.space2) {
                         HStack {
                             Text("SYNTHESIS").font(StrandFont.overline).tracking(1.6)
                                 .foregroundStyle(StrandPalette.textSecondary)
@@ -1231,7 +1231,7 @@ struct LiquidTodayView: View {
                         // #530 follow-up: the classic hero's "no cardio load yet" note (effortZeroNote),
                         // shown on a calm day so today's ~0 Effort explains itself instead of a bare 0.
                         if let note = effortZeroNote {
-                            HStack(alignment: .top, spacing: 6) {
+                            HStack(alignment: .top, spacing: NoopMetrics.space1_5) {
                                 Image(systemName: "info.circle")
                                     .font(StrandFont.footnote)
                                     .foregroundStyle(StrandPalette.effortColor)
@@ -1264,7 +1264,7 @@ struct LiquidTodayView: View {
         let rhr = (displayDay?.restingHr ?? restingHrDay?.restingHr).map(Double.init)
         let resp = displayDay?.respRateBpm ?? vitalsDay?.respRateBpm
         return card {
-            VStack(alignment: .leading, spacing: 12) {
+            VStack(alignment: .leading, spacing: NoopMetrics.space3) {
                 HStack {
                     Text("RECOVERY VITALS").font(StrandFont.overline).tracking(1.6)
                         .foregroundStyle(StrandPalette.textSecondary)
@@ -1306,7 +1306,7 @@ struct LiquidTodayView: View {
 
     private func vitalRowBody(_ label: String, _ value: String, _ tint: Color, _ frac: Double?,
                               linked: Bool) -> some View {
-        HStack(spacing: 12) {
+        HStack(spacing: NoopMetrics.space3) {
             // Same as cardLinkBody: without this the disc eats the row's NavigationLink tap.
             LiquidVessel(value: frac, tint: tint, animated: false, tapPassesThrough: true)
                 .frame(width: 26, height: 26)
@@ -1353,8 +1353,8 @@ struct LiquidTodayView: View {
         // today's own (they are scored surfaces).
         let hrv = displayDay?.avgHrv ?? hrvDay?.avgHrv
         let rhr = (displayDay?.restingHr ?? restingHrDay?.restingHr).map(Double.init)
-        return VStack(spacing: 8) {
-            HStack(alignment: .firstTextBaseline, spacing: 8) {
+        return VStack(spacing: NoopMetrics.space2) {
+            HStack(alignment: .firstTextBaseline, spacing: NoopMetrics.space2) {
                 // The label names the window the DETAILED tiles graph, so it is only honest while they
                 // are drawn: with the trend graphs off (the default) nothing in this section renders a
                 // trend, and the header was still announcing one (#2376).
@@ -1486,8 +1486,8 @@ struct LiquidTodayView: View {
         let hasValue = value != Self.noValueDash
         // 2026-11-28 reference look: icon + grey title-case label, a trailing arrow when tappable, and a
         // large value that turns tertiary grey when there is no reading. Twin of Android LiquidKeyTile.
-        let tile = VStack(alignment: .leading, spacing: 10) {
-            HStack(spacing: 6) {
+        let tile = VStack(alignment: .leading, spacing: NoopMetrics.space2_5) {
+            HStack(spacing: NoopMetrics.space1_5) {
                 Image(systemName: icon)
                     .font(StrandFont.footnote)
                     .foregroundStyle(tint.opacity(0.85))
@@ -1536,15 +1536,15 @@ struct LiquidTodayView: View {
                     Sparkline(values: spark,
                               gradient: Gradient(colors: [tint.opacity(0.5), tint]))
                         .frame(height: 22)
-                        .padding(.top, 6)
+                        .padding(.top, NoopMetrics.space1_5)
                         .accessibilityHidden(true)
                 } else {
-                    Color.clear.frame(height: 22).padding(.top, 6)
+                    Color.clear.frame(height: 22).padding(.top, NoopMetrics.space1_5)
                 }
             }
         }
-        .padding(.horizontal, 14)
-        .padding(.vertical, 14)
+        .padding(.horizontal, NoopMetrics.space3_5)
+        .padding(.vertical, NoopMetrics.space3_5)
         .frame(maxWidth: .infinity, alignment: .leading)
         .frame(minHeight: keyMetricsDetailed ? 154 : 116, alignment: .topLeading)
         .background(NoopPanelSurface(tint: tint, cornerRadius: NoopMetrics.cardRadius, surfaceOpacity: cardOpacity))
@@ -1563,7 +1563,7 @@ struct LiquidTodayView: View {
     // MARK: - Last workouts
 
     private var lastWorkoutsSection: some View {
-        VStack(spacing: 8) {
+        VStack(spacing: NoopMetrics.space2) {
             sectionHead("LAST WORKOUTS", trailing: "\(workouts.count) total")
             if let w = workouts.first {
                 NavigationLink(value: TabRoute.workouts) { workoutCard(w) }
@@ -1581,9 +1581,9 @@ struct LiquidTodayView: View {
 
     private func workoutCard(_ w: WorkoutRow) -> some View {
         card {
-            VStack(alignment: .leading, spacing: 10) {
+            VStack(alignment: .leading, spacing: NoopMetrics.space2_5) {
                 HStack(alignment: .firstTextBaseline) {
-                    VStack(alignment: .leading, spacing: 2) {
+                    VStack(alignment: .leading, spacing: NoopMetrics.spaceHalf) {
                         Text(WorkoutSource.displaySport(w.sport)).font(StrandFont.number(15))
                             .foregroundStyle(StrandPalette.textPrimary)
                         Text(workoutSub(w)).font(StrandFont.caption).foregroundStyle(StrandPalette.textTertiary)
@@ -1601,15 +1601,15 @@ struct LiquidTodayView: View {
     // MARK: - Data sources
 
     private var dataSourcesSection: some View {
-        VStack(spacing: 8) {
+        VStack(spacing: NoopMetrics.space2) {
             sectionHead("DATA SOURCES", trailing: "Provenance")
             NavigationLink(value: TabRoute.dataSources) {
                 card {
-                    VStack(spacing: 12) {
+                    VStack(spacing: NoopMetrics.space3) {
                         HStack {
                             Text("Synced from").font(StrandFont.subhead).foregroundStyle(StrandPalette.textSecondary)
                             Spacer()
-                            HStack(spacing: 4) {
+                            HStack(spacing: NoopMetrics.space1) {
                                 Text("View sources").font(StrandFont.subhead).foregroundStyle(StrandPalette.textTertiary)
                                 Image(systemName: "chevron.right").font(.system(size: 12, weight: .semibold))
                                     .foregroundStyle(StrandPalette.textTertiary)
@@ -1637,13 +1637,13 @@ struct LiquidTodayView: View {
                 Text(LocalizedStringKey(trailing)).font(StrandFont.caption).foregroundStyle(StrandPalette.textTertiary)
             }
         }
-        .padding(.horizontal, 2)
-        .padding(.top, 4)
+        .padding(.horizontal, NoopMetrics.spaceHalf)
+        .padding(.top, NoopMetrics.space1)
     }
 
     private func card<V: View>(@ViewBuilder _ content: () -> V) -> some View {
         content()
-            .padding(16)
+            .padding(NoopMetrics.space4)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(NoopPanelSurface(cornerRadius: NoopMetrics.cardRadius, surfaceOpacity: cardOpacity))
     }
@@ -2197,7 +2197,7 @@ private struct LiquidWordmark: View {
     @State private var token = 0      // drives the tap haptic
 
     var body: some View {
-        HStack(spacing: 14) {
+        HStack(spacing: NoopMetrics.space3_5) {
             ForEach(Array("NOOP".enumerated()), id: \.offset) { _, ch in
                 Text(String(ch))
                     .font(StrandFont.rounded(16, weight: .bold))
@@ -2300,7 +2300,7 @@ private struct HeroScoreCell: View {
 
     /// The score's name under the gauge (no chevron: the whole column is already one tap target).
     private var labelRow: some View {
-        HStack(spacing: 3) {
+        HStack(spacing: NoopMetrics.space1) {
             // #74: one line, shrink-to-fit rather than wrap under large Dynamic Type (mirrors the
             // score number above) so CHARGE/EFFORT/REST never grow the hero card to two lines.
             // Reference look: the label reads as a grey title under the bigger gauge, not an overline.
@@ -2321,7 +2321,7 @@ private struct HeroScoreCell: View {
     }
 
     var body: some View {
-        VStack(spacing: 7) {
+        VStack(spacing: NoopMetrics.space2) {
             gaugeView
             // The label opens what the gauge opens (the metric's trend and readings), so the whole score
             // column is one target. With no detail to open it keeps opening the scoring guide.
@@ -2367,7 +2367,7 @@ private struct LiquidRefreshIndicator: View {
     var body: some View {
         ZStack {
             if refreshing {
-                VStack(spacing: 6) {
+                VStack(spacing: NoopMetrics.space1_5) {
                     LiquidVessel(value: 0.6, tint: liquidHeart, animated: true)
                         .frame(width: 34, height: 34)
                     Text("Syncing…")
@@ -2547,7 +2547,7 @@ private struct LiquidLiveHR: View {
         return live.connected ? String(localized: "Waiting for the strap") : String(localized: "Strap not connected")
     }
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: NoopMetrics.space2_5) {
             HStack(alignment: .center, spacing: NoopMetrics.space2) {
                 HStack(spacing: NoopMetrics.space1) {
                     Text("BEATS PER MINUTE")
@@ -2626,7 +2626,7 @@ private struct LiquidLiveHR: View {
                     .font(StrandFont.caption)
                     .foregroundStyle(StrandPalette.textTertiary)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.vertical, 24)
+                    .padding(.vertical, NoopMetrics.space6)
             }
         }
         .onAppear { if samples.isEmpty, let hr = live.heartRate, hr > 0 { samples = [Double(hr)] } }
@@ -2641,7 +2641,7 @@ private struct LiquidLiveHR: View {
     }
 
     private func stat(_ label: String, _ v: Double?) -> some View {
-        HStack(spacing: 5) {
+        HStack(spacing: NoopMetrics.space1) {
             Text(label).font(StrandFont.caption).foregroundStyle(StrandPalette.textTertiary)
             Text(v.map { String(Int($0.rounded())) } ?? "–")
                 .font(StrandFont.captionNumber).foregroundStyle(StrandPalette.textSecondary)

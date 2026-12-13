@@ -81,13 +81,13 @@ struct NightDetailCard: View {
     /// One metric line: icon, uppercase label with its comparison underneath, value on the right.
     private func contributorRow(icon: String, label: LocalizedStringKey, value: String,
                                 caption: String?) -> some View {
-        HStack(spacing: 12) {
+        HStack(spacing: NoopMetrics.space3) {
             Image(systemName: icon)
                 .font(.system(size: 15, weight: .medium))
                 .foregroundStyle(StrandPalette.textSecondary)
                 .frame(width: 22)
                 .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 3) {
+            VStack(alignment: .leading, spacing: NoopMetrics.space1) {
                 Text(label).strandOverline()
                 if let caption {
                     Text(caption)
@@ -97,14 +97,14 @@ struct NightDetailCard: View {
                         .minimumScaleFactor(0.8)
                 }
             }
-            Spacer(minLength: 8)
+            Spacer(minLength: NoopMetrics.space2)
             Text(value)
                 .font(StrandFont.number(17))
                 .foregroundStyle(StrandPalette.textPrimary)
                 .lineLimit(1)
         }
         .padding(.horizontal, NoopMetrics.cardPadding)
-        .padding(.vertical, 14)
+        .padding(.vertical, NoopMetrics.space3_5)
         .accessibilityElement(children: .combine)
     }
 

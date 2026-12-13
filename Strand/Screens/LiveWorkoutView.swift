@@ -239,7 +239,7 @@ struct LiveWorkoutView: View {
     /// HR ZONE header row instead of beside the heart-rate value.
     private var zoneSection: some View {
         let tint = zone >= 1 ? StrandPalette.hrZoneColor(zone) : StrandPalette.effortColor
-        return VStack(alignment: .leading, spacing: 8) {
+        return VStack(alignment: .leading, spacing: NoopMetrics.space2) {
             HStack {
                 Text("HR ZONE")
                     .font(StrandFont.overline).tracking(StrandFont.overlineTracking)
@@ -253,7 +253,7 @@ struct LiveWorkoutView: View {
                     .padding(.vertical, NoopMetrics.space1)
                     .background(tint.opacity(0.12), in: Capsule())
             }
-            HStack(spacing: 6) {
+            HStack(spacing: NoopMetrics.space1_5) {
                 ForEach(1...5, id: \.self) { z in
                     let active = z == zone
                     let color = StrandPalette.hrZoneColor(z)

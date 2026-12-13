@@ -70,7 +70,7 @@ fun GroundTruthCollectorScreen(vm: AppViewModel) {
         subtitle = stringResource(R.string.ground_truth_subtitle),
     ) {
         NoopCard {
-            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(Metrics.space6)) {
                 val activeSession = sessions.firstOrNull { it.active }
                 val activeStats = activeSession?.let { captureStats[it.id] }
                 Text(if (activeSession == null) stringResource(R.string.ground_truth_capture_status)
@@ -262,7 +262,7 @@ fun GroundTruthCollectorScreen(vm: AppViewModel) {
             onDismissRequest = { markerEditor = null },
             title = { Text(stringResource(if (editor.markerId == null) R.string.ground_truth_add_marker else R.string.ground_truth_edit_marker)) },
             text = {
-                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(Metrics.space10)) {
                     Text(
                         stringResource(
                             R.string.ground_truth_marker_times,
@@ -271,7 +271,7 @@ fun GroundTruthCollectorScreen(vm: AppViewModel) {
                         ),
                         style = NoopType.headline,
                     )
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Metrics.space8)) {
                         NoopButton("−10 s", kind = NoopButtonKind.Secondary, modifier = Modifier.weight(1f),
                             onClick = { markerEditor = editor.copy(atMs = editor.atMs - 10_000) })
                         NoopButton(stringResource(R.string.ground_truth_marker_now_button),
@@ -284,7 +284,7 @@ fun GroundTruthCollectorScreen(vm: AppViewModel) {
                         listOf(MARKER_MOMENT to R.string.ground_truth_marker_moment, MARKER_START to R.string.ground_truth_marker_start),
                         listOf(MARKER_END to R.string.ground_truth_marker_end, MARKER_ISSUE to R.string.ground_truth_marker_issue),
                     ).forEach { row ->
-                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Metrics.space8)) {
                             row.forEach { (type, label) ->
                                 NoopButton(stringResource(label),
                                     kind = if (editor.type == type) NoopButtonKind.Primary else NoopButtonKind.Secondary,
@@ -329,7 +329,7 @@ private fun SessionCard(
 ) {
     val time = remember(session.startedAtMs, session.endedAtMs) { sessionTimeRange(session) }
     NoopCard {
-        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(Metrics.space10)) {
             val sensorCovered = session.endedAtMs?.let { end -> latestSensorTs?.times(1000)?.let { it >= end } } == true
             val captureReady = stats?.complete == true
             Text(
@@ -351,7 +351,7 @@ private fun SessionCard(
             session.lastExportedAtMs?.let { Text(stringResource(R.string.ground_truth_last_exported, diagnosticTime(it)),
                 style = NoopType.caption, color = Palette.statusPositive) }
             if (!session.active) {
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Metrics.space12)) {
                     NoopButton(
                         text = stringResource(R.string.ground_truth_edit_start),
                         kind = NoopButtonKind.Secondary,

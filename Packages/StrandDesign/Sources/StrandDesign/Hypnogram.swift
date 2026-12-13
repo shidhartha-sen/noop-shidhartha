@@ -226,9 +226,9 @@ public struct Hypnogram: View {
     }
 
     public var body: some View {
-        HStack(alignment: .top, spacing: 12) {
+        HStack(alignment: .top, spacing: NoopMetrics.space3) {
             if showsStageAxis { axis }
-            VStack(spacing: 6) {
+            VStack(spacing: NoopMetrics.space1_5) {
                 GeometryReader { geo in
                     ZStack {
                         // STATIC LAYER: baselines + time-axis hairlines + risers + the stage bands.
@@ -451,9 +451,9 @@ public struct SleepStageLegend: View {
     private let order: [SleepStage] = [.awake, .rem, .light, .deep]
 
     public var body: some View {
-        HStack(spacing: 14) {
+        HStack(spacing: NoopMetrics.space3_5) {
             ForEach(order, id: \.rawValue) { stage in
-                HStack(spacing: 5) {
+                HStack(spacing: NoopMetrics.space1) {
                     Circle()
                         .fill(StrandPalette.sleepStageColor(stage, palette: palette))
                         .frame(width: 8, height: 8)
@@ -497,13 +497,13 @@ private func sampleNight() -> [SleepInterval] {
 
 #Preview("Hypnogram") {
     let start = Calendar.current.date(bySettingHour: 23, minute: 18, second: 0, of: Date())
-    return VStack(alignment: .leading, spacing: 12) {
+    return VStack(alignment: .leading, spacing: NoopMetrics.space3) {
         Text("Last night").strandOverline()
         Text("Hover a band: stage name, clock start–end and duration.")
             .font(StrandFont.footnote).foregroundStyle(StrandPalette.textTertiary)
         Hypnogram(intervals: sampleNight(), height: 200, nightStart: start)
     }
-    .padding(28)
+    .padding(NoopMetrics.sectionSpacing)
     .frame(width: 720, height: 340)
     .background(StrandPalette.surfaceBase)
     .preferredColorScheme(.dark)

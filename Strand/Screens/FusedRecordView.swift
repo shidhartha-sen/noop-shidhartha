@@ -146,7 +146,7 @@ struct FusedRecordView: View {
     /// "Today's record owned by WHOOP" — the scores' single-owner, made honest. Only shown when the
     /// fused record actually spans multiple sources (else there's no ambiguity to caption).
     private var dayBadgeRow: some View {
-        HStack(spacing: 8) {
+        HStack(spacing: NoopMetrics.space2) {
             Image(systemName: "checkmark.seal")
                 .font(StrandFont.footnote)
                 .foregroundStyle(StrandPalette.accent)
@@ -162,12 +162,12 @@ struct FusedRecordView: View {
             }
             Spacer(minLength: 0)
         }
-        .padding(.horizontal, 4)
+        .padding(.horizontal, NoopMetrics.space1)
         .accessibilityElement(children: .combine)
     }
 
     private var privacyNote: some View {
-        HStack(spacing: 8) {
+        HStack(spacing: NoopMetrics.space2) {
             Image(systemName: "lock.fill")
                 .font(StrandFont.footnote)
                 .foregroundStyle(StrandPalette.textTertiary)
@@ -177,8 +177,8 @@ struct FusedRecordView: View {
                 .foregroundStyle(StrandPalette.textTertiary)
             Spacer(minLength: 0)
         }
-        .padding(.horizontal, 4)
-        .padding(.top, 4)
+        .padding(.horizontal, NoopMetrics.space1)
+        .padding(.top, NoopMetrics.space1)
         .accessibilityElement(children: .combine)
     }
 
@@ -188,8 +188,8 @@ struct FusedRecordView: View {
             .font(StrandFont.footnote)
             .foregroundStyle(StrandPalette.textTertiary)
             .fixedSize(horizontal: false, vertical: true)
-            .padding(.horizontal, 4)
-            .padding(.top, 2)
+            .padding(.horizontal, NoopMetrics.space1)
+            .padding(.top, NoopMetrics.spaceHalf)
     }
 }
 
@@ -219,13 +219,13 @@ private struct FusedMetricRowView: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
+        VStack(alignment: .leading, spacing: NoopMetrics.space1_5) {
             // Top line: metric label + the winning value (best-sourced), right-aligned.
-            HStack(alignment: .firstTextBaseline, spacing: 10) {
+            HStack(alignment: .firstTextBaseline, spacing: NoopMetrics.space2_5) {
                 Text(LocalizedStringKey(row.label))
                     .font(StrandFont.headline)
                     .foregroundStyle(StrandPalette.textPrimary)
-                Spacer(minLength: 8)
+                Spacer(minLength: NoopMetrics.space2)
                 Text(FusionFormat.value(point.value, metricKey: point.metric, temperature: temperatureUnit))
                     .font(StrandFont.number(20))
                     .foregroundStyle(accent)
@@ -236,7 +236,7 @@ private struct FusedMetricRowView: View {
             if showProvenance {
                 // Provenance line: a source badge + the published one-line reason. The literal goes to
                 // SourceBadge's LocalizedStringKey directly so the "from %@" key is catalogued.
-                HStack(spacing: 8) {
+                HStack(spacing: NoopMetrics.space2) {
                     SourceBadge("from \(point.winningSource.displayName)",
                                 tint: StrandPalette.accent)
                     if let reason = winnerReason {
@@ -253,7 +253,7 @@ private struct FusedMetricRowView: View {
             }
         }
         .padding(.horizontal, NoopMetrics.cardPadding)
-        .padding(.vertical, 14)
+        .padding(.vertical, NoopMetrics.space3_5)
         .frame(maxWidth: .infinity, alignment: .leading)
         .contentShape(Rectangle())
         // The whole conflict row is the compare affordance, so VoiceOver and a tap both reach it.
@@ -284,7 +284,7 @@ private struct FusedMetricRowView: View {
 
         case .minorDelta:
             if let other = point.contributors.dropFirst().first {
-                HStack(spacing: 6) {
+                HStack(spacing: NoopMetrics.space1_5) {
                     StatePill("Differs slightly", tone: .neutral, showsDot: false)
                     Text("\(other.source.displayName): \(FusionFormat.value(other.value, metricKey: point.metric, temperature: temperatureUnit))")
                         .font(StrandFont.footnote)
@@ -295,7 +295,7 @@ private struct FusedMetricRowView: View {
 
         case .conflict:
             Button(action: onCompare) {
-                HStack(spacing: 6) {
+                HStack(spacing: NoopMetrics.space1_5) {
                     StatePill("Sources differ", tone: .warning)
                     Text(conflictSummary)
                         .font(StrandFont.footnote)
@@ -350,7 +350,7 @@ private struct ConflictCompareSheet: View {
 
                 // Why this one — the honest explanation of the pick, never a "correct" claim.
                 if let winner = point.contributors.first {
-                    HStack(alignment: .top, spacing: 10) {
+                    HStack(alignment: .top, spacing: NoopMetrics.space2_5) {
                         Image(systemName: "info.circle")
                             .font(StrandFont.subhead)
                             .foregroundStyle(StrandPalette.accent)
@@ -360,12 +360,12 @@ private struct ConflictCompareSheet: View {
                             .foregroundStyle(StrandPalette.textSecondary)
                             .fixedSize(horizontal: false, vertical: true)
                     }
-                    .padding(.horizontal, 4)
+                    .padding(.horizontal, NoopMetrics.space1)
                 }
 
                 Button("Done") { dismiss() }
                     .tapButtonStyle(.noopSecondary)
-                    .padding(.top, 4)
+                    .padding(.top, NoopMetrics.space1)
             }
         }
     }
@@ -388,9 +388,9 @@ private struct ContributorRow: View {
     }
 
     var body: some View {
-        HStack(alignment: .center, spacing: 12) {
-            VStack(alignment: .leading, spacing: 4) {
-                HStack(spacing: 8) {
+        HStack(alignment: .center, spacing: NoopMetrics.space3) {
+            VStack(alignment: .leading, spacing: NoopMetrics.space1) {
+                HStack(spacing: NoopMetrics.space2) {
                     SourceBadge(LocalizedStringKey(contrib.source.displayName),
                                 tint: isWinner ? StrandPalette.accent : StrandPalette.textTertiary)
                     if isWinner {
@@ -401,14 +401,14 @@ private struct ContributorRow: View {
                     .font(StrandFont.footnote)
                     .foregroundStyle(StrandPalette.textTertiary)
             }
-            Spacer(minLength: 8)
+            Spacer(minLength: NoopMetrics.space2)
             Text(FusionFormat.value(contrib.value, metricKey: metricKey, temperature: temperatureUnit))
                 .font(StrandFont.number(18))
                 .foregroundStyle(isWinner ? StrandPalette.textPrimary : StrandPalette.textSecondary)
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
         }
-        .padding(.vertical, 12)
+        .padding(.vertical, NoopMetrics.space3)
         .accessibilityElement(children: .combine)
         // Whole-string key per variant (never a concatenated localized tail on an a11y label).
         .accessibilityLabel(isWinner

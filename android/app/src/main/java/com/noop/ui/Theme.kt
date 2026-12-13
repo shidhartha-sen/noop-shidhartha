@@ -414,7 +414,10 @@ object Metrics {
     val space14 = 14.dp
     val space16 = 16.dp
     val space18 = 18.dp
+    val space20 = 20.dp
     val space24 = 24.dp
+    val space32 = 32.dp
+    val space40 = 40.dp
     val sourceBadgeHeight = 18.dp
     // The corner-radius scale (matches NoopVisualStyle on Apple). No literal radii in screens.
     val cornerXs = 2.dp       // thin bars, tick marks

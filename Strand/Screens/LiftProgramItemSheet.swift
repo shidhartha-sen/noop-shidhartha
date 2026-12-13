@@ -134,10 +134,10 @@ struct LiftProgramItemSheet: View {
                         .focused($focused, equals: .exercise)
 
                     if !suggestions.isEmpty {
-                        VStack(alignment: .leading, spacing: 8) {
+                        VStack(alignment: .leading, spacing: NoopMetrics.space2) {
                             Text("Used before").strandOverline()
                             ForEach(suggestions, id: \.id) { row in
-                                HStack(spacing: 8) {
+                                HStack(spacing: NoopMetrics.space2) {
                                     Button {
                                         adopt(row)
                                     } label: {
@@ -172,7 +172,7 @@ struct LiftProgramItemSheet: View {
         VStack(alignment: .leading, spacing: NoopMetrics.gap) {
             SectionHeader("Targets", overline: "What you're aiming for")
             NoopCard {
-                VStack(alignment: .leading, spacing: 14) {
+                VStack(alignment: .leading, spacing: NoopMetrics.space3_5) {
                     HStack(spacing: NoopMetrics.gap) {
                         field("Working sets") {
                             numberInput("4", text: $setsText, field: .sets)
@@ -260,7 +260,7 @@ struct LiftProgramItemSheet: View {
 
     private func field<Content: View>(_ label: LocalizedStringKey,
                                       @ViewBuilder _ content: () -> Content) -> some View {
-        VStack(alignment: .leading, spacing: 6) {
+        VStack(alignment: .leading, spacing: NoopMetrics.space1_5) {
             Text(label).strandOverline()
             content()
         }

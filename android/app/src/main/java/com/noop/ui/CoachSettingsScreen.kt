@@ -82,7 +82,7 @@ fun CoachSettingsScreen(vm: CoachViewModel) {
         // only renders once a provider is connected, and nothing here can disconnect one (Disconnect
         // stays on the coach page). A "not connected yet" card would be unreachable, and the Swift twin
         // has no equivalent.
-        Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(Metrics.space16)) {
             CoachModelCard(vm = vm)
             CoachConsentCard(vm = vm)
             CoachInstructions(vm = vm)
@@ -114,7 +114,7 @@ private fun CoachModelCard(vm: CoachViewModel) {
     val refreshingModels by vm.refreshingModels.collectAsStateWithLifecycle()
 
     NoopCard(padding = 14.dp, tint = Palette.chargeColor) {
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(Metrics.space8)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     uiString(R.string.l10n_coach_screen_provider_displayname_model_8b39f761, provider.displayName, model),
@@ -159,7 +159,7 @@ private fun CoachConsentCard(vm: CoachViewModel) {
     val consent by vm.consent.collectAsStateWithLifecycle()
     NoopCard(padding = 14.dp, tint = Palette.chargeColor) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Metrics.space2)) {
                 Text(uiString(R.string.l10n_coach_screen_let_the_coach_use_my_data_405d1188), style = NoopType.subhead, color = Palette.textPrimary)
                 Text(
                     if (consent) uiString(R.string.coach_consent_on)
@@ -189,9 +189,9 @@ private fun MorningBriefCard(vm: CoachViewModel) {
     val status by vm.briefStatus.collectAsStateWithLifecycle()
 
     NoopCard(padding = 14.dp, tint = Palette.chargeColor) {
-        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(Metrics.space10)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Metrics.space2)) {
                     Text(stringResource(R.string.coach_morning_brief), style = NoopType.subhead, color = Palette.textPrimary)
                     Text(
                         if (enabled)
@@ -263,7 +263,7 @@ private fun CoachInstructions(vm: CoachViewModel) {
                     },
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Metrics.space2)) {
                     Text(uiString(R.string.l10n_coach_screen_coach_instructions_28a07975), style = NoopType.subhead, color = Palette.textPrimary)
                     Text(
                         if (hasCustom) uiString(R.string.l10n_coach_settings_screen_customised_your_edited_instructions_frame_every_reply_bab91200)

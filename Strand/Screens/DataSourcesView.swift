@@ -305,7 +305,7 @@ struct DataSourcesView: View {
     private var ouraCloudCard: some View {
         card(title: String(localized: "Oura history import"), icon: "circle.circle", tint: StrandPalette.metricPurple,
              subtitle: String(localized: "A one-time import of your own Oura history over the Oura API. Runs only when you tap it.")) {
-            VStack(alignment: .leading, spacing: 8) {
+            VStack(alignment: .leading, spacing: NoopMetrics.space2) {
                 if oura.isConnected {
                     HStack {
                         Button { oura.connectAndImport(repo: repo) } label: { Label("Import again", systemImage: "arrow.clockwise") }
@@ -877,26 +877,26 @@ struct DataSourcesView: View {
     /// owner knows broadcast is for them and a 5/MG owner understands the PPG-derived source — without
     /// over-promising. Plain copy, no claim that either generation is "better".
     private var generationExplainer: some View {
-        VStack(alignment: .leading, spacing: 6) {
+        VStack(alignment: .leading, spacing: NoopMetrics.space1_5) {
             generationRow(title: "WHOOP 4.0",
                           detail: String(localized: "Broadcasts the strap's own live heart rate over Bluetooth."))
             generationRow(title: "WHOOP 5.0 & MG",
                           detail: String(localized: "Broadcasts the live heart rate NOOP derives from the strap once connected."))
         }
-        .padding(.top, 2)
-        .padding(.horizontal, 10).padding(.vertical, 8)
+        .padding(.top, NoopMetrics.spaceHalf)
+        .padding(.horizontal, NoopMetrics.space2_5).padding(.vertical, NoopMetrics.space2)
         .background(DomainTheme.effort.color.opacity(0.08),
                     in: RoundedRectangle(cornerRadius: NoopMetrics.tileRadius, style: .continuous))
     }
 
     private func generationRow(title: String, detail: String) -> some View {
-        HStack(alignment: .top, spacing: 8) {
+        HStack(alignment: .top, spacing: NoopMetrics.space2) {
             Image(systemName: "checkmark.circle.fill")
                 .font(StrandFont.footnote)
                 .foregroundStyle(DomainTheme.effort.color)
-                .padding(.top, 1)
+                .padding(.top, NoopMetrics.spaceHalf)
                 .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 1) {
+            VStack(alignment: .leading, spacing: NoopMetrics.spaceHalf) {
                 Text(title)
                     .font(StrandFont.footnote.weight(.semibold))
                     .foregroundStyle(StrandPalette.textSecondary)
@@ -934,7 +934,7 @@ struct DataSourcesView: View {
              status: StatePill(label, tone: tone, pulsing: live.connected && !live.bonded),
              subtitle: String(localized: "Pairs directly with your strap over Bluetooth: no WHOOP app, no cloud.")) {
             Toggle(isOn: $strapBroadcastHrEnabled) {
-                VStack(alignment: .leading, spacing: 2) {
+                VStack(alignment: .leading, spacing: NoopMetrics.spaceHalf) {
                     Text("Broadcast heart rate from the strap")
                         .font(StrandFont.subhead)
                         .foregroundStyle(StrandPalette.textPrimary)
@@ -970,7 +970,7 @@ struct DataSourcesView: View {
                         .background(tint.opacity(0.14), in: RoundedRectangle(cornerRadius: NoopMetrics.chipRadius, style: .continuous))
                         .accessibilityHidden(true)
                     Text(title).font(StrandFont.headline).foregroundStyle(StrandPalette.textPrimary)
-                    Spacer(minLength: 8)
+                    Spacer(minLength: NoopMetrics.space2)
                     status
                 }
                 Text(subtitle).font(StrandFont.subhead).foregroundStyle(StrandPalette.textSecondary)

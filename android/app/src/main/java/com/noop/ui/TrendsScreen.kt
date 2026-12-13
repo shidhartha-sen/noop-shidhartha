@@ -380,7 +380,7 @@ private fun WeeklyDigestNav(
     val hostView = LocalView.current
     var cardBounds by remember { mutableStateOf<Rect?>(null) }
 
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(Metrics.space12)) {
         WeekNavBar(weekOffset = weekOffset, minWeekOffset = minWeekOffset, onStep = onStep)
         if (digest.isEmpty) {
             DataPendingNote(
@@ -472,7 +472,7 @@ private fun WeekNavBar(weekOffset: Int, minWeekOffset: Int, onStep: (Int) -> Uni
         Spacer(Modifier.weight(1f))
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(2.dp),
+            verticalArrangement = Arrangement.spacedBy(Metrics.space2),
         ) {
             Text(label, style = NoopType.headline, color = Palette.textPrimary)
             Overline(stringResource(R.string.trends_week_in_review), color = Palette.textSecondary)
@@ -627,7 +627,7 @@ private fun ChartCard(
     // header / chart / footer layout is byte-identical between them; only the surface + the header readout
     // treatment differ.
     val body: @Composable () -> Unit = {
-        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(Metrics.space12)) {
             // Header.
             Row(verticalAlignment = Alignment.Top) {
                 Column(modifier = Modifier.weight(1f)) {
@@ -770,7 +770,7 @@ private fun ChartWithAxes(
     // through ChartWithAxes); SharedPreferences isn't reactive, but returning from Settings recomposes the
     // Trends screen, which re-reads it — the same read-on-recompose the Effort scale toggle relies on.
     val chartStyle = UnitPrefs.trendChartStyle(LocalContext.current)
-    Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+    Row(horizontalArrangement = Arrangement.spacedBy(Metrics.space4)) {
         Column(
             modifier = Modifier.height(Metrics.chartHeight),
             verticalArrangement = Arrangement.SpaceBetween,
@@ -781,7 +781,7 @@ private fun ChartWithAxes(
         }
         Column(
             modifier = Modifier.weight(1f),
-            verticalArrangement = Arrangement.spacedBy(4.dp),
+            verticalArrangement = Arrangement.spacedBy(Metrics.space4),
         ) {
             // The shared LineChart with a glowing "now" end-cap drawn on top , the Bevel idiom from
             // Today's OverviewHRChart. The cap reproduces LineChart's own point geometry (same
@@ -1015,7 +1015,7 @@ private fun RecoveryHistoryCard(days: List<DailyMetric>, range: TrendsRange) {
     }
 
     NoopCard {
-        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(Metrics.space12)) {
             SectionHeader(title, overline = stringResource(R.string.trends_calendar), trailing = "${recovery.size} days")
             if (recovery.size >= 2) {
                 BarChart(

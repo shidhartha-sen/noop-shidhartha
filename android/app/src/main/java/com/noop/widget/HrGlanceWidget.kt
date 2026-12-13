@@ -1,5 +1,7 @@
 package com.noop.widget
 
+import com.noop.ui.Metrics
+
 import android.content.Context
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
@@ -129,7 +131,7 @@ private fun HrWidgetContent(snap: WidgetSnapshot, dark: Boolean) {
             .fillMaxSize()
             .background(hrSurface(dark))
             .cornerRadius(16.dp)
-            .padding(14.dp)
+            .padding(Metrics.space14)
             .clickable(actionStartActivity<MainActivity>()),
     ) {
         Row(verticalAlignment = Alignment.Vertical.CenterVertically) {
@@ -196,7 +198,7 @@ private fun HrWidgetContent(snap: WidgetSnapshot, dark: Boolean) {
                     modifier = GlanceModifier
                         .background(ColorProvider(hrAccent(dark).copy(alpha = 0.18f)))
                         .cornerRadius(10.dp)
-                        .padding(horizontal = 8.dp, vertical = 3.dp),
+                        .padding(horizontal = Metrics.space8, vertical = Metrics.space4),
                 )
             }
         }

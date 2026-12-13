@@ -49,10 +49,10 @@ fun SleepArrangeSheet(
     Dialog(onDismissRequest = onDismiss) {
         Surface(color = Palette.surfaceOverlay, shape = RoundedCornerShape(Metrics.cardRadius)) {
             Column(
-                modifier = Modifier.padding(20.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp),
+                modifier = Modifier.padding(Metrics.space20),
+                verticalArrangement = Arrangement.spacedBy(Metrics.space16),
             ) {
-                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(Metrics.space2)) {
                     Text(stringResource(R.string.sleep_customize_title), style = NoopType.title2, color = Palette.textPrimary)
                     Text(
                         stringResource(R.string.sleep_customize_description),

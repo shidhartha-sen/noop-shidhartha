@@ -372,7 +372,7 @@ struct SettingsView: View {
                 profilePhotoRow
                 rowDivider
                 FormRow(label: "Date of birth") {
-                    HStack(spacing: 12) {
+                    HStack(spacing: NoopMetrics.space3) {
                         Text("\(profile.age)")
                             .font(StrandFont.bodyNumber)
                             .foregroundStyle(StrandPalette.textPrimary)
@@ -445,7 +445,7 @@ struct SettingsView: View {
                     .fixedSize(horizontal: false, vertical: true)
                 rowDivider
                 FormRow(label: "Max heart rate") {
-                    VStack(alignment: .trailing, spacing: 6) {
+                    VStack(alignment: .trailing, spacing: NoopMetrics.space1_5) {
                         hrMaxField
                         Text(profile.hrMaxOverride > 0
                              ? "Manual override"
@@ -506,7 +506,7 @@ struct SettingsView: View {
                 // up to 30 because a 5/MG motion counter can overcount by ~24×; the stepper uses a
                 // variable increment (fine near 1.0, coarse up top) so high values stay reachable.
                 FormRow(label: "Step calibration") {
-                    HStack(spacing: 10) {
+                    HStack(spacing: NoopMetrics.space2_5) {
                         Text(String(format: "%.1f", profile.stepTicksPerStep))
                             .font(StrandFont.bodyNumber)
                             .foregroundStyle(StrandPalette.textPrimary)
@@ -533,7 +533,7 @@ struct SettingsView: View {
                     showStepsCalibration = true
                 } label: {
                     FormRow(label: "Steps estimate") {
-                        HStack(spacing: 8) {
+                        HStack(spacing: NoopMetrics.space2) {
                             Text(stepsCalibrationSummary)
                                 .font(StrandFont.footnote)
                                 .foregroundStyle(profile.stepsManualCoefficient > 0
@@ -610,7 +610,7 @@ struct SettingsView: View {
                                        action: @escaping () -> Void) -> some View {
         let shape = RoundedRectangle(cornerRadius: NoopMetrics.tileRadius, style: .continuous)
         Button(action: action) {
-            VStack(spacing: 3) {
+            VStack(spacing: NoopMetrics.space1) {
                 Group {
                     if let thumb { thumb.resizable().scaledToFill() } else { StrandPalette.surfaceInset }
                 }
@@ -653,11 +653,11 @@ struct SettingsView: View {
                 // Recent presets: tap a thumbnail to re-apply that image + the scaling it was last shown
                 // with. The first (accent-ringed) one is the active background.
                 if !backgroundStore.recents.isEmpty {
-                    VStack(alignment: .leading, spacing: 6) {
+                    VStack(alignment: .leading, spacing: NoopMetrics.space1_5) {
                         Text("Recent")
                             .font(StrandFont.footnote)
                             .foregroundStyle(StrandPalette.textSecondary)
-                        HStack(spacing: 10) {
+                        HStack(spacing: NoopMetrics.space2_5) {
                             ForEach(backgroundStore.recents.indices, id: \.self) { index in
                                 backgroundRecentThumb(
                                     thumb: backgroundStore.thumbnails.indices.contains(index)
@@ -1043,9 +1043,9 @@ struct SettingsView: View {
                                          qualified: days.map { $0.recovery != nil },
                                          today: today)
         return NoopCard(tint: StrandPalette.accent) {
-            VStack(alignment: .leading, spacing: 12) {
+            VStack(alignment: .leading, spacing: NoopMetrics.space3) {
                 Text("Streak").strandOverline()
-                HStack(alignment: .firstTextBaseline, spacing: 8) {
+                HStack(alignment: .firstTextBaseline, spacing: NoopMetrics.space2) {
                     Text(verbatim: "\(s.current)")
                         .font(StrandFont.number(30))
                         .foregroundStyle(StrandPalette.accent)
@@ -1412,8 +1412,8 @@ struct SettingsView: View {
             title: "Strap",
             blurb: "NOOP pairs directly with your WHOOP over Bluetooth: no WHOOP app, no cloud."
         ) {
-            VStack(alignment: .leading, spacing: 16) {
-                HStack(spacing: 12) {
+            VStack(alignment: .leading, spacing: NoopMetrics.space4) {
+                HStack(spacing: NoopMetrics.space3) {
                     StatePill("\(strapStatusTitle)", tone: strapTone, pulsing: live.connected)
                     if let pct = live.batteryPct {
                         StatePill(live.charging == true
@@ -1440,7 +1440,7 @@ struct SettingsView: View {
                 rowDivider
                 // MARK: Strap log — a Settings shortcut so people don't have to hunt for it on the Live
                 // screen (#507: couldn't find it on Mac; #509: same on iPhone). Same text as the Live card.
-                HStack(spacing: 12) {
+                HStack(spacing: NoopMetrics.space3) {
                     Text("STRAP LOG").font(StrandFont.overline).tracking(StrandFont.overlineTracking)
                         .foregroundStyle(StrandPalette.textSecondary)
                     Spacer()
@@ -1479,7 +1479,7 @@ struct SettingsView: View {
     /// the connect handshake → `LiveState.advertisingName`) and writes a new one via `renameStrap`. The
     /// strap reboots to apply, so the new name lands on the next connect. WHOOP 4.0 only (Harvard).
     @ViewBuilder private var strapNameControl: some View {
-        VStack(alignment: .leading, spacing: 6) {
+        VStack(alignment: .leading, spacing: NoopMetrics.space1_5) {
             Text("Strap name").strandOverline()
             Text("Current: \(live.advertisingName ?? "—")")
                 .font(StrandFont.subhead)
@@ -1490,7 +1490,7 @@ struct SettingsView: View {
                     .font(StrandFont.body)
                     .foregroundStyle(StrandPalette.textPrimary)
                     .padding(.horizontal, NoopMetrics.space3)
-                    .padding(.vertical, 9)
+                    .padding(.vertical, NoopMetrics.space2)
                     .background(StrandPalette.surfaceInset, in: RoundedRectangle(cornerRadius: NoopMetrics.tileRadius, style: .continuous))
                     .overlay(RoundedRectangle(cornerRadius: NoopMetrics.tileRadius, style: .continuous)
                         .strokeBorder(StrandPalette.hairline, lineWidth: 1))
@@ -2197,7 +2197,7 @@ struct SettingsView: View {
                     }
                 }
 
-                HStack(alignment: .top, spacing: 10) {
+                HStack(alignment: .top, spacing: NoopMetrics.space2_5) {
                     Image(systemName: "info.circle.fill")
                         .foregroundStyle(StrandPalette.textTertiary)
                         .font(.system(size: 13))
@@ -2212,7 +2212,7 @@ struct SettingsView: View {
                 // can open it in any archive tool. Say so plainly next to the Export button, rather than
                 // let people assume the file itself is protected once it leaves the device (e.g. dropped
                 // into a cloud-synced folder).
-                HStack(alignment: .top, spacing: 10) {
+                HStack(alignment: .top, spacing: NoopMetrics.space2_5) {
                     Image(systemName: "exclamationmark.triangle.fill")
                         .foregroundStyle(StrandPalette.statusWarning)
                         .font(.system(size: 13))
@@ -2228,7 +2228,7 @@ struct SettingsView: View {
                 NavigationLink {
                     BackupSyncView()
                 } label: {
-                    HStack(spacing: 8) {
+                    HStack(spacing: NoopMetrics.space2) {
                         Image(systemName: "externaldrive.fill.badge.icloud")
                             .accessibilityHidden(true)
                         Text("Backup & Sync to a folder…")
@@ -2346,8 +2346,8 @@ struct SettingsView: View {
             title: "About",
             blurb: "NOOP: all your data, none of the cloud."
         ) {
-            VStack(alignment: .leading, spacing: 16) {
-                HStack(spacing: 10) {
+            VStack(alignment: .leading, spacing: NoopMetrics.space4) {
+                HStack(spacing: NoopMetrics.space2_5) {
                     Text("NOOP")
                         .font(StrandFont.title2)
                         .foregroundStyle(StrandPalette.textPrimary)
@@ -2366,11 +2366,11 @@ struct SettingsView: View {
                 Button {
                     showHowNoopWorks = true
                 } label: {
-                    HStack(spacing: 10) {
+                    HStack(spacing: NoopMetrics.space2_5) {
                         Image(systemName: "questionmark.circle")
                             .foregroundStyle(StrandPalette.accent)
                             .accessibilityHidden(true)
-                        VStack(alignment: .leading, spacing: 1) {
+                        VStack(alignment: .leading, spacing: NoopMetrics.spaceHalf) {
                             Text("How NOOP works")
                                 .font(StrandFont.body)
                                 .foregroundStyle(StrandPalette.textPrimary)
@@ -2395,11 +2395,11 @@ struct SettingsView: View {
                 Button {
                     showScoringGuide = true
                 } label: {
-                    HStack(spacing: 10) {
+                    HStack(spacing: NoopMetrics.space2_5) {
                         Image(systemName: "questionmark.circle")
                             .foregroundStyle(StrandPalette.accent)
                             .accessibilityHidden(true)
-                        VStack(alignment: .leading, spacing: 1) {
+                        VStack(alignment: .leading, spacing: NoopMetrics.spaceHalf) {
                             Text("How your scores work")
                                 .font(StrandFont.body)
                                 .foregroundStyle(StrandPalette.textPrimary)
@@ -2427,11 +2427,11 @@ struct SettingsView: View {
                 NavigationLink {
                     AppleWatchAboutView(onStartSetup: { showAppleWatchSetup = true })
                 } label: {
-                    HStack(spacing: 10) {
+                    HStack(spacing: NoopMetrics.space2_5) {
                         Image(systemName: "applewatch")
                             .foregroundStyle(StrandPalette.accent)
                             .accessibilityHidden(true)
-                        VStack(alignment: .leading, spacing: 1) {
+                        VStack(alignment: .leading, spacing: NoopMetrics.spaceHalf) {
                             Text("About Apple Watch data")
                                 .font(StrandFont.body)
                                 .foregroundStyle(StrandPalette.textPrimary)
@@ -2457,11 +2457,11 @@ struct SettingsView: View {
                 NavigationLink {
                     StorageView()
                 } label: {
-                    HStack(spacing: 10) {
+                    HStack(spacing: NoopMetrics.space2_5) {
                         Image(systemName: "internaldrive")
                             .foregroundStyle(StrandPalette.accent)
                             .accessibilityHidden(true)
-                        VStack(alignment: .leading, spacing: 1) {
+                        VStack(alignment: .leading, spacing: NoopMetrics.spaceHalf) {
                             Text("Storage")
                                 .font(StrandFont.body)
                                 .foregroundStyle(StrandPalette.textPrimary)
@@ -2529,7 +2529,7 @@ struct SettingsView: View {
                     // user anything and a setting nobody finds is the feature not existing; switching it
                     // off here stops the request entirely. See UpdateAvailability.defaultEnabled.
                     Toggle(isOn: $autoCheckUpdates) {
-                        VStack(alignment: .leading, spacing: 2) {
+                        VStack(alignment: .leading, spacing: NoopMetrics.spaceHalf) {
                             Text("Check automatically")
                                 .font(StrandFont.subhead)
                                 .foregroundStyle(StrandPalette.textPrimary)
@@ -2542,7 +2542,7 @@ struct SettingsView: View {
 
                     // Update available: show what's new, with a download straight to the release.
                     if case .available(let v, let url, let notes) = updateChecker.state {
-                        VStack(alignment: .leading, spacing: 8) {
+                        VStack(alignment: .leading, spacing: NoopMetrics.space2) {
                             HStack {
                                 Text("Version \(v) is available")
                                     .font(StrandFont.subhead)
@@ -2566,7 +2566,7 @@ struct SettingsView: View {
                                 .frame(maxHeight: 150)
                             }
                         }
-                        .padding(12)
+                        .padding(NoopMetrics.space3)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .background(StrandPalette.surfaceInset,
                                     in: RoundedRectangle(cornerRadius: NoopMetrics.tileRadius, style: .continuous))
@@ -2583,11 +2583,11 @@ struct SettingsView: View {
 
                 // Project home — NOOP's code, releases, issues and wiki live on GitHub.
                 Link(destination: URL(string: "https://github.com/ryanbr/noop")!) {
-                    HStack(spacing: 10) {
+                    HStack(spacing: NoopMetrics.space2_5) {
                         Image(systemName: "chevron.left.forwardslash.chevron.right")
                             .foregroundStyle(StrandPalette.accent)
                             .accessibilityHidden(true)
-                        VStack(alignment: .leading, spacing: 1) {
+                        VStack(alignment: .leading, spacing: NoopMetrics.spaceHalf) {
                             Text("Project home & source")
                                 .font(StrandFont.body)
                                 .foregroundStyle(StrandPalette.textPrimary)
@@ -2612,7 +2612,7 @@ struct SettingsView: View {
                     .fixedSize(horizontal: false, vertical: true)
 
                 // Medical disclaimer
-                HStack(alignment: .top, spacing: 10) {
+                HStack(alignment: .top, spacing: NoopMetrics.space2_5) {
                     Image(systemName: "exclamationmark.triangle.fill")
                         .foregroundStyle(StrandPalette.statusWarning)
                         .font(.system(size: 13))
@@ -2622,7 +2622,7 @@ struct SettingsView: View {
                         .foregroundStyle(StrandPalette.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
-                .padding(12)
+                .padding(NoopMetrics.space3)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .background(StrandPalette.surfaceInset,
                             in: RoundedRectangle(cornerRadius: NoopMetrics.tileRadius, style: .continuous))
@@ -2633,7 +2633,7 @@ struct SettingsView: View {
 
                 rowDivider
 
-                VStack(alignment: .leading, spacing: 6) {
+                VStack(alignment: .leading, spacing: NoopMetrics.space1_5) {
                     Text("Built on").strandOverline()
                     attribution(repo: "johnmiddleton12/my-whoop", note: String(localized: "WHOOP 4.0 protocol"))
                     attribution(repo: "b-nnett/goose", note: String(localized: "WHOOP 5.0 protocol"))
@@ -2647,7 +2647,7 @@ struct SettingsView: View {
     }
 
     private func attribution(repo: String, note: String) -> some View {
-        HStack(spacing: 8) {
+        HStack(spacing: NoopMetrics.space2) {
             Image(systemName: "chevron.right")
                 .font(.system(size: 9, weight: .semibold))
                 .foregroundStyle(StrandPalette.accent)
@@ -2670,11 +2670,11 @@ struct SettingsView: View {
         Button {
             showDiagnostics = true
         } label: {
-            HStack(spacing: 10) {
+            HStack(spacing: NoopMetrics.space2_5) {
                 Image(systemName: "stethoscope")
                     .foregroundStyle(StrandPalette.accent)
                     .accessibilityHidden(true)
-                VStack(alignment: .leading, spacing: 1) {
+                VStack(alignment: .leading, spacing: NoopMetrics.spaceHalf) {
                     Text("Diagnostics")
                         .font(StrandFont.body)
                         .foregroundStyle(StrandPalette.textPrimary)
@@ -2701,8 +2701,8 @@ struct SettingsView: View {
     private var iphoneExpectations: some View {
         let diag = IOSDiagnostics.capture()
         let expiry = diag.expiryDaysRemaining()
-        return VStack(alignment: .leading, spacing: 10) {
-            HStack(spacing: 8) {
+        return VStack(alignment: .leading, spacing: NoopMetrics.space2_5) {
+            HStack(spacing: NoopMetrics.space2) {
                 Image(systemName: "iphone.gen3")
                     .foregroundStyle(StrandPalette.accent)
                     .accessibilityHidden(true)
@@ -2718,7 +2718,7 @@ struct SettingsView: View {
 
             if let days = expiry {
                 let warning = days <= 3
-                HStack(alignment: .top, spacing: 8) {
+                HStack(alignment: .top, spacing: NoopMetrics.space2) {
                     Image(systemName: warning ? "exclamationmark.triangle.fill" : "clock.badge.checkmark")
                         .font(.system(size: 13))
                         .foregroundStyle(warning ? StrandPalette.statusWarning : StrandPalette.textTertiary)
@@ -2728,10 +2728,10 @@ struct SettingsView: View {
                         .foregroundStyle(warning ? StrandPalette.statusWarning : StrandPalette.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
-                .padding(.top, 2)
+                .padding(.top, NoopMetrics.spaceHalf)
             }
         }
-        .padding(12)
+        .padding(NoopMetrics.space3)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(StrandPalette.surfaceInset,
                     in: RoundedRectangle(cornerRadius: NoopMetrics.tileRadius, style: .continuous))
@@ -2754,11 +2754,11 @@ struct SettingsView: View {
     }
 
     private func iphoneExpectationLine(_ text: String) -> some View {
-        HStack(alignment: .top, spacing: 8) {
+        HStack(alignment: .top, spacing: NoopMetrics.space2) {
             Image(systemName: "circle.fill")
                 .font(.system(size: 4))
                 .foregroundStyle(StrandPalette.textTertiary)
-                .padding(.top, 6)
+                .padding(.top, NoopMetrics.space1_5)
                 .accessibilityHidden(true)
             Text(text)
                 .font(StrandFont.footnote)
@@ -2806,7 +2806,7 @@ private struct SettingsDisclosureGroup<Content: View>: View {
                 withAnimation(.easeInOut(duration: 0.2)) { isExpanded.toggle() }
             } label: {
                 HStack(alignment: .center, spacing: NoopMetrics.space3) {
-                    VStack(alignment: .leading, spacing: 2) {
+                    VStack(alignment: .leading, spacing: NoopMetrics.spaceHalf) {
                         Text(title)
                             .font(StrandFont.title2)
                             .foregroundStyle(StrandPalette.textPrimary)
@@ -2886,8 +2886,8 @@ private struct DiagnosticsSheet: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            HStack(spacing: 12) {
-                VStack(alignment: .leading, spacing: 2) {
+            HStack(spacing: NoopMetrics.space3) {
+                VStack(alignment: .leading, spacing: NoopMetrics.spaceHalf) {
                     Text("Diagnostics").font(StrandFont.title2)
                         .foregroundStyle(StrandPalette.textPrimary)
                     Text("Attach this to a bug report.").font(StrandFont.caption)
@@ -2902,12 +2902,12 @@ private struct DiagnosticsSheet: View {
                 .tapButtonStyle(.plain)
                 .accessibilityLabel("Close")
             }
-            .padding(20)
+            .padding(NoopMetrics.space5)
 
             Divider().overlay(StrandPalette.hairline)
 
             ScrollView {
-                VStack(alignment: .leading, spacing: 8) {
+                VStack(alignment: .leading, spacing: NoopMetrics.space2) {
                     if lines.isEmpty {
                         Text("No iOS diagnostics available.")
                             .font(StrandFont.subhead)
@@ -2922,11 +2922,11 @@ private struct DiagnosticsSheet: View {
                         }
                     }
                 }
-                .padding(16)
+                .padding(NoopMetrics.space4)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .background(StrandPalette.surfaceInset,
                             in: RoundedRectangle(cornerRadius: NoopMetrics.tileRadius, style: .continuous))
-                .padding(20)
+                .padding(NoopMetrics.space5)
             }
             #if os(iOS)
             // #697/#horizontal-swipe parity, see ScreenScaffold.
@@ -2947,7 +2947,7 @@ private struct DiagnosticsSheet: View {
                 .tapButtonStyle(NoopButtonStyle(.primary))
                 .disabled(lines.isEmpty)
             }
-            .padding(16)
+            .padding(NoopMetrics.space4)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(StrandPalette.surfaceBase)
@@ -3037,7 +3037,7 @@ struct StepsCalibrationSheet: View {
                     comparisonCard
                     manualAdjustCard
                 }
-                .padding(20)
+                .padding(NoopMetrics.space5)
             }
             #if os(iOS)
             // #697/#horizontal-swipe parity, see ScreenScaffold.
@@ -3059,8 +3059,8 @@ struct StepsCalibrationSheet: View {
     // MARK: Header / footer
 
     private var header: some View {
-        HStack(spacing: 12) {
-            VStack(alignment: .leading, spacing: 4) {
+        HStack(spacing: NoopMetrics.space3) {
+            VStack(alignment: .leading, spacing: NoopMetrics.space1) {
                 Text("STEPS ESTIMATE").font(StrandFont.overline)
                     .tracking(StrandFont.overlineTracking)
                     .foregroundStyle(StrandPalette.textTertiary)
@@ -3078,7 +3078,7 @@ struct StepsCalibrationSheet: View {
             .tapButtonStyle(.plain)
             .accessibilityLabel("Close")
         }
-        .padding(20)
+        .padding(NoopMetrics.space5)
     }
 
     private var footerBar: some View {
@@ -3098,7 +3098,7 @@ struct StepsCalibrationSheet: View {
     /// The honest "it's an estimate, not a step counter" framing — reused verbatim from the engine doc.
     private var explainerCard: some View {
         NoopCard {
-            VStack(alignment: .leading, spacing: 10) {
+            VStack(alignment: .leading, spacing: NoopMetrics.space2_5) {
                 Label("How this works", systemImage: "figure.walk.motion")
                     .font(StrandFont.headline)
                     .foregroundStyle(StrandPalette.textPrimary)
@@ -3125,7 +3125,7 @@ struct StepsCalibrationSheet: View {
     /// and reconnect", not "wait for a sync" (which never comes). Imports don't supply strap motion either.
     private var noMotionNote: some View {
         NoopCard(tint: StrandPalette.metricAmber) {
-            VStack(alignment: .leading, spacing: 10) {
+            VStack(alignment: .leading, spacing: NoopMetrics.space2_5) {
                 Label("No motion synced yet", systemImage: "antenna.radiowaves.left.and.right.slash")
                     .font(StrandFont.headline)
                     .foregroundStyle(StrandPalette.textPrimary)
@@ -3164,12 +3164,12 @@ struct StepsCalibrationSheet: View {
     /// or, if nothing's fit yet and no manual value is set, an honest "what we still need" prompt.
     private var currentFitCard: some View {
         NoopCard(tint: StrandPalette.accent) {
-            VStack(alignment: .leading, spacing: 12) {
+            VStack(alignment: .leading, spacing: NoopMetrics.space3) {
                 Text("Current calibration").strandOverline()
                 if profile.stepsCalibrationCoefficient > 0 || profile.stepsManualCoefficient > 0 {
                     let coeff = profile.stepsManualCoefficient > 0
                         ? profile.stepsManualCoefficient : profile.stepsCalibrationCoefficient
-                    HStack(alignment: .firstTextBaseline, spacing: 8) {
+                    HStack(alignment: .firstTextBaseline, spacing: NoopMetrics.space2) {
                         Text(String(format: "%.1f", coeff))
                             .font(StrandFont.number(30))
                             .foregroundStyle(StrandPalette.accent)
@@ -3229,7 +3229,7 @@ struct StepsCalibrationSheet: View {
     /// user can SEE how close the estimate runs. Empty until enough both-have days exist.
     private var comparisonCard: some View {
         NoopCard {
-            VStack(alignment: .leading, spacing: 12) {
+            VStack(alignment: .leading, spacing: NoopMetrics.space3) {
                 Text("Estimated vs your phone").strandOverline()
                 if comparison.isEmpty {
                     Text("No days yet where both NOOP and your phone counted steps. Once your phone logs a few days alongside the strap, they'll appear here so you can see how close the estimate is.")
@@ -3272,7 +3272,7 @@ struct StepsCalibrationSheet: View {
                         .font(StrandFont.caption)
                         .foregroundStyle(StrandPalette.textTertiary)
                         .fixedSize(horizontal: false, vertical: true)
-                        .padding(.top, 2)
+                        .padding(.top, NoopMetrics.spaceHalf)
                 }
             }
         }
@@ -3282,14 +3282,14 @@ struct StepsCalibrationSheet: View {
     /// typical recent day would estimate at the chosen coefficient. 0 returns to auto-fit.
     private var manualAdjustCard: some View {
         NoopCard {
-            VStack(alignment: .leading, spacing: 12) {
+            VStack(alignment: .leading, spacing: NoopMetrics.space3) {
                 Text("Adjust manually").strandOverline()
                 Text("Override the automatic fit with your own steps-per-motion value. Useful if your phone has no step history to learn from, or the estimate runs consistently high or low. Set it back to auto by dragging to the far left.")
                     .font(StrandFont.footnote)
                     .foregroundStyle(StrandPalette.textTertiary)
                     .fixedSize(horizontal: false, vertical: true)
 
-                HStack(alignment: .firstTextBaseline, spacing: 8) {
+                HStack(alignment: .firstTextBaseline, spacing: NoopMetrics.space2) {
                     Text(draftManual > 0 ? String(format: "%.1f", draftManual) : String(localized: "Auto"))
                         .font(StrandFont.number(24))
                         .foregroundStyle(draftManual > 0 ? StrandPalette.accent : StrandPalette.textSecondary)
@@ -3338,7 +3338,7 @@ struct StepsCalibrationSheet: View {
     private func statLine(_ label: String, _ value: String) -> some View {
         HStack(alignment: .firstTextBaseline) {
             Text(label).font(StrandFont.footnote).foregroundStyle(StrandPalette.textTertiary)
-            Spacer(minLength: 12)
+            Spacer(minLength: NoopMetrics.space3)
             Text(value).font(StrandFont.footnote).foregroundStyle(StrandPalette.textSecondary)
                 .multilineTextAlignment(.trailing)
         }

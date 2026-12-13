@@ -178,7 +178,7 @@ fun JournalScreen(vm: AppViewModel, onOpenInsights: (() -> Unit)? = null) {
     val monthTitle = selectedDate.format(DateTimeFormatter.ofPattern("MMM yyyy", Locale.getDefault()))
 
     val headerButtons: @Composable () -> Unit = {
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(horizontalArrangement = Arrangement.spacedBy(Metrics.space8), verticalAlignment = Alignment.CenterVertically) {
             if (onOpenInsights != null && !editing) {
                 HeaderDiscButton(Icons.Filled.AutoAwesome, uiString(R.string.nav_insights), onClick = onOpenInsights)
             }
@@ -328,9 +328,9 @@ private fun JournalWeekStrip(
                     .background(if (selected) Palette.surfaceInset else Color.Transparent)
                     .clickable(enabled = ok) { onSelect(off) }
                     .semantics { this.selected = selected }
-                    .padding(vertical = 8.dp),
+                    .padding(vertical = Metrics.space8),
                 horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(Metrics.space8),
             ) {
                 val alpha = if (ok) 1f else 0.4f
                 Text(day.dayOfWeek.getDisplayName(TextStyle.SHORT, Locale.getDefault()),
@@ -382,7 +382,7 @@ private fun JournalEntriesHeader(dayOffset: Long, date: LocalDate) {
         else -> uiString(R.string.journal_entries_for,
             date.format(DateTimeFormatter.ofPattern("EEEE, MMM d", Locale.getDefault())))
     }
-    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(Metrics.space4)) {
         Text(title, style = NoopType.headline, color = Palette.textPrimary)
         Text(
             uiString(R.string.journal_entries_note),
@@ -408,9 +408,9 @@ private fun JournalEntryRow(
             .clip(shape)
             .background(Palette.cardFlat)
             .border(1.dp, Palette.hairline, shape)
-            .padding(horizontal = 16.dp, vertical = 12.dp),
+            .padding(horizontal = Metrics.space16, vertical = Metrics.space12),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        horizontalArrangement = Arrangement.spacedBy(Metrics.space12),
     ) {
         Text(journalItemEmoji(item), fontSize = 22.sp, modifier = Modifier.width(30.dp), textAlign = TextAlign.Center)
         Text(
@@ -429,7 +429,7 @@ private fun JournalEntryRow(
                     .clickable(onClick = onOpenNumeric)
                     .semantics { contentDescription = listOf(journalItemLabel(item), valueText, unit).filter { it.isNotEmpty() }.joinToString(" ") },
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                horizontalArrangement = Arrangement.spacedBy(Metrics.space12),
             ) {
                 Text(if (unit.isEmpty()) valueText else uiString(R.string.journal_value_with_unit, valueText, unit), style = NoopType.body,
                     color = if (value == null) Palette.textTertiary else Palette.textPrimary)
@@ -456,7 +456,7 @@ private fun JournalTriState(value: Boolean?, onChange: (Boolean?) -> Unit) {
         modifier = Modifier
             .clip(RoundedCornerShape(Metrics.cornerSm))
             .background(Palette.surfaceInset)
-            .padding(2.dp),
+            .padding(Metrics.space2),
     ) {
         JournalTriSegment(Icons.Filled.Close, uiString(R.string.journal_answer_no), value == false, Palette.statusCritical) { onChange(false) }
         JournalTriSegment(Icons.Filled.Remove, uiString(R.string.journal_answer_unanswered), value == null, Palette.textSecondary) { onChange(null) }
@@ -491,9 +491,9 @@ private fun JournalCopyFromYesterday(onClick: () -> Unit) {
             .background(Palette.pillFill)
             .clickable(interactionSource = interaction, indication = null, onClick = onClick)
             .liquidPress(interaction)
-            .padding(vertical = 16.dp),
+            .padding(vertical = Metrics.space16),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(4.dp),
+        verticalArrangement = Arrangement.spacedBy(Metrics.space4),
     ) {
         Text(uiString(R.string.journal_copy_yesterday),
             style = NoopType.body.copy(fontSize = 17.sp, fontWeight = FontWeight.SemiBold),
@@ -691,7 +691,7 @@ private fun JournalEditList(
 @Composable
 private fun JournalEditHeader(group: JournalGroup, modifier: Modifier, onAdd: () -> Unit) {
     Row(
-        modifier = modifier.fillMaxWidth().padding(top = 8.dp),
+        modifier = modifier.fillMaxWidth().padding(top = Metrics.space8),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(group.title, style = NoopType.subhead.copy(fontWeight = FontWeight.SemiBold),
@@ -723,9 +723,9 @@ private fun JournalRowCard(
             .clip(shape)
             .background(Palette.cardFlat)
             .border(if (highlighted) 2.dp else 1.dp, if (highlighted) Palette.accent else Palette.hairline, shape)
-            .padding(horizontal = 16.dp, vertical = 12.dp),
+            .padding(horizontal = Metrics.space16, vertical = Metrics.space12),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        horizontalArrangement = Arrangement.spacedBy(Metrics.space12),
         content = content,
     )
 }
@@ -767,7 +767,7 @@ private fun JournalEditRow(
         Row(
             modifier = Modifier.weight(1f).clickable(onClick = onRename),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            horizontalArrangement = Arrangement.spacedBy(Metrics.space12),
         ) {
             Text(journalItemEmoji(item), fontSize = 22.sp)
             Text(
@@ -856,11 +856,11 @@ private fun JournalNameDialog(
         },
         confirmButton = {
             Text(confirm, color = Palette.accent, style = NoopType.body.copy(fontWeight = FontWeight.SemiBold),
-                modifier = Modifier.clickable { onConfirm(text.trim()) }.padding(8.dp))
+                modifier = Modifier.clickable { onConfirm(text.trim()) }.padding(Metrics.space8))
         },
         dismissButton = {
             Text(uiString(R.string.journal_cancel), color = Palette.textSecondary, style = NoopType.body,
-                modifier = Modifier.clickable(onClick = onDismiss).padding(8.dp))
+                modifier = Modifier.clickable(onClick = onDismiss).padding(Metrics.space8))
         },
     )
 }
@@ -884,7 +884,7 @@ private fun JournalNumericDialog(
         containerColor = Palette.cardFlat,
         title = { Text(label, style = NoopType.headline, color = Palette.textPrimary) },
         text = {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Metrics.space8)) {
                 JournalStepButton(Icons.Filled.Remove, uiString(R.string.journal_decrease)) { step(-1.0) }
                 OutlinedTextField(
                     value = text,
@@ -909,11 +909,11 @@ private fun JournalNumericDialog(
                     .clickable {
                         text.replace(',', '.').toDoubleOrNull()?.let { onSave(it.coerceAtLeast(0.0)) } ?: onDismiss()
                     }
-                    .padding(8.dp))
+                    .padding(Metrics.space8))
         },
         dismissButton = {
             Text(uiString(R.string.journal_clear), color = Palette.textSecondary, style = NoopType.body,
-                modifier = Modifier.clickable { onSave(null) }.padding(8.dp))
+                modifier = Modifier.clickable { onSave(null) }.padding(Metrics.space8))
         },
     )
 }

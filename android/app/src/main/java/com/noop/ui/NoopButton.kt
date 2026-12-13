@@ -228,7 +228,7 @@ fun NoopButton(
 fun NoopBusyRow() {
     Row(
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        horizontalArrangement = Arrangement.spacedBy(Metrics.space8),
     ) {
         CircularProgressIndicator(
             color = Palette.accent,

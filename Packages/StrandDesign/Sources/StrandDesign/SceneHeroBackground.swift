@@ -190,10 +190,10 @@ public extension View {
 
 #if DEBUG
 #Preview("Scene hero — sample hours") {
-    VStack(spacing: 16) {
+    VStack(spacing: NoopMetrics.space4) {
         ForEach([2, 6, 8, 13, 18, 22], id: \.self) { hr in
             ZStack {
-                VStack(spacing: 6) {
+                VStack(spacing: NoopMetrics.space1_5) {
                     Text("hour \(hr)")
                         .font(StrandFont.overline)
                         .tracking(StrandFont.overlineTracking)
@@ -203,13 +203,13 @@ public extension View {
                         .foregroundStyle(StrandPalette.textPrimary)
                 }
                 .frame(maxWidth: .infinity)
-                .padding(.vertical, 18)
+                .padding(.vertical, NoopMetrics.space4_5)
             }
             .frame(height: 96)
             .sceneHeroBackground(hour: hr)
         }
     }
-    .padding(18)
+    .padding(NoopMetrics.space4_5)
     .frame(width: 360, height: 760)
     .background(StrandPalette.surfaceBase)
     .preferredColorScheme(.dark)

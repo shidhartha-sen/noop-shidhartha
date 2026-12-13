@@ -202,8 +202,8 @@ fun DevicesScreen(
                         .fillMaxWidth()
                         .background(Palette.surfaceRaised, RoundedCornerShape(Metrics.cornerSm))
                         .border(1.dp, Palette.statusWarning.copy(alpha = 0.5f), RoundedCornerShape(Metrics.cornerSm))
-                        .padding(12.dp),
-                    verticalArrangement = Arrangement.spacedBy(3.dp),
+                        .padding(Metrics.space12),
+                    verticalArrangement = Arrangement.spacedBy(Metrics.space4),
                 ) {
                     Text(
                         uiString(R.string.l10n_live_screen_can_t_connect_your_strap_s_cf78be83),
@@ -361,7 +361,7 @@ fun DevicesScreen(
         strapCompare?.let { c -> item { CompareCard(c) } }
 
         if (removedDevices.isNotEmpty()) {
-            item { Overline("Removed", modifier = Modifier.padding(top = 4.dp)) }
+            item { Overline("Removed", modifier = Modifier.padding(top = Metrics.space4)) }
             items(removedDevices) { device ->
                 DeviceCard(
                     device = device,
@@ -668,14 +668,14 @@ private fun strapCompareFootnote(): String =
 @Composable
 private fun CompareCard(c: StrapCompareData) {
     NoopCard(padding = 18.dp, tint = Palette.accent) {
-        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(Metrics.space12)) {
             Overline("How your straps compare")
             Row {
                 Text(c.aName, style = NoopType.caption, color = Palette.textSecondary, modifier = Modifier.weight(1f))
                 Text(c.bName, style = NoopType.caption, color = Palette.textSecondary)
             }
             c.rows.forEach { row ->
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Metrics.space10)) {
                     Text(strapMetricLabel(row.metric), style = NoopType.subhead, color = Palette.textPrimary, modifier = Modifier.weight(1f))
                     Text(strapValue(row.a), style = NoopType.captionNumber, color = Palette.textPrimary)
                     Text(strapValue(row.b), style = NoopType.captionNumber, color = Palette.textPrimary)
@@ -694,7 +694,7 @@ private fun StrapSwitcher(devices: List<PairedDeviceRow>, onSelect: (PairedDevic
     // another opens the SAME "Make active?" confirmation the per-card action uses (via switchTarget) — no
     // accidental switch, history preserved. Switching-not-combining: scores stay single-owner-per-day.
     val shape = RoundedCornerShape(50)
-    Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth()) {
+    Row(horizontalArrangement = Arrangement.spacedBy(Metrics.space6), modifier = Modifier.fillMaxWidth()) {
         devices.forEach { device ->
             val isActive = device.status == DeviceStatus.active.name
             Box(
@@ -704,7 +704,7 @@ private fun StrapSwitcher(devices: List<PairedDeviceRow>, onSelect: (PairedDevic
                     .background(if (isActive) Palette.accent.copy(alpha = 0.18f) else Color.Transparent)
                     .border(1.dp, if (isActive) Palette.accent.copy(alpha = 0.45f) else Palette.hairline, shape)
                     .then(if (isActive) Modifier else Modifier.clickable { onSelect(device) })
-                    .padding(vertical = 7.dp),
+                    .padding(vertical = Metrics.space8),
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
@@ -798,9 +798,9 @@ private fun DeviceCard(
     // 26, white@0.11 hairline) so it floats over the day-of-sky, matching the liquid Today hero. Every other
     // card (paired / removed) keeps the crisp neutral NoopCard frosted surface.
     val body: @Composable () -> Unit = {
-        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(Metrics.space12)) {
             Row(
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                horizontalArrangement = Arrangement.spacedBy(Metrics.space12),
                 verticalAlignment = Alignment.Top,
             ) {
                 Icon(
@@ -811,7 +811,7 @@ private fun DeviceCard(
                 )
                 Column(
                     modifier = Modifier.weight(1f),
-                    verticalArrangement = Arrangement.spacedBy(3.dp),
+                    verticalArrangement = Arrangement.spacedBy(Metrics.space4),
                 ) {
                     Text(displayName(device), style = NoopType.headline, color = Palette.textPrimary)
                     Text(profile.displayModel, style = NoopType.subhead, color = Palette.textSecondary)
@@ -819,7 +819,7 @@ private fun DeviceCard(
                 // Locally-adopted Oura is Beta: a non-dot Beta chip sits beside the usual state pill.
                 if (device.sourceKind == SourceKind.oura.name) {
                     StatePill("Beta", tone = StrandTone.Warning, showsDot = false)
-                    Spacer(Modifier.width(6.dp))
+                    Spacer(Modifier.width(Metrics.space6))
                 }
                 StatePill(device, isActive, isLiveConnected, bondRefused, isReconnecting)
             }
@@ -915,7 +915,7 @@ private fun DeviceCard(
                 .clip(RoundedCornerShape(LIQUID_HERO_RADIUS))
                 .background(Palette.heroFill.copy(alpha = Palette.heroFill.alpha * CardAppearance.opacity))
                 .border(1.dp, Palette.heroBorder.copy(alpha = Palette.heroBorder.alpha * CardAppearance.opacity), RoundedCornerShape(LIQUID_HERO_RADIUS))
-                .padding(18.dp),
+                .padding(Metrics.space18),
         ) {
             body()
         }
@@ -939,7 +939,7 @@ private fun BatteryTube(pct: Int) {
     val clamped = pct.coerceIn(0, 100)
     Row(
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
+        horizontalArrangement = Arrangement.spacedBy(Metrics.space10),
         modifier = Modifier.semantics { contentDescription = uiString(R.string.l10n_devices_screen_battery_clamped_2494c8c9, clamped) },
     ) {
         Text(uiString(R.string.l10n_devices_screen_battery_4a9be042), style = NoopType.footnote, color = Palette.textTertiary)
@@ -1148,7 +1148,7 @@ private fun AddDeviceButton(onClick: () -> Unit) {
         kind = NoopButtonKind.Primary,
         fullWidth = true,
         modifier = Modifier
-            .padding(top = 4.dp)
+            .padding(top = Metrics.space4)
             .semantics { contentDescription = uiString(R.string.l10n_devices_screen_add_a_device_f90866b8) },
         onClick = onClick,
     )
@@ -1157,8 +1157,8 @@ private fun AddDeviceButton(onClick: () -> Unit) {
 @Composable
 private fun WhoopFirstFooter() {
     Row(
-        modifier = Modifier.padding(top = 8.dp),
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
+        modifier = Modifier.padding(top = Metrics.space8),
+        horizontalArrangement = Arrangement.spacedBy(Metrics.space10),
         verticalAlignment = Alignment.Top,
     ) {
         Icon(
@@ -1221,7 +1221,7 @@ private fun RebootProbeDialog(
         containerColor = Palette.surfaceOverlay,
         title = { Text(uiString(R.string.l10n_devices_screen_whoop_4_0_reboot_probe_b51fb50f), style = NoopType.title2, color = Palette.textPrimary) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(Metrics.space12)) {
                 Text(
                     uiString(R.string.l10n_devices_screen_the_whoop_4_0_reboot_frame_690a8ff2),
                     style = NoopType.subhead,
@@ -1599,7 +1599,7 @@ private fun RenameDialog(
         containerColor = Palette.surfaceOverlay,
         title = { Text(uiString(R.string.l10n_devices_screen_rename_device_ee233604), style = NoopType.title2, color = Palette.textPrimary) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(Metrics.space12)) {
                 Text(
                     uiString(R.string.l10n_devices_screen_give_device_brand_device_model_a_7a15585c, device.brand, device.model),
                     style = NoopType.subhead,
@@ -1639,13 +1639,13 @@ private fun PickActiveDialog(
         containerColor = Palette.surfaceOverlay,
         title = { Text(uiString(R.string.l10n_devices_screen_pick_a_new_active_strap_edd73542), style = NoopType.title2, color = Palette.textPrimary) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(Metrics.space4)) {
                 Text(
                     uiString(R.string.l10n_devices_screen_you_removed_your_active_strap_choose_2ac91d48),
                     style = NoopType.subhead,
                     color = Palette.textSecondary,
                 )
-                Spacer(Modifier.height(4.dp))
+                Spacer(Modifier.height(Metrics.space4))
                 devices.forEach { device ->
                     Text(
                         displayName(device),
@@ -1655,7 +1655,7 @@ private fun PickActiveDialog(
                             .fillMaxWidth()
                             .clip(RoundedCornerShape(Metrics.cornerChip))
                             .clickable { onPick(device) }
-                            .padding(vertical = 10.dp),
+                            .padding(vertical = Metrics.space10),
                     )
                 }
             }
@@ -1679,7 +1679,7 @@ internal fun SignalBars(rssi: Int) {
     val level = SignalBars.level(rssi)
     Row(
         verticalAlignment = Alignment.Bottom,
-        horizontalArrangement = Arrangement.spacedBy(2.dp),
+        horizontalArrangement = Arrangement.spacedBy(Metrics.space2),
         modifier = Modifier.height(18.dp),
     ) {
         for (i in 0 until 4) {
@@ -1851,7 +1851,7 @@ private fun deviceProfile(device: PairedDeviceRow): DeviceCapabilityProfile {
 @Composable
 private fun CapabilityInfoRow(icon: androidx.compose.ui.graphics.vector.ImageVector, text: String) {
     Row(
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        horizontalArrangement = Arrangement.spacedBy(Metrics.space6),
         verticalAlignment = Alignment.Top,
     ) {
         Icon(icon, contentDescription = null, tint = Palette.textTertiary, modifier = Modifier.size(14.dp))
@@ -1867,7 +1867,7 @@ private fun CapabilityInfoRow(icon: androidx.compose.ui.graphics.vector.ImageVec
 @Composable
 private fun OuraLocalStateNote() {
     Row(
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        horizontalArrangement = Arrangement.spacedBy(Metrics.space6),
         verticalAlignment = Alignment.Top,
     ) {
         Icon(Icons.Filled.Info, contentDescription = null, tint = Palette.statusWarning, modifier = Modifier.size(14.dp))

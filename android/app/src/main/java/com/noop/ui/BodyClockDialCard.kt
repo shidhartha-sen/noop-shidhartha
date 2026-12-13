@@ -409,21 +409,21 @@ private fun DialLegend(nightColour: Color, windowColour: Color, showNaps: Boolea
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(Modifier.size(width = 18.dp, height = 6.dp).clip(RoundedCornerShape(Metrics.cornerXs)).background(nightColour))
-        Spacer(Modifier.width(6.dp))
+        Spacer(Modifier.width(Metrics.space6))
         Text(uiString(R.string.l10n_body_clock_dial_card_last_night_6eaba4dd), style = NoopType.footnote, color = Palette.textTertiary)
         if (showNaps) {
-            Spacer(Modifier.width(18.dp))
+            Spacer(Modifier.width(Metrics.space18))
             Box(Modifier.size(width = 18.dp, height = 4.dp).clip(RoundedCornerShape(Metrics.cornerXs)).background(nightColour.copy(alpha = NAP_ALPHA)))
-            Spacer(Modifier.width(6.dp))
+            Spacer(Modifier.width(Metrics.space6))
             Text(uiString(R.string.l10n_sleep_screen_naps_2f83e350), style = NoopType.footnote, color = Palette.textTertiary)
         }
-        Spacer(Modifier.width(18.dp))
+        Spacer(Modifier.width(Metrics.space18))
         Canvas(modifier = Modifier.size(width = 18.dp, height = 10.dp)) {
             drawRect(windowColour.copy(alpha = 0.28f))
             drawRect(windowColour, size = Size(2.dp.toPx(), size.height))
             drawRect(windowColour, topLeft = Offset(size.width - 2.dp.toPx(), 0f), size = Size(2.dp.toPx(), size.height))
         }
-        Spacer(Modifier.width(6.dp))
+        Spacer(Modifier.width(Metrics.space6))
         Text(uiString(R.string.l10n_body_clock_dial_card_your_clock_1b91f5ee), style = NoopType.footnote, color = Palette.textTertiary)
     }
 }

@@ -120,7 +120,7 @@ struct StorageView: View {
                 .foregroundStyle(tint)
                 .frame(width: 24)
                 .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 2) {
+            VStack(alignment: .leading, spacing: NoopMetrics.spaceHalf) {
                 Text(label)
                     .font(StrandFont.body)
                     .foregroundStyle(StrandPalette.textPrimary)
@@ -130,7 +130,7 @@ struct StorageView: View {
                         .foregroundStyle(StrandPalette.textTertiary)
                 }
             }
-            Spacer(minLength: 8)
+            Spacer(minLength: NoopMetrics.space2)
             Text(bytes.map(Self.format) ?? "—")
                 .font(StrandFont.bodyNumber)
                 .foregroundStyle(StrandPalette.textSecondary)

@@ -843,7 +843,7 @@ fun AppRoot(viewModel: AppViewModel = viewModel()) {
             QuickActionPanel(
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
-                    .padding(bottom = barHeight + Metrics.space8, start = 12.dp, end = 12.dp),
+                    .padding(bottom = barHeight + Metrics.space8, start = Metrics.space12, end = Metrics.space12),
                 unreadUpdates = updateStore.unreadCount,
                 onPick = { route ->
                     showQuickActions = false
@@ -987,7 +987,7 @@ private fun MoreScreen(onNavigate: (String) -> Unit) {
         // chevron) and separated by inset hairlines (NOT loose NavigationDrawerItems on the bare surface).
         drawerGroups.forEach { group ->
             val isOpen = expanded[group.header] ?: group.defaultExpanded
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(Metrics.space10)) {
                 MoreGroupHeader(
                     title = stringResource(group.headerRes),
                     expanded = isOpen,
@@ -1062,11 +1062,11 @@ private fun MoreRow(dest: Destination, onClick: () -> Unit) {
             .clickable(onClick = onClick)
             // Roomy rows, matching Settings: about 60dp tall with a wider inset from the card edge.
             .heightIn(min = 60.dp)
-            .padding(horizontal = 20.dp, vertical = 8.dp),
+            .padding(horizontal = Metrics.space20, vertical = Metrics.space8),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(dest.icon, contentDescription = null, tint = Palette.accent, modifier = Modifier.size(18.dp))
-        Spacer(Modifier.width(14.dp))
+        Spacer(Modifier.width(Metrics.space14))
         Text(stringResource(dest.titleRes), style = NoopType.subhead, color = Palette.textPrimary, modifier = Modifier.weight(1f))
         Icon(
             Icons.Filled.ChevronRight,
@@ -1143,8 +1143,8 @@ private fun GlassBottomBar(
             // floats free of the bottom edge rather than jamming against it — iOS clears the home-indicator
             // safe area + 4pt; here navigationBarsPadding + 12dp gives the same lift.
             .navigationBarsPadding()
-            .padding(horizontal = 22.dp)
-            .padding(top = 4.dp, bottom = Metrics.space12),
+            .padding(horizontal = Metrics.space20)
+            .padding(top = Metrics.space4, bottom = Metrics.space12),
         contentAlignment = Alignment.Center,
     ) {
       // The main capsule, and Coach as its own round island at the far right (the iOS 26 layout, where
@@ -1183,9 +1183,9 @@ private fun GlassBottomBar(
                     // targets grow with it, and `barHeight` is measured afterwards so screens keep
                     // clearing the bar at any size. A graphics scale would blur it and leave the hit
                     // areas behind.
-                    .padding(horizontal = 8.dp, vertical = 7.dp * BottomBarStyleStore.scale),
+                    .padding(horizontal = Metrics.space8, vertical = Metrics.space8 * BottomBarStyleStore.scale),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(2.dp),
+                horizontalArrangement = Arrangement.spacedBy(Metrics.space2),
             ) {
                 barLeadingTabs.forEach { tab ->
                     BarSlot(
@@ -1239,7 +1239,7 @@ private fun GlassBottomBar(
                     icon = coach.icon,
                     label = stringResource(coach.labelRes),
                     active = current == coach.dest,
-                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 7.dp * BottomBarStyleStore.scale),
+                    modifier = Modifier.padding(horizontal = Metrics.space14, vertical = Metrics.space8 * BottomBarStyleStore.scale),
                     onClick = { onTabSelected(coach.dest) },
                 )
             }
@@ -1313,10 +1313,10 @@ private fun BarSlot(
                     onClick()
                 },
             )
-            .padding(vertical = 3.dp * BottomBarStyleStore.scale)
+            .padding(vertical = Metrics.space4 * BottomBarStyleStore.scale)
             .semantics { contentDescription = label },
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(3.dp),
+        verticalArrangement = Arrangement.spacedBy(Metrics.space4),
     ) {
         // Icon and label scale together with the padding above, so the slot grows as one piece rather
         // than a bigger box around the same small glyph.
@@ -1383,7 +1383,7 @@ private fun QuickActionPanel(
             quickActions.map { Triple(stringResource(it.titleRes), it.icon, it.route) } +
                 Triple(uiString(R.string.l10n_app_root_updates_c76d1807), Icons.Filled.Notifications, null)
         Column(
-            modifier = Modifier.padding(vertical = Metrics.space24, horizontal = 12.dp),
+            modifier = Modifier.padding(vertical = Metrics.space24, horizontal = Metrics.space12),
             verticalArrangement = Arrangement.spacedBy(Metrics.space18),
         ) {
             entries.chunked(3).forEach { row ->
@@ -1555,7 +1555,7 @@ fun ComingSoon(text: String, modifier: Modifier = Modifier) {
     Column(
         modifier = modifier
             .fillMaxSize()
-            .padding(28.dp),
+            .padding(Metrics.sectionGap),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
@@ -1563,14 +1563,14 @@ fun ComingSoon(text: String, modifier: Modifier = Modifier) {
             Column(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(Metrics.space8),
             ) {
                 Icon(
                     Icons.Filled.Sensors,
                     contentDescription = null,
                     tint = Palette.textTertiary,
                 )
-                Spacer(Modifier.height(4.dp))
+                Spacer(Modifier.height(Metrics.space4))
                 Text(text, style = NoopType.title2, color = Palette.textPrimary, textAlign = TextAlign.Center)
                 Overline("Coming soon", color = Palette.textSecondary)
                 Text(

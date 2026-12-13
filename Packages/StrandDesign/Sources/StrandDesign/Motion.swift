@@ -202,7 +202,7 @@ private struct MotionDemo: View {
     @State private var on = false
     @State private var breathing = false
     var body: some View {
-        VStack(spacing: 32) {
+        VStack(spacing: NoopMetrics.space8) {
             Circle()
                 .fill(StrandPalette.accent)
                 .frame(width: 60, height: 60)

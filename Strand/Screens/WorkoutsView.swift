@@ -362,10 +362,10 @@ struct WorkoutsView: View {
                                 ? String(localized: "1 workout")
                                 : String(localized: "\(recoveryTrend.count) workouts"))
                 NoopCard(tint: StrandPalette.metricRose) {
-                    VStack(alignment: .leading, spacing: 12) {
+                    VStack(alignment: .leading, spacing: NoopMetrics.space3) {
                         WorkoutRecoveryTrendChart(points: recoveryTrend)
                             .frame(height: NoopMetrics.chartHeight)
-                        HStack(spacing: 16) {
+                        HStack(spacing: NoopMetrics.space4) {
                             recoveryLegend("1 min", color: StrandPalette.metricRose)
                             recoveryLegend("2 min", color: StrandPalette.metricCyan)
                             recoveryLegend("5 min", color: StrandPalette.metricPurple)
@@ -382,7 +382,7 @@ struct WorkoutsView: View {
     }
 
     private func recoveryLegend(_ label: LocalizedStringKey, color: Color) -> some View {
-        HStack(spacing: 5) {
+        HStack(spacing: NoopMetrics.space1) {
             Circle().fill(color).frame(width: 8, height: 8)
             Text(label).font(StrandFont.footnote).foregroundStyle(StrandPalette.textSecondary)
         }
@@ -423,7 +423,7 @@ struct WorkoutsView: View {
 
     /// The transient "personal pattern" caption — an Effort-tinted frosted strip with a chart glyph.
     private func postLogBanner(_ text: String) -> some View {
-        HStack(alignment: .top, spacing: 10) {
+        HStack(alignment: .top, spacing: NoopMetrics.space2_5) {
             Image(systemName: "chart.line.uptrend.xyaxis")
                 .font(StrandFont.footnote)
                 .foregroundStyle(StrandPalette.effortColor)
@@ -488,13 +488,13 @@ struct WorkoutsView: View {
             ForEach(Scope.allCases) { s in Text(s.label).tag(s) }
         }
         .pickerStyle(.segmented)
-        .padding(.horizontal, 2)
+        .padding(.horizontal, NoopMetrics.spaceHalf)
     }
 
     private func rangeBar(rows: [WorkoutRow], effectiveRange: Range) -> some View {
         let fellBack = effectiveRange != range
         let caption = rangeCaption(rows: rows, effectiveRange: effectiveRange, fellBack: fellBack)
-        return VStack(alignment: .leading, spacing: 8) {
+        return VStack(alignment: .leading, spacing: NoopMetrics.space2) {
             SegmentedPillControl(
                 Range.allCases,
                 selection: $range,
@@ -514,8 +514,8 @@ struct WorkoutsView: View {
     /// an "×" clear chip that appears only when a filter is active. Present on both size classes / both
     /// platforms. The predicate is the pure `WorkoutFilter`; these controls only drive its state.
     private var filterBar: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            HStack(spacing: 8) {
+        VStack(alignment: .leading, spacing: NoopMetrics.space2) {
+            HStack(spacing: NoopMetrics.space2) {
                 filterMenu(
                     title: sportFilter ?? String(localized: "All sports"),
                     active: sportFilter != nil,
@@ -553,8 +553,8 @@ struct WorkoutsView: View {
                         Label(String(localized: "Clear"), systemImage: "xmark.circle.fill")
                             .font(StrandFont.footnote)
                             .foregroundStyle(StrandPalette.textSecondary)
-                            .padding(.horizontal, 10)
-                            .padding(.vertical, 7)
+                            .padding(.horizontal, NoopMetrics.space2_5)
+                            .padding(.vertical, NoopMetrics.space2)
                             .frame(minHeight: 44)
                     }
                     .accessibilityLabel(String(localized: "Clear filters"))
@@ -570,14 +570,14 @@ struct WorkoutsView: View {
         Menu {
             content()
         } label: {
-            HStack(spacing: 4) {
+            HStack(spacing: NoopMetrics.space1) {
                 Text(title).font(StrandFont.footnote).lineLimit(1)
                 Image(systemName: "chevron.down").font(.system(size: 9, weight: .semibold))
             }
             .frame(maxWidth: .infinity)
             .foregroundStyle(active ? StrandPalette.effortColor : StrandPalette.textSecondary)
-            .padding(.horizontal, 10)
-            .padding(.vertical, 6)
+            .padding(.horizontal, NoopMetrics.space2_5)
+            .padding(.vertical, NoopMetrics.space1_5)
             .background(
                 (active ? StrandPalette.effortColor.opacity(0.14) : StrandPalette.surfaceInset.opacity(0.6)),
                 in: RoundedRectangle(cornerRadius: NoopMetrics.tileRadius, style: .continuous)
@@ -755,13 +755,13 @@ struct WorkoutsView: View {
         let totalTimeH = rows.compactMap(\.durationS).reduce(0, +) / 3600.0
         NoopCard(padding: 20, tint: StrandPalette.effortColor) {
             ViewThatFits(in: .horizontal) {
-                HStack(alignment: .center, spacing: 24) {
+                HStack(alignment: .center, spacing: NoopMetrics.space6) {
                     effortHeroGauge(avgStrain: avgStrain, hasData: !strains.isEmpty)
                     effortHeroStats(rows: rows, effectiveRange: effectiveRange,
                                     groups: groups, totalTimeH: totalTimeH)
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }
-                VStack(alignment: .center, spacing: 16) {
+                VStack(alignment: .center, spacing: NoopMetrics.space4) {
                     effortHeroGauge(avgStrain: avgStrain, hasData: !strains.isEmpty)
                     effortHeroStats(rows: rows, effectiveRange: effectiveRange,
                                     groups: groups, totalTimeH: totalTimeH)
@@ -781,7 +781,7 @@ struct WorkoutsView: View {
         let scaleMax: Double = effortScale == .whoop ? 21 : 100
         let displayValue = UnitFormatter.effortValue(avgStrain, scale: effortScale)
         let fraction = max(0, min(1, displayValue / scaleMax))
-        VStack(spacing: 18) {
+        VStack(spacing: NoopMetrics.space4_5) {
             Text("TYPICAL EFFORT")
                 .font(StrandFont.overline).tracking(StrandFont.overlineTracking)
                 .foregroundStyle(StrandPalette.effortColor)
@@ -834,7 +834,7 @@ struct WorkoutsView: View {
     private func effortHeroStats(rows: [WorkoutRow], effectiveRange: Range,
                                  groups: [SportGroup], totalTimeH: Double) -> some View {
         let modal = modalSport(from: groups)
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: NoopMetrics.space3) {
             Text("Effort this \(effectiveRange.heroWord)")
                 .font(StrandFont.headline)
                 .foregroundStyle(StrandPalette.textPrimary)
@@ -855,7 +855,7 @@ struct WorkoutsView: View {
     }
 
     private func heroStat(_ title: String, _ value: String, tint: Color) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
+        VStack(alignment: .leading, spacing: NoopMetrics.spaceHalf) {
             Text(title.uppercased())
                 .font(StrandFont.overline).tracking(StrandFont.overlineTracking)
                 .foregroundStyle(StrandPalette.textSecondary)
@@ -869,7 +869,7 @@ struct WorkoutsView: View {
     /// count. Same layout as `heroStat`; used for the plain session count.
     private func heroCountStat(_ title: String, value: Double,
                                format: @escaping (Double) -> String, tint: Color) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
+        VStack(alignment: .leading, spacing: NoopMetrics.spaceHalf) {
             Text(title.uppercased())
                 .font(StrandFont.overline).tracking(StrandFont.overlineTracking)
                 .foregroundStyle(StrandPalette.textSecondary)
@@ -894,15 +894,15 @@ struct WorkoutsView: View {
             VStack(alignment: .leading, spacing: NoopMetrics.gap) {
                 SectionHeader("Active calories", overline: "Last 13 weeks")
                 NoopCard(tint: StrandPalette.effortColor) {
-                    VStack(alignment: .leading, spacing: 12) {
+                    VStack(alignment: .leading, spacing: NoopMetrics.space3) {
                         // Quarter total + current streak. Both come from the pure builder; the streak
                         // reuses the same "day(s) in a row" copy as the Settings streak (no new string).
-                        HStack(alignment: .firstTextBaseline, spacing: 4) {
+                        HStack(alignment: .firstTextBaseline, spacing: NoopMetrics.space1) {
                             Text(grouped(grid.total))
                                 .font(StrandFont.number(24)).foregroundStyle(StrandPalette.textPrimary)
                             Text(String(localized: "KCAL"))   // reuses the miniStat/colHeader unit label
                                 .font(StrandFont.caption).foregroundStyle(StrandPalette.textSecondary)
-                            Spacer(minLength: 8)
+                            Spacer(minLength: NoopMetrics.space2)
                             if grid.streak > 0 {
                                 Text("\(grid.streak)").font(StrandFont.number(15))
                                     .foregroundStyle(StrandPalette.effortColor)
@@ -914,7 +914,7 @@ struct WorkoutsView: View {
                         .aspectRatio(13.0 / 7.6, contentMode: .fit)
                         .frame(maxWidth: .infinity)
                         .accessibilityLabel(Text("Active-calorie heatmap, last 13 weeks"))
-                        HStack(spacing: 4) {
+                        HStack(spacing: NoopMetrics.space1) {
                             Text("Less").font(StrandFont.caption).foregroundStyle(StrandPalette.textTertiary)
                             ForEach(0..<5, id: \.self) { lvl in
                                 RoundedRectangle(cornerRadius: NoopMetrics.hairlineRadius, style: .continuous)
@@ -1061,9 +1061,9 @@ struct WorkoutsView: View {
         // Frosted Effort-tinted card with the sport glyph in the Effort world, an HR-zone mini-bar when
         // the sessions carry imported zones, and the bright "now" end-cap on its busiest zone.
         NoopCard(tint: StrandPalette.effortColor) {
-            VStack(alignment: .leading, spacing: 12) {
+            VStack(alignment: .leading, spacing: NoopMetrics.space3) {
                 // Identical header for every card.
-                HStack(spacing: 10) {
+                HStack(spacing: NoopMetrics.space2_5) {
                     Image(systemName: sportIcon(g.sport))
                         .font(.system(size: 15, weight: .semibold))
                         .foregroundStyle(StrandPalette.effortColor)
@@ -1095,7 +1095,7 @@ struct WorkoutsView: View {
     private func zoneMiniBar(_ z: WorkoutZones.Summary) -> some View {
         let busiest = z.minutes.indices.max(by: { z.minutes[$0] < z.minutes[$1] }) ?? 0
         return GeometryReader { geo in
-            HStack(spacing: 2) {
+            HStack(spacing: NoopMetrics.spaceHalf) {
                 ForEach(0..<5, id: \.self) { i in
                     RoundedRectangle(cornerRadius: NoopMetrics.hairlineRadius, style: .continuous)
                         .fill(StrandPalette.hrZoneColor(i + 1))
@@ -1116,7 +1116,7 @@ struct WorkoutsView: View {
     }
 
     private func miniStat(_ label: String, _ value: String, tint: Color = StrandPalette.textPrimary) -> some View {
-        VStack(alignment: .leading, spacing: 3) {
+        VStack(alignment: .leading, spacing: NoopMetrics.space1) {
             Text(label).strandOverline()
             Text(value)
                 .font(StrandFont.number(15))
@@ -1137,12 +1137,12 @@ struct WorkoutsView: View {
                               ? String(localized: "\(z.sessionsWithZones) of 1 session")
                               : String(localized: "\(z.sessionsWithZones) of \(totalSessions) sessions"))
             NoopCard(tint: StrandPalette.effortColor) {
-                VStack(alignment: .leading, spacing: 12) {
+                VStack(alignment: .leading, spacing: NoopMetrics.space3) {
                     // Proportional stacked bar — same construction as SleepView's stage bar, with the
                     // busiest zone carrying a crisp bright end-cap stroke so it reads as a chart. No glow.
                     let busiest = z.minutes.indices.max(by: { z.minutes[$0] < z.minutes[$1] }) ?? 0
                     GeometryReader { geo in
-                        HStack(spacing: 2) {
+                        HStack(spacing: NoopMetrics.spaceHalf) {
                             ForEach(0..<5, id: \.self) { i in
                                 Rectangle()
                                     .fill(StrandPalette.hrZoneColor(i + 1))
@@ -1176,8 +1176,8 @@ struct WorkoutsView: View {
     }
 
     private func zoneStat(_ zone: Int, minutes: Double, total: Double) -> some View {
-        VStack(alignment: .leading, spacing: 3) {
-            HStack(spacing: 5) {
+        VStack(alignment: .leading, spacing: NoopMetrics.space1) {
+            HStack(spacing: NoopMetrics.space1) {
                 RoundedRectangle(cornerRadius: NoopMetrics.hairlineRadius, style: .continuous)
                     .fill(StrandPalette.hrZoneColor(zone))
                     .frame(width: 9, height: 9)
@@ -1233,7 +1233,7 @@ struct WorkoutsView: View {
                 Text("Tap a workout for its detail · tap ••• to re-label, edit or delete it.")
                     .font(StrandFont.caption)
                     .foregroundStyle(StrandPalette.textTertiary)
-                    .padding(.horizontal, 4)
+                    .padding(.horizontal, NoopMetrics.space1)
             }
             #endif
         }
@@ -1255,7 +1255,7 @@ struct WorkoutsView: View {
                 Text(selectionMode ? String(localized: "Done") : String(localized: "Select"))
                     .font(StrandFont.footnote)
                     .foregroundStyle(selectionMode ? StrandPalette.effortColor : StrandPalette.accent)
-                    .padding(.horizontal, 12).padding(.vertical, 6)
+                    .padding(.horizontal, NoopMetrics.space3).padding(.vertical, NoopMetrics.space1_5)
                     .background(
                         (selectionMode ? StrandPalette.effortColor.opacity(0.14)
                                        : StrandPalette.surfaceInset.opacity(0.6)),
@@ -1272,7 +1272,7 @@ struct WorkoutsView: View {
     private func selectionToolbar(rows: [WorkoutRow]) -> some View {
         let chosen = rows.filter { selected.contains(selectionKey($0)) }
         let canMerge = WorkoutMerge.canMerge(chosen)
-        return HStack(spacing: 10) {
+        return HStack(spacing: NoopMetrics.space2_5) {
             Button {
                 beginMerge(chosen)
             } label: {
@@ -1409,10 +1409,10 @@ struct WorkoutsView: View {
             if selectionMode {
                 compactSelectionGlyph(selectable: selectable, isSelected: isSelected)
                     .frame(width: 28)
-                    .padding(.trailing, 4)
+                    .padding(.trailing, NoopMetrics.space1)
             }
             // Date + time
-            VStack(alignment: .leading, spacing: 1) {
+            VStack(alignment: .leading, spacing: NoopMetrics.spaceHalf) {
                 Text(dateLabel(row.startTs))
                     .font(StrandFont.subhead)
                     .foregroundStyle(StrandPalette.textPrimary)
@@ -1423,7 +1423,7 @@ struct WorkoutsView: View {
             .frame(width: ColWidth.date, alignment: .leading)
 
             // Sport ("detected" reads as "Activity")
-            HStack(spacing: 7) {
+            HStack(spacing: NoopMetrics.space2) {
                 Image(systemName: sportIcon(row.sport))
                     .font(.system(size: 12, weight: .medium))
                     .foregroundStyle(StrandPalette.textSecondary)
@@ -1499,7 +1499,7 @@ struct WorkoutsView: View {
                 openDetail(row)
             }
         } label: {
-            HStack(spacing: 12) {
+            HStack(spacing: NoopMetrics.space3) {
                 if selectionMode {
                     compactSelectionGlyph(selectable: selectable, isSelected: isSelected)
                 }
@@ -1508,8 +1508,8 @@ struct WorkoutsView: View {
                     .foregroundStyle(StrandPalette.textSecondary)
                     .frame(width: 22)
                     .accessibilityHidden(true)
-                VStack(alignment: .leading, spacing: 2) {
-                    HStack(spacing: 8) {
+                VStack(alignment: .leading, spacing: NoopMetrics.spaceHalf) {
+                    HStack(spacing: NoopMetrics.space2) {
                         Text(WorkoutSource.displaySport(row.sport))
                             .font(StrandFont.subhead)
                             .foregroundStyle(StrandPalette.textPrimary)

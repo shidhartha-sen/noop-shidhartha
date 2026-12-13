@@ -1,4 +1,6 @@
 package com.noop.widget
+
+import com.noop.ui.Metrics
 import com.noop.ui.uiString
 
 import androidx.compose.ui.res.stringResource
@@ -108,7 +110,7 @@ private fun WidgetContent(snap: WidgetSnapshot, dark: Boolean) {
             .background(surface)
             .cornerRadius(16.dp)
             .clickable(actionStartActivity<MainActivity>())
-            .padding(horizontal = 14.dp, vertical = 12.dp),
+            .padding(horizontal = Metrics.space14, vertical = Metrics.space12),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalAlignment = Alignment.CenterVertically,
     ) {

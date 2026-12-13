@@ -219,7 +219,7 @@ fun JournalLogCard(
             }
             LazyRow(
                 state = dayListState,
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                horizontalArrangement = Arrangement.spacedBy(Metrics.space6),
                 modifier = Modifier.fillMaxWidth(),
             ) {
                 items(dayOffsets) { off ->
@@ -228,7 +228,7 @@ fun JournalLogCard(
             }
         }
         NoopCard {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(Metrics.space10)) {
                 Text(
                     when {
                         editing ->
@@ -302,13 +302,13 @@ private fun JournalGroupBlock(
     onRestoreQuestion: (String) -> Unit,
 ) {
     var collapsed by remember(group) { mutableStateOf(false) }
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(Metrics.space8)) {
         Row(
             modifier = Modifier.fillMaxWidth().clickable { collapsed = !collapsed },
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(group.title.uppercase(), style = NoopType.overline, color = Palette.textTertiary)
-            Spacer(Modifier.width(6.dp))
+            Spacer(Modifier.width(Metrics.space6))
             Text(uiString(R.string.l10n_journal_log_items_size_f76ab912, items.size), style = NoopType.caption, color = Palette.textTertiary)
             Spacer(Modifier.weight(1f))
             Text(if (collapsed) "▸" else "▾", style = NoopType.caption, color = Palette.textTertiary)
@@ -344,7 +344,7 @@ private fun JournalGroupBlock(
                             JournalChip("Yes", selected = answers[item.canonical] == true) {
                                 if (answers[item.canonical] == true) onClear(item.canonical) else onAnswer(item.canonical, true)
                             }
-                            Spacer(Modifier.width(6.dp))
+                            Spacer(Modifier.width(Metrics.space6))
                             JournalChip("No", selected = answers[item.canonical] == false) {
                                 if (answers[item.canonical] == false) onClear(item.canonical) else onAnswer(item.canonical, false)
                             }
@@ -367,7 +367,7 @@ private fun JournalNumericField(
     var text by remember(value) { mutableStateOf(value?.let { formatNumeric(it) } ?: "") }
     Row(verticalAlignment = Alignment.CenterVertically) {
         JournalChip("−", selected = false) { onCommit(((value ?: 0.0) - 1).coerceAtLeast(0.0)) }
-        Spacer(Modifier.width(4.dp))
+        Spacer(Modifier.width(Metrics.space4))
         OutlinedTextField(
             value = text,
             onValueChange = { new ->
@@ -382,13 +382,13 @@ private fun JournalNumericField(
             modifier = Modifier.width(72.dp),
         )
         item.kind.unitLabel?.takeIf { it.isNotEmpty() }?.let { unit ->
-            Spacer(Modifier.width(4.dp))
+            Spacer(Modifier.width(Metrics.space4))
             Text(unit, style = NoopType.footnote, color = Palette.textTertiary)
         }
-        Spacer(Modifier.width(4.dp))
+        Spacer(Modifier.width(Metrics.space4))
         JournalChip("+", selected = false) { onCommit((value ?: 0.0) + 1) }
         if (value != null) {
-            Spacer(Modifier.width(4.dp))
+            Spacer(Modifier.width(Metrics.space4))
             Text("✕", style = NoopType.caption, color = Palette.textTertiary, modifier = Modifier.clickable { onClear() })
         }
     }
@@ -411,7 +411,7 @@ private fun JournalItemEditControls(
     Row(verticalAlignment = Alignment.CenterVertically) {
         Box {
             Text("⋯", style = NoopType.body, color = Palette.textSecondary,
-                modifier = Modifier.clickable { menuOpen = true }.padding(horizontal = 8.dp))
+                modifier = Modifier.clickable { menuOpen = true }.padding(horizontal = Metrics.space8))
             androidx.compose.material3.DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
                 androidx.compose.material3.DropdownMenuItem(
                     text = { Text(uiString(R.string.l10n_journal_log_rename_94ac9a58)) },
@@ -454,7 +454,7 @@ private fun JournalRenameDialog(
         onDismissRequest = onDismiss,
         title = { Text(uiString(R.string.l10n_journal_log_rename_item_3d21d6ca)) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(Metrics.space8)) {
                 OutlinedTextField(
                     value = draft,
                     onValueChange = { draft = it },
@@ -469,8 +469,8 @@ private fun JournalRenameDialog(
                 )
             }
         },
-        confirmButton = { Text(uiString(R.string.l10n_journal_log_save_efc007a3), color = Palette.accent, modifier = Modifier.clickable { onSave(draft) }.padding(8.dp)) },
-        dismissButton = { Text(uiString(R.string.l10n_journal_log_cancel_77dfd213), color = Palette.textSecondary, modifier = Modifier.clickable { onDismiss() }.padding(8.dp)) },
+        confirmButton = { Text(uiString(R.string.l10n_journal_log_save_efc007a3), color = Palette.accent, modifier = Modifier.clickable { onSave(draft) }.padding(Metrics.space8)) },
+        dismissButton = { Text(uiString(R.string.l10n_journal_log_cancel_77dfd213), color = Palette.textSecondary, modifier = Modifier.clickable { onDismiss() }.padding(Metrics.space8)) },
     )
 }
 
@@ -481,7 +481,7 @@ private fun JournalAddRow(onAddCustom: (String, JournalKind, JournalGroup) -> Un
     var numeric by remember { mutableStateOf(false) }
     var group by remember { mutableStateOf(JournalGroup.Other) }
     var groupMenu by remember { mutableStateOf(false) }
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(Metrics.space8)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             OutlinedTextField(
                 value = draft,
@@ -493,9 +493,9 @@ private fun JournalAddRow(onAddCustom: (String, JournalKind, JournalGroup) -> Un
                 shape = RoundedCornerShape(Metrics.cornerSm),
                 modifier = Modifier.weight(1f),
             )
-            Spacer(Modifier.width(8.dp))
+            Spacer(Modifier.width(Metrics.space8))
             JournalChip(if (numeric) "Number" else "Yes/No", selected = numeric) { numeric = !numeric }
-            Spacer(Modifier.width(8.dp))
+            Spacer(Modifier.width(Metrics.space8))
             JournalChip("Add", selected = draft.isNotBlank()) {
                 val t = draft.trim()
                 if (t.isNotEmpty()) {
@@ -524,7 +524,7 @@ private fun JournalDivider() {
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(vertical = 4.dp)
+            .padding(vertical = Metrics.space4)
             .height(1.dp)
             .background(Palette.hairline),
     )
@@ -544,7 +544,7 @@ private fun JournalChip(label: String, selected: Boolean, onClick: () -> Unit) {
             .background(if (selected) Palette.accent else Palette.surfaceInset)
             .border(1.dp, if (selected) Palette.accent else Palette.hairline, shape)
             .clickable(onClick = onClick)
-            .padding(horizontal = 16.dp, vertical = 10.dp),
+            .padding(horizontal = Metrics.space16, vertical = Metrics.space10),
     )
 }
 
@@ -562,7 +562,7 @@ private fun JournalRemoveButton(isCustom: Boolean, onClick: () -> Unit) {
             .background(Palette.surfaceInset)
             .border(1.dp, Palette.statusCritical.copy(alpha = 0.5f), shape)
             .clickable(onClick = onClick)
-            .padding(horizontal = 12.dp, vertical = 6.dp),
+            .padding(horizontal = Metrics.space12, vertical = Metrics.space6),
     )
 }
 

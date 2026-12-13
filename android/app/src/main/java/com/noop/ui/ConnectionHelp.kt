@@ -65,7 +65,7 @@ fun ConnectionHelp(viewModel: AppViewModel, modifier: Modifier = Modifier) {
     // truth instead — the strap and their setup are fine; the live-data handshake just isn't ready.
     if (live.whoop5Detected) {
         NoopCard(modifier = modifier) {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(Metrics.space8)) {
                 Text(uiString(R.string.l10n_connection_help_whoop_5_mg_experimental_109076ae), style = NoopType.headline, color = Palette.textPrimary)
                 Text(
                     uiString(R.string.l10n_connection_help_your_strap_is_connected_and_we_8ab98ac6),
@@ -78,7 +78,7 @@ fun ConnectionHelp(viewModel: AppViewModel, modifier: Modifier = Modifier) {
     }
 
     NoopCard(modifier = modifier) {
-        Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(Metrics.space14)) {
             Text(uiString(R.string.l10n_connection_help_won_t_connect_run_through_these_cfef82f3), style = NoopType.headline, color = Palette.textPrimary)
 
             HelpStep(
@@ -136,7 +136,7 @@ private fun HelpStep(
     enabled: Boolean,
     onAction: () -> Unit,
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(Metrics.space4)) {
         Text(
             (if (done) "✓  " else "•  ") + title,
             style = NoopType.subhead,

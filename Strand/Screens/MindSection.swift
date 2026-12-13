@@ -98,7 +98,7 @@ struct MindSection: View {
         } label: {
             Text(MoodStore.face(for: value))
                 .font(StrandFont.number(24))
-                .padding(.vertical, 8)
+                .padding(.vertical, NoopMetrics.space2)
                 .frame(maxWidth: .infinity)
                 .background(Capsule().fill(
                     selected ? StrandPalette.restColor.opacity(0.16) : StrandPalette.surfaceInset))
@@ -118,7 +118,7 @@ struct MindSection: View {
             Text(MoodStore.face(for: mood))
                 .font(StrandFont.number(24))
                 .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 2) {
+            VStack(alignment: .leading, spacing: NoopMetrics.spaceHalf) {
                 Text("Today's mood").strandOverline()
                 Text(MoodStore.label(for: mood))
                     .font(StrandFont.headline)
@@ -157,14 +157,14 @@ struct MindSection: View {
             // calm and carries no valence — a link is just a link, never framed as good or bad.
             ForEach(lines) { line in
                 NoopCard(tint: StrandPalette.restColor) {
-                    HStack(alignment: .top, spacing: 12) {
+                    HStack(alignment: .top, spacing: NoopMetrics.space3) {
                         // A small liquid vessel filled to the link's strength (|r|) marks the row and reads
                         // its magnitude at a glance — the leading-gauge idiom Insights' effect cards use.
                         // Rest-tinted so it carries no valence (a link is just a link, never good or bad).
                         LiquidVessel(value: line.strength, tint: StrandPalette.restBright, animated: false)
                             .frame(width: 22, height: 22)
                             .accessibilityHidden(true)
-                        VStack(alignment: .leading, spacing: 4) {
+                        VStack(alignment: .leading, spacing: NoopMetrics.space1) {
                             Text(line.text)
                                 .font(StrandFont.subhead)
                                 .foregroundStyle(StrandPalette.textPrimary)

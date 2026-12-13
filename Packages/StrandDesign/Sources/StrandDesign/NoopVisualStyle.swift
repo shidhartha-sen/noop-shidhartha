@@ -52,7 +52,7 @@ public enum NoopVisualStyle {
     public static let compactRadius: CGFloat = cardRadius
     public static let pillRadius: CGFloat = 999
     public static let itemGap: CGFloat = 12
-    public static let sectionGap: CGFloat = 26
+    public static let sectionGap: CGFloat = 28
 }
 
 /// Shared card/panel treatment: one flat `cardFlat` surface on every platform (2026-11-28).

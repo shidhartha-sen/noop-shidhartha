@@ -52,8 +52,8 @@ fun CoachLauncherSheet(
         containerColor = Palette.surfaceRaised,
     ) {
         Column(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+            modifier = Modifier.fillMaxWidth().padding(horizontal = Metrics.space16, vertical = Metrics.space8),
+            verticalArrangement = Arrangement.spacedBy(Metrics.space12),
         ) {
             Overline(uiString(R.string.nav_coach))
             // Frames BOTH branches, so the sheet says what Coach is before it either offers questions or
@@ -92,7 +92,7 @@ private fun PromptRow(prompt: String, onClick: () -> Unit) {
             .background(Palette.surfaceInset)
             .border(1.dp, Palette.hairline, shape)
             .clickable { onClick() }
-            .padding(horizontal = 12.dp, vertical = 10.dp)
+            .padding(horizontal = Metrics.space12, vertical = Metrics.space10)
             .semantics { contentDescription = prompt },
     )
 }

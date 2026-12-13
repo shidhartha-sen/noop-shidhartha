@@ -518,7 +518,7 @@ fun BreatheScreen(viewModel: AppViewModel) {
         Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             if (running) {
                 StatePill("Session live", tone = StrandTone.Accent, pulsing = true)
-                Spacer(Modifier.width(8.dp))
+                Spacer(Modifier.width(Metrics.space8))
             }
             if (!live.bonded) {
                 StatePill("Visual only", tone = StrandTone.Warning)
@@ -538,7 +538,7 @@ fun BreatheScreen(viewModel: AppViewModel) {
                 style = NoopType.number(15f),
                 color = Palette.textPrimary,
             )
-            Spacer(Modifier.width(6.dp))
+            Spacer(Modifier.width(Metrics.space6))
             Text(uiString(R.string.l10n_breathe_screen_breathcount_breaths_ce036831, breathCount), style = NoopType.captionNumber, color = Palette.textSecondary)
         }
 
@@ -551,11 +551,11 @@ fun BreatheScreen(viewModel: AppViewModel) {
                 .clip(RoundedCornerShape(LIQUID_HERO_RADIUS))
                 .background(Palette.heroFill.copy(alpha = Palette.heroFill.alpha * CardAppearance.opacity))
                 .border(1.dp, Palette.heroBorder.copy(alpha = Palette.heroBorder.alpha * CardAppearance.opacity), RoundedCornerShape(LIQUID_HERO_RADIUS))
-                .padding(24.dp),
+                .padding(Metrics.space24),
         ) {
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(18.dp),
+                verticalArrangement = Arrangement.spacedBy(Metrics.space18),
             ) {
                 Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Overline(paceSelectionLabel(pace))
@@ -642,7 +642,7 @@ fun BreatheScreen(viewModel: AppViewModel) {
                     )
                 }
 
-                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(Metrics.space6)) {
                     Text(
                         uiString(R.string.l10n_breathe_screen_session_length_a1b2c3d4),
                         style = NoopType.caption,
@@ -681,7 +681,7 @@ fun BreatheScreen(viewModel: AppViewModel) {
                 Icon(
                     if (running) Icons.Filled.Stop else Icons.Filled.PlayArrow,
                     contentDescription = null,
-                    modifier = Modifier.padding(end = 6.dp),
+                    modifier = Modifier.padding(end = Metrics.space6),
                 )
                 Text(if (running) "Stop session" else "Start session", style = NoopType.headline)
             }
@@ -691,7 +691,7 @@ fun BreatheScreen(viewModel: AppViewModel) {
                 enabled = live.bonded,
                 colors = ButtonDefaults.outlinedButtonColors(contentColor = Palette.accent),
             ) {
-                Icon(Icons.Filled.GraphicEq, contentDescription = null, modifier = Modifier.padding(end = 6.dp))
+                Icon(Icons.Filled.GraphicEq, contentDescription = null, modifier = Modifier.padding(end = Metrics.space6))
                 Text(uiString(R.string.l10n_breathe_screen_test_buzz_deeab5ae), style = NoopType.body)
             }
         }
@@ -716,7 +716,7 @@ fun BreatheScreen(viewModel: AppViewModel) {
                         Icons.Filled.Air,
                         contentDescription = null,
                         tint = Palette.restBright,
-                        modifier = Modifier.size(16.dp).padding(end = 8.dp),
+                        modifier = Modifier.size(16.dp).padding(end = Metrics.space8),
                     )
                     Text(
                         outcomeLine,
@@ -787,7 +787,7 @@ private fun AudioCueToggle(checked: Boolean, onChange: (Boolean) -> Unit) {
             if (checked) Icons.AutoMirrored.Filled.VolumeUp else Icons.AutoMirrored.Filled.VolumeOff,
             contentDescription = null,
             tint = if (checked) Palette.restBright else Palette.textTertiary,
-            modifier = Modifier.size(16.dp).padding(end = 10.dp),
+            modifier = Modifier.size(16.dp).padding(end = Metrics.space10),
         )
         Column(modifier = Modifier.weight(1f)) {
             Text(uiString(R.string.l10n_breathe_screen_audio_cues_74430aec), style = NoopType.footnote, color = Palette.textSecondary)
@@ -828,12 +828,12 @@ private fun ReadoutTile(
             Spacer(Modifier.weight(1f))
             Row(verticalAlignment = Alignment.Bottom) {
                 Text(value, style = NoopType.number(26f), color = accent, maxLines = 1)
-                Spacer(Modifier.width(4.dp))
+                Spacer(Modifier.width(Metrics.space4))
                 Text(unit, style = NoopType.caption, color = Palette.textTertiary)
             }
             Text(
                 caption, style = NoopType.footnote, color = Palette.textTertiary,
-                maxLines = 1, modifier = Modifier.padding(top = 4.dp),
+                maxLines = 1, modifier = Modifier.padding(top = Metrics.space4),
             )
         }
     }
@@ -846,7 +846,7 @@ private fun CoherenceCard(rmssd: Double?) {
     val frac = (rmssd?.let { (it / 120.0).coerceIn(0.0, 1.0) } ?: 0.0).toFloat()
     val (label, tone) = coherenceState(rmssd)
     NoopCard {
-        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(Metrics.space10)) {
             Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Overline("Coherence estimate")
                 Spacer(Modifier.weight(1f))
@@ -925,8 +925,8 @@ private fun HapticHint() {
             .fillMaxWidth()
             .background(Palette.statusWarning.copy(alpha = 0.08f), shape)
             .border(1.dp, Palette.statusWarning.copy(alpha = 0.25f), shape)
-            .padding(14.dp),
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
+            .padding(Metrics.space14),
+        horizontalArrangement = Arrangement.spacedBy(Metrics.space10),
     ) {
         Icon(Icons.Filled.GraphicEq, contentDescription = null, tint = Palette.statusWarning)
         Text(
@@ -960,7 +960,7 @@ private fun ProtocolEduDialog(
         text = {
             Column(
                 modifier = Modifier.verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(10.dp),
+                verticalArrangement = Arrangement.spacedBy(Metrics.space10),
             ) {
                 if (proto != null && copy != null) {
                     Text(uiString(copy.title), style = NoopType.title2, color = Palette.textPrimary)
@@ -1019,10 +1019,10 @@ private fun StressCheckInCard(onBreatheNow: () -> Unit) {
     val n = nudge ?: return
 
     NoopCard(tint = Palette.restColor) {
-        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(Metrics.space12)) {
             Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Filled.Air, contentDescription = null, tint = Palette.restBright,
-                    modifier = Modifier.size(16.dp).padding(end = 8.dp))
+                    modifier = Modifier.size(16.dp).padding(end = Metrics.space8))
                 Overline("Stress check-in")
                 Spacer(Modifier.weight(1f))
             }
@@ -1033,7 +1033,7 @@ private fun StressCheckInCard(onBreatheNow: () -> Unit) {
             honestNudgeLine(n)?.let {
                 Text(it, style = NoopType.footnote, color = Palette.textTertiary)
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
+            Row(horizontalArrangement = Arrangement.spacedBy(Metrics.space10), modifier = Modifier.fillMaxWidth()) {
                 Button(
                     onClick = { StressNudgeCenter.dismiss(); onBreatheNow() },
                     colors = ButtonDefaults.buttonColors(
@@ -1133,7 +1133,7 @@ private fun ResonanceMode(
     Column(verticalArrangement = Arrangement.spacedBy(Metrics.gap)) {
         // Explainer.
         NoopCard(tint = Palette.restColor) {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(Metrics.space8)) {
                 Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Overline("Find your resonance pace")
                     Spacer(Modifier.weight(1f))
@@ -1153,7 +1153,7 @@ private fun ResonanceMode(
         if (sweeping) {
             // Live sweep progress.
             NoopCard(tint = Palette.restColor) {
-                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(Metrics.space12)) {
                     Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                         Text(sweepLabel ?: "Sweeping…", style = NoopType.headline, color = Palette.textPrimary)
                         Spacer(Modifier.weight(1f))
@@ -1165,7 +1165,7 @@ private fun ResonanceMode(
                         colors = ButtonDefaults.outlinedButtonColors(contentColor = Palette.statusCritical),
                         modifier = Modifier.fillMaxWidth(),
                     ) {
-                        Icon(Icons.Filled.Stop, contentDescription = null, modifier = Modifier.padding(end = 6.dp))
+                        Icon(Icons.Filled.Stop, contentDescription = null, modifier = Modifier.padding(end = Metrics.space6))
                         Text(uiString(R.string.l10n_breathe_screen_stop_sweep_55299cf9), style = NoopType.body)
                     }
                 }
@@ -1173,14 +1173,14 @@ private fun ResonanceMode(
         } else {
             // Start controls.
             NoopCard {
-                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(Metrics.space10)) {
                     Button(
                         onClick = { quick = false; result = null; sweeping = true },
                         colors = ButtonDefaults.buttonColors(
                             containerColor = Palette.accent, contentColor = Palette.surfaceBase),
                         modifier = Modifier.fillMaxWidth(),
                     ) {
-                        Icon(Icons.Filled.GraphicEq, contentDescription = null, modifier = Modifier.padding(end = 6.dp))
+                        Icon(Icons.Filled.GraphicEq, contentDescription = null, modifier = Modifier.padding(end = Metrics.space6))
                         Text(uiString(R.string.l10n_breathe_screen_full_sweep_13_min_08e01d2c), style = NoopType.headline)
                     }
                     OutlinedButton(
@@ -1188,7 +1188,7 @@ private fun ResonanceMode(
                         colors = ButtonDefaults.outlinedButtonColors(contentColor = Palette.accent),
                         modifier = Modifier.fillMaxWidth(),
                     ) {
-                        Icon(Icons.Filled.Bolt, contentDescription = null, modifier = Modifier.padding(end = 6.dp))
+                        Icon(Icons.Filled.Bolt, contentDescription = null, modifier = Modifier.padding(end = Metrics.space6))
                         Text(uiString(R.string.l10n_breathe_screen_quick_sweep_7_min_5d58f88d), style = NoopType.body)
                     }
                     Text(
@@ -1213,7 +1213,7 @@ private fun ResonanceMode(
 @Composable
 private fun ResonanceResultCard(result: ResonanceEngine.SweepResult, context: android.content.Context) {
     NoopCard(tint = Palette.restColor) {
-        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(Metrics.space12)) {
             Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Overline(if (result.didLock) "Your resonance pace" else "Couldn't lock today")
                 Spacer(Modifier.weight(1f))
@@ -1223,9 +1223,9 @@ private fun ResonanceResultCard(result: ResonanceEngine.SweepResult, context: an
             Row(verticalAlignment = Alignment.Bottom) {
                 Text(String.format(Locale.US, "%.1f", result.lockedBpm),
                     style = NoopType.number(40f), color = Palette.restBright)
-                Spacer(Modifier.width(6.dp))
+                Spacer(Modifier.width(Metrics.space6))
                 Text("br/min", style = NoopType.subhead, color = Palette.textTertiary,
-                    modifier = Modifier.padding(bottom = 6.dp))
+                    modifier = Modifier.padding(bottom = Metrics.space6))
             }
             if (!result.didLock) {
                 Text(
@@ -1246,7 +1246,7 @@ private fun ResonanceResultCard(result: ResonanceEngine.SweepResult, context: an
 @Composable
 private fun LockedPaceCard(bpm: Double, context: android.content.Context) {
     NoopCard(tint = Palette.restColor) {
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(Metrics.space8)) {
             Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Overline("Your locked pace")
                 Spacer(Modifier.weight(1f))
@@ -1254,9 +1254,9 @@ private fun LockedPaceCard(bpm: Double, context: android.content.Context) {
             }
             Row(verticalAlignment = Alignment.Bottom) {
                 Text(String.format(Locale.US, "%.1f", bpm), style = NoopType.number(34f), color = Palette.restBright)
-                Spacer(Modifier.width(6.dp))
+                Spacer(Modifier.width(Metrics.space6))
                 Text("br/min", style = NoopType.subhead, color = Palette.textTertiary,
-                    modifier = Modifier.padding(bottom = 4.dp))
+                    modifier = Modifier.padding(bottom = Metrics.space4))
             }
             val dateMs = BiofeedbackPrefs.lockedPaceDateMs(context)
             if (dateMs > 0) {
@@ -1271,11 +1271,11 @@ private fun LockedPaceCard(bpm: Double, context: android.content.Context) {
 @Composable
 private fun RsaCurve(scores: List<ResonanceEngine.PaceScore>) {
     val maxRsa = scores.mapNotNull { it.rsaAmplitude }.maxOrNull() ?: 1.0
-    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(Metrics.space6)) {
         Overline("RSA response by pace")
         scores.forEach { s ->
             Row(verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                horizontalArrangement = Arrangement.spacedBy(Metrics.space8)) {
                 Text(String.format(Locale.US, "%.1f", s.bpm), style = NoopType.captionNumber,
                     color = Palette.textSecondary, modifier = Modifier.width(34.dp))
                 Box(
@@ -1353,7 +1353,7 @@ private fun CalmMode(viewModel: AppViewModel, live: com.noop.ble.LiveState, bpm:
     Column(verticalArrangement = Arrangement.spacedBy(Metrics.gap)) {
         // Explainer.
         NoopCard(tint = Palette.restColor) {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(Metrics.space8)) {
                 Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Overline("Calm me")
                     Spacer(Modifier.weight(1f))
@@ -1372,17 +1372,17 @@ private fun CalmMode(viewModel: AppViewModel, live: com.noop.ble.LiveState, bpm:
 
         if (running) {
             NoopCard(tint = Palette.restColor) {
-                Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(Metrics.space14)) {
                     Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                         Overline("Settling")
                         Spacer(Modifier.weight(1f))
                         StatePill("Live", tone = StrandTone.Accent, pulsing = true)
                     }
                     Row(verticalAlignment = Alignment.Bottom,
-                        horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        horizontalArrangement = Arrangement.spacedBy(Metrics.space10)) {
                         Text(bpm?.toString() ?: "—", style = NoopType.number(48f), color = Palette.metricRose)
                         Icon(Icons.AutoMirrored.Filled.ArrowForward, contentDescription = null,
-                            tint = Palette.textTertiary, modifier = Modifier.padding(bottom = 8.dp))
+                            tint = Palette.textTertiary, modifier = Modifier.padding(bottom = Metrics.space8))
                         Column {
                             Text("target", style = NoopType.footnote, color = Palette.textTertiary)
                             Text(targetBpm?.let { String.format(Locale.US, "%.0f", it) } ?: "—",
@@ -1399,14 +1399,14 @@ private fun CalmMode(viewModel: AppViewModel, live: com.noop.ble.LiveState, bpm:
                             containerColor = Palette.statusCritical, contentColor = Palette.surfaceBase),
                         modifier = Modifier.fillMaxWidth(),
                     ) {
-                        Icon(Icons.Filled.Stop, contentDescription = null, modifier = Modifier.padding(end = 6.dp))
+                        Icon(Icons.Filled.Stop, contentDescription = null, modifier = Modifier.padding(end = Metrics.space6))
                         Text(uiString(R.string.l10n_breathe_screen_stop_9e253470), style = NoopType.headline)
                     }
                 }
             }
         } else {
             NoopCard {
-                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(Metrics.space10)) {
                     Button(
                         onClick = {
                             startHr = bpm; outcome = null; didNotFall = false; targetBpm = null
@@ -1417,7 +1417,7 @@ private fun CalmMode(viewModel: AppViewModel, live: com.noop.ble.LiveState, bpm:
                             containerColor = Palette.accent, contentColor = Palette.surfaceBase),
                         modifier = Modifier.fillMaxWidth(),
                     ) {
-                        Icon(Icons.Filled.Favorite, contentDescription = null, modifier = Modifier.padding(end = 6.dp))
+                        Icon(Icons.Filled.Favorite, contentDescription = null, modifier = Modifier.padding(end = Metrics.space6))
                         Text(uiString(R.string.l10n_breathe_screen_calm_me_3_min_11250c77), style = NoopType.headline)
                     }
                     when {
@@ -1435,9 +1435,9 @@ private fun CalmMode(viewModel: AppViewModel, live: com.noop.ble.LiveState, bpm:
         val o = outcome
         if (o != null && !running) {
             NoopCard(tint = Palette.restColor) {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(Metrics.space8)) {
                     Row(verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        horizontalArrangement = Arrangement.spacedBy(Metrics.space10)) {
                         Icon(
                             if (didNotFall) Icons.Filled.Remove else Icons.Filled.Check,
                             contentDescription = null,

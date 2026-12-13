@@ -263,8 +263,8 @@ private fun CrashRecoveryScreen(crash: String, onContinue: () -> Unit) {
     val shown = remember(crash) { com.noop.ble.redactStrapLogPii(crash) }
     Surface(Modifier.fillMaxSize(), color = Palette.surfaceBase) {
         Column(
-            Modifier.padding(horizontal = 20.dp, vertical = 32.dp).verticalScroll(rememberScrollState()),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
+            Modifier.padding(horizontal = Metrics.space20, vertical = Metrics.space32).verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.spacedBy(Metrics.space16),
         ) {
             Text(stringResource(R.string.crash_recovery_title), style = NoopType.title1, color = Palette.textPrimary)
             Text(stringResource(R.string.crash_recovery_body), style = NoopType.body, color = Palette.textSecondary)

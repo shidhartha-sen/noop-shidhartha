@@ -399,7 +399,7 @@ private fun StressHeroCard(model: StressModel, modifier: Modifier = Modifier) {
     ) {
         Column(
             modifier = Modifier.fillMaxWidth(),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
+            verticalArrangement = Arrangement.spacedBy(Metrics.space16),
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -413,7 +413,7 @@ private fun StressHeroCard(model: StressModel, modifier: Modifier = Modifier) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(18.dp),
+                horizontalArrangement = Arrangement.spacedBy(Metrics.space18),
             ) {
                 // The band-tinted vessel with a WHITE count-up number over it — the HeroScoreVessel idiom.
                 // `animated` only once a real score is loaded (model != null here, so always a real value).
@@ -449,7 +449,7 @@ private fun StressHeroCard(model: StressModel, modifier: Modifier = Modifier) {
 
                 Column(
                     modifier = Modifier.weight(1f),
-                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                    verticalArrangement = Arrangement.spacedBy(Metrics.space4),
                 ) {
                     Row(verticalAlignment = Alignment.Bottom) {
                         Text(
@@ -461,7 +461,7 @@ private fun StressHeroCard(model: StressModel, modifier: Modifier = Modifier) {
                             uiString(R.string.l10n_stress_screen_of_3_46203495),
                             style = NoopType.number(14f, FontWeight.Medium),
                             color = Palette.textTertiary,
-                            modifier = Modifier.padding(start = 6.dp, bottom = 5.dp),
+                            modifier = Modifier.padding(start = Metrics.space6, bottom = Metrics.space4),
                         )
                     }
                     Text(
@@ -509,7 +509,7 @@ private fun StressAdvancedCard(
     modifier: Modifier = Modifier,
 ) {
     NoopCard(tint = Palette.stressColor, modifier = modifier) {
-        Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(Metrics.space14)) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
@@ -610,7 +610,7 @@ private fun StressDaytimeSection(
         SectionHeader("Today's Timeline", overline = "Intraday", trailing = timelineTrailing(day))
 
         NoopCard(tint = Palette.stressColor) {
-            Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(Metrics.space14)) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
@@ -754,7 +754,7 @@ internal fun StressTodayCard(
     val tense = StressRamp.TENSE
 
     NoopCard(tint = Palette.stressColor, modifier = modifier) {
-        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(Metrics.space10)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 // The SAME title the Customise list offers, so what you added and what appears are
                 // recognisably one thing. "Stress" alone collided with the pinned Your Cards tile,
@@ -789,12 +789,12 @@ internal fun StressTodayCard(
                         style = NoopType.number(26f),
                         color = StressRamp.color(latest.level ?: 0.0),
                     )
-                    Spacer(Modifier.width(6.dp))
+                    Spacer(Modifier.width(Metrics.space6))
                     Text(
                         uiString(R.string.l10n_today_screen_sync_chip_now_c9bc849a),
                         style = NoopType.footnote,
                         color = textTertiary,
-                        modifier = Modifier.padding(bottom = 4.dp),
+                        modifier = Modifier.padding(bottom = Metrics.space4),
                     )
                     Spacer(Modifier.weight(1f))
                     Column(horizontalAlignment = Alignment.End) {
@@ -852,7 +852,7 @@ internal fun StressTodayCard(
                             Text(it.toString(), style = NoopType.footnote, color = textTertiary)
                         }
                     }
-                    Spacer(Modifier.width(6.dp))
+                    Spacer(Modifier.width(Metrics.space6))
                     // The chart and its hour labels share ONE column, so the labels line up with the
                     // ink they name. As siblings of the whole row they started at the card's edge
                     // instead, shifted left of the chart by the width of the level scale (#2106).
@@ -860,7 +860,7 @@ internal fun StressTodayCard(
                     // carried over so moving them only changes WHERE they start, not how they sit.
                     Column(
                         modifier = Modifier.weight(1f),
-                        verticalArrangement = Arrangement.spacedBy(10.dp),
+                        verticalArrangement = Arrangement.spacedBy(Metrics.space10),
                     ) {
                         Canvas(
                             modifier = Modifier
@@ -1322,7 +1322,7 @@ private fun StressTotalsBar(day: DaytimeStress.Result) {
     val total = scored.size.toDouble()
 
     NoopCard(tint = Palette.stressColor) {
-        Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(Metrics.space14)) {
             Overline("Time in band")
 
             TimeInBandRow(StressTotalsBand.Calm, calm, total)
@@ -1348,7 +1348,7 @@ private fun TimeInBandRow(band: StressTotalsBand, hours: Int, total: Double) {
             .fillMaxWidth()
             .semantics { contentDescription = uiString(R.string.l10n_stress_screen_band_title_hours_hours_f9779fd3, band.title, hours) },
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
+        horizontalArrangement = Arrangement.spacedBy(Metrics.space10),
     ) {
         Box(
             modifier = Modifier
@@ -1393,11 +1393,11 @@ private fun timelineTrailing(day: DaytimeStress.Result): String {
 @Composable
 private fun SustainedBreatheCard(day: DaytimeStress.Result, onBreathe: () -> Unit) {
     NoopCard(tint = Palette.stressColor) {
-        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(Metrics.space12)) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                horizontalArrangement = Arrangement.spacedBy(Metrics.space10),
             ) {
                 Overline("Sustained high stress", modifier = Modifier.weight(1f))
                 StatePill("${day.sustainedRun}h elevated", tone = StrandTone.Warning, showsDot = true)
@@ -1559,7 +1559,7 @@ private fun StressTrendSection(model: StressModel, modifier: Modifier = Modifier
         if (points.size >= 2) {
             val avg = values.average()
             NoopCard(tint = Palette.stressColor) {
-                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(Metrics.space12)) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         verticalAlignment = Alignment.Top,
@@ -1644,7 +1644,7 @@ private fun androidx.compose.foundation.layout.RowScope.TrendFooterItem(label: S
 @Composable
 private fun StressMethodologyCard(model: StressModel, modifier: Modifier = Modifier) {
     NoopCard(tint = Palette.stressColor, modifier = modifier) {
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(Metrics.space8)) {
             Overline("How this is computed")
             Text(
                 if (model.usingStored) {
@@ -1675,7 +1675,7 @@ private fun androidx.compose.foundation.layout.RowScope.BandLegend(range: String
     Row(
         modifier = Modifier.weight(1f),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(7.dp),
+        horizontalArrangement = Arrangement.spacedBy(Metrics.space8),
     ) {
         Box(
             modifier = Modifier
@@ -1683,7 +1683,7 @@ private fun androidx.compose.foundation.layout.RowScope.BandLegend(range: String
                 .clip(CircleShape)
                 .background(color),
         )
-        Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(Metrics.space2)) {
             Text(label, style = NoopType.captionNumber, color = Palette.textPrimary)
             Text(range, style = NoopType.footnote, color = Palette.textTertiary)
         }

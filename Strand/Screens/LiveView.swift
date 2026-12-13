@@ -204,7 +204,7 @@ struct LiveView: View {
 
     private func card<V: View>(@ViewBuilder _ content: () -> V) -> some View {
         content()
-            .padding(16)
+            .padding(NoopMetrics.space4)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(NoopPanelSurface(cornerRadius: NoopMetrics.cardRadius, surfaceOpacity: cardOpacity))
     }
@@ -218,7 +218,7 @@ struct LiveView: View {
     private var consoleHeader: some View {
         card {
             ViewThatFits(in: .horizontal) {
-                HStack(alignment: .center, spacing: 12) {
+                HStack(alignment: .center, spacing: NoopMetrics.space3) {
                     connectionPill
                     if showsModeBadge {
                         SourceBadge(connectionModeBadge, tint: connectionModeColor)
@@ -226,12 +226,12 @@ struct LiveView: View {
                     if live.backfilling {
                         SourceBadge("SYNCING \(live.syncChunksThisSession)", tint: StrandPalette.metricCyan)
                     }
-                    Spacer(minLength: 8)
+                    Spacer(minLength: NoopMetrics.space2)
                     LiveHeaderStats(activeConnection: activeConnection, activeIsWhoop: activeIsWhoop,
                                     deviceName: activeDeviceName)
                 }
-                VStack(alignment: .leading, spacing: 12) {
-                    HStack(spacing: 12) {
+                VStack(alignment: .leading, spacing: NoopMetrics.space3) {
+                    HStack(spacing: NoopMetrics.space3) {
                         connectionPill
                         if showsModeBadge {
                             SourceBadge(connectionModeBadge, tint: connectionModeColor)
@@ -283,11 +283,11 @@ struct LiveView: View {
             : live.connected ? (String(localized: "Connected"), StrandPalette.statusWarning)
             : live.encryptedBond ? (String(localized: "Paired · idle"), StrandPalette.statusWarning)
             : (String(localized: "Disconnected"), StrandPalette.metricRose)
-        return HStack(spacing: 8) {
+        return HStack(spacing: NoopMetrics.space2) {
             Circle().fill(color).frame(width: 9, height: 9)
             Text(label).font(StrandFont.subhead).foregroundStyle(StrandPalette.textPrimary)
         }
-        .padding(.horizontal, 14).padding(.vertical, 8)
+        .padding(.horizontal, NoopMetrics.space3_5).padding(.vertical, NoopMetrics.space2)
         .background(StrandPalette.surfaceInset, in: Capsule())
         .overlay(Capsule().strokeBorder(StrandPalette.hairline, lineWidth: 1))
     }
@@ -308,7 +308,7 @@ struct LiveView: View {
                     LivePhysiology(activeIsWhoop: activeIsWhoop)
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }
-                VStack(alignment: .leading, spacing: 18) {
+                VStack(alignment: .leading, spacing: NoopMetrics.space4_5) {
                     LiveHeartReadout(activeIsWhoop: activeIsWhoop, activeIsOura: activeIsOura, hrMax: model.profile.hrMax)
                     Divider().overlay(StrandPalette.hairline)
                     LivePhysiology(activeIsWhoop: activeIsWhoop)
@@ -339,12 +339,12 @@ struct LiveView: View {
             } else {
                 card {
                     ViewThatFits(in: .horizontal) {
-                        HStack(alignment: .center, spacing: 14) {
+                        HStack(alignment: .center, spacing: NoopMetrics.space3_5) {
                             sessionPrompt
-                            Spacer(minLength: 12)
+                            Spacer(minLength: NoopMetrics.space3)
                             sessionActions
                         }
-                        VStack(alignment: .leading, spacing: 14) {
+                        VStack(alignment: .leading, spacing: NoopMetrics.space3_5) {
                             sessionPrompt
                             sessionActions
                         }
@@ -358,7 +358,7 @@ struct LiveView: View {
     }
 
     private var sessionPrompt: some View {
-        VStack(alignment: .leading, spacing: 6) {
+        VStack(alignment: .leading, spacing: NoopMetrics.space1_5) {
             Text("Ready for a marked effort.")
                 .font(StrandFont.headline)
                 .foregroundStyle(StrandPalette.textPrimary)
@@ -401,8 +401,8 @@ struct LiveView: View {
 
     private func activeWorkoutCard(_ w: AppModel.ActiveWorkout) -> some View {
         card {
-            VStack(alignment: .leading, spacing: 12) {
-                HStack(spacing: 8) {
+            VStack(alignment: .leading, spacing: NoopMetrics.space3) {
+                HStack(spacing: NoopMetrics.space2) {
                     Circle().fill(StrandPalette.metricRose).frame(width: 8, height: 8)
                     // "RECORDING" is a factual claim, and while paused nothing IS being recorded — the
                     // sample capture drops every reading. So the label swaps rather than gaining a tag
@@ -451,21 +451,21 @@ struct LiveView: View {
         let mins = Int((row.durationS ?? 0) / 60)
         let parts = [String(localized: "\(mins) min"), row.avgHr.map { String(localized: "\($0) avg bpm") },
                      row.strain.map { String(localized: "effort \(UnitFormatter.effortDisplay($0, scale: effortScale))") }].compactMap { $0 }
-        return HStack(spacing: 8) {
+        return HStack(spacing: NoopMetrics.space2) {
             Image(systemName: "checkmark.circle.fill").foregroundStyle(StrandPalette.accent)
             Text("Workout saved · \(parts.joined(separator: " · "))")
                 .font(StrandFont.footnote).foregroundStyle(StrandPalette.textSecondary)
             Spacer(minLength: 0)
         }
-        .padding(.horizontal, 4)
+        .padding(.horizontal, NoopMetrics.space1)
     }
 
     private func reconnectGuideBanner(_ guide: String) -> some View {
-        HStack(alignment: .top, spacing: 10) {
+        HStack(alignment: .top, spacing: NoopMetrics.space2_5) {
             Image(systemName: "exclamationmark.triangle.fill")
                 .foregroundStyle(StrandPalette.statusWarning)
                 .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 3) {
+            VStack(alignment: .leading, spacing: NoopMetrics.space1) {
                 Text("Can't connect: your strap's pairing was reset")
                     .font(StrandFont.subhead).foregroundStyle(StrandPalette.textPrimary)
                 Text(guide)
@@ -483,11 +483,11 @@ struct LiveView: View {
     }
 
     private func pairingHintBanner(_ hint: String) -> some View {
-        HStack(alignment: .top, spacing: 10) {
+        HStack(alignment: .top, spacing: NoopMetrics.space2_5) {
             Image(systemName: "exclamationmark.triangle.fill")
                 .foregroundStyle(StrandPalette.statusWarning)
                 .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 3) {
+            VStack(alignment: .leading, spacing: NoopMetrics.space1) {
                 Text("Live HR works. Free the strap to unlock buzz, alarms & sync")
                     .font(StrandFont.subhead).foregroundStyle(StrandPalette.textPrimary)
                 Text(hint)
@@ -517,11 +517,11 @@ struct LiveView: View {
     /// is NOT a warning — live HR is working — so it uses the accent (health-green) treatment with a signal
     /// glyph. Mirrors the banner layout (icon + headline + one-line explanation) for visual consistency.
     private func standardHRNote(_ detail: String) -> some View {
-        HStack(alignment: .top, spacing: 10) {
+        HStack(alignment: .top, spacing: NoopMetrics.space2_5) {
             Image(systemName: "antenna.radiowaves.left.and.right")
                 .foregroundStyle(StrandPalette.accent)
                 .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 3) {
+            VStack(alignment: .leading, spacing: NoopMetrics.space1) {
                 Text("Standard HR mode (low bandwidth)")
                     .font(StrandFont.subhead).foregroundStyle(StrandPalette.textPrimary)
                 Text(detail)
@@ -546,8 +546,8 @@ struct LiveView: View {
     /// Pick the strap family to scan for. Switching the selection drops the current strap's bond so the
     /// newly-picked one connects fresh — letting a user move between a WHOOP 4 and a 5/MG.
     private var modelPicker: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            HStack(spacing: 10) {
+        VStack(alignment: .leading, spacing: NoopMetrics.space2_5) {
+            HStack(spacing: NoopMetrics.space2_5) {
                 Text("Strap").font(StrandFont.caption).foregroundStyle(StrandPalette.textSecondary)
                 SegmentedPillControl(
                     WhoopModel.allCases,
@@ -573,7 +573,7 @@ struct LiveView: View {
     }
 
     private var whoop5PairingNote: some View {
-        HStack(alignment: .top, spacing: 8) {
+        HStack(alignment: .top, spacing: NoopMetrics.space2) {
             Image(systemName: "info.circle").foregroundStyle(StrandPalette.accent)
             Text("WHOOP 5.0/MG pairs with one app at a time. If a scan finds nothing, unpair it in the official WHOOP app and fully close that app, then Scan again.")
                 .font(StrandFont.footnote)
@@ -591,12 +591,12 @@ struct LiveView: View {
     /// shows it stacked above the console, and `scanButton` already styles full-width.
     @ViewBuilder private var offlineConnectCallout: some View {
         card {
-            VStack(alignment: .leading, spacing: 12) {
-                HStack(spacing: 10) {
+            VStack(alignment: .leading, spacing: NoopMetrics.space3) {
+                HStack(spacing: NoopMetrics.space2_5) {
                     Image(systemName: "antenna.radiowaves.left.and.right")
                         .foregroundStyle(StrandPalette.accent)
                         .accessibilityHidden(true)
-                    VStack(alignment: .leading, spacing: 2) {
+                    VStack(alignment: .leading, spacing: NoopMetrics.spaceHalf) {
                         Text("Start a live stream")
                             .font(StrandFont.headline)
                             .foregroundStyle(StrandPalette.textPrimary)
@@ -624,12 +624,12 @@ struct LiveView: View {
     /// macOS selects the Devices sidebar item, iOS presents the Devices screen.
     private var manageDevicesRow: some View {
         Button { router.openDevices() } label: {
-            HStack(spacing: 12) {
+            HStack(spacing: NoopMetrics.space3) {
                 Image(systemName: "badge.plus.radiowaves.right")
                     .font(StrandFont.headline)
                     .foregroundStyle(StrandPalette.accent)
                     .accessibilityHidden(true)
-                VStack(alignment: .leading, spacing: 2) {
+                VStack(alignment: .leading, spacing: NoopMetrics.spaceHalf) {
                     Text("Manage devices")
                         .font(StrandFont.subhead)
                         .foregroundStyle(StrandPalette.textPrimary)
@@ -692,12 +692,12 @@ struct LiveView: View {
     /// only ring reconnect in the app. Same slot and shape as `offlineConnectCallout`, which is WHOOP-only.
     @ViewBuilder private var ringConnectCallout: some View {
         card {
-            VStack(alignment: .leading, spacing: 12) {
-                HStack(spacing: 10) {
+            VStack(alignment: .leading, spacing: NoopMetrics.space3) {
+                HStack(spacing: NoopMetrics.space2_5) {
                     Image(systemName: "antenna.radiowaves.left.and.right")
                         .foregroundStyle(StrandPalette.accent)
                         .accessibilityHidden(true)
-                    VStack(alignment: .leading, spacing: 2) {
+                    VStack(alignment: .leading, spacing: NoopMetrics.spaceHalf) {
                         Text(LiveRingCopy.status(ringPhase, streaming: false))
                             .font(StrandFont.headline)
                             .foregroundStyle(StrandPalette.textPrimary)
@@ -835,7 +835,7 @@ private struct LiveHeaderStats: View {
     }
 
     var body: some View {
-        HStack(spacing: 16) {
+        HStack(spacing: NoopMetrics.space4) {
             stat(String(localized: "Device"), deviceName)
             stat(String(localized: "Battery"), batteryLabel)
             stat(String(localized: "Worn"), liveLink ? (wornNow ? String(localized: "Yes") : String(localized: "No")) : "—")
@@ -844,7 +844,7 @@ private struct LiveHeaderStats: View {
     }
 
     private func stat(_ title: String, _ value: String) -> some View {
-        VStack(alignment: .trailing, spacing: 1) {
+        VStack(alignment: .trailing, spacing: NoopMetrics.spaceHalf) {
             Text(title.uppercased())
                 .font(StrandFont.footnote)
                 .foregroundStyle(StrandPalette.textTertiary)
@@ -982,7 +982,7 @@ private struct LivePhysiology: View {
     var body: some View {
         VStack(alignment: .leading, spacing: NoopMetrics.space4) {
             HStack(alignment: .firstTextBaseline) {
-                VStack(alignment: .leading, spacing: 2) {
+                VStack(alignment: .leading, spacing: NoopMetrics.spaceHalf) {
                     Text("LIVE PHYSIOLOGY")
                         .font(StrandFont.overline)
                         .tracking(StrandFont.overlineTracking)
@@ -993,7 +993,7 @@ private struct LivePhysiology: View {
                 }
                 Spacer()
                 if let rmssd = rollingRMSSD {
-                    VStack(alignment: .trailing, spacing: 2) {
+                    VStack(alignment: .trailing, spacing: NoopMetrics.spaceHalf) {
                         Text("RMSSD")
                             .font(StrandFont.footnote)
                             .foregroundStyle(StrandPalette.textTertiary)
@@ -1024,7 +1024,7 @@ private struct LivePhysiology: View {
     /// number can look frozen; a moving trace can't). Empty state shows a calm caption.
     private var rrTrace: some View {
         let values = Array(live.rrRecent.suffix(18)).map(Double.init)
-        return VStack(alignment: .leading, spacing: 8) {
+        return VStack(alignment: .leading, spacing: NoopMetrics.space2) {
             if values.count >= 2 {
                 // The liquid HR thread, tinted cyan for R-R — matches the Today live-HR trace.
                 LiquidThread(bpm: values, tint: StrandPalette.metricCyan, height: 44, animated: true)
@@ -1048,7 +1048,7 @@ private struct LivePhysiology: View {
     /// (regardless of the passed accent) so an idle tile reads as a muted empty state rather than a
     /// broken live readout. The callers pass a word ("Offline") instead of a bare em-dash in that case.
     private func proofMetric(_ label: String, _ value: String, _ tint: Color, offline: Bool = false) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: .leading, spacing: NoopMetrics.space1) {
             Text(label.uppercased())
                 .font(StrandFont.footnote)
                 .foregroundStyle(StrandPalette.textTertiary)
@@ -1218,7 +1218,7 @@ private struct ActiveWorkoutLive: View {
     let effortScale: EffortScale
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: NoopMetrics.space2_5) {
             HStack(spacing: NoopMetrics.gap) {
                 stat("HR", model.bpm.map { "\($0)" } ?? "—",
                      tint: model.bpm == nil ? StrandPalette.textPrimary : StrandPalette.metricRose)
@@ -1235,7 +1235,7 @@ private struct ActiveWorkoutLive: View {
     }
 
     private func stat(_ title: String, _ value: String, tint: Color = StrandPalette.textPrimary) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
+        VStack(alignment: .leading, spacing: NoopMetrics.spaceHalf) {
             Text(title.uppercased()).font(StrandFont.overline).tracking(StrandFont.overlineTracking)
                 .foregroundStyle(StrandPalette.textSecondary)
             Text(value).font(StrandFont.number(17))
@@ -1280,8 +1280,8 @@ private struct LiveLogCard: View {
     private var cardOpacity: Double { max(0, min(1, Double(cardOpacityPercent) / 100)) }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            HStack(spacing: 12) {
+        VStack(alignment: .leading, spacing: NoopMetrics.space2) {
+            HStack(spacing: NoopMetrics.space3) {
                 Text("STRAP LOG").font(StrandFont.overline).tracking(StrandFont.overlineTracking)
                     .foregroundStyle(StrandPalette.textSecondary)
                 Spacer()
@@ -1303,7 +1303,7 @@ private struct LiveLogCard: View {
             // Test Centre diagnostic home, one tap from the log.
             Divider().overlay(StrandPalette.hairline)
             NavigationLink(destination: TestCentreView()) {
-                HStack(spacing: 8) {
+                HStack(spacing: NoopMetrics.space2) {
                     Image(systemName: "testtube.2").foregroundStyle(StrandPalette.accent)
                     Text("Open Test Centre to report a bug").font(StrandFont.mono)
                         .foregroundStyle(StrandPalette.accent)
@@ -1315,7 +1315,7 @@ private struct LiveLogCard: View {
             .tapButtonStyle(.plain)
             .accessibilityLabel("Open Test Centre")
         }
-        .padding(16)
+        .padding(NoopMetrics.space4)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(NoopPanelSurface(cornerRadius: NoopMetrics.cardRadius, surfaceOpacity: cardOpacity))
     }
@@ -1338,7 +1338,7 @@ private struct LiveLogCard: View {
         let tail = LiveState.renderedTail(live.log, tailLines: Self.renderedTailLines)
         return ScrollViewReader { proxy in
             ScrollView {
-                LazyVStack(alignment: .leading, spacing: 2) {
+                LazyVStack(alignment: .leading, spacing: NoopMetrics.spaceHalf) {
                     ForEach(tail.indices, id: \.self) { idx in
                         Text(tail[idx]).font(StrandFont.mono)
                             .foregroundStyle(StrandPalette.textSecondary)
@@ -1417,8 +1417,8 @@ private struct SignalTrustTile: View {
     let tile: Model
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            HStack(spacing: 8) {
+        VStack(alignment: .leading, spacing: NoopMetrics.space2_5) {
+            HStack(spacing: NoopMetrics.space2) {
                 // The signal's liquid gauge — a static-posed small vessel (no per-frame cost).
                 LiquidVessel(value: tile.frac, tint: tile.tint, animated: false)
                     .frame(width: 22, height: 22)
@@ -1441,7 +1441,7 @@ private struct SignalTrustTile: View {
                 .minimumScaleFactor(0.8)
                 .fixedSize(horizontal: false, vertical: true)
         }
-        .padding(14)
+        .padding(NoopMetrics.space3_5)
         .frame(minHeight: 112, alignment: .top)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(NoopPanelSurface(cornerRadius: NoopMetrics.cardRadius, surfaceOpacity: cardOpacity))

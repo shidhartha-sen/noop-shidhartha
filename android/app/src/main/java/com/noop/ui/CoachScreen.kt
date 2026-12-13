@@ -157,8 +157,8 @@ private fun CoachSetup(vm: CoachViewModel) {
     val chatGptSigningIn by vm.chatGptSigningIn.collectAsStateWithLifecycle()
 
     NoopCard(padding = 20.dp) {
-        Column(verticalArrangement = Arrangement.spacedBy(18.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(Metrics.space18)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Metrics.space8)) {
                 Icon(Icons.Filled.Lock, contentDescription = null, tint = Palette.accent, modifier = Modifier.size(18.dp))
                 Text(uiString(R.string.l10n_coach_screen_connect_a_provider_6967f288), style = NoopType.headline, color = Palette.textPrimary)
             }
@@ -173,7 +173,7 @@ private fun CoachSetup(vm: CoachViewModel) {
             )
 
             // Provider choice.
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(Metrics.space8)) {
                 Overline("Provider")
                 SegmentedPillControl(
                     items = AiProvider.entries,
@@ -185,7 +185,7 @@ private fun CoachSetup(vm: CoachViewModel) {
 
             // Server URL, Custom (local LLM) only.
             if (isCustom) {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(Metrics.space8)) {
                     Overline("Server URL")
                     OutlinedTextField(
                         value = customBaseUrl,
@@ -202,7 +202,7 @@ private fun CoachSetup(vm: CoachViewModel) {
                     )
                 }
 
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(Metrics.space8)) {
                     Overline(uiString(R.string.l10n_coach_screen_key_header_3f2a9b10))
                     SegmentedPillControl(
                         items = CustomAiAuthHeader.entries,
@@ -221,13 +221,13 @@ private fun CoachSetup(vm: CoachViewModel) {
             // ChatGPT: the credential is the sign-in and the models come from the signed-in account, so
             // there is no key field and no model picker here. Swift twin: CoachView.chatGPTSignIn.
             if (isChatGpt) {
-                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(Metrics.space12)) {
                     Text(
                         uiString(R.string.coach_chatgpt_intro),
                         style = NoopType.footnote,
                         color = Palette.textSecondary,
                     )
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Metrics.space10)) {
                         CoachPrimaryButton(
                             label = uiString(R.string.coach_chatgpt_sign_in),
                             enabled = !chatGptSigningIn,
@@ -246,7 +246,7 @@ private fun CoachSetup(vm: CoachViewModel) {
 
             if (!isChatGpt) {
                 // Model dropdown + live-list refresh.
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(Metrics.space8)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Overline("Model")
                         Spacer(Modifier.weight(1f))
@@ -265,7 +265,7 @@ private fun CoachSetup(vm: CoachViewModel) {
                 }
 
                 // Masked key field, optional for a local Custom server.
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(Metrics.space8)) {
                     Overline(if (isCustom) "API Key (optional)" else "API Key")
                     CoachKeyField(
                         value = keyInput,
@@ -385,7 +385,7 @@ private fun CoachChat(vm: CoachViewModel, onOpenSettings: () -> Unit, onOpenChat
         vm.consumeScheduledBriefIfAny(context)
     }
 
-    Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(Metrics.space16)) {
 
         // Active-provider strip. The consent toggle, the coach instructions and the morning brief
         // moved to CoachSettingsScreen (#2243) so this tab is the conversation; what stays is the one
@@ -407,10 +407,10 @@ private fun CoachChat(vm: CoachViewModel, onOpenSettings: () -> Unit, onOpenChat
                         .clip(RoundedCornerShape(50))
                         .liquidPress(chatsInteraction)
                         .clickable(interactionSource = chatsInteraction, indication = null) { onOpenChats() }
-                        .padding(6.dp)
+                        .padding(Metrics.space6)
                         .size(20.dp),
                 )
-                Spacer(Modifier.width(8.dp))
+                Spacer(Modifier.width(Metrics.space8))
                 // The pill takes the flexible space (ellipsizing a long model id); the actions
                 // keep their intrinsic single-line width so they can never be squeezed into a vertical
                 // stack (#1074).
@@ -419,7 +419,7 @@ private fun CoachChat(vm: CoachViewModel, onOpenSettings: () -> Unit, onOpenChat
                     tone = StrandTone.Accent, showsDot = true,
                     modifier = Modifier.weight(1f),
                 )
-                Spacer(Modifier.width(8.dp))
+                Spacer(Modifier.width(Metrics.space8))
                 val settingsInteraction = remember { MutableInteractionSource() }
                 Icon(
                     Icons.Filled.Tune,
@@ -429,12 +429,12 @@ private fun CoachChat(vm: CoachViewModel, onOpenSettings: () -> Unit, onOpenChat
                         .clip(RoundedCornerShape(50))
                         .liquidPress(settingsInteraction)
                         .clickable(interactionSource = settingsInteraction, indication = null) { onOpenSettings() }
-                        .padding(6.dp)
+                        .padding(Metrics.space6)
                         .size(20.dp),
                 )
                 // No key to edit on ChatGPT: its credential is the sign-in (Disconnect signs out).
                 if (provider != AiProvider.CHATGPT) {
-                    Spacer(Modifier.width(4.dp))
+                    Spacer(Modifier.width(Metrics.space4))
                     val keyInteraction = remember { MutableInteractionSource() }
                     Icon(
                         Icons.Filled.Edit,
@@ -447,11 +447,11 @@ private fun CoachChat(vm: CoachViewModel, onOpenSettings: () -> Unit, onOpenChat
                                 showKeyEditor = !showKeyEditor
                                 if (!showKeyEditor) keyFix = ""
                             }
-                            .padding(6.dp)
+                            .padding(Metrics.space6)
                             .size(20.dp),
                     )
                 }
-                Spacer(Modifier.width(4.dp))
+                Spacer(Modifier.width(Metrics.space4))
                 val disconnectInteraction = remember { MutableInteractionSource() }
                 Text(
                     uiString(R.string.l10n_coach_screen_disconnect_ed28e068),
@@ -463,7 +463,7 @@ private fun CoachChat(vm: CoachViewModel, onOpenSettings: () -> Unit, onOpenChat
                         .clip(RoundedCornerShape(50))
                         .liquidPress(disconnectInteraction)
                         .clickable(interactionSource = disconnectInteraction, indication = null) { vm.disconnect(context) }
-                        .padding(horizontal = 10.dp, vertical = 6.dp)
+                        .padding(horizontal = Metrics.space10, vertical = Metrics.space6)
                         .semantics { contentDescription = uiString(R.string.l10n_coach_screen_disconnect_provider_fa13625c) },
                 )
             }
@@ -488,7 +488,7 @@ private fun CoachChat(vm: CoachViewModel, onOpenSettings: () -> Unit, onOpenChat
         // Transcript or empty-state with suggested prompts.
         if (messages.isEmpty()) {
             NoopCard(padding = 18.dp) {
-                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(Metrics.space12)) {
                     Text(
                         uiString(R.string.l10n_coach_screen_ask_anything_about_your_recent_recovery_e6c287ca),
                         style = NoopType.subhead, color = Palette.textSecondary,
@@ -497,7 +497,7 @@ private fun CoachChat(vm: CoachViewModel, onOpenSettings: () -> Unit, onOpenChat
                 }
             }
         } else {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(Metrics.space10)) {
                 messages.forEach { msg -> ChatBubble(msg, vm) }
                 if (sending) ThinkingBubble()
                 // K7: follow-up suggestion chips after each assistant reply (when not mid-send).
@@ -537,7 +537,7 @@ private fun CoachChat(vm: CoachViewModel, onOpenSettings: () -> Unit, onOpenChat
             }
         }
         if (provider != AiProvider.CHATGPT && (keyRejected || showKeyEditor)) {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(Metrics.space8)) {
                 if (keyRejected) {
                     Text(
                         uiString(R.string.coach_key_rejected_hint),
@@ -593,7 +593,7 @@ private fun CoachChat(vm: CoachViewModel, onOpenSettings: () -> Unit, onOpenChat
         if (input.isNotBlank()) {
             vm.estimatedTokens(input)?.let { tokens ->
                 Row(
-                    modifier = Modifier.fillMaxWidth().padding(top = 2.dp),
+                    modifier = Modifier.fillMaxWidth().padding(top = Metrics.space2),
                     horizontalArrangement = Arrangement.Start,
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
@@ -603,7 +603,7 @@ private fun CoachChat(vm: CoachViewModel, onOpenSettings: () -> Unit, onOpenChat
                         modifier = Modifier.size(10.dp),
                         tint = Palette.textTertiary,
                     )
-                    Spacer(modifier = Modifier.width(4.dp))
+                    Spacer(modifier = Modifier.width(Metrics.space4))
                     Text(
                         stringResource(R.string.coach_token_estimate, tokens),
                         style = NoopType.caption,
@@ -656,7 +656,7 @@ private fun ChatBubble(msg: ChatMsg, vm: CoachViewModel) {
             modifier = Modifier
                 .widthIn(max = 320.dp)
                 .then(bubbleModifier)
-                .padding(horizontal = 14.dp, vertical = 10.dp)
+                .padding(horizontal = Metrics.space14, vertical = Metrics.space10)
                 // K8: long-press assistant bubbles to show Copy / Share / Save. User bubbles
                 // are not actionable (the text is the user's own input).
                 .then(
@@ -669,7 +669,7 @@ private fun ChatBubble(msg: ChatMsg, vm: CoachViewModel) {
                     )
                 ),
         ) {
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(Metrics.space4)) {
                 Overline(
                     if (isUser) "You" else "Coach",
                     color = if (isUser) Palette.accentHover else Palette.textTertiary,
@@ -725,10 +725,10 @@ private fun ThinkingBubble() {
             modifier = Modifier
                 .clip(RoundedCornerShape(Metrics.cardRadius))
                 .frostedCardSurface(tint = Palette.chargeColor, cornerRadius = 16.dp)
-                .padding(horizontal = 14.dp, vertical = 12.dp)
+                .padding(horizontal = Metrics.space14, vertical = Metrics.space12)
                 .semantics { contentDescription = uiString(R.string.l10n_coach_screen_coach_is_thinking_aaf91547) },
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            horizontalArrangement = Arrangement.spacedBy(Metrics.space10),
         ) {
             CircularProgressIndicator(
                 modifier = Modifier.size(16.dp),
@@ -752,7 +752,7 @@ internal val SUGGESTED_PROMPTS: List<String> get() = CoachPrompts.SUGGESTIONS
 
 @Composable
 private fun SuggestedPrompts(prompts: List<String>, onPick: (String) -> Unit) {
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(Metrics.space8)) {
         Overline("Try asking")
         // Simple wrapped column of chips (one per row keeps long prompts readable).
         prompts.forEach { prompt ->
@@ -769,7 +769,7 @@ private fun SuggestedPrompts(prompts: List<String>, onPick: (String) -> Unit) {
                     .border(1.dp, Palette.hairline, shape)
                     .liquidPress(chipInteraction)
                     .clickable(interactionSource = chipInteraction, indication = null) { onPick(prompt) }
-                    .padding(horizontal = 12.dp, vertical = 8.dp)
+                    .padding(horizontal = Metrics.space12, vertical = Metrics.space8)
                     .semantics { contentDescription = uiString(R.string.l10n_coach_screen_suggested_prompt_prompt_379c0b15, prompt) },
             )
         }
@@ -797,7 +797,7 @@ internal fun ModelDropdown(
                 .border(1.dp, Palette.hairline, shape)
                 .liquidPress(triggerInteraction)
                 .clickable(interactionSource = triggerInteraction, indication = null) { expanded = true }
-                .padding(horizontal = 14.dp, vertical = 12.dp)
+                .padding(horizontal = Metrics.space14, vertical = Metrics.space12)
                 .semantics { contentDescription = uiString(R.string.l10n_coach_screen_model_selected_tap_to_change_043056c1, selected) },
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -861,7 +861,7 @@ private fun CustomModelDialog(
         containerColor = Palette.surfaceOverlay,
         title = { Text(uiString(R.string.l10n_coach_screen_custom_model_2e3bedea), style = NoopType.headline, color = Palette.textPrimary) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(Metrics.space10)) {
                 Text(
                     uiString(R.string.l10n_coach_screen_enter_any_model_id_the_provider_dce4bbcb),
                     style = NoopType.subhead,
@@ -920,10 +920,10 @@ internal fun RefreshModelsButton(
                         .clickable(interactionSource = refreshInteraction, indication = null, onClick = onClick)
                 else it
             }
-            .padding(horizontal = 10.dp, vertical = 6.dp)
+            .padding(horizontal = Metrics.space10, vertical = Metrics.space6)
             .semantics { contentDescription = uiString(R.string.l10n_coach_screen_fetch_models_from_provider_6654e1a0) },
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        horizontalArrangement = Arrangement.spacedBy(Metrics.space6),
     ) {
         if (refreshing) {
             CircularProgressIndicator(modifier = Modifier.size(13.dp), strokeWidth = 2.dp, color = Palette.accent)
@@ -1060,9 +1060,9 @@ private fun MicComposerRow(
             .clip(RoundedCornerShape(Metrics.cardRadius))
             .background(Palette.surfaceOverlay)
             .border(1.dp, Palette.hairline, RoundedCornerShape(Metrics.cardRadius))
-            .padding(8.dp),
+            .padding(Metrics.space8),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
+        horizontalArrangement = Arrangement.spacedBy(Metrics.space10),
     ) {
         OutlinedTextField(
             value = input,
@@ -1203,7 +1203,7 @@ private fun PrivacyNote(local: Boolean = false, chatGpt: Boolean = false) {
     Row(
         modifier = Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        horizontalArrangement = Arrangement.spacedBy(Metrics.space6),
     ) {
         Icon(Icons.Filled.Lock, contentDescription = null, tint = Palette.textTertiary, modifier = Modifier.size(13.dp))
         Text(

@@ -1411,7 +1411,7 @@ fun TodayScreen(
         // instead of claiming its own band.
         Column(
             modifier = Modifier.fillMaxWidth().staggeredAppear(0),
-            verticalArrangement = Arrangement.spacedBy(2.dp),
+            verticalArrangement = Arrangement.spacedBy(Metrics.space2),
         ) {
             LiquidTodayHeader(
                 dayTitle = dayTitle,
@@ -1495,7 +1495,7 @@ fun TodayScreen(
                     style = NoopType.footnote,
                     color = Palette.textSecondary,
                     textAlign = TextAlign.Center,
-                    modifier = Modifier.fillMaxWidth().padding(top = 6.dp),
+                    modifier = Modifier.fillMaxWidth().padding(top = Metrics.space6),
                 )
             }
         }
@@ -1690,7 +1690,7 @@ fun TodayScreen(
                         // (folded into this section) so wherever the rings sit, their explanation follows.
                         TodaySection.HERO -> Column(
                             modifier = Modifier.fillMaxWidth(),
-                            verticalArrangement = Arrangement.spacedBy(12.dp),
+                            verticalArrangement = Arrangement.spacedBy(Metrics.space12),
                         ) {
                             // 2026-11-28 reference look: the three gauges float directly on the canvas, with
                             // no card behind them (twin of the iOS liquid heroCard losing its panel).
@@ -1732,8 +1732,8 @@ fun TodayScreen(
                             val todayEffort = if (selectedDayOffset == 0) effortForDay else null
                             if (todayEffort != null && todayEffort < 1.0) {
                                 Row(
-                                    modifier = Modifier.padding(horizontal = 2.dp),
-                                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                    modifier = Modifier.padding(horizontal = Metrics.space2),
+                                    horizontalArrangement = Arrangement.spacedBy(Metrics.space6),
                                     verticalAlignment = Alignment.Top,
                                 ) {
                                     Icon(
@@ -1785,7 +1785,7 @@ fun TodayScreen(
                         // drag), spaced by the scaffold's 12dp row gap so the rhythm is pixel-identical.
                         TodaySection.KEY_METRICS -> Column(
                             modifier = Modifier.fillMaxWidth(),
-                            verticalArrangement = Arrangement.spacedBy(12.dp),
+                            verticalArrangement = Arrangement.spacedBy(Metrics.space12),
                         ) {
                             Row(verticalAlignment = Alignment.Top) {
                                 Box(modifier = Modifier.weight(1f)) {
@@ -1865,14 +1865,14 @@ fun TodayScreen(
                         // #991: TodayWorkoutsSection emits header + card as two siblings; spaced Column.
                         TodaySection.WORKOUTS -> Column(
                             modifier = Modifier.fillMaxWidth().staggeredAppear(stagger),
-                            verticalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalArrangement = Arrangement.spacedBy(Metrics.space8),
                         ) {
                             TodayWorkoutsSection(footer.recentWorkouts, onSelect = { selectedWorkoutRow = it })
                         }
                         // HEART RATE, the live HR thread / trend card. #991: header + card in a Column.
                         TodaySection.HEART_RATE -> Column(
                             modifier = Modifier.fillMaxWidth().staggeredAppear(stagger),
-                            verticalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalArrangement = Arrangement.spacedBy(Metrics.space8),
                         ) {
                             HeartRateTrendCard(viewModel, days, selectedDay, todayDate, displayMetric,
                                 effortScale, effortForDay, dayCycleMode)
@@ -2236,7 +2236,7 @@ private fun WorkoutInProgressCard(
                 Spacer(Modifier.width(Metrics.space8))
                 Button(
                     onClick = onReturn,
-                    contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp),
+                    contentPadding = PaddingValues(horizontal = Metrics.space14, vertical = Metrics.space8),
                     colors = ButtonDefaults.buttonColors(
                         containerColor = Palette.accent, contentColor = Palette.surfaceBase,
                     ),
@@ -2310,7 +2310,7 @@ private fun LiveSessionEntryCard(onOpen: () -> Unit) {
                 tint = teal,
                 modifier = Modifier.size(20.dp),
             )
-            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Metrics.space2)) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(Metrics.space8),
@@ -2482,7 +2482,7 @@ private fun ScoreInfoButton(
 @Composable
 private fun ScoringGuideIntroCard(onOpen: () -> Unit, onDismiss: () -> Unit) {
     NoopCard {
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(Metrics.space8)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(
                     Icons.Outlined.Info,
@@ -2490,7 +2490,7 @@ private fun ScoringGuideIntroCard(onOpen: () -> Unit, onDismiss: () -> Unit) {
                     tint = Palette.accent,
                     modifier = Modifier.size(18.dp),
                 )
-                Spacer(Modifier.width(8.dp))
+                Spacer(Modifier.width(Metrics.space8))
                 Text(uiString(R.string.l10n_today_screen_new_here_b81f2e17), style = NoopType.headline, color = Palette.textPrimary)
                 Spacer(Modifier.weight(1f))
                 IconButton(
@@ -2592,7 +2592,7 @@ private fun LiquidTodayHeader(
     Row(
         modifier = modifier.fillMaxWidth(),
         verticalAlignment = Alignment.Top,
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        horizontalArrangement = Arrangement.spacedBy(Metrics.space8),
     ) {
         // LEFT: the tappable title block — big rounded-bold day title over the human date line. Taps open the
         // day picker; a horizontal swipe across the dashboard still changes the day. weight(1f) so the title
@@ -2610,7 +2610,7 @@ private fun LiquidTodayHeader(
                     onClick = { showPicker = true },
                 )
                 .semantics { contentDescription = uiString(R.string.l10n_today_screen_daytitle_humandate_tap_to_pick_a_7e12ce96, dayTitle, humanDate) },
-            verticalArrangement = Arrangement.spacedBy(2.dp),
+            verticalArrangement = Arrangement.spacedBy(Metrics.space2),
         ) {
             Text(
                 dayTitle,
@@ -2642,7 +2642,7 @@ private fun LiquidTodayHeader(
         // would have started ellipsizing a day title that fits today.
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            horizontalArrangement = Arrangement.spacedBy(Metrics.space8),
         ) {
             // #245: compact sync-status chip, shown for EVERY user — syncing / last-synced / experimental,
             // so the absence of active syncing reads as caught-up (the full SyncingHistoryNote is gated on
@@ -2772,7 +2772,7 @@ private fun ChipCapsule(
 ) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(4.dp),
+        horizontalArrangement = Arrangement.spacedBy(Metrics.space4),
         modifier = Modifier
             // Match the round header controls' height so the pill sits the same size in the cluster
             // (#1207 follow-up); width stays content-driven. Content centres via the fixed height.
@@ -2793,7 +2793,7 @@ private fun ChipCapsule(
                     Modifier
                 }
             )
-            .padding(horizontal = 10.dp),
+            .padding(horizontal = Metrics.space10),
     ) {
         Icon(icon, contentDescription = desc, tint = tint, modifier = Modifier.size(14.dp))
         Text(text, style = NoopType.caption, color = tint)
@@ -2940,7 +2940,7 @@ private fun LiquidWordmark() {
                 translationX = animDx
             }
             .clearAndSetSemantics {}, // decorative wordmark — invisible to TalkBack
-        horizontalArrangement = Arrangement.spacedBy(14.dp, Alignment.CenterHorizontally),
+        horizontalArrangement = Arrangement.spacedBy(Metrics.space14, Alignment.CenterHorizontally),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         "NOOP".forEach { ch ->
@@ -3247,7 +3247,7 @@ private fun HeroRingColumn(
     Column(
         modifier = modifier,
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(Metrics.space8),
     ) {
         if (onRingTap != null) {
             // liquidPress on the tappable Charge ring so it settles inward on press. Same interactionSource
@@ -3460,7 +3460,7 @@ private fun SynthesisHeroCard(
         // Mirrors the iOS Synthesis header-row layout (TodayView heroSection).
         Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            horizontalArrangement = Arrangement.spacedBy(Metrics.space8),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             // The greeting yields/ellipsises first; the pill keeps its full width (#527).
@@ -3571,7 +3571,7 @@ private fun SynthesisHeroCard(
                     ),
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Metrics.space2)) {
                         Text(uiString(R.string.l10n_today_screen_synthesis_876bc749), style = NoopType.overline, color = Palette.textTertiary)
                         Text(
                             status,
@@ -3618,7 +3618,7 @@ private fun ReadinessHeroPill(word: String, level: ReadinessEngine.Level, onTap:
             .background(tone.copy(alpha = 0.12f))
             .border(1.dp, tone.copy(alpha = 0.32f), RoundedCornerShape(50))
             .clickable(onClickLabel = uiString(R.string.today_action_full_readiness), onClick = onTap)
-            .padding(horizontal = 10.dp, vertical = 5.dp)
+            .padding(horizontal = Metrics.space10, vertical = Metrics.space4)
             .semantics { contentDescription = uiString(R.string.l10n_today_screen_readiness_word_749b3330, word) },
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -4589,10 +4589,10 @@ private fun DashboardCardRow(
                 } else it
             }
             // iOS row padding: 14h / 11v (tighter than the old 13/11 icon-box row).
-            .padding(horizontal = 14.dp, vertical = 11.dp)
+            .padding(horizontal = Metrics.space14, vertical = Metrics.space10)
             .semantics { contentDescription = uiString(R.string.l10n_today_screen_card_title_value_e4bb76b3, uiString(card.titleRes), displayValue) },
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        horizontalArrangement = Arrangement.spacedBy(Metrics.space12),
     ) {
         // A 30dp mini GlowRing filled to this card's fraction, tinted its domain colour — the
         // "small ring per icon" iOS shows. Static (GlowRing starts empty, springs to target once).
@@ -4618,7 +4618,7 @@ private fun DashboardCardRow(
         }
         Column(
             modifier = Modifier.weight(1f),
-            verticalArrangement = Arrangement.spacedBy(1.dp),
+            verticalArrangement = Arrangement.spacedBy(Metrics.space2),
         ) {
             // iOS: overline 11 / +1.0 tracking, textPrimary.
             Text(
@@ -4956,10 +4956,10 @@ private fun DashboardCardsEditorDialog(
             shape = RoundedCornerShape(Metrics.cardRadius),
         ) {
             Column(
-                modifier = Modifier.padding(20.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp),
+                modifier = Modifier.padding(Metrics.space20),
+                verticalArrangement = Arrangement.spacedBy(Metrics.space16),
             ) {
-                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(Metrics.space2)) {
                     Text(uiString(R.string.l10n_today_screen_my_dashboard_a7a19e72), style = NoopType.title2, color = Palette.textPrimary)
                     Text(
                         uiString(R.string.today_dashboard_editor_description),
@@ -5022,10 +5022,10 @@ private fun HostedCardsEditorDialog(
     Dialog(onDismissRequest = onDismiss) {
         Surface(color = Palette.surfaceOverlay, shape = RoundedCornerShape(Metrics.cardRadius)) {
             Column(
-                modifier = Modifier.padding(20.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp),
+                modifier = Modifier.padding(Metrics.space20),
+                verticalArrangement = Arrangement.spacedBy(Metrics.space16),
             ) {
-                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(Metrics.space2)) {
                     Text(stringResource(R.string.today_hosted_editor_title), style = NoopType.title2, color = Palette.textPrimary)
                     Text(
                         stringResource(R.string.today_hosted_editor_desc),
@@ -5283,10 +5283,10 @@ private fun TodayLayoutEditorDialog(
     Dialog(onDismissRequest = onDismiss) {
         Surface(color = Palette.surfaceOverlay, shape = RoundedCornerShape(Metrics.cardRadius)) {
             Column(
-                modifier = Modifier.padding(20.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp),
+                modifier = Modifier.padding(Metrics.space20),
+                verticalArrangement = Arrangement.spacedBy(Metrics.space16),
             ) {
-                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(Metrics.space2)) {
                     Text(stringResource(R.string.today_customize_title), style = NoopType.title2, color = Palette.textPrimary)
                     Text(
                         stringResource(R.string.today_customize_description),
@@ -5412,9 +5412,9 @@ internal fun ChargeBreakdownSheet(
                                 onClick = openTrend,
                             )
                             .background(Palette.surfaceInset)
-                            .padding(14.dp),
+                            .padding(Metrics.space14),
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        horizontalArrangement = Arrangement.spacedBy(Metrics.space10),
                     ) {
                         Icon(
                             Icons.AutoMirrored.Filled.ShowChart,
@@ -5424,7 +5424,7 @@ internal fun ChargeBreakdownSheet(
                         )
                         Column(
                             modifier = Modifier.weight(1f),
-                            verticalArrangement = Arrangement.spacedBy(1.dp),
+                            verticalArrangement = Arrangement.spacedBy(Metrics.space2),
                         ) {
                             Text(
                                 uiString(R.string.l10n_today_screen_see_the_charge_trend_9dcbcff7),
@@ -5458,12 +5458,12 @@ internal fun ChargeBreakdownSheet(
                             onClick = onHowCalculated,
                         )
                         .background(Palette.surfaceInset)
-                        .padding(14.dp)
+                        .padding(Metrics.space14)
                         .semantics {
                             contentDescription = uiString(R.string.l10n_today_screen_how_charge_is_calculated_the_method_3ea7548b)
                         },
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    horizontalArrangement = Arrangement.spacedBy(Metrics.space10),
                 ) {
                     Icon(
                         Icons.Filled.Functions,
@@ -5473,7 +5473,7 @@ internal fun ChargeBreakdownSheet(
                     )
                     Column(
                         modifier = Modifier.weight(1f),
-                        verticalArrangement = Arrangement.spacedBy(1.dp),
+                        verticalArrangement = Arrangement.spacedBy(Metrics.space2),
                     ) {
                         Text(
                             uiString(R.string.l10n_today_screen_how_charge_is_calculated_142d5e8e),
@@ -5629,17 +5629,17 @@ private fun DriverRow(driver: ChargeDriver) {
     val driverA11y = uiString(R.string.today_driver_a11y, label, valueText, baselineText, signed, verdict)
     Row(
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        horizontalArrangement = Arrangement.spacedBy(Metrics.space12),
         modifier = Modifier.semantics { contentDescription = driverA11y },
     ) {
         // Signed-point delta chip with a direction glyph.
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(2.dp),
+            horizontalArrangement = Arrangement.spacedBy(Metrics.space2),
             modifier = Modifier
                 .clip(RoundedCornerShape(Metrics.cornerPill))
                 .background(tone.copy(alpha = 0.12f))
-                .padding(horizontal = 8.dp, vertical = 4.dp),
+                .padding(horizontal = Metrics.space8, vertical = Metrics.space4),
         ) {
             if (driver.deltaPoints != 0) {
                 Icon(
@@ -5651,11 +5651,11 @@ private fun DriverRow(driver: ChargeDriver) {
             }
             Text(uiString(R.string.l10n_today_screen_signed_pts_5ea85678, signed), style = NoopType.captionNumber, color = tone)
         }
-        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Metrics.space2)) {
             Text(label, style = NoopType.headline, color = Palette.textPrimary)
             Text(verdict, style = NoopType.footnote, color = Palette.textSecondary)
         }
-        Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(Metrics.space2)) {
             Text(valueText, style = NoopType.captionNumber, color = Palette.textPrimary)
             Text(baselineText, style = NoopType.footnote, color = Palette.textTertiary)
         }
@@ -5823,7 +5823,7 @@ private fun ScoreStateNote(state: ScoreState, restartCause: String? = null) {
             modifier = Modifier
                 .fillMaxWidth()
                 .semantics { contentDescription = noteA11y },
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            horizontalArrangement = Arrangement.spacedBy(Metrics.space10),
             verticalAlignment = Alignment.Top,
         ) {
             Icon(
@@ -5831,10 +5831,10 @@ private fun ScoreStateNote(state: ScoreState, restartCause: String? = null) {
                 contentDescription = null,
                 tint = tint,
                 modifier = Modifier
-                    .padding(top = 1.dp)
+                    .padding(top = Metrics.space2)
                     .size(Metrics.iconSmall),
             )
-            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(Metrics.space2)) {
                 Text(title, style = NoopType.headline, color = Palette.textPrimary)
                 Text(detail, style = NoopType.subhead, color = Palette.textSecondary)
                 // #731: when the countdown restarted because the user tapped "Recalibrate
@@ -5863,7 +5863,7 @@ private fun ChargeLegacyRrGapNote() {
             modifier = Modifier
                 .fillMaxWidth()
                 .semantics { contentDescription = noteA11y },
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            horizontalArrangement = Arrangement.spacedBy(Metrics.space10),
             verticalAlignment = Alignment.Top,
         ) {
             Icon(
@@ -5871,10 +5871,10 @@ private fun ChargeLegacyRrGapNote() {
                 contentDescription = null,
                 tint = Palette.chargeColor,
                 modifier = Modifier
-                    .padding(top = 1.dp)
+                    .padding(top = Metrics.space2)
                     .size(Metrics.iconSmall),
             )
-            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(Metrics.space2)) {
                 Text(title, style = NoopType.headline, color = Palette.textPrimary)
                 Text(detail, style = NoopType.subhead, color = Palette.textSecondary)
             }
@@ -6207,14 +6207,14 @@ private fun MetricGrid(
 
     // iOS `keyMetricsSection` LazyVGrid: 3 columns, spacing 8. Build from rows so tile heights tile uniformly
     // and a partial last row pads with empty weight so the columns stay aligned.
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(Metrics.space8)) {
         tiles.chunked(3).forEach { rowTiles ->
             // Detailed rows equalise heights (IntrinsicSize.Max + fillMaxHeight, the #399 idiom): a
             // graph-less tile (Steps/Weight/Calories) sharing a row with graphed neighbours must not
             // shrink its card. Compact rows keep the plain layout, byte-identical to before.
             Row(
                 modifier = if (detailed) Modifier.height(IntrinsicSize.Max) else Modifier,
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                horizontalArrangement = Arrangement.spacedBy(Metrics.space8),
             ) {
                 rowTiles.forEach { (metric, tile) ->
                     LiquidKeyTile(
@@ -6243,7 +6243,7 @@ private fun MetricGrid(
                     else uiString(R.string.today_show_all_metrics, hidden),
                     style = NoopType.subhead,
                 )
-                Spacer(Modifier.width(4.dp))
+                Spacer(Modifier.width(Metrics.space4))
                 Icon(
                     if (metricsExpanded) Icons.Filled.KeyboardArrowUp else Icons.Filled.KeyboardArrowDown,
                     contentDescription = null,
@@ -6335,16 +6335,16 @@ private fun LiquidKeyTile(
         modifier = base
             .clip(RoundedCornerShape(Metrics.cardRadius))
             .frostedCardSurface(cornerRadius = 16.dp)
-            .padding(horizontal = 12.dp, vertical = 11.dp)
+            .padding(horizontal = Metrics.space12, vertical = Metrics.space10)
             .semantics { contentDescription = uiString(R.string.l10n_today_screen_data_label_data_value_data_unit_27f6fd6b, data.label, displayValue, data.unit).trim() },
-        verticalArrangement = Arrangement.spacedBy(6.dp),
+        verticalArrangement = Arrangement.spacedBy(Metrics.space6),
     ) {
         // iOS ktile parity: a small metric glyph before the overline label, tinted to the tile colour at
         // 0.72 opacity (LiquidTodayView `Image(systemName:).foregroundStyle(tint.opacity(0.72))`). Decorative
         // — the tile's own semantics already announce the label/value, so the icon is contentDescription-null.
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(4.dp),
+            horizontalArrangement = Arrangement.spacedBy(Metrics.space4),
         ) {
             // 2026-11-28 reference look: icon + grey title-case label, and a trailing arrow only when the
             // tile opens something. Twin of the iOS ktile.
@@ -6424,7 +6424,7 @@ private fun LiquidKeyTile(
                         .fillMaxWidth()
                         // A touch more air between the fill bar and the graph (tester feedback: the two
                         // read as one element when they nearly touch).
-                        .padding(top = 6.dp)
+                        .padding(top = Metrics.space6)
                         .height(Metrics.sparkHeight),
                 )
             }
@@ -6644,7 +6644,7 @@ private fun HeartRateTrendCard(
     if (winBuckets.size < 2) {
         SectionHeader(uiString(R.string.today_section_heart_rate), overline = selectedLabel)
         NoopCard {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(Metrics.space10)) {
                 Overline(uiString(R.string.today_hr_beats_per_minute))
                 if (selectedDay == today) {
                     HrWindowPills(hrWindow) { hrWindowOrdinal = it.ordinal }
@@ -6710,7 +6710,7 @@ private fun HeartRateTrendCard(
 
     SectionHeader(uiString(R.string.today_section_heart_rate), overline = selectedLabel)
     NoopCard {
-        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(Metrics.space12)) {
             // Header, mirrors the macOS ChartCard (title + subtitle, trailing read-out).
             Row(verticalAlignment = Alignment.Top) {
                 Column(modifier = Modifier.weight(1f)) {
@@ -6741,7 +6741,7 @@ private fun HeartRateTrendCard(
             // local time (see below) so the axis reads true wall-clock even when the day has gaps (#544).
             Row(
                 modifier = Modifier.height(IntrinsicSize.Min),
-                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                horizontalArrangement = Arrangement.spacedBy(Metrics.space4),
             ) {
                 Column(
                     modifier = Modifier.height(Metrics.chartHeight),
@@ -6762,7 +6762,7 @@ private fun HeartRateTrendCard(
                 // a tick fraction lands under its gridline.
                 Column(
                     modifier = Modifier.weight(1f),
-                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                    verticalArrangement = Arrangement.spacedBy(Metrics.space4),
                 ) {
                     OverviewHRChart(
                         buckets = visBuckets,
@@ -6835,7 +6835,7 @@ private fun HeartRateTrendCard(
                         modifier = Modifier
                             .clip(RoundedCornerShape(50))
                             .clickable(onClickLabel = uiString(R.string.today_action_reset_hr_zoom)) { hrZoom = null }
-                            .padding(horizontal = 6.dp, vertical = 2.dp),
+                            .padding(horizontal = Metrics.space6, vertical = Metrics.space2),
                     )
                 }
             }
@@ -7296,9 +7296,9 @@ private fun ChartMarkerPill(
         modifier = modifier
             .clip(RoundedCornerShape(Metrics.cornerChip))
             .background(Palette.surfaceOverlay.copy(alpha = 0.92f))
-            .padding(horizontal = 6.dp, vertical = 3.dp),
+            .padding(horizontal = Metrics.space6, vertical = Metrics.space4),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(4.dp),
+        horizontalArrangement = Arrangement.spacedBy(Metrics.space4),
     ) {
         if (leadingIcon != null) {
             Icon(leadingIcon, contentDescription = null, tint = color, modifier = Modifier.size(10.dp))
@@ -7421,7 +7421,7 @@ private fun TodaySourcesSection(
         return
     }
     NoopCard {
-        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(Metrics.space12)) {
             // A header row to collapse it back, an obvious "less" cue on the expanded card.
             Row(
                 modifier = Modifier
@@ -7490,11 +7490,11 @@ private fun SourceRow(
         // Compact strap-battery readout beside the source badge, same pill + tone bands as the
         // Settings Strap section; absent entirely when there's no live reading (#159).
         batteryPct?.let { pct ->
-            Spacer(Modifier.width(8.dp))
+            Spacer(Modifier.width(Metrics.space8))
             StatePill(title = uiString(R.string.l10n_today_screen_pct_ee63e247, pct), tone = batteryPillTone(pct), showsDot = false)
             // The "~X left" runtime estimate sits beside the %, dimmer, only when we have a trusted one (#713).
             batteryEstimate?.let { est ->
-                Spacer(Modifier.width(6.dp))
+                Spacer(Modifier.width(Metrics.space6))
                 Text(
                     text = est,
                     style = NoopType.captionNumber,
@@ -7624,7 +7624,7 @@ private fun ReadinessSection(days: List<DailyMetric>, carriedDay: DailyMetric? =
         ?: uiString(R.string.today_should_you_push)
     SectionHeader(uiString(R.string.today_readiness_title), overline = overline)
     NoopCard {
-        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(Metrics.space12)) {
             // Headline row: level dot + headline, then the ACWR load read-out.
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Box(
@@ -7633,7 +7633,7 @@ private fun ReadinessSection(days: List<DailyMetric>, carriedDay: DailyMetric? =
                         .clip(CircleShape)
                         .background(readinessColor(readiness.level)),
                 )
-                Spacer(Modifier.width(10.dp))
+                Spacer(Modifier.width(Metrics.space10))
                 Text(
                     readinessCopy(readiness.headlineRes),
                     style = NoopType.headline,
@@ -7677,12 +7677,12 @@ private fun ReadinessSection(days: List<DailyMetric>, carriedDay: DailyMetric? =
                     Row(verticalAlignment = Alignment.Top) {
                         Box(
                             modifier = Modifier
-                                .padding(top = 5.dp)
+                                .padding(top = Metrics.space4)
                                 .size(7.dp)
                                 .clip(CircleShape)
                                 .background(flagColor(signal.flag)),
                         )
-                        Spacer(Modifier.width(8.dp))
+                        Spacer(Modifier.width(Metrics.space8))
                         Text(
                             readinessCopy(signal.labelRes),
                             style = NoopType.caption,
@@ -7691,7 +7691,7 @@ private fun ReadinessSection(days: List<DailyMetric>, carriedDay: DailyMetric? =
                         )
                         Column(
                             modifier = Modifier.weight(1f),
-                            verticalArrangement = Arrangement.spacedBy(1.dp),
+                            verticalArrangement = Arrangement.spacedBy(Metrics.space2),
                         ) {
                             Text(
                                 readinessSignalDetail(signal),
@@ -8107,10 +8107,10 @@ private fun KeyMetricsEditorDialog(
             shape = RoundedCornerShape(Metrics.cardRadius),
         ) {
             Column(
-                modifier = Modifier.padding(20.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp),
+                modifier = Modifier.padding(Metrics.space20),
+                verticalArrangement = Arrangement.spacedBy(Metrics.space16),
             ) {
-                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(Metrics.space2)) {
                     Text(uiString(R.string.l10n_today_screen_edit_key_metrics_f95e61a4), style = NoopType.title2, color = Palette.textPrimary)
                     Text(
                         uiString(R.string.l10n_today_screen_choose_which_tiles_show_on_your_a4e3acfb),

@@ -248,13 +248,13 @@ private fun ContributorRow(
                     .clickable(interactionSource = interaction, indication = null, onClick = onClick)
                 else Modifier,
             )
-            .padding(horizontal = Metrics.cardPadding, vertical = 14.dp)
+            .padding(horizontal = Metrics.cardPadding, vertical = Metrics.space14)
             .semantics(mergeDescendants = true) {},
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        horizontalArrangement = Arrangement.spacedBy(Metrics.space12),
     ) {
         Icon(icon, contentDescription = null, tint = Palette.textSecondary, modifier = Modifier.size(Metrics.iconSmall))
-        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Metrics.space4)) {
             Overline(label)
             if (caption != null) {
                 Text(caption, style = NoopType.footnote, color = Palette.textTertiary, maxLines = 1,
@@ -631,7 +631,7 @@ private fun AsleepDurationHostCardBody(hours: List<Double>, dates: List<String>)
             },
         ) {
             if (hours.size >= 2) {
-                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(Metrics.space10)) {
                     BarChart(
                         values = hours,
                         modifier = Modifier.fillMaxWidth().height(Metrics.compactChartHeight)
@@ -675,7 +675,7 @@ internal fun DurationTrend(m: SleepModel) {
             },
         ) {
             if (pts.size >= 2) {
-                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(Metrics.space10)) {
                     // #85: sleep duration reads as a per-night histogram (zero-based bars), matching the
                     // iOS Sleep tab's TrendChart(showsBars:) — a BarMark is proportional to hours slept,
                     // clearer than a line for a nightly total. BarChart floors at 0 like the iOS bar domain.
@@ -716,7 +716,7 @@ internal fun DurationTrend(m: SleepModel) {
             },
         ) {
             if (m.trendDebtHours.isNotEmpty()) {
-                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(Metrics.space10)) {
                     BarChart(
                         values = m.trendDebtHours,
                         modifier = Modifier.fillMaxWidth().height(Metrics.compactChartHeight)

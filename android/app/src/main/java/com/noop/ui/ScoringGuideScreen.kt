@@ -184,7 +184,7 @@ fun ScoringGuideScreen(
                         if (viewportTop == null) viewportTop = it.positionInRoot().y.toInt()
                     }
                     .verticalScroll(scroll)
-                    .padding(20.dp),
+                    .padding(Metrics.space20),
                 verticalArrangement = Arrangement.spacedBy(Metrics.sectionGap),
             ) {
                 IntroCard()
@@ -229,13 +229,13 @@ private fun Header(onClose: () -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(20.dp),
+            .padding(Metrics.space20),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        horizontalArrangement = Arrangement.spacedBy(Metrics.space12),
     ) {
         Column(
             modifier = Modifier.weight(1f),
-            verticalArrangement = Arrangement.spacedBy(4.dp),
+            verticalArrangement = Arrangement.spacedBy(Metrics.space4),
         ) {
             Overline(uiString(R.string.scoring_guide_daily_scores), color = Palette.textTertiary)
             Text(uiString(R.string.l10n_scoring_guide_screen_how_your_scores_work_21a0e2be), style = NoopType.display(26f), color = Palette.textPrimary)
@@ -261,14 +261,14 @@ private fun Header(onClose: () -> Unit) {
 @Composable
 private fun IntroCard() {
     NoopCard(padding = 20.dp) {
-        Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(Metrics.space14)) {
             Overline(uiString(R.string.scoring_guide_three_scores))
             Text(
                 uiString(R.string.scoring_guide_intro_body),
                 style = NoopType.subhead,
                 color = Palette.textSecondary,
             )
-            Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(Metrics.space16)) {
                 LegendDot(ScoreSection.CHARGE)
                 LegendDot(ScoreSection.EFFORT)
                 LegendDot(ScoreSection.REST)
@@ -281,7 +281,7 @@ private fun IntroCard() {
 private fun LegendDot(section: ScoreSection) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        horizontalArrangement = Arrangement.spacedBy(Metrics.space6),
     ) {
         Box(
             modifier = Modifier
@@ -319,22 +319,22 @@ private fun ScoreCard(
             // with the section's Reset accent so a glance still maps a card to its Today ring.
             .frostedCardSurface(tint = section.accent, cornerRadius = Metrics.cardRadius)
             .border(if (highlighted) 2.dp else 1.dp, ringColor, shape)
-            .padding(20.dp),
+            .padding(Metrics.space20),
     ) {
-        Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(Metrics.space14)) {
             // Header row — a clean flat sample ring (no bloom) of the section's accent beside the headline.
             Row(
-                horizontalArrangement = Arrangement.spacedBy(14.dp),
+                horizontalArrangement = Arrangement.spacedBy(Metrics.space14),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 SampleRing(section)
                 Column(
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(Metrics.space8),
                     modifier = Modifier.weight(1f),
                 ) {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        horizontalArrangement = Arrangement.spacedBy(Metrics.space8),
                     ) {
                         Icon(
                             section.icon,
@@ -354,14 +354,14 @@ private fun ScoreCard(
             Text(stringResource(bodyRes), style = NoopType.subhead, color = Palette.textSecondary)
             Hairline()
             Row(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                horizontalArrangement = Arrangement.spacedBy(Metrics.space8),
                 verticalAlignment = Alignment.Top,
             ) {
                 Text(
                     uiString(R.string.l10n_scoring_guide_screen_vs_whoop_9a8126a7),
                     style = NoopType.overline,
                     color = section.accent,
-                    modifier = Modifier.padding(top = 1.dp),
+                    modifier = Modifier.padding(top = Metrics.space2),
                 )
                 Text(
                     stringResource(vsWhoopRes),
@@ -383,7 +383,7 @@ private fun ScoreCard(
 private fun SampleRing(section: ScoreSection) {
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(5.dp),
+        verticalArrangement = Arrangement.spacedBy(Metrics.space4),
     ) {
         GlowRing(
             fraction = section.sampleFraction.toFloat(),
@@ -405,13 +405,13 @@ private fun SampleRing(section: ScoreSection) {
 @Composable
 private fun ConfidenceCard() {
     NoopCard(padding = 20.dp) {
-        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(Metrics.space12)) {
             Text(
                 uiString(R.string.l10n_scoring_guide_screen_how_sure_is_noop_solid_building_c21d86d7),
                 style = NoopType.headline,
                 color = Palette.textPrimary,
             )
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(Metrics.space8)) {
                 StatePill(uiString(R.string.scoring_guide_solid), tone = StrandTone.Positive, showsDot = true)
                 StatePill(uiString(R.string.scoring_guide_building), tone = StrandTone.Warning, showsDot = true)
                 StatePill(uiString(R.string.today_calibrating), tone = StrandTone.Neutral, showsDot = true)
@@ -435,7 +435,7 @@ private fun FooterNote() {
         color = Palette.textTertiary,
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 4.dp),
+            .padding(horizontal = Metrics.space4),
     )
 }
 
@@ -444,7 +444,7 @@ private fun Footer(onClose: () -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(16.dp),
+            .padding(Metrics.space16),
         horizontalArrangement = Arrangement.End,
     ) {
         Button(

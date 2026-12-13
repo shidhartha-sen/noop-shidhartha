@@ -183,7 +183,7 @@ private struct SyncStatusSection: View {
         } else if !live.connected {
             StatePill("No strap connected", tone: .neutral, showsDot: false)
         } else if let last = live.lastSyncedAt {
-            HStack(spacing: 8) {
+            HStack(spacing: NoopMetrics.space2) {
                 StatePill("History synced", tone: .positive)
                 Text(relativeAgo(last))
                     .font(StrandFont.footnote)
@@ -566,7 +566,7 @@ private struct RecoveryContributorsSection: View {
         let contributors = buildContributors(latest)
 
         VStack(alignment: .leading, spacing: NoopMetrics.gap) {
-            HStack(alignment: .firstTextBaseline, spacing: 10) {
+            HStack(alignment: .firstTextBaseline, spacing: NoopMetrics.space2_5) {
                 SectionHeader("Contributors", overline: "Recovery", trailing: nil)
                 if ready {
                     ScoreStatePill(.solid)
@@ -876,7 +876,7 @@ private struct FitnessAgeSection: View {
     /// one-step sharpen, shown only while no waist is set.
     private var vo2maxSharpenPrompt: some View {
         Button { fitnessSheet = .settings } label: {
-            HStack(spacing: 8) {
+            HStack(spacing: NoopMetrics.space2) {
                 Image(systemName: "lungs.fill")
                     .font(StrandFont.footnote)
                     .foregroundStyle(StrandPalette.metricCyan)
@@ -925,7 +925,7 @@ private struct FitnessAgeSection: View {
                     }
                     Spacer(minLength: 0)
                     if let vo2 = vo2max {
-                        VStack(alignment: .trailing, spacing: 2) {
+                        VStack(alignment: .trailing, spacing: NoopMetrics.spaceHalf) {
                             Text("VO₂max").strandOverline()
                             Text(String(format: "%.0f", vo2))
                                 .font(StrandFont.number(30))
@@ -1132,13 +1132,13 @@ private struct ReadinessChecklistCard: View {
         // coverage come from wearing the strap, so those get no fix button.
         let fixable = item.status != .satisfied
             && (item.key == "age" || item.key == "sex" || item.key == "bodyMetrics" || item.key == "waist")
-        let row = HStack(alignment: .firstTextBaseline, spacing: 12) {
+        let row = HStack(alignment: .firstTextBaseline, spacing: NoopMetrics.space3) {
             Image(systemName: statusIcon(item.status))
                 .font(.system(size: 14, weight: .regular))
                 .foregroundStyle(statusColor(item.status))
                 .frame(width: 18)
                 .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 1) {
+            VStack(alignment: .leading, spacing: NoopMetrics.spaceHalf) {
                 Text(item.label)
                     .font(StrandFont.body)
                     .foregroundStyle(StrandPalette.textPrimary)
@@ -1415,7 +1415,7 @@ private struct LiquidVitalTile: View {
         // banded value the caption stays a plain footnote, so an empty tile still says why.
         NoopCard(padding: 14, tint: reading.accent) {
             VStack(alignment: .leading, spacing: 0) {
-                HStack(spacing: 5) {
+                HStack(spacing: NoopMetrics.space1) {
                     if let symbol = reading.symbol {
                         Image(systemName: symbol)
                             .font(.system(size: 11, weight: .semibold))
@@ -1423,8 +1423,8 @@ private struct LiquidVitalTile: View {
                     }
                     Text("\(reading.label)").strandOverline()
                 }
-                Spacer(minLength: 8)
-                HStack(alignment: .firstTextBaseline, spacing: 3) {
+                Spacer(minLength: NoopMetrics.space2)
+                HStack(alignment: .firstTextBaseline, spacing: NoopMetrics.space1) {
                     if let value = reading.value {
                         // Counts up on appear (snaps under Reduce Motion), using the reading's own formatter;
                         // the unit sits beside it small and grey instead of inside the number.
@@ -1444,16 +1444,16 @@ private struct LiquidVitalTile: View {
                 #if !os(watchOS)
                 if let sparkline = reading.sparkline, sparkline.count > 1 {
                     Sparkline(values: sparkline, gradient: Gradient(colors: [reading.metricColor.opacity(0.5), reading.metricColor]))
-                        .frame(height: 22).padding(.top, 6)
+                        .frame(height: 22).padding(.top, NoopMetrics.space1_5)
                         .accessibilityHidden(true)
                 }
                 #endif
                 if let pill = reading.pillStatus {
-                    RangeStatusPill(text: reading.stateCaption, status: pill).padding(.top, 6)
+                    RangeStatusPill(text: reading.stateCaption, status: pill).padding(.top, NoopMetrics.space1_5)
                 } else {
                     Text(reading.stateCaption)
                         .font(StrandFont.footnote).foregroundStyle(StrandPalette.textTertiary).lineLimit(1)
-                        .padding(.top, 4)
+                        .padding(.top, NoopMetrics.space1)
                 }
             }
         }
@@ -1573,20 +1573,20 @@ private struct HealthHubLinksSection: View {
                          action: @escaping () -> Void) -> some View {
         Button(action: action) {
             NoopCard {
-                HStack(spacing: 12) {
+                HStack(spacing: NoopMetrics.space3) {
                     Image(systemName: symbol)
                         .font(.system(size: 16, weight: .semibold))
                         .foregroundStyle(tint)
                         .frame(width: 30, height: 30)
                         .background(tint.opacity(0.14), in: RoundedRectangle(cornerRadius: NoopMetrics.chipRadius, style: .continuous))
                         .accessibilityHidden(true)
-                    VStack(alignment: .leading, spacing: 2) {
+                    VStack(alignment: .leading, spacing: NoopMetrics.spaceHalf) {
                         Text(title).font(StrandFont.headline).foregroundStyle(StrandPalette.textPrimary)
                         Text(subtitle)
                             .font(StrandFont.footnote).foregroundStyle(StrandPalette.textTertiary)
                             .fixedSize(horizontal: false, vertical: true)
                     }
-                    Spacer(minLength: 8)
+                    Spacer(minLength: NoopMetrics.space2)
                     Image(systemName: "chevron.right")
                         .font(.system(size: 12, weight: .semibold))
                         .foregroundStyle(StrandPalette.textTertiary)

@@ -129,8 +129,8 @@ fun LiveWorkoutScreen(vm: AppViewModel, onClose: () -> Unit) {
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
                 .navigationBarsPadding()
-                .padding(28.dp),
-            verticalArrangement = Arrangement.spacedBy(20.dp),
+                .padding(Metrics.sectionGap),
+            verticalArrangement = Arrangement.spacedBy(Metrics.space20),
         ) {
             // Header — sport name on the left, a recording-status capsule on the right (glanceable
             // hierarchy parity with the iOS live-workout redesign; the elapsed clock moved to its own
@@ -143,10 +143,10 @@ fun LiveWorkoutScreen(vm: AppViewModel, onClose: () -> Unit) {
                 )
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    horizontalArrangement = Arrangement.spacedBy(Metrics.space6),
                     modifier = Modifier
                         .background(Palette.metricRose.copy(alpha = 0.12f), RoundedCornerShape(50))
-                        .padding(horizontal = 10.dp, vertical = 5.dp),
+                        .padding(horizontal = Metrics.space10, vertical = Metrics.space4),
                 ) {
                     Box(Modifier.size(7.dp).clip(CircleShape).background(Palette.metricRose))
                     Overline(
@@ -161,7 +161,7 @@ fun LiveWorkoutScreen(vm: AppViewModel, onClose: () -> Unit) {
             Column(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(2.dp),
+                verticalArrangement = Arrangement.spacedBy(Metrics.space2),
             ) {
                 Overline("Time", color = Palette.textSecondary)
                 Text(
@@ -214,21 +214,21 @@ fun LiveWorkoutScreen(vm: AppViewModel, onClose: () -> Unit) {
             // share out, but the column is now scrollable (unbounded), so a weighted Spacer can't size and
             // the End button would no longer be separated from the stats. A constant gap keeps the spacing
             // and the button stays reachable by scrolling when the content overflows.
-            Spacer(Modifier.height(12.dp))
+            Spacer(Modifier.height(Metrics.space12))
 
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
+            Row(horizontalArrangement = Arrangement.spacedBy(Metrics.space10), modifier = Modifier.fillMaxWidth()) {
                 Button(
                     onClick = { vm.toggleWorkoutPause() }, modifier = Modifier.weight(1f),
-                    contentPadding = PaddingValues(vertical = 14.dp),
+                    contentPadding = PaddingValues(vertical = Metrics.space14),
                 ) { Text(if (w.pausedAtMs != null) uiString(R.string.workout_action_resume) else uiString(R.string.workout_action_pause), style = NoopType.headline) }
                 Button(
                     onClick = { showDeleteConfirm = true }, modifier = Modifier.weight(1f),
-                    contentPadding = PaddingValues(vertical = 14.dp),
+                    contentPadding = PaddingValues(vertical = Metrics.space14),
                     colors = ButtonDefaults.buttonColors(containerColor = Palette.statusCritical),
                 ) { Text(uiString(R.string.workout_action_delete), style = NoopType.headline) }
                 Button(
                     onClick = { showEndConfirm = true }, modifier = Modifier.weight(1f),
-                    contentPadding = PaddingValues(vertical = 14.dp),
+                    contentPadding = PaddingValues(vertical = Metrics.space14),
                 ) { Text(uiString(R.string.workout_action_end), style = NoopType.headline) }
             }
         }
@@ -306,7 +306,7 @@ private fun SensorRow(sensor: StandardHrSource.SensorMetrics) {
     val cadence = StandardHrSource.formatCadence(sensor.cadence)
     val power = StandardHrSource.formatPowerWatts(sensor.powerWatts)
     if (speed == null && cadence == null && power == null) return
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(Metrics.space8)) {
         Overline("Sensor")
         Row(horizontalArrangement = Arrangement.spacedBy(Metrics.gap), modifier = Modifier.fillMaxWidth()) {
             if (speed != null) {
@@ -334,7 +334,7 @@ private fun EffortGauge(liveStrain: Double, effortScale: EffortScale) {
     Column(
         modifier = Modifier.fillMaxWidth().semantics(mergeDescendants = true) {},
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(2.dp),
+        verticalArrangement = Arrangement.spacedBy(Metrics.space2),
     ) {
         Overline("Strain building", color = Palette.effortColor)
         CountUpText(
@@ -365,7 +365,7 @@ private fun HeroHeartRate(bpm: Int?, zone: Int) {
     Column(
         modifier = Modifier.fillMaxWidth(),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(2.dp),
+        verticalArrangement = Arrangement.spacedBy(Metrics.space2),
     ) {
         Overline("Heart rate", color = Palette.textSecondary)
         Text(bpm?.toString() ?: "—", style = NoopType.number(72f), color = tint)
@@ -375,7 +375,7 @@ private fun HeroHeartRate(bpm: Int?, zone: Int) {
 
 @Composable
 private fun ZoneRail(zone: Int, zoneSet: com.noop.analytics.HrZoneSet) {
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(Metrics.space8)) {
         // Header row: the section label with the current-zone capsule on the right (moved off the HR hero).
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
             Overline("HR zone")
@@ -387,10 +387,10 @@ private fun ZoneRail(zone: Int, zoneSet: com.noop.analytics.HrZoneSet) {
                 color = capsuleTint,
                 modifier = Modifier
                     .background(capsuleTint.copy(alpha = 0.12f), RoundedCornerShape(50))
-                    .padding(horizontal = 10.dp, vertical = 4.dp),
+                    .padding(horizontal = Metrics.space10, vertical = Metrics.space4),
             )
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth()) {
+        Row(horizontalArrangement = Arrangement.spacedBy(Metrics.space6), modifier = Modifier.fillMaxWidth()) {
             (1..5).forEach { z ->
                 val active = z == zone
                 val color = Palette.hrZoneColor(z)

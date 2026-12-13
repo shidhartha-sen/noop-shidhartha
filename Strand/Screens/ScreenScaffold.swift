@@ -49,7 +49,7 @@ struct ScreenScaffold<Content: View, Trailing: View>: View {
             // Unified side margins matching the floating navigation bar so every page's cards + header line up
             // to the same edges (2026-07-02); macOS keeps the classic 28 in the #else branch.
             .padding(.horizontal, NoopMetrics.screenHPadding)
-            .padding(.top, 24)
+            .padding(.top, NoopMetrics.space6)
             // The tab bar floats over the scroll content, so the last card sat hidden behind it.
             // Reserve extra bottom scroll room so every screen's final card clears the floating bar.
             .padding(.bottom, NoopMetrics.tabBarClearance)
@@ -59,7 +59,7 @@ struct ScreenScaffold<Content: View, Trailing: View>: View {
                    alignment: hSizeClass == .regular ? .center : .leading)
             .frame(maxWidth: .infinity, alignment: .center)
             #else
-            .padding(28)
+            .padding(NoopMetrics.sectionSpacing)
             .frame(maxWidth: .infinity, alignment: .leading)
             #endif
         }
@@ -105,12 +105,12 @@ struct ScreenScaffold<Content: View, Trailing: View>: View {
     /// the previous layout. `@ViewBuilder` lets the two stack types resolve to one opaque return.
     @ViewBuilder private var column: some View {
         if lazy {
-            LazyVStack(alignment: .leading, spacing: 20) {
+            LazyVStack(alignment: .leading, spacing: NoopMetrics.space5) {
                 if title != nil || subtitle != nil { header }
                 content()
             }
         } else {
-            VStack(alignment: .leading, spacing: 20) {
+            VStack(alignment: .leading, spacing: NoopMetrics.space5) {
                 if title != nil || subtitle != nil { header }
                 content()
             }
@@ -118,8 +118,8 @@ struct ScreenScaffold<Content: View, Trailing: View>: View {
     }
 
     private var header: some View {
-        HStack(alignment: .center, spacing: 12) {
-            VStack(alignment: .leading, spacing: 2) {
+        HStack(alignment: .center, spacing: NoopMetrics.space3) {
+            VStack(alignment: .leading, spacing: NoopMetrics.spaceHalf) {
                 if let title {
                     // Match the liquid home's title face (SF Rounded 28) so every page's header reads
                     // identically (2026-07-02 cohesion pass).
@@ -167,12 +167,12 @@ struct ComingSoon: View {
     let what: LocalizedStringKey
     var symbol: String = "sparkles"
     var body: some View {
-        HStack(alignment: .top, spacing: 12) {
+        HStack(alignment: .top, spacing: NoopMetrics.space3) {
             Image(systemName: symbol)
                 .font(StrandFont.headline)
                 .foregroundStyle(StrandPalette.accent)
                 .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 8) {
+            VStack(alignment: .leading, spacing: NoopMetrics.space2) {
                 Text("Coming together")
                     .font(StrandFont.headline).foregroundStyle(StrandPalette.textPrimary)
                 Text(what)
@@ -180,7 +180,7 @@ struct ComingSoon: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
-        .padding(20).frame(maxWidth: .infinity, alignment: .leading)
+        .padding(NoopMetrics.space5).frame(maxWidth: .infinity, alignment: .leading)
         .frostedCardSurface()
     }
 }
@@ -196,7 +196,7 @@ struct SyncingHistoryNote: View {
     let chunks: Int
 
     var body: some View {
-        HStack(spacing: 10) {
+        HStack(spacing: NoopMetrics.space2_5) {
             StatePill("Syncing strap history…", tone: .accent, pulsing: true)
             if chunks > 0 {
                 Text("\(chunks) chunks pulled")
@@ -229,12 +229,12 @@ struct DataPendingNote: View {
 
     var body: some View {
         StrandCard(padding: 20) {
-            HStack(alignment: .top, spacing: 12) {
+            HStack(alignment: .top, spacing: NoopMetrics.space3) {
                 Image(systemName: symbol)
                     .font(StrandFont.headline)
                     .foregroundStyle(StrandPalette.accent)
                     .accessibilityHidden(true)
-                VStack(alignment: .leading, spacing: 6) {
+                VStack(alignment: .leading, spacing: NoopMetrics.space1_5) {
                     Text(title)
                         .font(StrandFont.headline)
                         .foregroundStyle(StrandPalette.textPrimary)

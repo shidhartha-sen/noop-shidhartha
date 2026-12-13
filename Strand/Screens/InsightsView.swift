@@ -306,14 +306,14 @@ struct InsightsView: View {
             JournalView(showsInsightsLink: false)
         } label: {
             NoopCard(tint: StrandPalette.restColor) {
-                HStack(spacing: 12) {
+                HStack(spacing: NoopMetrics.space3) {
                     Image(systemName: "book.closed.fill")
                         .font(.system(size: 16, weight: .semibold))
                         .foregroundStyle(StrandPalette.accent)
                         .frame(width: 30, height: 30)
                         .background(StrandPalette.accent.opacity(0.14), in: RoundedRectangle(cornerRadius: NoopMetrics.chipRadius, style: .continuous))
                         .accessibilityHidden(true)
-                    VStack(alignment: .leading, spacing: 4) {
+                    VStack(alignment: .leading, spacing: NoopMetrics.space1) {
                         Text("JOURNAL \u{203A}")
                             .font(StrandFont.overline).tracking(StrandFont.overlineTracking)
                             .foregroundStyle(StrandPalette.textPrimary)
@@ -321,7 +321,7 @@ struct InsightsView: View {
                             .font(StrandFont.footnote).foregroundStyle(StrandPalette.textTertiary)
                             .fixedSize(horizontal: false, vertical: true)
                     }
-                    Spacer(minLength: 8)
+                    Spacer(minLength: NoopMetrics.space2)
                     Image(systemName: "chevron.right")
                         .font(.system(size: 12, weight: .semibold))
                         .foregroundStyle(StrandPalette.accent)
@@ -337,14 +337,14 @@ struct InsightsView: View {
     private var whatMovesYouLink: some View {
         Button { router.openInsightsHub() } label: {
             NoopCard(tint: StrandPalette.chargeColor) {
-                HStack(spacing: 12) {
+                HStack(spacing: NoopMetrics.space3) {
                     Image(systemName: "wand.and.sparkles")
                         .font(.system(size: 16, weight: .semibold))
                         .foregroundStyle(StrandPalette.accent)
                         .frame(width: 30, height: 30)
                         .background(StrandPalette.accent.opacity(0.14), in: RoundedRectangle(cornerRadius: NoopMetrics.chipRadius, style: .continuous))
                         .accessibilityHidden(true)
-                    VStack(alignment: .leading, spacing: 4) {
+                    VStack(alignment: .leading, spacing: NoopMetrics.space1) {
                         // WHOOP tappable-card title: UPPERCASE tracked white + trailing "›" chevron
                         // glyph (mirrors "HEALTH MONITOR ›"). The descriptive line stays beneath.
                         Text("WHAT MOVES YOU \u{203A}")
@@ -354,7 +354,7 @@ struct InsightsView: View {
                             .font(StrandFont.footnote).foregroundStyle(StrandPalette.textTertiary)
                             .fixedSize(horizontal: false, vertical: true)
                     }
-                    Spacer(minLength: 8)
+                    Spacer(minLength: NoopMetrics.space2)
                     Image(systemName: "chevron.right")
                         .font(.system(size: 12, weight: .semibold))
                         .foregroundStyle(StrandPalette.accent)
@@ -610,7 +610,7 @@ struct InsightsView: View {
         let candidates = experimentCandidates
         VStack(alignment: .leading, spacing: NoopMetrics.gap) {
             HStack(alignment: .firstTextBaseline) {
-                VStack(alignment: .leading, spacing: 4) {
+                VStack(alignment: .leading, spacing: NoopMetrics.space1) {
                     Text("Run a clean personal test")
                         .font(StrandFont.headline)
                         .foregroundStyle(StrandPalette.textPrimary)
@@ -619,7 +619,7 @@ struct InsightsView: View {
                         .foregroundStyle(StrandPalette.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
-                Spacer(minLength: 12)
+                Spacer(minLength: NoopMetrics.space3)
             }
 
             if candidates.isEmpty {
@@ -665,7 +665,7 @@ struct InsightsView: View {
     private func activeExperimentCard(_ snapshot: ExperimentSnapshot) -> some View {
         VStack(alignment: .leading, spacing: NoopMetrics.gap) {
             HStack(alignment: .firstTextBaseline) {
-                VStack(alignment: .leading, spacing: 4) {
+                VStack(alignment: .leading, spacing: NoopMetrics.space1) {
                     Text(verbatim: snapshot.behavior)
                         .font(StrandFont.headline)
                         .foregroundStyle(StrandPalette.textPrimary)
@@ -674,7 +674,7 @@ struct InsightsView: View {
                         .font(StrandFont.footnote)
                         .foregroundStyle(StrandPalette.textTertiary)
                 }
-                Spacer(minLength: 12)
+                Spacer(minLength: NoopMetrics.space3)
                 StatePill(LocalizedStringKey(snapshot.phaseLabel), tone: snapshot.phaseTone,
                           pulsing: snapshot.daysElapsed < snapshot.durationDays)
             }
@@ -707,7 +707,7 @@ struct InsightsView: View {
                                   tint: snapshot.loggedToday ? StrandPalette.statusPositive : StrandPalette.statusWarning)
             }
 
-            VStack(alignment: .leading, spacing: 6) {
+            VStack(alignment: .leading, spacing: NoopMetrics.space1_5) {
                 // Liquid progress: the experiment window as a filling LiquidTube (the same horizontal
                 // vessel Today's Key Metrics + workout bars use) rather than a flat ProgressView. Static
                 // (no live slosh needed for a progress read); carries the same a11y label + value.
@@ -737,7 +737,7 @@ struct InsightsView: View {
                 }
                 .tapButtonStyle(NoopButtonStyle(.secondary))
 
-                Spacer(minLength: 8)
+                Spacer(minLength: NoopMetrics.space2)
 
                 Button(role: .destructive) { endExperiment() } label: {
                     Label("End", systemImage: "stop.circle")
@@ -1117,7 +1117,7 @@ struct InsightsView: View {
                 // vessel filled to the effect magnitude (|Cohen's d|, capped where large is about 0.8+) in
                 // the sign-aware tint, the leading-gauge idiom Today uses, so the strength reads at a glance.
                 HStack(alignment: .center) {
-                    HStack(spacing: 10) {
+                    HStack(spacing: NoopMetrics.space2_5) {
                         LiquidVessel(value: min(1, abs(e.cohensD) / 0.8), tint: tintColor, animated: false)
                             .frame(width: 26, height: 26)
                             .accessibilityHidden(true)
@@ -1161,7 +1161,7 @@ struct InsightsView: View {
                 HStack {
                     Text("Effect size").strandOverline()
                     Spacer()
-                    HStack(spacing: 6) {
+                    HStack(spacing: NoopMetrics.space1_5) {
                         Text(String(format: "d = %.2f", e.cohensD))
                             .font(StrandFont.captionNumber)
                             .foregroundStyle(tintColor)
@@ -1220,7 +1220,7 @@ struct InsightsView: View {
 
         return NoopCard(tint: accent) {
             VStack(alignment: .leading, spacing: NoopMetrics.gap) {
-                HStack(alignment: .center, spacing: 8) {
+                HStack(alignment: .center, spacing: NoopMetrics.space2) {
                     Image(systemName: sportSymbol(cost.sport))
                         .font(.system(size: 14, weight: .semibold))
                         .foregroundStyle(accent)
@@ -1229,7 +1229,7 @@ struct InsightsView: View {
                         .font(StrandFont.headline)
                         .foregroundStyle(StrandPalette.textPrimary)
                         .lineLimit(1)
-                    Spacer(minLength: 8)
+                    Spacer(minLength: NoopMetrics.space2)
                     ScoreStatePill(scoreState)
                 }
                 Text(cost.sentence())
@@ -1345,8 +1345,8 @@ struct InsightsView: View {
         // Build the reading sentence ONCE and reuse it for the visible copy and
         // the accessibility label (was computed twice per row).
         let sentence = relationshipSentence(rel)
-        return VStack(alignment: .leading, spacing: 10) {
-            HStack(spacing: 10) {
+        return VStack(alignment: .leading, spacing: NoopMetrics.space2_5) {
+            HStack(spacing: NoopMetrics.space2_5) {
                 // Liquid magnitude accent: a small filling vessel showing |r| in the correlation's
                 // strength colour, the same leading-gauge idiom Today's card rows + vitals use. Static
                 // (a small gauge doesn't need live slosh); decorative, the exact r + a11y read below.
@@ -1377,7 +1377,7 @@ struct InsightsView: View {
                 .font(StrandFont.footnote)
                 .foregroundStyle(StrandPalette.textTertiary)
         }
-        .padding(.vertical, 11)
+        .padding(.vertical, NoopMetrics.space2_5)
         .accessibilityElement(children: .combine)
         .accessibilityLabel(sentence)
     }

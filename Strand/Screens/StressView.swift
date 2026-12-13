@@ -691,9 +691,9 @@ struct StressView: View {
     }
 
     private func bandLegend(_ range: String, _ label: String, _ color: Color) -> some View {
-        HStack(spacing: 7) {
+        HStack(spacing: NoopMetrics.space2) {
             Circle().fill(color).frame(width: 8, height: 8)
-            VStack(alignment: .leading, spacing: 1) {
+            VStack(alignment: .leading, spacing: NoopMetrics.spaceHalf) {
                 Text(label).font(StrandFont.captionNumber).foregroundStyle(StrandPalette.textPrimary)
                 Text(range).font(StrandFont.footnote).foregroundStyle(StrandPalette.textTertiary)
             }
@@ -1332,7 +1332,7 @@ private struct StressPreviewHarness: View {
 
                 // Screen-9 day autonomic-load line + Calm/Moderate/High totals bar.
                 NoopCard(tint: StressRamp.calm) {
-                    VStack(alignment: .leading, spacing: 14) {
+                    VStack(alignment: .leading, spacing: NoopMetrics.space3_5) {
                         Text("Autonomic load through the day").strandOverline()
                         DaytimeLoadLine(hours: hours)
                         Divider().overlay(StrandPalette.hairline)
@@ -1422,7 +1422,7 @@ struct HomeStressCard: View {
 
     var body: some View {
         NoopCard(tint: StressRamp.calm) {
-            VStack(alignment: .leading, spacing: 12) {
+            VStack(alignment: .leading, spacing: NoopMetrics.space3) {
                 header
                 let pts = points
                 if let latest = pts.last, let bounds {
@@ -1450,10 +1450,10 @@ struct HomeStressCard: View {
     private var header: some View {
         HStack {
             Text("Stress through the day").strandOverline()
-            Spacer(minLength: 8)
+            Spacer(minLength: NoopMetrics.space2)
             if let detailRoute {
                 NavigationLink(value: detailRoute) {
-                    HStack(spacing: 3) {
+                    HStack(spacing: NoopMetrics.space1) {
                         Text("Details")
                         Image(systemName: "chevron.right").font(.system(size: 11, weight: .semibold))
                     }
@@ -1469,7 +1469,7 @@ struct HomeStressCard: View {
     private func summary(latest: TrendPoint, points: [TrendPoint]) -> some View {
         let avg = points.map(\.value).reduce(0, +) / Double(points.count)
         let peak = points.max(by: { $0.value < $1.value }) ?? latest
-        return HStack(alignment: .firstTextBaseline, spacing: 6) {
+        return HStack(alignment: .firstTextBaseline, spacing: NoopMetrics.space1_5) {
             Text(verbatim: StressTrace.formatLevel(latest.value))
                 .font(StrandFont.number(26))
                 .foregroundStyle(StressRamp.color(latest.value))
@@ -1477,8 +1477,8 @@ struct HomeStressCard: View {
             Text("now")
                 .font(StrandFont.footnote)
                 .foregroundStyle(StrandPalette.textTertiary)
-            Spacer(minLength: 8)
-            VStack(alignment: .trailing, spacing: 2) {
+            Spacer(minLength: NoopMetrics.space2)
+            VStack(alignment: .trailing, spacing: NoopMetrics.spaceHalf) {
                 Text("avg \(StressTrace.formatLevel(avg))")
                 Text("peak \(StressTrace.formatLevel(peak.value)) · \(Self.timeFormat.string(from: peak.date))")
             }

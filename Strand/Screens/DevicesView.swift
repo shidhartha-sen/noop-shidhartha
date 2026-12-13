@@ -116,11 +116,11 @@ private struct DevicesContent: View {
     /// because the two live in different view files with no shared banner container today; the STRING is
     /// shared, which is the part that must not drift.
     private func repairGuideBanner(_ guide: String) -> some View {
-        HStack(alignment: .top, spacing: 10) {
+        HStack(alignment: .top, spacing: NoopMetrics.space2_5) {
             Image(systemName: "exclamationmark.triangle.fill")
                 .foregroundStyle(StrandPalette.statusWarning)
                 .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 3) {
+            VStack(alignment: .leading, spacing: NoopMetrics.space1) {
                 Text("Can't connect: your strap's pairing was reset")
                     .font(StrandFont.subhead).foregroundStyle(StrandPalette.textPrimary)
                 Text(guide)
@@ -452,7 +452,7 @@ private struct DevicesContent: View {
     }
 
     private var whoopFirstFooter: some View {
-        HStack(alignment: .top, spacing: 10) {
+        HStack(alignment: .top, spacing: NoopMetrics.space2_5) {
             Image(systemName: "info.circle")
                 .foregroundStyle(StrandPalette.textTertiary)
                 .accessibilityHidden(true)
@@ -548,7 +548,7 @@ private struct DevicesContent: View {
 
     @ViewBuilder private func compareCard(_ c: StrapCompareData) -> some View {
         StrandCard(padding: 18, tint: StrandPalette.accent) {
-            VStack(alignment: .leading, spacing: 12) {
+            VStack(alignment: .leading, spacing: NoopMetrics.space3) {
                 Text(compareTitle).strandOverline()
                 HStack {
                     Text(c.aName).font(StrandFont.caption).foregroundStyle(StrandPalette.textSecondary)
@@ -556,7 +556,7 @@ private struct DevicesContent: View {
                     Text(c.bName).font(StrandFont.caption).foregroundStyle(StrandPalette.textSecondary)
                 }
                 ForEach(c.rows, id: \.metric) { row in
-                    HStack(spacing: 10) {
+                    HStack(spacing: NoopMetrics.space2_5) {
                         Text(metricLabel(row.metric)).font(StrandFont.subhead)
                             .foregroundStyle(StrandPalette.textPrimary)
                             .frame(maxWidth: .infinity, alignment: .leading)
@@ -577,7 +577,7 @@ private struct DevicesContent: View {
     /// history preserved). Switching-not-combining: scores stay single-owner-per-day, this just picks the
     /// owner. Collapses automatically when only one strap remains (the caller gates on count > 1).
     private var strapSwitcher: some View {
-        HStack(spacing: 6) {
+        HStack(spacing: NoopMetrics.space1_5) {
             ForEach(activeDevices, id: \.id) { device in
                 let isActive = device.status == .active
                 Button { if !isActive { switchTarget = device } } label: {
@@ -585,7 +585,7 @@ private struct DevicesContent: View {
                         .font(StrandFont.caption)
                         .lineLimit(1)
                         .frame(maxWidth: .infinity)
-                        .padding(.vertical, 7)
+                        .padding(.vertical, NoopMetrics.space2)
                         .background(isActive ? StrandPalette.accent.opacity(0.18) : Color.clear,
                                     in: Capsule(style: .continuous))
                         .overlay(Capsule(style: .continuous).strokeBorder(
@@ -596,7 +596,7 @@ private struct DevicesContent: View {
                 .disabled(isActive)
             }
         }
-        .padding(.horizontal, 2)
+        .padding(.horizontal, NoopMetrics.spaceHalf)
     }
 
     private func sectionHead(_ title: LocalizedStringKey, trailing: String) -> some View {
@@ -605,7 +605,7 @@ private struct DevicesContent: View {
             Spacer()
             Text(trailing).font(StrandFont.caption).foregroundStyle(StrandPalette.textTertiary)
         }
-        .padding(.horizontal, 2)
+        .padding(.horizontal, NoopMetrics.spaceHalf)
     }
 
     // MARK: Logic
@@ -808,7 +808,7 @@ private struct DeviceCard: View {
                         .frame(width: 28)
                         .accessibilityHidden(true)
 
-                    VStack(alignment: .leading, spacing: 3) {
+                    VStack(alignment: .leading, spacing: NoopMetrics.space1) {
                         Text(device.displayName)
                             .font(StrandFont.headline)
                             .foregroundStyle(StrandPalette.textPrimary)
@@ -880,7 +880,7 @@ private struct DeviceCard: View {
                         .accessibilityLabel(warning)
                 }
 
-                HStack(spacing: 6) {
+                HStack(spacing: NoopMetrics.space1_5) {
                     Text(lastSeenLine)
                         .font(StrandFont.footnote)
                         .foregroundStyle(StrandPalette.textTertiary)
@@ -950,7 +950,7 @@ private struct DeviceCard: View {
         }
         .overlay(alignment: .bottomTrailing) {
             actionsMenu
-                .padding(18)
+                .padding(NoopMetrics.space4_5)
         }
     }
 
@@ -978,7 +978,7 @@ private struct DeviceCard: View {
     /// The live battery as a liquid tube (fills to the charge, coloured by band) with a trailing percent.
     /// Static-posed so it costs nothing per frame — one of many small liquid elements on the screen.
     private func batteryTube(_ pct: Int) -> some View {
-        HStack(spacing: 10) {
+        HStack(spacing: NoopMetrics.space2_5) {
             Image(systemName: batterySymbol(pct))
                 .font(StrandFont.caption)
                 .foregroundStyle(batteryTint(pct))
@@ -1111,7 +1111,7 @@ private struct DeviceCard: View {
 
     /// One icon-prefixed info row (captures / powers), matching the card's caption style.
     private func capabilityRow(symbol: String, text: String, tint: Color) -> some View {
-        HStack(alignment: .top, spacing: 6) {
+        HStack(alignment: .top, spacing: NoopMetrics.space1_5) {
             Image(systemName: symbol)
                 .font(StrandFont.caption)
                 .foregroundStyle(StrandPalette.textTertiary)
@@ -1138,7 +1138,7 @@ private struct DeviceCard: View {
     /// reading: re-states the single-owner reality so the user understands why a re-reset / Oura re-claim
     /// would break NOOP's ownership.
     private var ouraLocalStateNote: some View {
-        HStack(alignment: .top, spacing: 6) {
+        HStack(alignment: .top, spacing: NoopMetrics.space1_5) {
             Image(systemName: "info.circle")
                 .font(StrandFont.caption)
                 .foregroundStyle(StrandPalette.statusWarning)
@@ -1295,7 +1295,7 @@ struct SignalBars: View {
 
     var body: some View {
         let level = Self.level(for: rssi)
-        HStack(alignment: .bottom, spacing: 2) {
+        HStack(alignment: .bottom, spacing: NoopMetrics.spaceHalf) {
             ForEach(0..<4, id: \.self) { i in
                 RoundedRectangle(cornerRadius: NoopMetrics.hairlineRadius, style: .continuous)
                     .fill(i < level ? StrandPalette.accent : StrandPalette.hairlineStrong)
@@ -1318,7 +1318,7 @@ private struct ExtendedBatteryProbeResultView: View {
     private var waiting: Bool { text == BLEManager.extendedBatteryProbeWaiting }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 16) {
+        VStack(alignment: .leading, spacing: NoopMetrics.space4) {
             Text("Battery-info probe result (#592)")
                 .font(StrandFont.title2)
                 .foregroundStyle(StrandPalette.textPrimary)
@@ -1346,7 +1346,7 @@ private struct ExtendedBatteryProbeResultView: View {
                 Button("Close") { onClose() }
             }
         }
-        .padding(20)
+        .padding(NoopMetrics.space5)
         .frame(minWidth: 340, minHeight: 260)
         .background(NoopChromeSurface())
     }
@@ -1423,7 +1423,7 @@ private struct BodyLocationProbeResultView: View {
     private var waiting: Bool { text == BLEManager.bodyLocationProbeWaiting }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 16) {
+        VStack(alignment: .leading, spacing: NoopMetrics.space4) {
             Text("Body-location probe result (#690)")
                 .font(StrandFont.title2)
                 .foregroundStyle(StrandPalette.textPrimary)
@@ -1451,7 +1451,7 @@ private struct BodyLocationProbeResultView: View {
                 Button("Close") { onClose() }
             }
         }
-        .padding(20)
+        .padding(NoopMetrics.space5)
         .frame(minWidth: 340, minHeight: 260)
         .background(NoopChromeSurface())
     }
@@ -1543,7 +1543,7 @@ private struct FeatureFlagProbeResultView: View {
     private var waiting: Bool { text == BLEManager.featureFlagProbeWaiting }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 16) {
+        VStack(alignment: .leading, spacing: NoopMetrics.space4) {
             Text("Feature-flag probe result (#761)")
                 .font(StrandFont.title2)
                 .foregroundStyle(StrandPalette.textPrimary)
@@ -1573,7 +1573,7 @@ private struct FeatureFlagProbeResultView: View {
                 Button("Close") { onClose() }
             }
         }
-        .padding(20)
+        .padding(NoopMetrics.space5)
         .frame(minWidth: 340, minHeight: 260)
         .background(NoopChromeSurface())
     }
@@ -1588,7 +1588,7 @@ private struct EcgWristSheet: View {
     let onCancel: () -> Void
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 16) {
+        VStack(alignment: .leading, spacing: NoopMetrics.space4) {
             Text("Which wrist do you wear it on?")
                 .font(StrandFont.title2)
                 .foregroundStyle(StrandPalette.textPrimary)
@@ -1607,7 +1607,7 @@ private struct EcgWristSheet: View {
                 Button("Cancel", role: .cancel) { onCancel() }
             }
         }
-        .padding(20)
+        .padding(NoopMetrics.space5)
         .frame(minWidth: 340, minHeight: 220)
         .background(NoopChromeSurface())
     }
@@ -1622,7 +1622,7 @@ private struct EcgProbeResultView: View {
     private var waiting: Bool { text == BLEManager.ecgProbeWaiting }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 16) {
+        VStack(alignment: .leading, spacing: NoopMetrics.space4) {
             Text("ECG capture probe result")
                 .font(StrandFont.title2)
                 .foregroundStyle(StrandPalette.textPrimary)
@@ -1654,7 +1654,7 @@ private struct EcgProbeResultView: View {
                 Button("Close") { onClose() }
             }
         }
-        .padding(20)
+        .padding(NoopMetrics.space5)
         .frame(minWidth: 340, minHeight: 260)
         .background(NoopChromeSurface())
     }
@@ -1698,7 +1698,7 @@ private struct DeviceConfigProbeResultView: View {
     private var waiting: Bool { text == BLEManager.deviceConfigProbeWaiting }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 16) {
+        VStack(alignment: .leading, spacing: NoopMetrics.space4) {
             Text("Device-config read probe result (#103)")
                 .font(StrandFont.title2)
                 .foregroundStyle(StrandPalette.textPrimary)
@@ -1728,7 +1728,7 @@ private struct DeviceConfigProbeResultView: View {
                 Button("Close") { onClose() }
             }
         }
-        .padding(20)
+        .padding(NoopMetrics.space5)
         .frame(minWidth: 340, minHeight: 260)
         .background(NoopChromeSurface())
     }

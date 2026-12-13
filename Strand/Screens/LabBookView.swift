@@ -110,20 +110,20 @@ struct LabBookView: View {
 
     private var headerCard: some View {
         NoopCard(tint: StrandPalette.metricCyan) {
-            VStack(alignment: .leading, spacing: 12) {
-                HStack(spacing: 10) {
+            VStack(alignment: .leading, spacing: NoopMetrics.space3) {
+                HStack(spacing: NoopMetrics.space2_5) {
                     Image(systemName: "books.vertical.fill")
                         .font(.system(size: 16, weight: .semibold))
                         .foregroundStyle(StrandPalette.metricCyan)
                         .frame(width: 30, height: 30)
                         .background(StrandPalette.metricCyan.opacity(0.14), in: RoundedRectangle(cornerRadius: NoopMetrics.chipRadius, style: .continuous))
                         .accessibilityHidden(true)
-                    VStack(alignment: .leading, spacing: 2) {
+                    VStack(alignment: .leading, spacing: NoopMetrics.spaceHalf) {
                         Text(countLine).font(StrandFont.headline).foregroundStyle(StrandPalette.textPrimary)
                         Text("All stays on \(Platform.deviceNounPhrase). Nothing is sent anywhere.")
                             .font(StrandFont.footnote).foregroundStyle(StrandPalette.textTertiary)
                     }
-                    Spacer(minLength: 8)
+                    Spacer(minLength: NoopMetrics.space2)
                     Button {
                         showingDisclaimer = true
                     } label: {
@@ -169,8 +169,8 @@ struct LabBookView: View {
 
     private var importCard: some View {
         NoopCard(padding: 18, tint: StrandPalette.metricAmber) {
-            VStack(alignment: .leading, spacing: 10) {
-                HStack(spacing: 10) {
+            VStack(alignment: .leading, spacing: NoopMetrics.space2_5) {
+                HStack(spacing: NoopMetrics.space2_5) {
                     Image(systemName: "tray.and.arrow.down.fill")
                         .font(.system(size: 16, weight: .semibold))
                         .foregroundStyle(StrandPalette.metricAmber)
@@ -178,13 +178,13 @@ struct LabBookView: View {
                         .background(StrandPalette.metricAmber.opacity(0.14), in: RoundedRectangle(cornerRadius: NoopMetrics.chipRadius, style: .continuous))
                         .accessibilityHidden(true)
                     Text("Import readings").font(StrandFont.headline).foregroundStyle(StrandPalette.textPrimary)
-                    Spacer(minLength: 8)
+                    Spacer(minLength: NoopMetrics.space2)
                 }
                 Text("Bring in a markers CSV (date, marker, value, unit). Names that match the catalog fold onto your existing markers; anything else comes in as a custom marker. Rows that can't be read are skipped and counted, never guessed. Everything you import stays on \(Platform.deviceNounPhrase).")
                     .font(StrandFont.subhead)
                     .foregroundStyle(StrandPalette.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
-                HStack(spacing: 10) {
+                HStack(spacing: NoopMetrics.space2_5) {
                     Button {
                         presentCsvImporter()
                     } label: {
@@ -317,7 +317,7 @@ struct LabBookView: View {
 
     private var emptyState: some View {
         NoopCard {
-            VStack(alignment: .leading, spacing: 10) {
+            VStack(alignment: .leading, spacing: NoopMetrics.space2_5) {
                 Image(systemName: "square.and.pencil")
                     .font(StrandFont.headline)
                     .foregroundStyle(StrandPalette.metricCyan)
@@ -372,8 +372,8 @@ struct LabBookView: View {
             detailKey = key
         } label: {
             NoopCard {
-                HStack(spacing: 12) {
-                    VStack(alignment: .leading, spacing: 4) {
+                HStack(spacing: NoopMetrics.space3) {
+                    VStack(alignment: .leading, spacing: NoopMetrics.space1) {
                         Text(displayName(for: key))
                             .font(StrandFont.headline)
                             .foregroundStyle(StrandPalette.textPrimary)
@@ -382,7 +382,7 @@ struct LabBookView: View {
                             .font(StrandFont.footnote)
                             .foregroundStyle(StrandPalette.textTertiary)
                     }
-                    Spacer(minLength: 8)
+                    Spacer(minLength: NoopMetrics.space2)
                     if numeric.count > 1 {
                         Sparkline(values: numeric, gradient: Gradient(colors: [StrandPalette.metricCyan.opacity(0.5), StrandPalette.metricCyan]),
                                   showsHover: false)
@@ -410,7 +410,7 @@ struct LabBookView: View {
     // MARK: - Disclaimer (always visible footnote + link)
 
     private var disclaimerNote: some View {
-        VStack(alignment: .leading, spacing: 6) {
+        VStack(alignment: .leading, spacing: NoopMetrics.space1_5) {
             Text("Lab Book is a private notebook, not a medical service. NOOP stores and lines up the numbers you enter. It doesn't test, read, diagnose, or advise. Your records never leave \(Platform.deviceNounPhrase); there's no account or cloud, so it isn't \"HIPAA-covered.\" Always rely on your doctor or pharmacist to interpret results.")
                 .font(StrandFont.footnote)
                 .foregroundStyle(StrandPalette.textTertiary)
@@ -654,7 +654,7 @@ private struct MarkerDetailView: View {
         VStack(alignment: .leading, spacing: NoopMetrics.gap) {
             SectionHeader("Trend", overline: "your readings over time")
             NoopCard(tint: StrandPalette.metricCyan) {
-                VStack(alignment: .leading, spacing: 10) {
+                VStack(alignment: .leading, spacing: NoopMetrics.space2_5) {
                     let nums = numericReadings.compactMap { $0.value }
                     if nums.count > 1 {
                         Sparkline(values: nums,
@@ -667,7 +667,7 @@ private struct MarkerDetailView: View {
                         .foregroundStyle(StrandPalette.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                     if let ref = latestReferenceText {
-                        HStack(spacing: 6) {
+                        HStack(spacing: NoopMetrics.space1_5) {
                             SourceBadge("from your report", tint: StrandPalette.textTertiary)
                             Text(ref)
                                 .font(StrandFont.footnote)
@@ -711,7 +711,7 @@ private struct MarkerDetailView: View {
         VStack(alignment: .leading, spacing: NoopMetrics.gap) {
             SectionHeader("Compare with a signal", overline: "side by side · \(window.phrase) before each reading")
             NoopCard {
-                VStack(alignment: .leading, spacing: 12) {
+                VStack(alignment: .leading, spacing: NoopMetrics.space3) {
                     // Signal picker + window control.
                     ViewThatFits(in: .horizontal) {
                         HStack {
@@ -757,7 +757,7 @@ private struct MarkerDetailView: View {
                 Button(role: .destructive) { signal = nil } label: { Label("Clear", systemImage: "xmark") }
             }
         } label: {
-            HStack(spacing: 6) {
+            HStack(spacing: NoopMetrics.space1_5) {
                 Image(systemName: "plus.circle.fill")
                 Text(signal?.title ?? "Choose a signal")
                     .font(StrandFont.subhead)
@@ -798,8 +798,8 @@ private struct MarkerDetailView: View {
     /// One correlation read-out, in the shipped restrained idiom + the mandatory markers clause.
     private func pairResult(_ c: Correlation, n: Int) -> some View {
         let tint = LabBookSignals.correlationColor(c.r)
-        return VStack(alignment: .leading, spacing: 8) {
-            HStack(spacing: 10) {
+        return VStack(alignment: .leading, spacing: NoopMetrics.space2) {
+            HStack(spacing: NoopMetrics.space2_5) {
                 // A small liquid vessel posed at the association STRENGTH (|r|, a neutral 0–1 statistical
                 // magnitude — never a clinical value), tinted by the relationship's own colour. Matches
                 // Compare's pair card. Decorative — the r read-out + sentence carry the meaning.
@@ -810,7 +810,7 @@ private struct MarkerDetailView: View {
                     .font(StrandFont.headline)
                     .foregroundStyle(StrandPalette.textPrimary)
                     .lineLimit(2)
-                Spacer(minLength: 6)
+                Spacer(minLength: NoopMetrics.space1_5)
                 TrendChip(text: LabBookSignals.signedR(c.r), color: tint)
                 Text("r = \(LabBookSignals.signedR(c.r))")
                     .font(StrandFont.number(18))
@@ -832,7 +832,7 @@ private struct MarkerDetailView: View {
                 .foregroundStyle(StrandPalette.textTertiary)
                 .fixedSize(horizontal: false, vertical: true)
         }
-        .padding(.top, 2)
+        .padding(.top, NoopMetrics.spaceHalf)
         .accessibilityElement(children: .combine)
     }
 
@@ -855,8 +855,8 @@ private struct MarkerDetailView: View {
     }
 
     private func historyRow(_ row: LabMarkerRow) -> some View {
-        HStack(alignment: .top, spacing: 12) {
-            VStack(alignment: .leading, spacing: 2) {
+        HStack(alignment: .top, spacing: NoopMetrics.space3) {
+            VStack(alignment: .leading, spacing: NoopMetrics.spaceHalf) {
                 Text(valueLabel(row))
                     .font(StrandFont.number(16))
                     .foregroundStyle(StrandPalette.textPrimary)
@@ -870,7 +870,7 @@ private struct MarkerDetailView: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
-            Spacer(minLength: 8)
+            Spacer(minLength: NoopMetrics.space2)
             Button(role: .destructive) {
                 Task { await onDelete(row.id) }
             } label: {
@@ -881,7 +881,7 @@ private struct MarkerDetailView: View {
             .tapButtonStyle(.plain)
             .accessibilityLabel("Delete this reading")
         }
-        .padding(.vertical, 9)
+        .padding(.vertical, NoopMetrics.space2)
         .accessibilityElement(children: .combine)
     }
 
@@ -1017,7 +1017,7 @@ private struct LabBookDisclaimerView: View {
                 bullet(String(localized: "Always rely on your doctor, pharmacist, or a qualified professional to interpret results and make decisions. If a number worries you, talk to them, not to an app."))
                 Button("Got it") { dismiss() }
                     .tapButtonStyle(.noopPrimary)
-                    .padding(.top, 4)
+                    .padding(.top, NoopMetrics.space1)
             }
         }
         #if os(iOS)
@@ -1029,10 +1029,10 @@ private struct LabBookDisclaimerView: View {
     }
 
     private func bullet(_ text: String) -> some View {
-        HStack(alignment: .top, spacing: 10) {
+        HStack(alignment: .top, spacing: NoopMetrics.space2_5) {
             Circle().fill(StrandPalette.metricCyan)
                 .frame(width: 6, height: 6)
-                .padding(.top, 7)
+                .padding(.top, NoopMetrics.space2)
                 .accessibilityHidden(true)
             Text(text)
                 .font(StrandFont.subhead)

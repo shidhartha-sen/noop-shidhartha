@@ -190,7 +190,7 @@ fun HrvSnapshotScreen(
                 HrvPhase.Capturing -> StatePill("Capturing", tone = StrandTone.Accent, pulsing = true)
                 HrvPhase.Done -> StatePill("Reading complete", tone = StrandTone.Positive)
             }
-            Spacer(Modifier.width(8.dp))
+            Spacer(Modifier.width(Metrics.space8))
             if (bonded) {
                 StatePill("Strap live", tone = StrandTone.Positive)
             } else {
@@ -212,7 +212,7 @@ fun HrvSnapshotScreen(
         NoopCard(padding = 24.dp, tint = Palette.restColor) {
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(18.dp),
+                verticalArrangement = Arrangement.spacedBy(Metrics.space18),
             ) {
                 Box(
                     modifier = Modifier
@@ -276,9 +276,9 @@ fun HrvSnapshotScreen(
                 ),
             ) {
                 if (phase == HrvPhase.Capturing) {
-                    Icon(Icons.Filled.Stop, contentDescription = null, modifier = Modifier.padding(end = 6.dp))
+                    Icon(Icons.Filled.Stop, contentDescription = null, modifier = Modifier.padding(end = Metrics.space6))
                 } else {
-                    Icon(Icons.Filled.MonitorHeart, contentDescription = null, modifier = Modifier.padding(end = 6.dp))
+                    Icon(Icons.Filled.MonitorHeart, contentDescription = null, modifier = Modifier.padding(end = Metrics.space6))
                 }
                 Text(primaryLabel(phase), style = NoopType.headline)
             }
@@ -305,7 +305,7 @@ fun HrvSnapshotScreen(
                     enabled = !saved,
                     colors = ButtonDefaults.outlinedButtonColors(contentColor = Palette.accent),
                 ) {
-                    Icon(Icons.Filled.Download, contentDescription = null, modifier = Modifier.padding(end = 6.dp))
+                    Icon(Icons.Filled.Download, contentDescription = null, modifier = Modifier.padding(end = Metrics.space6))
                     Text(if (saved) "Saved" else "Save", style = NoopType.body)
                 }
             }
@@ -323,7 +323,7 @@ fun HrvSnapshotScreen(
         // comparable to your overnight figure.
         item {
         NoopCard(tint = Palette.restColor) {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(Metrics.space8)) {
                 Overline("How this is measured")
                 Text(
                     uiString(R.string.l10n_hrv_snapshot_screen_a_60_second_snapshot_of_your_35f03f7c),
@@ -402,7 +402,7 @@ private fun CaptureDial(fraction: Float, value: String, unit: String, sub: Strin
                     sub,
                     style = NoopType.footnote,
                     color = Palette.textTertiary,
-                    modifier = Modifier.padding(top = 4.dp),
+                    modifier = Modifier.padding(top = Metrics.space4),
                 )
             }
         }
@@ -414,12 +414,12 @@ private fun CaptureDial(fraction: Float, value: String, unit: String, sub: Strin
 @Composable
 private fun ResultCard(result: HrvAnalyzer.HrvResult) {
     NoopCard(padding = 18.dp, tint = Palette.restColor) {
-        Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(Metrics.space14)) {
             Overline("Your reading")
 
             if (result.rmssd == null) {
                 Row(
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    horizontalArrangement = Arrangement.spacedBy(Metrics.space10),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Icon(Icons.Filled.WarningAmber, contentDescription = null, tint = Palette.statusWarning)
@@ -474,8 +474,8 @@ private fun NotBondedHint() {
             .fillMaxWidth()
             .background(Palette.statusWarning.copy(alpha = 0.08f), shape)
             .border(1.dp, Palette.statusWarning.copy(alpha = 0.25f), shape)
-            .padding(14.dp),
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
+            .padding(Metrics.space14),
+        horizontalArrangement = Arrangement.spacedBy(Metrics.space10),
     ) {
         Icon(Icons.Filled.MonitorHeart, contentDescription = null, tint = Palette.statusWarning)
         Text(

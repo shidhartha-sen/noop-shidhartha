@@ -119,8 +119,8 @@ struct AppleWatchAboutView: View {
 
     private var introCard: some View {
         NoopCard(tint: StrandPalette.accent) {
-            VStack(alignment: .leading, spacing: 12) {
-                HStack(spacing: 10) {
+            VStack(alignment: .leading, spacing: NoopMetrics.space3) {
+                HStack(spacing: NoopMetrics.space2_5) {
                     Image(systemName: "applewatch")
                         .font(.system(size: 18, weight: .semibold))
                         .foregroundStyle(StrandPalette.accent)
@@ -150,7 +150,7 @@ struct AppleWatchAboutView: View {
 
     private var capabilityCard: some View {
         NoopCard {
-            VStack(alignment: .leading, spacing: 14) {
+            VStack(alignment: .leading, spacing: NoopMetrics.space3_5) {
                 Text("WHAT THE WATCH CAN DO").font(StrandFont.overline)
                     .tracking(StrandFont.overlineTracking)
                     .foregroundStyle(StrandPalette.textSecondary)
@@ -163,7 +163,7 @@ struct AppleWatchAboutView: View {
                     ForEach(Array(metrics.enumerated()), id: \.element.id) { index, item in
                         if index > 0 {
                             Divider().overlay(StrandPalette.hairline)
-                                .padding(.vertical, 12)
+                                .padding(.vertical, NoopMetrics.space3)
                         }
                         metricRow(item)
                     }
@@ -174,8 +174,8 @@ struct AppleWatchAboutView: View {
     }
 
     private func metricRow(_ item: WatchMetric) -> some View {
-        VStack(alignment: .leading, spacing: 6) {
-            HStack(spacing: 10) {
+        VStack(alignment: .leading, spacing: NoopMetrics.space1_5) {
+            HStack(spacing: NoopMetrics.space2_5) {
                 Image(systemName: item.icon)
                     .font(.system(size: 15, weight: .semibold))
                     .foregroundStyle(item.confidence.accent)
@@ -184,7 +184,7 @@ struct AppleWatchAboutView: View {
                 Text(item.metric)
                     .font(StrandFont.headline)
                     .foregroundStyle(StrandPalette.textPrimary)
-                Spacer(minLength: 8)
+                Spacer(minLength: NoopMetrics.space2)
                 StatePill(LocalizedStringKey(item.confidence.pillLabel),
                           tone: item.confidence.tone, showsDot: true)
             }
@@ -203,8 +203,8 @@ struct AppleWatchAboutView: View {
 
     private var hrvCard: some View {
         NoopCard(tint: StrandPalette.chargeColor) {
-            VStack(alignment: .leading, spacing: 12) {
-                HStack(spacing: 10) {
+            VStack(alignment: .leading, spacing: NoopMetrics.space3) {
+                HStack(spacing: NoopMetrics.space2_5) {
                     Image(systemName: "waveform.path.ecg")
                         .font(.system(size: 16, weight: .semibold))
                         .foregroundStyle(StrandPalette.chargeColor)
@@ -231,8 +231,8 @@ struct AppleWatchAboutView: View {
 
     private var spo2Card: some View {
         NoopCard {
-            VStack(alignment: .leading, spacing: 12) {
-                HStack(spacing: 10) {
+            VStack(alignment: .leading, spacing: NoopMetrics.space3) {
+                HStack(spacing: NoopMetrics.space2_5) {
                     Image(systemName: "drop.degreesign")
                         .font(.system(size: 16, weight: .semibold))
                         .foregroundStyle(StrandPalette.metricCyan)
@@ -259,7 +259,7 @@ struct AppleWatchAboutView: View {
 
     private func startCard(_ start: @escaping () -> Void) -> some View {
         NoopCard(tint: StrandPalette.accent) {
-            VStack(alignment: .leading, spacing: 12) {
+            VStack(alignment: .leading, spacing: NoopMetrics.space3) {
                 Text("Ready to connect your watch?")
                     .font(StrandFont.headline)
                     .foregroundStyle(StrandPalette.textPrimary)
@@ -283,7 +283,7 @@ struct AppleWatchAboutView: View {
             .foregroundStyle(StrandPalette.textTertiary)
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.horizontal, 4)
+            .padding(.horizontal, NoopMetrics.space1)
     }
 }
 

@@ -193,7 +193,7 @@ fun AutomationsScreen(viewModel: AppViewModel) {
                     colors = ButtonDefaults.outlinedButtonColors(contentColor = Palette.accent),
                 ) {
                     Icon(Icons.Filled.PlayArrow, contentDescription = null, modifier = Modifier.size(18.dp))
-                    Spacer(Modifier.width(8.dp))
+                    Spacer(Modifier.width(Metrics.space8))
                     Text(uiString(R.string.l10n_automations_screen_test_action_266df314), style = NoopType.body)
                 }
                 Spacer(Modifier.weight(1f))
@@ -313,9 +313,9 @@ fun AutomationsScreen(viewModel: AppViewModel) {
                                 InactivityPrefs.setInt(ctx, InactivityPrefs.ACTIVE_START_MIN, it)
                             },
                         )
-                        Spacer(Modifier.width(8.dp))
+                        Spacer(Modifier.width(Metrics.space8))
                         Text("to", style = NoopType.body, color = Palette.textSecondary)
-                        Spacer(Modifier.width(8.dp))
+                        Spacer(Modifier.width(Metrics.space8))
                         TimeChip(
                             minutes = inactivityActiveEnd,
                             accessibilityLabel = "Active hours end",
@@ -438,13 +438,13 @@ private fun NapDetectionSection(viewModel: AppViewModel) {
 private fun NapReviewRow(nap: NapCandidate, onAccept: () -> Unit, onDismiss: () -> Unit) {
     val ctx = LocalContext.current
     Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Metrics.space2)) {
             Text(napWindowLabel(nap, ctx), style = NoopType.body, color = Palette.textPrimary)
             Text(napDetailLabel(nap), style = NoopType.footnote, color = Palette.textTertiary)
         }
-        Spacer(Modifier.width(8.dp))
+        Spacer(Modifier.width(Metrics.space8))
         NapActionButton(Icons.Filled.Check, "Keep this nap", Palette.statusPositive, onAccept)
-        Spacer(Modifier.width(8.dp))
+        Spacer(Modifier.width(Metrics.space8))
         NapActionButton(Icons.Filled.Close, "Skip this nap", Palette.textTertiary, onDismiss)
     }
 }
@@ -496,7 +496,7 @@ internal fun AlarmDayOverridePicker(
     onSetOverride: (Int, Int?) -> Unit,
 ) {
     val fireDays = SMART_ALARM_WEEKDAY_ORDER.filter { smartAlarmWeekdayIsSelected(it, enabledDays) }
-    Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Metrics.space8)) {
         Text(uiString(R.string.l10n_automations_screen_per_day_wake_time_873c81e1), style = NoopType.caption, color = Palette.textTertiary)
         fireDays.forEach { dow ->
             val effective = overrides[dow] ?: defaultMinutes
@@ -512,9 +512,9 @@ internal fun AlarmDayOverridePicker(
                         modifier = Modifier
                             .clip(CircleShape)
                             .clickable { onSetOverride(dow, null) }
-                            .padding(horizontal = 10.dp, vertical = 4.dp),
+                            .padding(horizontal = Metrics.space10, vertical = Metrics.space4),
                     )
-                    Spacer(Modifier.width(8.dp))
+                    Spacer(Modifier.width(Metrics.space8))
                 }
                 TimeChip(
                     minutes = effective,
@@ -541,9 +541,9 @@ private fun SettingsSection(
     content: @Composable () -> Unit,
 ) {
     NoopCard(padding = 20.dp, tint = Palette.accent) {
-        Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(Metrics.space16)) {
+            Column(verticalArrangement = Arrangement.spacedBy(Metrics.space2)) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Metrics.space8)) {
                     Overline("Automation")
                     if (active) Overline("ON", color = Palette.accent)
                 }
@@ -553,7 +553,7 @@ private fun SettingsSection(
                         contentDescription = null,
                         tint = if (active) Palette.accent else Palette.textSecondary,
                     )
-                    Spacer(Modifier.width(10.dp))
+                    Spacer(Modifier.width(Metrics.space10))
                     Text(title, style = NoopType.title2, color = Palette.textPrimary)
                 }
             }
@@ -577,11 +577,11 @@ private fun DoubleTapActionPicker(
                 .clip(CircleShape)
                 .clickable { expanded = true }
                 .background(Palette.surfaceInset)
-                .padding(horizontal = 12.dp, vertical = 6.dp),
+                .padding(horizontal = Metrics.space12, vertical = Metrics.space6),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(selected.label, style = NoopType.body, color = Palette.textPrimary)
-            Spacer(Modifier.width(4.dp))
+            Spacer(Modifier.width(Metrics.space4))
             Icon(
                 Icons.Filled.ArrowDropDown,
                 contentDescription = uiString(R.string.l10n_automations_screen_choose_double_tap_action_6ac9a313),
@@ -614,11 +614,11 @@ private fun ToggleRow(
     onChange: (Boolean) -> Unit,
 ) {
     Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Metrics.space2)) {
             Text(label, style = NoopType.body, color = Palette.textPrimary)
             Text(help, style = NoopType.footnote, color = Palette.textTertiary)
         }
-        Spacer(Modifier.width(16.dp))
+        Spacer(Modifier.width(Metrics.space16))
         HapticSwitch(
             checked = checked,
             onCheckedChange = onChange,
@@ -639,7 +639,7 @@ private fun RowDivider() {
         modifier = Modifier
             .fillMaxWidth()
             .height(1.dp)
-            .padding(vertical = 4.dp)
+            .padding(vertical = Metrics.space4)
             .background(Palette.hairline),
     )
 }
@@ -652,10 +652,10 @@ private fun RowDivider() {
 @Composable
 internal fun AlarmWeekdayPicker(selected: Set<Int>, onToggle: (Int) -> Unit) {
     Column(
-        modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp),
-        verticalArrangement = Arrangement.spacedBy(6.dp),
+        modifier = Modifier.fillMaxWidth().padding(vertical = Metrics.space6),
+        verticalArrangement = Arrangement.spacedBy(Metrics.space6),
     ) {
-        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(Metrics.space6)) {
             for (dow in SMART_ALARM_WEEKDAY_ORDER) {
                 val on = smartAlarmWeekdayIsSelected(dow, selected)
                 Box(
@@ -730,11 +730,11 @@ private fun StepperRow(
     onChange: (Int) -> Unit,
 ) {
     Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Metrics.space2)) {
             Text(label, style = NoopType.body, color = Palette.textPrimary)
             Text(help, style = NoopType.footnote, color = Palette.textTertiary)
         }
-        Spacer(Modifier.width(12.dp))
+        Spacer(Modifier.width(Metrics.space12))
         StepButton(Icons.Filled.Remove, "Decrease $label", enabled = value > range.first) {
             onChange((value - step).coerceAtLeast(range.first))
         }
@@ -743,7 +743,7 @@ private fun StepperRow(
             style = NoopType.body,
             color = Palette.textPrimary,
             textAlign = TextAlign.Center,
-            modifier = Modifier.padding(horizontal = 8.dp).widthIn(min = 56.dp),
+            modifier = Modifier.padding(horizontal = Metrics.space8).widthIn(min = 56.dp),
         )
         StepButton(Icons.Filled.Add, "Increase $label", enabled = value < range.last) {
             onChange((value + step).coerceAtMost(range.last))

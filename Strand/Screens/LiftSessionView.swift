@@ -115,7 +115,7 @@ struct LiftSessionView: View {
                     Color.clear.frame(height: 8)
                 }
                 .padding(.horizontal, NoopMetrics.screenPadding)
-                .padding(.top, 18)
+                .padding(.top, NoopMetrics.space4_5)
             }
             .onChange(of: engine.currentSlot) { slot in
                 // Follow the session down the sheet, but only when it moves on its own — scrolling
@@ -147,14 +147,14 @@ struct LiftSessionView: View {
         return Button {
             addingExercise = true
         } label: {
-            HStack(spacing: 8) {
+            HStack(spacing: NoopMetrics.space2) {
                 Image(systemName: "plus.circle.fill")
                     .font(StrandFont.body)
                 Text("Add exercise").font(StrandFont.body)
             }
             .foregroundStyle(canAdd ? StrandPalette.effortColor : StrandPalette.textTertiary)
             .frame(maxWidth: .infinity)
-            .padding(.vertical, 14)
+            .padding(.vertical, NoopMetrics.space3_5)
             .background(
                 RoundedRectangle(cornerRadius: NoopMetrics.cardRadius, style: .continuous)
                     .strokeBorder(StrandPalette.textTertiary.opacity(0.35),
@@ -166,7 +166,7 @@ struct LiftSessionView: View {
     }
 
     private func header(_ engine: LiftSessionEngine) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: .leading, spacing: NoopMetrics.space1) {
             Text(session.programName ?? String(localized: "Session"))
                 .font(StrandFont.title1)
                 .foregroundStyle(StrandPalette.textPrimary)
@@ -182,7 +182,7 @@ struct LiftSessionView: View {
     private func exerciseCard(_ engine: LiftSessionEngine, index: Int, item: LiftPlanItem) -> some View {
         NoopCard {
             VStack(alignment: .leading, spacing: NoopMetrics.rowSpacing) {
-                VStack(alignment: .leading, spacing: 2) {
+                VStack(alignment: .leading, spacing: NoopMetrics.spaceHalf) {
                     Text(item.exercise)
                         .font(StrandFont.headline)
                         .foregroundStyle(StrandPalette.textPrimary)
@@ -199,7 +199,7 @@ struct LiftSessionView: View {
                         // Belt and braces with the entry cap: the sets are what this screen is for,
                         // and a note must never be able to push them off it.
                         .lineLimit(4)
-                        .padding(10)
+                        .padding(NoopMetrics.space2_5)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .background(StrandPalette.metricAmber.opacity(0.12),
                                     in: RoundedRectangle(cornerRadius: NoopMetrics.chipRadius, style: .continuous))
@@ -233,11 +233,11 @@ struct LiftSessionView: View {
         let canAdd = item.targetSets < LiftSessionEngine.maxSetsPerExercise
         let canRemove = engine.canRemoveSet(fromExercise: index)
 
-        return HStack(spacing: 8) {
+        return HStack(spacing: NoopMetrics.space2) {
             Button {
                 session.addSet(toExercise: index)
             } label: {
-                HStack(spacing: 6) {
+                HStack(spacing: NoopMetrics.space1_5) {
                     Image(systemName: "plus.circle")
                         .font(.system(size: 17, weight: .regular))
                     Text("Add set").font(StrandFont.caption)
@@ -266,8 +266,8 @@ struct LiftSessionView: View {
             .disabled(!canRemove)
             .accessibilityLabel(String(localized: "Remove the last set from \(item.exercise)"))
         }
-        .padding(.top, 2)
-        .padding(.horizontal, 8)
+        .padding(.top, NoopMetrics.spaceHalf)
+        .padding(.horizontal, NoopMetrics.space2)
     }
 
     /// Width of the set-number column, shared by the heading and every row so the number sits
@@ -284,7 +284,7 @@ struct LiftSessionView: View {
     private static let tickColumnWidth: CGFloat = 30
 
     private var columnHeadings: some View {
-        HStack(spacing: 8) {
+        HStack(spacing: NoopMetrics.space2) {
             Text("Set").strandOverline()
                 .frame(width: Self.setColumnWidth, alignment: .center)
             Text(weightHeading).strandOverline().frame(maxWidth: .infinity, alignment: .leading)
@@ -306,7 +306,7 @@ struct LiftSessionView: View {
         let recorded = engine.recordedSet(for: slot)
         let isWorking = engine.stage == .working(slot)
 
-        return HStack(spacing: 8) {
+        return HStack(spacing: NoopMetrics.space2) {
             // The set number IS the warm-up toggle. Warm-ups are excluded from volume and from the
             // per-muscle counts, so being unable to mark one silently inflates the single figure the
             // whole feature rests on — it has to be reachable in one tap, without leaving the row.
@@ -354,8 +354,8 @@ struct LiftSessionView: View {
                                 ? String(localized: "Start this set")
                                 : String(localized: "Redo this set"))
         }
-        .padding(.vertical, 6)
-        .padding(.horizontal, 8)
+        .padding(.vertical, NoopMetrics.space1_5)
+        .padding(.horizontal, NoopMetrics.space2)
         .background(rowBackground(isWorking: isWorking, done: recorded != nil),
                     in: RoundedRectangle(cornerRadius: NoopMetrics.chipRadius, style: .continuous))
     }
@@ -396,7 +396,7 @@ struct LiftSessionView: View {
     /// control bar is pinned to the bottom and this is where your eyes already are — and once the
     /// sheet is scrolled to a later exercise, the band is the only thing that says which rest.
     private func restBand(_ engine: LiftSessionEngine) -> some View {
-        HStack(spacing: 8) {
+        HStack(spacing: NoopMetrics.space2) {
             Text("Rest period").strandOverline()
                 .foregroundStyle(StrandPalette.metricAmber)
             Spacer(minLength: 0)
@@ -406,12 +406,12 @@ struct LiftSessionView: View {
         }
         .lineLimit(1)
         .minimumScaleFactor(0.75)
-        .padding(.horizontal, 10)
-        .padding(.vertical, 7)
+        .padding(.horizontal, NoopMetrics.space2_5)
+        .padding(.vertical, NoopMetrics.space2)
         .frame(maxWidth: .infinity)
         .background(StrandPalette.metricAmber.opacity(0.22),
                     in: RoundedRectangle(cornerRadius: NoopMetrics.chipRadius, style: .continuous))
-        .padding(.horizontal, 8)
+        .padding(.horizontal, NoopMetrics.space2)
         .accessibilityElement(children: .combine)
     }
 
@@ -534,7 +534,7 @@ struct LiftSessionView: View {
 
     private func controlBar(_ engine: LiftSessionEngine) -> some View {
         VStack(spacing: NoopMetrics.rowSpacing) {
-            HStack(spacing: 14) {
+            HStack(spacing: NoopMetrics.space3_5) {
                 clock(String(localized: "Session"), tint: StrandPalette.textPrimary) { $0 - engine.startTs }
                 stageClock(engine)
                 heartRate()
@@ -567,8 +567,8 @@ struct LiftSessionView: View {
             }
         }
         .padding(.horizontal, NoopMetrics.screenPadding)
-        .padding(.top, 10)
-        .padding(.bottom, 14)
+        .padding(.top, NoopMetrics.space2_5)
+        .padding(.bottom, NoopMetrics.space3_5)
         .background(.ultraThinMaterial)
         .overlay(alignment: .top) {
             Rectangle().fill(StrandPalette.textTertiary.opacity(0.15)).frame(height: 0.5)
@@ -594,7 +594,7 @@ struct LiftSessionView: View {
     }
 
     private func labelled<Value: View>(_ label: String, @ViewBuilder value: () -> Value) -> some View {
-        VStack(alignment: .leading, spacing: 1) {
+        VStack(alignment: .leading, spacing: NoopMetrics.spaceHalf) {
             Text(label).strandOverline()
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
@@ -684,7 +684,7 @@ struct LiftSessionView: View {
                 .tapButtonStyle(.plain)
                 .font(StrandFont.body)
                 .foregroundStyle(StrandPalette.statusCritical)
-                .padding(.top, 4)
+                .padding(.top, NoopMetrics.space1)
                 .disabled(saving)
                 .confirmationDialog("Discard this session?",
                                     isPresented: $confirmingDiscard, titleVisibility: .visible) {

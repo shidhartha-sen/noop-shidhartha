@@ -143,7 +143,7 @@ public extension View {
 #if DEBUG
 #Preview("Typography") {
     ScrollView {
-        VStack(alignment: .leading, spacing: 18) {
+        VStack(alignment: .leading, spacing: NoopMetrics.space4_5) {
             Text("88").font(StrandFont.display(72)).tracking(StrandFont.displayTracking(72)).foregroundStyle(StrandPalette.textPrimary)
             Text("Title 1 / Bold 28").font(StrandFont.title1).foregroundStyle(StrandPalette.textPrimary)
             Text("Title 2 / Semibold 22").font(StrandFont.title2).foregroundStyle(StrandPalette.textPrimary)
@@ -155,13 +155,13 @@ public extension View {
             Text("Footnote 11").font(StrandFont.footnote).foregroundStyle(StrandPalette.textTertiary)
             Text("Overline").strandOverline()
             Text("0xAA 41 00 1c crc32=f3a1  mono 13").font(StrandFont.mono).foregroundStyle(StrandPalette.textSecondary)
-            HStack(spacing: 4) {
+            HStack(spacing: NoopMetrics.space1) {
                 Text("HRV").font(StrandFont.caption).foregroundStyle(StrandPalette.textSecondary)
                 Text("62").font(StrandFont.bodyNumber).foregroundStyle(StrandPalette.textPrimary)
                 Text("ms").font(StrandFont.caption).foregroundStyle(StrandPalette.textTertiary)
             }
         }
-        .padding(28)
+        .padding(NoopMetrics.sectionSpacing)
         .frame(maxWidth: .infinity, alignment: .leading)
     }
     .frame(width: 520, height: 620)

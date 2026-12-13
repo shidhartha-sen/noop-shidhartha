@@ -67,7 +67,7 @@ struct IntelligenceView: View {
                 // Header row: section label left, range control right. Narrows the per-day
                 // list to a recent window (lexicographic yyyy-MM-dd compare == chronological).
                 HStack(alignment: .center) {
-                    VStack(alignment: .leading, spacing: 2) {
+                    VStack(alignment: .leading, spacing: NoopMetrics.spaceHalf) {
                         Text("Recent").strandOverline()
                         Text("By Day").font(StrandFont.title2).foregroundStyle(StrandPalette.textPrimary)
                     }
@@ -147,7 +147,7 @@ struct IntelligenceView: View {
         return VStack(alignment: .leading, spacing: NoopMetrics.gap) {
             SectionHeader("Tomorrow's Charge", overline: "Evening forecast", trailing: String(localized: "Estimate"))
             NoopCard(padding: 20, tint: StrandPalette.chargeColor) {
-                VStack(spacing: 14) {
+                VStack(spacing: NoopMetrics.space3_5) {
                     // The signature liquid gauge: a filling vessel tinted to the forecast Charge, with the
                     // 0–100 estimate counting up over it and the ± band + state word beneath (Sleep's
                     // restHero idiom). Live so the fill actually flows on the hero surface.
@@ -168,11 +168,11 @@ struct IntelligenceView: View {
                         }
                         .allowsHitTesting(false)   // taps fall through to the vessel → splash
                     }
-                    .padding(.top, 4)
-                    .padding(.bottom, 6)
+                    .padding(.top, NoopMetrics.space1)
+                    .padding(.bottom, NoopMetrics.space1_5)
                     .accessibilityElement(children: .ignore)
                     .accessibilityLabel("Tomorrow's Charge estimate \(Int(f.charge.rounded())) plus or minus \(Int(f.band.rounded()))")
-                    VStack(alignment: .leading, spacing: 10) {
+                    VStack(alignment: .leading, spacing: NoopMetrics.space2_5) {
                         Text("You'll likely wake around \(Int(f.charge.rounded())) ± \(Int(f.band.rounded())) Charge if you sleep about \(sleepHoursLabel(f.plannedSleepHours)) tonight.")
                             .font(StrandFont.subhead).foregroundStyle(StrandPalette.textSecondary)
                             .fixedSize(horizontal: false, vertical: true)
@@ -220,9 +220,9 @@ struct IntelligenceView: View {
                         Text("0-\(UnitFormatter.effortScaleMax(effortScale)) scale")
                             .font(StrandFont.captionNumber).foregroundStyle(StrandPalette.effortColor)
                     }
-                    .padding(.top, 2)
+                    .padding(.top, NoopMetrics.spaceHalf)
                 }
-                .padding(.top, 2)
+                .padding(.top, NoopMetrics.spaceHalf)
             }
         }
     }
@@ -308,7 +308,7 @@ struct IntelligenceView: View {
     }
 
     private func stat(_ label: String, _ value: String, _ color: Color) -> some View {
-        VStack(alignment: .leading, spacing: 3) {
+        VStack(alignment: .leading, spacing: NoopMetrics.space1) {
             // `lineLimit` + `minimumScaleFactor` so a long label shrinks instead of running into its
             // neighbour. The five stats share the width as equal columns with NO gap between them
             // (`HStack(spacing: 0)` above), so a label wide enough to fill its column touches the next

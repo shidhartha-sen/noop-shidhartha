@@ -87,7 +87,7 @@ struct NoopLimitationsView: View {
 
     private var tableCard: some View {
         NoopCard {
-            VStack(alignment: .leading, spacing: 14) {
+            VStack(alignment: .leading, spacing: NoopMetrics.space3_5) {
                 Text("WHAT NOOP READS").font(StrandFont.overline)
                     .tracking(StrandFont.overlineTracking)
                     .foregroundStyle(StrandPalette.textTertiary)
@@ -122,7 +122,7 @@ struct NoopLimitationsView: View {
 
     private var legendCard: some View {
         NoopCard {
-            VStack(alignment: .leading, spacing: 10) {
+            VStack(alignment: .leading, spacing: NoopMetrics.space2_5) {
                 Text("LEGEND").font(StrandFont.overline)
                     .tracking(StrandFont.overlineTracking)
                     .foregroundStyle(StrandPalette.textTertiary)
@@ -135,7 +135,7 @@ struct NoopLimitationsView: View {
     }
 
     private func legendRow(_ state: LimitState, _ label: LocalizedStringKey) -> some View {
-        HStack(spacing: 12) {
+        HStack(spacing: NoopMetrics.space3) {
             supportCell(state)
             Text(label).font(StrandFont.footnote)
                 .foregroundStyle(StrandPalette.textSecondary)

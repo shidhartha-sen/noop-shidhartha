@@ -148,7 +148,7 @@ fun MindSection(vm: AppViewModel) {
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Text(face.emoji, style = NoopType.number(26f))
-                        Spacer(Modifier.width(10.dp))
+                        Spacer(Modifier.width(Metrics.space10))
                         Column(modifier = Modifier.weight(1f)) {
                             Text(face.word, style = NoopType.headline, color = Palette.textPrimary)
                             Text(uiString(R.string.l10n_mind_section_logged_today_0071a46c), style = NoopType.caption, color = Palette.textTertiary)
@@ -211,7 +211,7 @@ private fun MoodFaceButton(face: MoodFace, selected: Boolean, onClick: () -> Uni
         Text(
             face.emoji,
             style = NoopType.number(22f),
-            modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
+            modifier = Modifier.padding(horizontal = Metrics.space10, vertical = Metrics.space8),
         )
     }
 }
@@ -229,7 +229,7 @@ private fun MoodChip(label: String, onClick: () -> Unit) {
             .background(Palette.surfaceInset)
             .border(1.dp, Palette.hairline, shape)
             .clickable(onClick = onClick)
-            .padding(horizontal = 12.dp, vertical = 6.dp),
+            .padding(horizontal = Metrics.space12, vertical = Metrics.space6),
     )
 }
 
@@ -242,9 +242,9 @@ private fun MindCorrelationRow(line: MindLine) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(vertical = 6.dp)
+            .padding(vertical = Metrics.space6)
             .semantics { contentDescription = uiString(R.string.l10n_mind_section_line_title_sentence_6d3418f9, line.title, sentence) },
-        verticalArrangement = Arrangement.spacedBy(4.dp),
+        verticalArrangement = Arrangement.spacedBy(Metrics.space4),
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
