@@ -82,7 +82,7 @@ fun TermsGateScreen(onAccept: () -> Unit) {
             Spacer(Modifier.height(Metrics.space4))
             Text(
                 stringResource(R.string.terms_subtitle),
-                style = NoopType.subhead, color = Palette.textSecondary,
+                style = NoopType.subheadLong, color = Palette.textSecondary,
             )
             Spacer(Modifier.height(Metrics.space20))
 
@@ -99,7 +99,7 @@ fun TermsGateScreen(onAccept: () -> Unit) {
 
                 Text(
                     stringResource(R.string.terms_attest_head),
-                    style = NoopType.subhead, color = Palette.textSecondary,
+                    style = NoopType.subheadLong, color = Palette.textSecondary,
                 )
                 Terms.attestations.forEachIndexed { idx, resId ->
                     Row(verticalAlignment = Alignment.Top) {

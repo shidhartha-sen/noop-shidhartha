@@ -95,6 +95,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -432,7 +433,7 @@ fun StatePill(
         // A pill is a single line: ellipsize a long title (e.g. a long custom model id) instead of
         // wrapping it, so it can't eat a whole Row and squeeze a sibling control to nothing (#1074).
         Text(
-            title, style = NoopType.overline.copy(letterSpacing = 0.4.sp), color = tone.pillForeground,
+            title, style = NoopType.overline.copy(letterSpacing = 0.04.em), color = tone.pillForeground,
             maxLines = 1, overflow = TextOverflow.Ellipsis,
         )
     }
@@ -461,7 +462,7 @@ fun SourceBadge(text: String, tint: Color = Palette.accent, modifier: Modifier =
     ) {
         Text(
             text = text.uppercase(),
-            style = NoopType.overline.copy(fontSize = 10.sp, letterSpacing = 0.5.sp),
+            style = NoopType.overline,
             color = Palette.textPrimary,
             maxLines = 1,                      // #74: e.g. "ON-DEVICE" stays on one line, never wraps the hero
             overflow = TextOverflow.Ellipsis,
@@ -1031,7 +1032,7 @@ fun BevelGauge(
                         text = stateText,
                         style = NoopType.overline.copy(
                             fontSize = stateSize.sp,
-                            letterSpacing = (NoopType.overlineTracking * stateSize / 11f).sp,
+                            letterSpacing = NoopType.overlineTracking.em,
                         ),
                         color = tipColor,
                         modifier = Modifier.padding(top = Metrics.space2),

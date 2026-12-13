@@ -89,7 +89,7 @@ extension Theme {
         }
         .paragraph { configuration in
             configuration.label
-                .relativeLineSpacing(.em(0.22))
+                .relativeLineSpacing(.em(0.25))
                 .markdownMargin(top: 0, bottom: 8)
         }
         .listItem { configuration in

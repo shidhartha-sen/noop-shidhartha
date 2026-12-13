@@ -73,7 +73,7 @@ fun CoachMarkdown(text: String, color: Color = Palette.textPrimary) {
                     BulletItem(m.groupValues[1] + ".", parseInline(m.groupValues[2], color), color)
                 }
                 else -> androidx.compose.material3.Text(
-                    parseInline(line, color), style = NoopType.body, color = color,
+                    parseInline(line, color), style = NoopType.bodyLong, color = color,
                 )
             }
             firstBlock = firstBlock && line.isBlank()
@@ -106,7 +106,7 @@ private fun BulletItem(marker: String, content: AnnotatedString, color: Color) {
             modifier = Modifier.width(if (marker.length > 2) 22.dp else 14.dp),
         )
         Spacer(Modifier.width(Metrics.space2))
-        androidx.compose.material3.Text(content, style = NoopType.body, color = color)
+        androidx.compose.material3.Text(content, style = NoopType.bodyLong, color = color)
     }
 }
 

@@ -610,7 +610,7 @@ public struct SourceBadge: View {
         // top-aligns — same number, different render. That one is matched to this, not the reverse.
         // The app-wide pill style: a solid lifted fill, no border, primary text. `tint` is kept for
         // source compatibility and no longer colours the badge.
-        Text(text).textCase(.uppercase).font(.system(size: 10, weight: .semibold, design: .rounded)).tracking(0.5)
+        Text(text).textCase(.uppercase).font(StrandFont.overline).tracking(StrandFont.overlineTracking)
             .padding(.horizontal, NoopMetrics.space2).frame(height: NoopMetrics.sourceBadgeHeight)
             .background(NoopVisualStyle.pillFill, in: Capsule(style: .continuous))
             .foregroundStyle(StrandPalette.textPrimary)

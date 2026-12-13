@@ -141,6 +141,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -3922,7 +3923,7 @@ private fun TodayEditAction(
             Spacer(Modifier.width(Metrics.space4))
             Text(
                 uiString(R.string.l10n_today_screen_edit_5301648d).uppercase(Locale.getDefault()),
-                style = NoopType.overline.copy(letterSpacing = 0.4.sp),
+                style = NoopType.overline.copy(letterSpacing = 0.04.em),
                 color = Palette.accent,
             )
         }
@@ -4623,7 +4624,7 @@ private fun DashboardCardRow(
             // iOS: overline 11 / +1.0 tracking, textPrimary.
             Text(
                 uiString(card.titleRes).uppercase(),
-                style = NoopType.overline.copy(fontSize = 11.sp, letterSpacing = 1.0.sp),
+                style = NoopType.overline,
                 color = Palette.textPrimary,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,

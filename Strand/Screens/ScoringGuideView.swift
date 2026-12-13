@@ -172,10 +172,11 @@ struct ScoringGuideView: View {
                 Text("THE THREE SCORES").font(StrandFont.overline)
                     .tracking(StrandFont.overlineTracking)
                     .foregroundStyle(StrandPalette.textSecondary)
-                Text("NOOP gives you three daily scores (Charge, Effort and Rest), each on a 0-100 scale. They're built from your strap's raw signals using published, peer-reviewed sport science, and computed entirely on your device. They are NOT WHOOP's scores: we don't have WHOOP's private algorithms and don't pretend to. They aim at the same three questions using open science, so they'll usually track WHOOP's in direction, but won't match number-for-number. And that's the point.")
+                Text("NOOP gives you three daily scores (Charge, Effort and Rest), each on a 0–100 scale. They're built from your strap's raw signals using published, peer-reviewed sport science, and computed entirely on your device. They are NOT WHOOP's scores: we don't have WHOOP's private algorithms and don't pretend to. They aim at the same three questions using open science, so they'll usually track WHOOP's in direction, but won't match number-for-number. And that's the point.")
                     .font(StrandFont.subhead)
                     .foregroundStyle(StrandPalette.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
+                    .strandLongform()
                 // The three accents as a quick legend, echoing the section colours below.
                 HStack(spacing: NoopMetrics.space4) {
                     legendDot(.charge, String(localized: "Charge"))
@@ -225,6 +226,7 @@ struct ScoringGuideView: View {
                         Text(headline).font(StrandFont.headline)
                             .foregroundStyle(StrandPalette.textPrimary)
                             .fixedSize(horizontal: false, vertical: true)
+                            .strandLongform()
                     }
                     Spacer(minLength: 0)
                 }
@@ -232,6 +234,7 @@ struct ScoringGuideView: View {
                     .font(StrandFont.subhead)
                     .foregroundStyle(StrandPalette.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
+                    .strandLongform()
                 Divider().overlay(StrandPalette.hairline)
                 HStack(alignment: .top, spacing: NoopMetrics.space2) {
                     Text("vs WHOOP").font(StrandFont.overline)
@@ -244,6 +247,7 @@ struct ScoringGuideView: View {
                         .italic()
                         .foregroundStyle(StrandPalette.textTertiary)
                         .fixedSize(horizontal: false, vertical: true)
+                        .strandLongform()
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -287,6 +291,7 @@ struct ScoringGuideView: View {
                     .font(StrandFont.headline)
                     .foregroundStyle(StrandPalette.textPrimary)
                     .fixedSize(horizontal: false, vertical: true)
+                    .strandLongform()
                 // The three labels as the same pills used elsewhere, in their honest order.
                 HStack(spacing: NoopMetrics.space2) {
                     StatePill("Solid", tone: .positive, showsDot: true)
@@ -297,6 +302,7 @@ struct ScoringGuideView: View {
                     .font(StrandFont.subhead)
                     .foregroundStyle(StrandPalette.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
+                    .strandLongform()
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
@@ -307,6 +313,7 @@ struct ScoringGuideView: View {
             .font(StrandFont.footnote)
             .foregroundStyle(StrandPalette.textTertiary)
             .fixedSize(horizontal: false, vertical: true)
+            .strandLongform()
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, NoopMetrics.space1)
     }

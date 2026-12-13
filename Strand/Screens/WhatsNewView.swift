@@ -95,6 +95,7 @@ struct WhatsNewView: View {
                             Text(e.body).font(StrandFont.subhead)
                                 .foregroundStyle(StrandPalette.textSecondary)
                                 .fixedSize(horizontal: false, vertical: true)
+                                .strandLongform()
                         }
                     }
                 }
@@ -121,6 +122,7 @@ struct WhatsNewView: View {
                         Text(item).font(StrandFont.subhead)
                             .foregroundStyle(StrandPalette.textSecondary)
                             .fixedSize(horizontal: false, vertical: true)
+                            .strandLongform()
                     }
                 }
             }

@@ -221,7 +221,7 @@ private fun ScoreCell(
     ) {
         Text(
             text = label,
-            style = TextStyle(color = textSecondary, fontSize = 10.sp, fontWeight = FontWeight.Medium),
+            style = TextStyle(color = textSecondary, fontSize = 11.sp, fontWeight = FontWeight.Medium),
         )
         Text(
             text = pct?.let { "$it%" } ?: "—",

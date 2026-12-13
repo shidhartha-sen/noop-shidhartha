@@ -32,6 +32,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.clickable
@@ -203,7 +204,7 @@ fun NoopButton(
             text = text,
             style = NoopType.subhead.copy(
                 fontWeight = FontWeight.SemiBold,
-                letterSpacing = 0.2.sp, // a hair of openness on the semibold face (iOS tracking 0.2)
+                letterSpacing = 0.013.em, // a hair of openness on the semibold face (iOS tracking 0.2 at 15pt)
             ),
             color = appearance.label,
             maxLines = 1,

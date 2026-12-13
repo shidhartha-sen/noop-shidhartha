@@ -415,7 +415,7 @@ private fun JournalEntryRow(
         Text(journalItemEmoji(item), fontSize = 22.sp, modifier = Modifier.width(30.dp), textAlign = TextAlign.Center)
         Text(
             journalItemLabel(item),
-            style = NoopType.body.copy(fontSize = 17.sp, fontWeight = FontWeight.SemiBold),
+            style = NoopType.body.copy(fontWeight = FontWeight.SemiBold),
             color = Palette.textPrimary,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
@@ -496,7 +496,7 @@ private fun JournalCopyFromYesterday(onClick: () -> Unit) {
         verticalArrangement = Arrangement.spacedBy(Metrics.space4),
     ) {
         Text(uiString(R.string.journal_copy_yesterday),
-            style = NoopType.body.copy(fontSize = 17.sp, fontWeight = FontWeight.SemiBold),
+            style = NoopType.body.copy(fontWeight = FontWeight.SemiBold),
             color = Palette.textPrimary)
         Text(uiString(R.string.journal_copy_yesterday_note), style = NoopType.footnote, color = Palette.textTertiary)
     }
@@ -674,7 +674,7 @@ private fun JournalEditList(
                         Text(journalItemEmoji(item), fontSize = 22.sp)
                         Text(
                             journalItemLabel(item),
-                            style = NoopType.body.copy(fontSize = 17.sp, fontWeight = FontWeight.SemiBold),
+                            style = NoopType.body.copy(fontWeight = FontWeight.SemiBold),
                             color = Palette.textTertiary,
                             maxLines = 2,
                             overflow = TextOverflow.Ellipsis,
@@ -772,7 +772,7 @@ private fun JournalEditRow(
             Text(journalItemEmoji(item), fontSize = 22.sp)
             Text(
                 journalItemLabel(item),
-                style = NoopType.body.copy(fontSize = 17.sp, fontWeight = FontWeight.SemiBold),
+                style = NoopType.body.copy(fontWeight = FontWeight.SemiBold),
                 color = Palette.textPrimary,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,

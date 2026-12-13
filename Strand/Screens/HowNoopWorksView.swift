@@ -36,7 +36,7 @@ struct HowNoopWorksView: View {
             switch self {
             case .sleepSorting: return String(localized: "How your sleep is sorted")
             case .scores:       return String(localized: "How your scores work")
-            case .recording:    return String(localized: "What \"recording\" means")
+            case .recording:    return String(localized: "What “recording” means")
             case .provenance:   return String(localized: "Where your numbers come from")
             }
         }
@@ -46,9 +46,9 @@ struct HowNoopWorksView: View {
             case .sleepSorting:
                 return String(localized: "NOOP picks your main sleep as your longest real block, and (once it has learned your usual hours) the one nearest your normal sleep time. Everything else that day is a nap. You can always edit bed and wake times.")
             case .scores:
-                return String(localized: "Charge, Effort and Rest are scored on your own device from your strap data. Charge needs about four nights of sleep to learn your baseline (that's \"Calibrating\", counted as nights of 4 on the ring), and keeps sharpening over your first couple of weeks. On a WHOOP 5 or MG the strap banks little history, so that count can sit at 0 of 4 until you have worn it across a few nights. That's the strap's sync limit, not a fault. Before there's a number, NOOP shows what it can without faking one.")
+                return String(localized: "Charge, Effort and Rest are scored on your own device from your strap data. Charge needs about four nights of sleep to learn your baseline (that's “Calibrating”, counted as nights of 4 on the ring), and keeps sharpening over your first couple of weeks. On a WHOOP 5 or MG the strap banks little history, so that count can sit at 0 of 4 until you have worn it across a few nights. That's the strap's sync limit, not a fault. Before there's a number, NOOP shows what it can without faking one.")
             case .recording:
-                return String(localized: "When your strap is connected NOOP is saving data live. \"Last synced\" tells you how fresh it is. If it says \"Not recording\", reconnect.")
+                return String(localized: "When your strap is connected NOOP is saving data live. “Last synced” tells you how fresh it is. If it says “Not recording”, reconnect.")
             case .provenance:
                 return String(localized: "A badge shows whether a number was scored on-device by NOOP, or imported from Whoop or Apple Health.")
             }
@@ -173,6 +173,7 @@ struct HowNoopWorksView: View {
                     .font(StrandFont.subhead)
                     .foregroundStyle(StrandPalette.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
+                    .strandLongform()
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
@@ -200,6 +201,7 @@ struct HowNoopWorksView: View {
                             .font(StrandFont.headline)
                             .foregroundStyle(StrandPalette.textPrimary)
                             .fixedSize(horizontal: false, vertical: true)
+                            .strandLongform()
                     }
                     Spacer(minLength: 0)
                 }
@@ -207,6 +209,7 @@ struct HowNoopWorksView: View {
                     .font(StrandFont.subhead)
                     .foregroundStyle(StrandPalette.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
+                    .strandLongform()
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
@@ -286,6 +289,7 @@ struct HowNoopWorksView: View {
                             .font(StrandFont.headline)
                             .foregroundStyle(StrandPalette.textPrimary)
                             .fixedSize(horizontal: false, vertical: true)
+                            .strandLongform()
                     }
                     Spacer(minLength: 0)
                 }
@@ -293,6 +297,7 @@ struct HowNoopWorksView: View {
                     .font(StrandFont.subhead)
                     .foregroundStyle(StrandPalette.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
+                    .strandLongform()
                 VStack(alignment: .leading, spacing: NoopMetrics.space3_5) {
                     ForEach(ScoreMethod.allCases) { method in
                         methodRow(method)
@@ -320,6 +325,7 @@ struct HowNoopWorksView: View {
                 .font(StrandFont.footnote)
                 .foregroundStyle(StrandPalette.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
+                .strandLongform()
         }
         .accessibilityElement(children: .combine)
         .accessibilityLabel("\(m.name). \(m.method)")
@@ -330,6 +336,7 @@ struct HowNoopWorksView: View {
             .font(StrandFont.footnote)
             .foregroundStyle(StrandPalette.textTertiary)
             .fixedSize(horizontal: false, vertical: true)
+            .strandLongform()
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, NoopMetrics.space1)
     }

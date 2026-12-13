@@ -204,7 +204,7 @@ private fun IntroCard() {
             Overline("The one rule")
             Text(
                 uiString(R.string.l10n_how_noop_works_screen_noop_never_shows_you_a_number_d1db9958),
-                style = NoopType.subhead,
+                style = NoopType.subheadLong,
                 color = Palette.textSecondary,
             )
             Row(horizontalArrangement = Arrangement.spacedBy(Metrics.space16)) {
@@ -247,7 +247,7 @@ private fun PrimerCard(section: PrimerSection) {
                 )
                 Text(section.title, style = NoopType.headline, color = Palette.textPrimary)
             }
-            Text(section.body, style = NoopType.subhead, color = Palette.textSecondary)
+            Text(section.body, style = NoopType.subheadLong, color = Palette.textSecondary)
         }
     }
 }

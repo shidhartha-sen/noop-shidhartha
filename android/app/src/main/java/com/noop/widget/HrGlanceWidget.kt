@@ -225,7 +225,7 @@ private fun HrWidgetContent(snap: WidgetSnapshot, dark: Boolean) {
             ) {
                 Text(
                     text = uiString(R.string.l10n_hr_glance_widget_updated_time_1b5feedb, time),
-                    style = TextStyle(color = hrTextSecondary(dark), fontSize = 10.sp),
+                    style = TextStyle(color = hrTextSecondary(dark), fontSize = 11.sp),
                 )
             }
         }
@@ -334,7 +334,7 @@ private fun HrTraceImage(
                 ticks.forEachIndexed { i, tick ->
                     Text(
                         text = tick.toString(),
-                        style = TextStyle(color = hrTextSecondary(dark), fontSize = 10.sp),
+                        style = TextStyle(color = hrTextSecondary(dark), fontSize = 11.sp),
                         modifier = GlanceModifier.semantics { contentDescription = spoken[i] },
                     )
                     if (i < ticks.size - 1) Spacer(GlanceModifier.defaultWeight())
@@ -367,7 +367,7 @@ private fun HrTimeAxis(snap: WidgetSnapshot, dark: Boolean, hasScale: Boolean) {
         ticks.forEachIndexed { i, ts ->
             Text(
                 text = fmt.format(Date(ts * 1000)),
-                style = TextStyle(color = hrTextSecondary(dark), fontSize = 9.sp),
+                style = TextStyle(color = hrTextSecondary(dark), fontSize = 11.sp),
             )
             if (i < ticks.size - 1) Spacer(GlanceModifier.defaultWeight())
         }

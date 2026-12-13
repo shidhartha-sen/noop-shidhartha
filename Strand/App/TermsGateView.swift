@@ -40,6 +40,7 @@ struct TermsGateView: View {
                                     .font(StrandFont.footnote)
                                     .foregroundStyle(StrandPalette.textSecondary)
                                     .fixedSize(horizontal: false, vertical: true)
+                                    .strandLongform()
                             }
                             .frame(maxWidth: .infinity, alignment: .leading)
                         }
@@ -59,6 +60,7 @@ struct TermsGateView: View {
                                     .font(StrandFont.footnote)
                                     .foregroundStyle(StrandPalette.textPrimary)
                                     .fixedSize(horizontal: false, vertical: true)
+                                    .strandLongform()
                             }
                             #if os(macOS)
                             .toggleStyle(.checkbox)   // iOS falls back to the default switch toggle

@@ -52,6 +52,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -394,7 +395,7 @@ private fun CaptureDial(fraction: Float, value: String, unit: String, sub: Strin
             Text(value, style = NoopType.number(48f), color = Palette.metricPurple)
             Text(
                 unit,
-                style = NoopType.footnote.copy(letterSpacing = 0.8.sp),
+                style = NoopType.footnote.copy(letterSpacing = 0.05.em),
                 color = Palette.textTertiary,
             )
             if (sub != null) {

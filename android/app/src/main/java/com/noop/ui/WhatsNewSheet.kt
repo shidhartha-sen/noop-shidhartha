@@ -160,7 +160,7 @@ private fun ExpectationsCard() {
                         verticalArrangement = Arrangement.spacedBy(Metrics.space4),
                     ) {
                         Text(e.title, style = NoopType.headline, color = Palette.textPrimary)
-                        Text(e.body, style = NoopType.subhead, color = Palette.textSecondary)
+                        Text(e.body, style = NoopType.subheadLong, color = Palette.textSecondary)
                     }
                 }
             }
@@ -203,7 +203,7 @@ private fun ReleaseCard(release: AppChangelog.Release, isLatest: Boolean = false
                     )
                     Text(
                         item,
-                        style = NoopType.subhead,
+                        style = NoopType.subheadLong,
                         color = Palette.textSecondary,
                         modifier = Modifier.weight(1f),
                     )

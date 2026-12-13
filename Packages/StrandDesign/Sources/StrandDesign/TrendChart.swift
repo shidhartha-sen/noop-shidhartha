@@ -378,7 +378,7 @@ public struct TrendChart: View {
                     .annotation(position: .top, spacing: NoopMetrics.space1) {
                         if showsBarValues {
                             Text(p.value.formatted(.number.precision(.fractionLength(0))))
-                                .font(.system(size: 9, weight: .medium)).monospacedDigit()
+                                .font(StrandFont.rounded(11, weight: .medium))
                                 .foregroundStyle(StrandPalette.textSecondary)
                         }
                     }

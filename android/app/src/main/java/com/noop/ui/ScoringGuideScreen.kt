@@ -265,7 +265,7 @@ private fun IntroCard() {
             Overline(uiString(R.string.scoring_guide_three_scores))
             Text(
                 uiString(R.string.scoring_guide_intro_body),
-                style = NoopType.subhead,
+                style = NoopType.subheadLong,
                 color = Palette.textSecondary,
             )
             Row(horizontalArrangement = Arrangement.spacedBy(Metrics.space16)) {
@@ -351,7 +351,7 @@ private fun ScoreCard(
                     Text(stringResource(headlineRes), style = NoopType.headline, color = Palette.textPrimary)
                 }
             }
-            Text(stringResource(bodyRes), style = NoopType.subhead, color = Palette.textSecondary)
+            Text(stringResource(bodyRes), style = NoopType.subheadLong, color = Palette.textSecondary)
             Hairline()
             Row(
                 horizontalArrangement = Arrangement.spacedBy(Metrics.space8),
@@ -418,7 +418,7 @@ private fun ConfidenceCard() {
             }
             Text(
                 uiString(R.string.scoring_guide_confidence_body),
-                style = NoopType.subhead,
+                style = NoopType.subheadLong,
                 color = Palette.textSecondary,
             )
         }

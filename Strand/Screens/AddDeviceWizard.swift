@@ -512,7 +512,7 @@ struct AddDeviceWizard: View {
             // installs its own key on a reset ring and becomes its sole owner (clean-room facts, see
             // docs/OURA_PROTOCOL.md s3 on the install-key + reset-clears-owner model).
             return [
-                String(localized: "Open the official Oura app and remove this ring (Oura calls it \"factory reset\" or \"unpair and reset\"). This wipes the ring's owner so NOOP can take it over."),
+                String(localized: "Open the official Oura app and remove this ring (Oura calls it “factory reset” or “unpair and reset”). This wipes the ring's owner so NOOP can take it over."),
                 String(localized: "Keep the ring on the charger or on your finger so it stays awake."),
                 String(localized: "Make sure the Oura app is fully closed. A ring answers one owner at a time."),
                 String(localized: "When the ring is reset and waking, tap Scan below."),

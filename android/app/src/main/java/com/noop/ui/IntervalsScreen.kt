@@ -45,6 +45,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -434,7 +435,7 @@ private fun PhaseChip(label: String, color: Color) {
     Text(
         label,
         style = NoopType.number(15f, weight = androidx.compose.ui.text.font.FontWeight.Bold)
-            .copy(letterSpacing = 2.sp),
+            .copy(letterSpacing = 0.1.em),
         color = color,
         modifier = Modifier
             .clip(shape)

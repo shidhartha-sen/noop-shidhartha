@@ -28,6 +28,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
@@ -506,15 +507,28 @@ object NoopType {
     val title1 = TextStyle(fontFamily = sans, fontWeight = FontWeight.Bold, fontSize = 34.sp)
     val title2 = TextStyle(fontFamily = sans, fontWeight = FontWeight.SemiBold, fontSize = 28.sp)
     val headline = TextStyle(fontFamily = sans, fontWeight = FontWeight.SemiBold, fontSize = 20.sp)
-    val body = TextStyle(fontFamily = sans, fontWeight = FontWeight.Normal, fontSize = 15.sp)
-    val subhead = TextStyle(fontFamily = sans, fontWeight = FontWeight.Normal, fontSize = 13.sp)
+    // Body, subhead and footnote match the sizes iOS actually renders (its system text styles):
+    // body 17, subhead 15, caption 12, footnote 13. Footnote sits above caption on both platforms.
+    val body = TextStyle(fontFamily = sans, fontWeight = FontWeight.Normal, fontSize = 17.sp)
+    val subhead = TextStyle(fontFamily = sans, fontWeight = FontWeight.Normal, fontSize = 15.sp)
     val caption = TextStyle(fontFamily = sans, fontWeight = FontWeight.Normal, fontSize = 12.sp)
-    val footnote = TextStyle(fontFamily = sans, fontWeight = FontWeight.Normal, fontSize = 11.sp)
+    val footnote = TextStyle(fontFamily = sans, fontWeight = FontWeight.Normal, fontSize = 13.sp)
 
-    /** Overline 11 / Bold, +1.4 tracking, ALL-CAPS at use site. */
+    /** Caption2 11 / Regular: the smallest text size. Chart axes and dense labels; nothing goes below it. */
+    val caption2 = TextStyle(fontFamily = sans, fontWeight = FontWeight.Normal, fontSize = 11.sp)
+
+    /** Long-form paragraphs (explainers, guides, chat): body with a 1.45 line height so wrapped text
+     *  stays readable. Mirrors StrandFont.bodyLong + .strandLongform() on Apple. */
+    val bodyLong = body.copy(lineHeight = 1.45.em)
+    val subheadLong = subhead.copy(lineHeight = 1.45.em)
+
+    /** Overline letter-spacing in em (0.05em: 0.55sp at 11sp). Matches StrandFont.overlineTracking. */
+    const val overlineTracking = 0.05f
+
+    /** Overline 11 / Semibold, +0.05em tracking, ALL-CAPS at use site. Matches iOS caption2 semibold. */
     val overline = TextStyle(
-        fontFamily = sans, fontWeight = FontWeight.Bold, fontSize = 11.sp,
-        letterSpacing = 1.4.sp,
+        fontFamily = sans, fontWeight = FontWeight.SemiBold, fontSize = 11.sp,
+        letterSpacing = overlineTracking.em,
     )
 
     /** Mono 13 — raw / log views. */
@@ -534,7 +548,7 @@ object NoopType {
         fontFamily = monoFamily, fontWeight = weight, fontSize = size.sp,
     )
 
-    val bodyNumber = TextStyle(fontFamily = sans, fontWeight = FontWeight.Medium, fontSize = 15.sp, fontFeatureSettings = "tnum")
+    val bodyNumber = TextStyle(fontFamily = sans, fontWeight = FontWeight.Medium, fontSize = 17.sp, fontFeatureSettings = "tnum")
     val captionNumber = TextStyle(fontFamily = sans, fontWeight = FontWeight.Medium, fontSize = 12.sp, fontFeatureSettings = "tnum")
     val metricInline = number(15f)
     val chartValue = number(18f)
@@ -542,7 +556,6 @@ object NoopType {
     val tileValue = number(24f)
     val tileValueLarge = number(26f)
 
-    const val overlineTracking = 1.4f
 }
 
 // MARK: - Material3 bridge
