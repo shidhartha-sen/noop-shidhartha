@@ -1348,7 +1348,7 @@ private struct ImportActionButton: View {
         Button(action: action) {
             HStack(spacing: 10) {
                 Image(systemName: systemImage)
-                    .font(.system(size: 14, weight: .semibold))
+                    .font(StrandFont.subhead)
                     .frame(width: 18)
                 Text(title)
                     .font(StrandFont.subhead.weight(.semibold))

@@ -579,7 +579,7 @@ struct CoupledView: View {
                     } label: {
                         HStack(spacing: 10) {
                             Image(systemName: "function")
-                                .font(.system(size: 14, weight: .semibold))
+                                .font(StrandFont.subhead)
                                 .foregroundStyle(StrandPalette.chargeColor)
                             VStack(alignment: .leading, spacing: 1) {
                                 Text("How Charge is calculated")

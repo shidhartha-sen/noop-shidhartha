@@ -672,7 +672,7 @@ struct LiquidTodayView: View {
         Button { showLiveSession = true } label: {
             HStack(spacing: 10) {
                 Image(systemName: "shield.lefthalf.filled")
-                    .font(.system(size: 14, weight: .semibold))
+                    .font(StrandFont.subhead)
                     .foregroundStyle(StrandPalette.metricCyan)
                 // Theme-aware session-start chrome (#1160 parity): NoopPanelSurface + normal text
                 // tokens — light ink on Dark, dark ink on Light. (Was pinned-dark + on-dark tokens.)
@@ -1489,7 +1489,7 @@ struct LiquidTodayView: View {
         let tile = VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 6) {
                 Image(systemName: icon)
-                    .font(.system(size: 13, weight: .semibold))
+                    .font(StrandFont.footnote)
                     .foregroundStyle(tint.opacity(0.85))
                     .frame(width: 16)
                 Text(label)

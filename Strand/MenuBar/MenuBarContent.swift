@@ -334,7 +334,7 @@ public struct MenuBarContent: View {
         Button(action: action) {
             HStack(spacing: 6) {
                 Image(systemName: systemImage)
-                    .font(.system(size: 12, weight: .semibold))
+                    .font(.system(size: 12, weight: .regular))
                 Text(title)
                     .font(StrandFont.subhead)
                     .lineLimit(1)

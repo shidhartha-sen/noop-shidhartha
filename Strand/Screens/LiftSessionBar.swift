@@ -32,7 +32,7 @@ struct LiftSessionBar: View {
                 // of the bar: "more place for writings"). Same sizes as before.
                 HStack(spacing: 10) {
                     Image(systemName: "dumbbell.fill")
-                        .font(.system(size: 14, weight: .semibold))
+                        .font(StrandFont.caption)
                         .foregroundStyle(tint(engine))
                         .accessibilityHidden(true)
 

@@ -425,7 +425,7 @@ struct WorkoutsView: View {
     private func postLogBanner(_ text: String) -> some View {
         HStack(alignment: .top, spacing: 10) {
             Image(systemName: "chart.line.uptrend.xyaxis")
-                .font(.system(size: 14, weight: .semibold))
+                .font(StrandFont.footnote)
                 .foregroundStyle(StrandPalette.effortColor)
                 .accessibilityHidden(true)
             Text(text)

@@ -218,7 +218,7 @@ struct HydrationView: View {
     @ViewBuilder private var importedRow: some View {
         HStack(spacing: 10) {
             Image(systemName: "heart.text.square")
-                .font(.system(size: 13, weight: .semibold))
+                .font(StrandFont.subhead)
                 .foregroundStyle(StrandPalette.textSecondary)
                 .accessibilityHidden(true)
             Text("From Apple Health")
@@ -242,7 +242,7 @@ struct HydrationView: View {
             Button { editingEntry = entry } label: {
                 HStack(spacing: 10) {
                     Image(systemName: "drop.fill")
-                        .font(.system(size: 13, weight: .semibold))
+                        .font(StrandFont.subhead)
                         .foregroundStyle(StrandPalette.accent)
                         .accessibilityHidden(true)
                     Text(Self.entryTimeFmt.string(from: entry.loggedAt))
@@ -339,7 +339,7 @@ struct HydrationView: View {
                 } else {
                     HStack(spacing: 10) {
                         Image(systemName: "drop.fill")
-                            .font(.system(size: 15, weight: .semibold))
+                            .font(StrandFont.subhead)
                             .foregroundStyle(StrandPalette.accent)
                             .accessibilityHidden(true)
                         Text("Logged today")

@@ -341,7 +341,7 @@ struct JournalView: View {
                     .font(StrandFont.body)
                     .foregroundStyle(value == nil ? StrandPalette.textTertiary : StrandPalette.textPrimary)
                 Image(systemName: "arrow.right")
-                    .font(.system(size: 15, weight: .semibold))
+                    .font(StrandFont.body)
                     .foregroundStyle(StrandPalette.textSecondary)
                     .frame(width: 44, height: 40)
                     .overlay(RoundedRectangle(cornerRadius: NoopMetrics.tileRadius, style: .continuous)

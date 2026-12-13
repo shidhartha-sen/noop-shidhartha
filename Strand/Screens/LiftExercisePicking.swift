@@ -55,7 +55,7 @@ struct LiftExerciseSuggestionLabel: View {
     var body: some View {
         HStack(spacing: 8) {
             Image(systemName: "arrow.up.left")
-                .font(.system(size: 10, weight: .semibold))
+                .font(.system(size: 10, weight: .regular))
                 .foregroundStyle(StrandPalette.textTertiary)
             VStack(alignment: .leading, spacing: 1) {
                 Text(row.name)

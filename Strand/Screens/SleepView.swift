@@ -419,7 +419,7 @@ struct SleepView: View {
             : String(localized: "Sleep deleted. NOOP won't detect sleep between \(clockTime(banner.displayStart)) and \(clockTime(banner.windowEnd)) again.")
         HStack(alignment: .center, spacing: 10) {
             Image(systemName: "moon.zzz")
-                .font(.system(size: 14, weight: .semibold))
+                .font(StrandFont.footnote)
                 .foregroundStyle(StrandPalette.restColor)
                 .accessibilityHidden(true)
             Text(message)

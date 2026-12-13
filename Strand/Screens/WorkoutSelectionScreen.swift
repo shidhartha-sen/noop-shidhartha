@@ -305,7 +305,7 @@ struct WorkoutActivityMetadataView: View {
                 HStack(spacing: 4) {
                     if let symbol = item.symbol {
                         Image(systemName: symbol)
-                            .font(.system(size: 11, weight: .semibold))
+                            .font(StrandFont.footnote)
                     }
                     Text(item.text)
                         .font(StrandFont.footnote)

@@ -1770,7 +1770,7 @@ struct TodayView: View {
                                     // for colour-blind users; hidden from VoiceOver since the
                                     // flag word is folded into the row's combined label below.
                                     Image(systemName: flagSymbol(s.flag))
-                                        .font(.system(size: 9, weight: .semibold))
+                                        .font(.system(size: 9, weight: .regular))
                                         .foregroundStyle(flagColor(s.flag))
                                         .padding(.top, 4)
                                         .accessibilityHidden(true)
@@ -2211,7 +2211,7 @@ struct TodayView: View {
                     } label: {
                         HStack(spacing: 10) {
                             Image(systemName: "function")
-                                .font(.system(size: 14, weight: .semibold))
+                                .font(StrandFont.subhead)
                                 .foregroundStyle(StrandPalette.chargeColor)
                             VStack(alignment: .leading, spacing: 1) {
                                 Text("How Charge is calculated")
@@ -2996,7 +2996,7 @@ struct TodayView: View {
                 if let prior = provenance {
                     HStack(spacing: 4) {
                         Image(systemName: "clock.arrow.circlepath")
-                            .font(.system(size: 10, weight: .semibold))
+                            .font(.system(size: 10, weight: .regular))
                             .foregroundStyle(StrandPalette.textTertiary)
                             .accessibilityHidden(true)
                         Text(carriedCaption(prior))

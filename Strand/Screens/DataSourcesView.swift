@@ -892,7 +892,7 @@ struct DataSourcesView: View {
     private func generationRow(title: String, detail: String) -> some View {
         HStack(alignment: .top, spacing: 8) {
             Image(systemName: "checkmark.circle.fill")
-                .font(.system(size: 12, weight: .semibold))
+                .font(StrandFont.footnote)
                 .foregroundStyle(DomainTheme.effort.color)
                 .padding(.top, 1)
                 .accessibilityHidden(true)
