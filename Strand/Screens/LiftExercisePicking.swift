@@ -55,7 +55,7 @@ struct LiftExerciseSuggestionLabel: View {
     var body: some View {
         HStack(spacing: 8) {
             Image(systemName: "arrow.up.left")
-                .font(.system(size: 10, weight: .semibold))
+                .font(.system(size: 10, weight: .regular))
                 .foregroundStyle(StrandPalette.textTertiary)
             VStack(alignment: .leading, spacing: 1) {
                 Text(row.name)
@@ -145,7 +145,7 @@ struct LiftMusclePicker: View {
                 .padding(.vertical, 6)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .background(
-                    RoundedRectangle(cornerRadius: 8, style: .continuous)
+                    RoundedRectangle(cornerRadius: NoopMetrics.chipRadius, style: .continuous)
                         .fill(on ? StrandPalette.effortColor.opacity(0.14) : StrandPalette.surfaceRaised)
                 )
                 .contentShape(Rectangle())

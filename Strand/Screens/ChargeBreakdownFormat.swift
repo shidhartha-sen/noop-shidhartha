@@ -389,7 +389,7 @@ struct SkinTempDeviationRow: View {
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 8) {
             Image(systemName: "thermometer.medium")
-                .font(.system(size: 12, weight: .semibold))
+                .font(.system(size: 12, weight: .regular))
                 .foregroundStyle(StrandPalette.metricAmber)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {

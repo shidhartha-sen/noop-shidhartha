@@ -132,7 +132,7 @@ struct HydrationView: View {
         content()
             .padding(padding)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(NoopPanelSurface(cornerRadius: 22, surfaceOpacity: cardOpacity))
+            .background(NoopPanelSurface(cornerRadius: NoopMetrics.cardRadius, surfaceOpacity: cardOpacity))
     }
 
     // MARK: - Quick log (Sip / Cup / Bottle, secondary style)
@@ -218,7 +218,7 @@ struct HydrationView: View {
     @ViewBuilder private var importedRow: some View {
         HStack(spacing: 10) {
             Image(systemName: "heart.text.square")
-                .font(.system(size: 13, weight: .semibold))
+                .font(StrandFont.subhead)
                 .foregroundStyle(StrandPalette.textSecondary)
                 .accessibilityHidden(true)
             Text("From Apple Health")
@@ -242,7 +242,7 @@ struct HydrationView: View {
             Button { editingEntry = entry } label: {
                 HStack(spacing: 10) {
                     Image(systemName: "drop.fill")
-                        .font(.system(size: 13, weight: .semibold))
+                        .font(StrandFont.subhead)
                         .foregroundStyle(StrandPalette.accent)
                         .accessibilityHidden(true)
                     Text(Self.entryTimeFmt.string(from: entry.loggedAt))
@@ -302,12 +302,12 @@ struct HydrationView: View {
                 ForEach(Array(history.enumerated()), id: \.element.day) { idx, bar in
                     VStack(spacing: 6) {
                         ZStack(alignment: .bottom) {
-                            RoundedRectangle(cornerRadius: 6, style: .continuous)
+                            RoundedRectangle(cornerRadius: NoopMetrics.chipRadius, style: .continuous)
                                 .fill(StrandPalette.textPrimary.opacity(0.10))
                                 .frame(height: 96)
                             let frac = min(1.0, max(0.0, bar.value / ceiling))
                             if frac > 0 {
-                                RoundedRectangle(cornerRadius: 6, style: .continuous)
+                                RoundedRectangle(cornerRadius: NoopMetrics.chipRadius, style: .continuous)
                                     .fill(idx == lastIndex ? StrandPalette.accent
                                                            : StrandPalette.accent.opacity(0.45))
                                     .frame(height: max(3, 96 * CGFloat(frac)))
@@ -339,7 +339,7 @@ struct HydrationView: View {
                 } else {
                     HStack(spacing: 10) {
                         Image(systemName: "drop.fill")
-                            .font(.system(size: 15, weight: .semibold))
+                            .font(StrandFont.subhead)
                             .foregroundStyle(StrandPalette.accent)
                             .accessibilityHidden(true)
                         Text("Logged today")

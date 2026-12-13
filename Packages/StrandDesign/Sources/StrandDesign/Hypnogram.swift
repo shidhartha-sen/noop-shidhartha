@@ -248,7 +248,7 @@ public struct Hypnogram: View {
                                 let rowStep = geo.size.height / CGFloat(rowCount)
                                 // The highlighted stage's lane brightens (WHOOP's selected-stage wash).
                                 let lane = highlightedStage == stage ? 0.16 : 0.07
-                                RoundedRectangle(cornerRadius: 7, style: .continuous)
+                                RoundedRectangle(cornerRadius: NoopMetrics.chipRadius, style: .continuous)
                                     .fill(stageColor(stage).opacity(lane))
                                     .frame(width: geo.size.width, height: rowStep * 0.74)
                                     .position(x: geo.size.width / 2, y: rowY(rank, in: geo.size.height))

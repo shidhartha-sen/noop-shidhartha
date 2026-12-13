@@ -421,9 +421,9 @@ private fun ReadinessPill(word: String, level: ReadinessEngine.Level) {
         color = tint,
         modifier = Modifier
             .padding(top = 2.dp)
-            .clip(RoundedCornerShape(999.dp))
+            .clip(RoundedCornerShape(Metrics.cornerPill))
             .background(tint.copy(alpha = 0.12f))
-            .border(1.dp, tint.copy(alpha = 0.32f), RoundedCornerShape(999.dp))
+            .border(1.dp, tint.copy(alpha = 0.32f), RoundedCornerShape(Metrics.cornerPill))
             .padding(horizontal = 12.dp, vertical = 5.dp),
     )
 }

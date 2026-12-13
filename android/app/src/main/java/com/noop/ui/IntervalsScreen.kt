@@ -556,7 +556,7 @@ private fun StepperButton(
     tint: Color,
     onClick: () -> Unit,
 ) {
-    val shape = RoundedCornerShape(10.dp)
+    val shape = RoundedCornerShape(Metrics.cornerSm)
     val content = if (enabled) tint else Palette.textTertiary.copy(alpha = Palette.disabledOpacity)
     OutlinedButton(
         onClick = onClick,

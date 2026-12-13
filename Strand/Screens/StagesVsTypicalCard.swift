@@ -56,7 +56,7 @@ struct StagesVsTypicalCard: View {
         }()
         VStack(alignment: .leading, spacing: 6) {
             HStack(alignment: .firstTextBaseline, spacing: 8) {
-                RoundedRectangle(cornerRadius: 3, style: .continuous)
+                RoundedRectangle(cornerRadius: NoopMetrics.hairlineRadius, style: .continuous)
                     .fill(color)
                     .frame(width: 12, height: 12)
                     .accessibilityHidden(true)

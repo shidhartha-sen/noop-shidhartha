@@ -41,7 +41,7 @@ private struct PrivacyNote: View {
     var body: some View {
         HStack(alignment: .top, spacing: 6) {
             Image(systemName: "lock.fill")
-                .font(.system(size: 9, weight: .semibold))
+                .font(.system(size: 9, weight: .regular))
                 .foregroundStyle(StrandPalette.textTertiary)
                 .accessibilityHidden(true)
             Text(text)
@@ -162,7 +162,7 @@ struct CycleAwarenessCard: View {
         // A probabilistic WINDOW, never a single confident date — the copy reflects that.
         HStack(alignment: .top, spacing: 8) {
             Image(systemName: "calendar")
-                .font(.system(size: 12, weight: .semibold))
+                .font(.system(size: 12, weight: .regular))
                 .foregroundStyle(hue)
                 .accessibilityHidden(true)
             Text("A period is likely between \(prettyDay(window.earliestDay)) and \(prettyDay(window.latestDay)) (a window, not a fixed date).")
@@ -646,7 +646,7 @@ struct BodyClockCard: View {
                 // The estimated temperature-minimum clock time — the canonical phase marker.
                 HStack(spacing: 6) {
                     Image(systemName: "moon.stars")
-                        .font(.system(size: 11, weight: .semibold))
+                        .font(StrandFont.footnote)
                         .foregroundStyle(hue)
                         .accessibilityHidden(true)
                     Text("Estimated body-clock low around \(clockString(estimate.tempMinHour))")

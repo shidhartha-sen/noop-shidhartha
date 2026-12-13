@@ -355,7 +355,7 @@ private struct BreathingContent: View {
     private var audioCueToggle: some View {
         HStack(spacing: 10) {
             Image(systemName: audioCues ? "speaker.wave.2.fill" : "speaker.slash.fill")
-                .font(.system(size: 13, weight: .semibold))
+                .font(StrandFont.footnote)
                 .foregroundStyle(audioCues ? StrandPalette.restBright : StrandPalette.textTertiary)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 1) {
@@ -544,7 +544,7 @@ private struct BreathingContent: View {
         StrandCard(padding: 14, tint: StrandPalette.restColor) {
             HStack(spacing: 10) {
                 Image(systemName: "wind")
-                    .font(.system(size: 14, weight: .semibold))
+                    .font(StrandFont.footnote)
                     .foregroundStyle(StrandPalette.restBright)
                     .accessibilityHidden(true)
                 Text(line)
@@ -1357,7 +1357,7 @@ private struct CalmModeView: View {
             VStack(alignment: .leading, spacing: 8) {
                 HStack(spacing: 10) {
                     Image(systemName: controller.calmDidNotFall ? "minus.circle" : "checkmark.circle")
-                        .font(.system(size: 14, weight: .semibold))
+                        .font(StrandFont.subhead)
                         .foregroundStyle(controller.calmDidNotFall ? StrandPalette.textTertiary : StrandPalette.statusPositive)
                         .accessibilityHidden(true)
                     Text(line)

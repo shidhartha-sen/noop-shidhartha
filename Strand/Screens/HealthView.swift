@@ -878,7 +878,7 @@ private struct FitnessAgeSection: View {
         Button { fitnessSheet = .settings } label: {
             HStack(spacing: 8) {
                 Image(systemName: "lungs.fill")
-                    .font(.system(size: 13, weight: .semibold))
+                    .font(StrandFont.footnote)
                     .foregroundStyle(StrandPalette.metricCyan)
                 Text("Add your waist for a more accurate VO₂max")
                     .font(StrandFont.footnote)
@@ -1134,7 +1134,7 @@ private struct ReadinessChecklistCard: View {
             && (item.key == "age" || item.key == "sex" || item.key == "bodyMetrics" || item.key == "waist")
         let row = HStack(alignment: .firstTextBaseline, spacing: 12) {
             Image(systemName: statusIcon(item.status))
-                .font(.system(size: 14, weight: .semibold))
+                .font(.system(size: 14, weight: .regular))
                 .foregroundStyle(statusColor(item.status))
                 .frame(width: 18)
                 .accessibilityHidden(true)
@@ -1578,7 +1578,7 @@ private struct HealthHubLinksSection: View {
                         .font(.system(size: 16, weight: .semibold))
                         .foregroundStyle(tint)
                         .frame(width: 30, height: 30)
-                        .background(tint.opacity(0.14), in: RoundedRectangle(cornerRadius: 9, style: .continuous))
+                        .background(tint.opacity(0.14), in: RoundedRectangle(cornerRadius: NoopMetrics.chipRadius, style: .continuous))
                         .accessibilityHidden(true)
                     VStack(alignment: .leading, spacing: 2) {
                         Text(title).font(StrandFont.headline).foregroundStyle(StrandPalette.textPrimary)

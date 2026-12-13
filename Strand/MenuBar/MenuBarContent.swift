@@ -334,7 +334,7 @@ public struct MenuBarContent: View {
         Button(action: action) {
             HStack(spacing: 6) {
                 Image(systemName: systemImage)
-                    .font(.system(size: 12, weight: .semibold))
+                    .font(.system(size: 12, weight: .regular))
                 Text(title)
                     .font(StrandFont.subhead)
                     .lineLimit(1)
@@ -344,11 +344,11 @@ public struct MenuBarContent: View {
             .frame(maxWidth: .infinity)
             .padding(.vertical, 8)
             .background(
-                RoundedRectangle(cornerRadius: 10, style: .continuous)
+                RoundedRectangle(cornerRadius: NoopMetrics.tileRadius, style: .continuous)
                     .fill(toneColor(tone).opacity(0.12))
             )
             .overlay(
-                RoundedRectangle(cornerRadius: 10, style: .continuous)
+                RoundedRectangle(cornerRadius: NoopMetrics.tileRadius, style: .continuous)
                     .stroke(toneColor(tone).opacity(0.26), lineWidth: 1)
             )
         }

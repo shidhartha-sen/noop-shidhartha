@@ -151,7 +151,7 @@ struct AppleWatchSetupView: View {
                             .foregroundStyle(StrandPalette.accent)
                             .frame(width: 34, height: 34)
                             .background(StrandPalette.accent.opacity(0.14),
-                                        in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                                        in: RoundedRectangle(cornerRadius: NoopMetrics.tileRadius, style: .continuous))
                             .accessibilityHidden(true)
                         Text("Your watch, NOOP's brain")
                             .font(StrandFont.headline)
@@ -212,7 +212,7 @@ struct AppleWatchSetupView: View {
     private func bullet(_ icon: String, _ title: String, _ detail: String) -> some View {
         HStack(alignment: .top, spacing: 12) {
             Image(systemName: icon)
-                .font(.system(size: 15, weight: .semibold))
+                .font(StrandFont.subhead)
                 .foregroundStyle(StrandPalette.textSecondary)
                 .frame(width: 22)
                 .accessibilityHidden(true)
@@ -243,7 +243,7 @@ struct AppleWatchSetupView: View {
                         .foregroundStyle(StrandPalette.metricCyan)
                         .frame(width: 30, height: 30)
                         .background(StrandPalette.metricCyan.opacity(0.14),
-                                    in: RoundedRectangle(cornerRadius: 9, style: .continuous))
+                                    in: RoundedRectangle(cornerRadius: NoopMetrics.chipRadius, style: .continuous))
                         .accessibilityHidden(true)
                     Text("Connect Apple Health")
                         .font(StrandFont.headline)

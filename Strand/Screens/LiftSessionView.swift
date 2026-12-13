@@ -149,7 +149,7 @@ struct LiftSessionView: View {
         } label: {
             HStack(spacing: 8) {
                 Image(systemName: "plus.circle.fill")
-                    .font(.system(size: 17, weight: .semibold))
+                    .font(StrandFont.body)
                 Text("Add exercise").font(StrandFont.body)
             }
             .foregroundStyle(canAdd ? StrandPalette.effortColor : StrandPalette.textTertiary)
@@ -202,7 +202,7 @@ struct LiftSessionView: View {
                         .padding(10)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .background(StrandPalette.metricAmber.opacity(0.12),
-                                    in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+                                    in: RoundedRectangle(cornerRadius: NoopMetrics.chipRadius, style: .continuous))
                 }
 
                 columnHeadings
@@ -239,7 +239,7 @@ struct LiftSessionView: View {
             } label: {
                 HStack(spacing: 6) {
                     Image(systemName: "plus.circle")
-                        .font(.system(size: 17, weight: .semibold))
+                        .font(.system(size: 17, weight: .regular))
                     Text("Add set").font(StrandFont.caption)
                 }
                 .foregroundStyle(canAdd ? StrandPalette.effortColor : StrandPalette.textTertiary)
@@ -357,7 +357,7 @@ struct LiftSessionView: View {
         .padding(.vertical, 6)
         .padding(.horizontal, 8)
         .background(rowBackground(isWorking: isWorking, done: recorded != nil),
-                    in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+                    in: RoundedRectangle(cornerRadius: NoopMetrics.chipRadius, style: .continuous))
     }
 
     /// Warm-up state lives in the controller, so a mark survives the sheet being minimised and
@@ -410,7 +410,7 @@ struct LiftSessionView: View {
         .padding(.vertical, 7)
         .frame(maxWidth: .infinity)
         .background(StrandPalette.metricAmber.opacity(0.22),
-                    in: RoundedRectangle(cornerRadius: 6, style: .continuous))
+                    in: RoundedRectangle(cornerRadius: NoopMetrics.chipRadius, style: .continuous))
         .padding(.horizontal, 8)
         .accessibilityElement(children: .combine)
     }

@@ -168,7 +168,7 @@ public struct TypicalRangeRow: View {
     public var body: some View {
         HStack(spacing: 10) {
             // Colour swatch.
-            RoundedRectangle(cornerRadius: 3, style: .continuous)
+            RoundedRectangle(cornerRadius: NoopMetrics.hairlineRadius, style: .continuous)
                 .fill(color)
                 .frame(width: 12, height: 12)
                 .accessibilityHidden(true)

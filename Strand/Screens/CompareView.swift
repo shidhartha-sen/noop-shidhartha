@@ -478,7 +478,7 @@ struct CompareView: View {
                                  tint: s.color, animated: false)
                         .frame(width: 22, height: 22)
                         .accessibilityHidden(true)
-                    RoundedRectangle(cornerRadius: 2, style: .continuous)
+                    RoundedRectangle(cornerRadius: NoopMetrics.hairlineRadius, style: .continuous)
                         .fill(s.color)
                         .frame(width: 14, height: 3)
                     Text(s.metric.title)
@@ -1120,7 +1120,7 @@ private struct MultiTooltip: View {
             }
         }
         .padding(10)
-        .background(NoopPanelSurface(cornerRadius: 10, elevated: true))
+        .background(NoopPanelSurface(cornerRadius: NoopMetrics.tileRadius, elevated: true))
         .frame(width: tooltipWidth, alignment: .leading)
         .position(x: clampedX, y: tooltipHeight / 2 + 8)
         .allowsHitTesting(false)

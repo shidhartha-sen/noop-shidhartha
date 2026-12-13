@@ -41,11 +41,16 @@ public enum NoopVisualStyle {
     public static let cardEdge = Color(light: "#0000001A", dark: "#FFFFFF14")
     public static let pillFill = Color(light: "#0000000F", dark: "#FFFFFF1A")
 
-    public static let cardRadius: CGFloat = 22
-    public static let compactRadius: CGFloat = 16
-    public static let pillRadius: CGFloat = 999
+    // The corner-radius scale. Every rounded surface picks one of these; no literal radii in screens.
+    public static let hairlineRadius: CGFloat = 2   // thin bars, tick marks
+    public static let chipRadius: CGFloat = 8       // chips, badges, small swatches
+    public static let tileRadius: CGFloat = 12      // tiles, buttons, panels nested in a card
     public static let pagePadding: CGFloat = 16
     public static let cardPadding: CGFloat = 16
+    // Concentric with a tile nested at the card's padding: outer = inner + padding.
+    public static let cardRadius: CGFloat = tileRadius + cardPadding
+    public static let compactRadius: CGFloat = cardRadius
+    public static let pillRadius: CGFloat = 999
     public static let itemGap: CGFloat = 12
     public static let sectionGap: CGFloat = 26
 }

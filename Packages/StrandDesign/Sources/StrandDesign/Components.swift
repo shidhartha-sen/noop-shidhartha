@@ -7,6 +7,9 @@ import SwiftUI
 
 public enum NoopMetrics {
     public static let cardRadius: CGFloat = NoopVisualStyle.cardRadius
+    public static let tileRadius: CGFloat = NoopVisualStyle.tileRadius
+    public static let chipRadius: CGFloat = NoopVisualStyle.chipRadius
+    public static let hairlineRadius: CGFloat = NoopVisualStyle.hairlineRadius
     public static let cardPadding: CGFloat = NoopVisualStyle.cardPadding
     public static let gap: CGFloat = NoopVisualStyle.itemGap
     public static let sectionGap: CGFloat = NoopVisualStyle.sectionGap
@@ -534,7 +537,7 @@ public struct SegmentedPillControl<T: Hashable>: View {
                         .padding(.horizontal, equalWidth ? NoopMetrics.space1 : 9)
                         .background {
                             if sel {
-                                let selectedShape = RoundedRectangle(cornerRadius: 10, style: .continuous)
+                                let selectedShape = RoundedRectangle(cornerRadius: NoopMetrics.tileRadius, style: .continuous)
                                 selectedShape
                                     .fill(
                                         LinearGradient(
@@ -552,7 +555,7 @@ public struct SegmentedPillControl<T: Hashable>: View {
                                     .shadow(color: .black.opacity(0.20), radius: 4, x: 0, y: 2)
                             }
                         }
-                        .contentShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                        .contentShape(RoundedRectangle(cornerRadius: NoopMetrics.tileRadius, style: .continuous))
                 }
                 .tapButtonStyle(.plain)
                 .frame(maxWidth: equalWidth ? .infinity : nil)
@@ -565,7 +568,7 @@ public struct SegmentedPillControl<T: Hashable>: View {
         .padding(3)
         .frame(maxWidth: equalWidth ? .infinity : nil)
         .background {
-            let trackShape = RoundedRectangle(cornerRadius: 13, style: .continuous)
+            let trackShape = RoundedRectangle(cornerRadius: NoopMetrics.tileRadius, style: .continuous)
             trackShape
                 .fill(
                     LinearGradient(
@@ -659,7 +662,7 @@ public struct NoopPrimaryButtonStyle: ButtonStyle {
             .padding(.vertical, NoopMetrics.space2).padding(.horizontal, NoopMetrics.space4)
             .frame(maxWidth: .infinity)
             .background(
-                RoundedRectangle(cornerRadius: 13, style: .continuous)
+                RoundedRectangle(cornerRadius: NoopMetrics.tileRadius, style: .continuous)
                     .fill(LinearGradient(gradient: StrandPalette.goldGradient, startPoint: .topLeading, endPoint: .bottomTrailing))
             )
             // A crisp, subtle NEUTRAL elevation — the gold cast-glow read as too much against the
@@ -677,7 +680,7 @@ public struct NoopSecondaryButtonStyle: ButtonStyle {
     public init() {}
     public func makeBody(configuration: Configuration) -> some View {
         let pressed = configuration.isPressed
-        let shape = RoundedRectangle(cornerRadius: 13, style: .continuous)
+        let shape = RoundedRectangle(cornerRadius: NoopMetrics.tileRadius, style: .continuous)
         return configuration.label
             .font(StrandFont.subhead.weight(.semibold))
             .foregroundStyle(StrandPalette.textPrimary)
@@ -697,7 +700,7 @@ public struct NoopGhostButtonStyle: ButtonStyle {
     public init() {}
     public func makeBody(configuration: Configuration) -> some View {
         let pressed = configuration.isPressed
-        let shape = RoundedRectangle(cornerRadius: 13, style: .continuous)
+        let shape = RoundedRectangle(cornerRadius: NoopMetrics.tileRadius, style: .continuous)
         return configuration.label
             .font(StrandFont.subhead.weight(.semibold))
             .foregroundStyle(StrandPalette.gold)

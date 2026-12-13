@@ -739,7 +739,7 @@ private fun FitnessAgeSection(vm: AppViewModel, days: List<DailyMetric>, profile
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(12.dp))
+                        .clip(RoundedCornerShape(Metrics.cornerSm))
                         .clickable(onClick = onOpenSettings)
                         .padding(vertical = Metrics.space8),
                     verticalAlignment = Alignment.CenterVertically,
@@ -2453,7 +2453,7 @@ private fun VitalReadingsTable(rows: List<VitalReadingRow>) {
                     Row(
                         modifier = Modifier
                             .liquidPress(toggle)
-                            .clip(RoundedCornerShape(8.dp))
+                            .clip(RoundedCornerShape(Metrics.cornerChip))
                             .clickable(interactionSource = toggle, indication = null) { expanded = !expanded }
                             .padding(vertical = Metrics.space4, horizontal = Metrics.space2),
                         verticalAlignment = Alignment.CenterVertically,

@@ -416,10 +416,11 @@ object Metrics {
     val space18 = 18.dp
     val space24 = 24.dp
     val sourceBadgeHeight = 18.dp
-    val cardRadius = 18.dp   // Bevel continuous radius (18–22dp)
-    val cornerXs = 2.dp
-    val cornerSm = 12.dp
-    val cornerBadge = 6.dp
+    // The corner-radius scale (matches NoopVisualStyle on Apple). No literal radii in screens.
+    val cornerXs = 2.dp       // thin bars, tick marks
+    val cornerChip = 8.dp     // chips, badges, small swatches
+    val cornerSm = 12.dp      // tiles, buttons, panels nested in a card
+    val cardRadius = 28.dp    // concentric with a cornerSm tile at cardPadding: 12 + 16
     val cornerPill = 50.dp
     val cardPadding = 16.dp
     val gap = 12.dp           // gap between cards
@@ -580,11 +581,11 @@ private val NoopMaterialTypography = Typography(
 )
 
 private val NoopShapes = Shapes(
-    extraSmall = RoundedCornerShape(8.dp),
-    small = RoundedCornerShape(12.dp),
+    extraSmall = RoundedCornerShape(Metrics.cornerChip),
+    small = RoundedCornerShape(Metrics.cornerSm),
     medium = RoundedCornerShape(Metrics.cardRadius),
-    large = RoundedCornerShape(20.dp),
-    extraLarge = RoundedCornerShape(28.dp),
+    large = RoundedCornerShape(Metrics.cardRadius),
+    extraLarge = RoundedCornerShape(Metrics.cardRadius),
 )
 
 /**

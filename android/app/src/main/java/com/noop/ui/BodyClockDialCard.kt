@@ -408,12 +408,12 @@ private fun DialLegend(nightColour: Color, windowColour: Color, showNaps: Boolea
         horizontalArrangement = Arrangement.Center,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(Modifier.size(width = 18.dp, height = 6.dp).clip(RoundedCornerShape(3.dp)).background(nightColour))
+        Box(Modifier.size(width = 18.dp, height = 6.dp).clip(RoundedCornerShape(Metrics.cornerXs)).background(nightColour))
         Spacer(Modifier.width(6.dp))
         Text(uiString(R.string.l10n_body_clock_dial_card_last_night_6eaba4dd), style = NoopType.footnote, color = Palette.textTertiary)
         if (showNaps) {
             Spacer(Modifier.width(18.dp))
-            Box(Modifier.size(width = 18.dp, height = 4.dp).clip(RoundedCornerShape(2.dp)).background(nightColour.copy(alpha = NAP_ALPHA)))
+            Box(Modifier.size(width = 18.dp, height = 4.dp).clip(RoundedCornerShape(Metrics.cornerXs)).background(nightColour.copy(alpha = NAP_ALPHA)))
             Spacer(Modifier.width(6.dp))
             Text(uiString(R.string.l10n_sleep_screen_naps_2f83e350), style = NoopType.footnote, color = Palette.textTertiary)
         }

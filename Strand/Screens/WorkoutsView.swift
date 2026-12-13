@@ -425,7 +425,7 @@ struct WorkoutsView: View {
     private func postLogBanner(_ text: String) -> some View {
         HStack(alignment: .top, spacing: 10) {
             Image(systemName: "chart.line.uptrend.xyaxis")
-                .font(.system(size: 14, weight: .semibold))
+                .font(StrandFont.footnote)
                 .foregroundStyle(StrandPalette.effortColor)
                 .accessibilityHidden(true)
             Text(text)
@@ -580,7 +580,7 @@ struct WorkoutsView: View {
             .padding(.vertical, 6)
             .background(
                 (active ? StrandPalette.effortColor.opacity(0.14) : StrandPalette.surfaceInset.opacity(0.6)),
-                in: RoundedRectangle(cornerRadius: 10, style: .continuous)
+                in: RoundedRectangle(cornerRadius: NoopMetrics.tileRadius, style: .continuous)
             )
             .contentShape(Rectangle())
         }
@@ -917,7 +917,7 @@ struct WorkoutsView: View {
                         HStack(spacing: 4) {
                             Text("Less").font(StrandFont.caption).foregroundStyle(StrandPalette.textTertiary)
                             ForEach(0..<5, id: \.self) { lvl in
-                                RoundedRectangle(cornerRadius: 2, style: .continuous)
+                                RoundedRectangle(cornerRadius: NoopMetrics.hairlineRadius, style: .continuous)
                                     .fill(heatColor(lvl))
                                     .frame(width: 10, height: 10)
                             }
@@ -1097,12 +1097,12 @@ struct WorkoutsView: View {
         return GeometryReader { geo in
             HStack(spacing: 2) {
                 ForEach(0..<5, id: \.self) { i in
-                    RoundedRectangle(cornerRadius: 2, style: .continuous)
+                    RoundedRectangle(cornerRadius: NoopMetrics.hairlineRadius, style: .continuous)
                         .fill(StrandPalette.hrZoneColor(i + 1))
                         .frame(width: max(0, CGFloat(z.minutes[i] / max(z.totalMinutes, 0.001)) * geo.size.width))
                         .overlay {
                             if i == busiest {
-                                RoundedRectangle(cornerRadius: 2, style: .continuous)
+                                RoundedRectangle(cornerRadius: NoopMetrics.hairlineRadius, style: .continuous)
                                     .strokeBorder(StrandPalette.textPrimary.opacity(0.85), lineWidth: 1.5)
                             }
                         }
@@ -1110,7 +1110,7 @@ struct WorkoutsView: View {
             }
         }
         .frame(height: 8)
-        .clipShape(RoundedRectangle(cornerRadius: 4, style: .continuous))
+        .clipShape(RoundedRectangle(cornerRadius: NoopMetrics.chipRadius, style: .continuous))
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(String(localized: "Heart-rate zone split: \((1...5).map { String(localized: "zone \($0) \(Int((z.minutes[$0 - 1] / max(z.totalMinutes, 0.001) * 100).rounded())) percent") }.joined(separator: ", "))"))
     }
@@ -1157,7 +1157,7 @@ struct WorkoutsView: View {
                         }
                     }
                     .frame(height: 34)
-                    .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+                    .clipShape(RoundedRectangle(cornerRadius: NoopMetrics.chipRadius, style: .continuous))
                     .accessibilityElement(children: .ignore)
                     .accessibilityLabel(String(localized: "Heart-rate zone split: \((1...5).map { String(localized: "zone \($0) \(Int((z.minutes[$0 - 1] / z.totalMinutes * 100).rounded())) percent") }.joined(separator: ", "))"))
                     Divider().overlay(StrandPalette.hairline)
@@ -1178,7 +1178,7 @@ struct WorkoutsView: View {
     private func zoneStat(_ zone: Int, minutes: Double, total: Double) -> some View {
         VStack(alignment: .leading, spacing: 3) {
             HStack(spacing: 5) {
-                RoundedRectangle(cornerRadius: 2, style: .continuous)
+                RoundedRectangle(cornerRadius: NoopMetrics.hairlineRadius, style: .continuous)
                     .fill(StrandPalette.hrZoneColor(zone))
                     .frame(width: 9, height: 9)
                 Text("Z\(zone)" as String).strandOverline()
