@@ -25,9 +25,15 @@ public enum NoopVisualStyle {
 
     // The "mint" accent world keeps its name (stored preference value) but resolves to the Effort blue
     // since the 2026-11-28 UI refresh retired the teal.
-    public static let mint = Color(light: "#2A78C8", dark: "#4090E0")
-    public static let mintDeep = Color(light: "#1E5B96", dark: "#2A6FB0")
-    public static let mintGlow = Color(light: "#5AA0E0", dark: "#74B6F0")
+    // The brand-blue accent ramp, built from the app icon's #4090E0 at one OKLCH hue (251°). Each value is
+    // the step whose measured contrast fits its job: `mint` carries text and icons at >= 4.5:1 on the cards
+    // and canvas of its mode, `mintMuted` is a solid selected tint that `mint` text still passes on, and
+    // labels on a `mint` fill use `StrandPalette.onAccent` (white in light, near-black in dark).
+    public static let mint = Color(light: "#166EBC", dark: "#4897E7")
+    public static let mintDeep = Color(light: "#0C5CA0", dark: "#366697")
+    public static let mintGlow = Color(light: "#6DA9E9", dark: "#9BBEE5")
+    public static let mintMuted = Color(light: "#E6EFFA", dark: "#1A2D42")
+    public static let mintPressed = Color(light: "#0C5CA0", dark: "#6BA3DE")
 
     // 2026-11-28 UI refresh (reference metric card): one flat neutral charcoal card in dark, white in
     // light, with a faint edge in both themes so the card stays distinct from the canvas (#232323 sits
@@ -38,7 +44,10 @@ public enum NoopVisualStyle {
     public static let cardTop = Color(light: "#FFFFFF", dark: "#373940")
     public static let cardBottom = Color(light: "#FFFFFF", dark: "#303238")
     public static let cardHighlight = Color(light: "#FFFFFF00", dark: "#FFFFFF17")
-    public static let cardEdge = Color(light: "#0000001A", dark: "#FFFFFF14")
+    public static let cardEdge = Color(light: "#0000000F", dark: "#FFFFFF14")
+    /// Resting card shadow. Light only: a black shadow on the dark canvas cannot be seen, so dark
+    /// cards rely on `cardEdge` alone.
+    public static let cardShadow = Color(light: "#00000014", dark: "#00000000")
     public static let pillFill = Color(light: "#0000000F", dark: "#FFFFFF1A")
 
     // The corner-radius scale. Every rounded surface picks one of these; no literal radii in screens.
@@ -77,8 +86,8 @@ public struct NoopPanelSurface: View {
 
     public var body: some View {
         // 2026-11-28 reference look: every panel is a lit glass card, a vertical cardTop -> cardFlat ->
-        // cardBottom ramp with a soft inner top highlight and the cardEdge line. `tint` stays in the API so
-        // no caller changes. An `elevated` surface (a floating chart tooltip over a card of the same fill)
+        // cardBottom ramp with a soft inner top highlight and the cardEdge line. `tint` is accepted but
+        // ignored: cards are never tinted. An `elevated` surface (a floating chart tooltip over a card of the same fill)
         // keeps a shadow so it still reads as above what it covers.
         let shape = RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
         shape
@@ -95,9 +104,10 @@ public struct NoopPanelSurface: View {
                     lineWidth: 1
                 )
             )
-            // Every lit card carries a soft resting drop shadow under its highlight rim so it reads as
-            // lifted off the canvas; an `elevated` surface (a floating tooltip) gets the deeper one.
-            .shadow(color: .black.opacity(elevated ? 0.34 : 0.22), radius: elevated ? 14 : 8, x: 0, y: elevated ? 6 : 4)
+            // A resting card gets a soft light-mode shadow (`cardShadow`, clear in dark, where the edge
+            // does the work); an `elevated` surface (a floating tooltip) keeps the deeper one.
+            .shadow(color: elevated ? .black.opacity(0.34) : NoopVisualStyle.cardShadow,
+                    radius: elevated ? 14 : 6, x: 0, y: elevated ? 6 : 2)
             .opacity(surfaceOpacity)
     }
 }

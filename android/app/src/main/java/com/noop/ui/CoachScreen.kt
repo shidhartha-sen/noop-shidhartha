@@ -672,7 +672,7 @@ private fun ChatBubble(msg: ChatMsg, vm: CoachViewModel) {
             Column(verticalArrangement = Arrangement.spacedBy(Metrics.space4)) {
                 Overline(
                     if (isUser) "You" else "Coach",
-                    color = if (isUser) Palette.accentHover else Palette.textTertiary,
+                    color = if (isUser) Palette.accent else Palette.textTertiary,
                 )
                 if (isUser) {
                     Text(msg.text, style = NoopType.body, color = Palette.textPrimary)

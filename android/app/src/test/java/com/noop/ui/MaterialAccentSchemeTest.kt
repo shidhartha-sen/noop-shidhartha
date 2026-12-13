@@ -33,7 +33,8 @@ class MaterialAccentSchemeTest {
                 val scheme = noopColorScheme(tokens, dark)
                 assertEquals("primary: $accent, dark=$dark", Palette.accent, scheme.primary)
                 assertEquals(Palette.accentMuted, scheme.primaryContainer)
-                assertEquals(if (dark) Palette.accentHover else Palette.accent, scheme.onPrimaryContainer)
+                assertEquals(Palette.accent, scheme.onPrimaryContainer)
+                assertEquals(Palette.onAccent, scheme.onPrimary)
                 // Picking a chrome accent must not recolor metric or warning semantics.
                 assertEquals(tokens.metricPurple, scheme.secondary)
                 assertEquals(tokens.statusCritical, scheme.error)

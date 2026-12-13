@@ -77,6 +77,7 @@ object Palette {
     val heroBorder get() = active.heroBorder
     val cardFlat get() = active.cardFlat
     val cardEdge get() = active.cardEdge
+    val cardShadow get() = active.cardShadow
     val pillFill get() = active.pillFill
     val cardTop get() = active.cardTop
     val cardBottom get() = active.cardBottom
@@ -109,6 +110,9 @@ object Palette {
         AccentColor.CUSTOM -> AccentColor.parseHex(AccentPrefs.customHex, active.accent).copy(alpha = 0.18f)
     }
     val focusRing get() = if (AccentPrefs.color == AccentColor.MINT) active.focusRing else accent
+    // Text and glyphs on an accent fill: white in light, near-black in dark, whichever the fill passes
+    // 4.5:1 with. Twin of iOS StrandPalette.onAccent.
+    val onAccent get() = if (isLight) Color(0xFFFFFFFF) else Color(0xFF17181C)
     const val disabledOpacity = 0.45f
 
     // Recovery / Charge gradient.
@@ -552,9 +556,9 @@ internal fun noopColorScheme(t: PaletteTokens, dark: Boolean): ColorScheme {
     val base = if (dark) darkColorScheme() else lightColorScheme()
     return base.copy(
         primary = Palette.accent,
-        onPrimary = if (dark) t.surfaceBase else t.goldDeepText,
+        onPrimary = Palette.onAccent,
         primaryContainer = Palette.accentMuted,
-        onPrimaryContainer = if (dark) Palette.accentHover else Palette.accent,
+        onPrimaryContainer = Palette.accent,
         secondary = t.metricPurple,
         onSecondary = if (dark) t.surfaceBase else Color(0xFFFFFFFF),
         background = t.surfaceBase,
@@ -607,7 +611,7 @@ fun NoopTheme(content: @Composable () -> Unit) {
     val tokens = if (dark) DarkTokens else LightTokens
     if (Palette.active !== tokens) Palette.active = tokens
 
-    // Status-/nav-bar icon appearance: light icons on the dark theme, dark icons on the warm-paper
+    // Status-/nav-bar icon appearance: light icons on the dark theme, dark icons on the light grey
     // light theme (otherwise the icons are invisible). Edge-to-edge keeps the bars transparent.
     val view = LocalView.current
     if (!view.isInEditMode) {

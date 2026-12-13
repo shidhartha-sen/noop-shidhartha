@@ -25,7 +25,7 @@ extension Theme {
         .code {
             FontFamilyVariant(.monospaced)
             FontSize(.em(0.88))
-            ForegroundColor(StrandPalette.accentHover)
+            ForegroundColor(StrandPalette.accent)
             BackgroundColor(StrandPalette.surfaceInset)
         }
         .link {
