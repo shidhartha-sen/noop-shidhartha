@@ -474,7 +474,7 @@ fun LiveScreen(viewModel: AppViewModel, onManageDevices: () -> Unit = {}) {
                     enabled = activeConnection,
                     contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp),
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = Palette.accent, contentColor = Palette.surfaceBase,
+                        containerColor = Palette.accent, contentColor = Palette.onAccent,
                     ),
                 ) {
                     Text(
@@ -592,7 +592,7 @@ fun LiveScreen(viewModel: AppViewModel, onManageDevices: () -> Unit = {}) {
                 contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = Palette.accent,
-                    contentColor = Palette.surfaceBase,
+                    contentColor = Palette.onAccent,
                 ),
             ) {
                 Icon(
@@ -933,7 +933,7 @@ private fun OfflineConnectCallout(scanning: Boolean, onConnect: () -> Unit) {
                 contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = Palette.accent,
-                    contentColor = Palette.surfaceBase,
+                    contentColor = Palette.onAccent,
                 ),
             ) {
                 Icon(
@@ -979,7 +979,7 @@ private fun RingReconnectButton(onReconnect: () -> Unit) {
         contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp),
         colors = ButtonDefaults.buttonColors(
             containerColor = Palette.accent,
-            contentColor = Palette.surfaceBase,
+            contentColor = Palette.onAccent,
         ),
     ) {
         Icon(

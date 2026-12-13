@@ -478,7 +478,7 @@ private fun LiveSessionSummary(
             modifier = Modifier.fillMaxWidth(),
             contentPadding = PaddingValues(vertical = 14.dp),
             colors = ButtonDefaults.buttonColors(
-                containerColor = Palette.accent, contentColor = Palette.surfaceBase,
+                containerColor = Palette.accent, contentColor = Palette.onAccent,
             ),
         ) { Text(uiString(R.string.l10n_live_session_screen_done_e9b450d1), style = NoopType.headline) }
     }

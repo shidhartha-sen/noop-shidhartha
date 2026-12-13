@@ -33,8 +33,11 @@ final class PaletteBlueChargeTests: XCTestCase {
         assertSame(StrandPalette.statusPositive, Color(light: "#248A3D", dark: "#30D158"))
     }
 
-    func testMintAccentWorldIsBlue() {
-        assertSame(NoopVisualStyle.mint, StrandPalette.effortColor)
+    /// The accent is the brand-blue ramp step that carries text at >= 4.5:1 on its mode's cards (twin of
+    /// Kotlin `mintAccentWorldIsBrandBlue`).
+    func testMintAccentWorldIsBrandBlue() {
+        assertSame(NoopVisualStyle.mint, Color(light: "#166EBC", dark: "#4897E7"))
+        assertSame(NoopVisualStyle.mintMuted, Color(light: "#E6EFFA", dark: "#1A2D42"))
     }
 
     func testCardIsLitGlass() {

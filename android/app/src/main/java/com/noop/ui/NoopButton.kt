@@ -83,13 +83,10 @@ private object NoopButtonMetrics {
     const val disabledOpacity = 0.4f
 }
 
-// MARK: - Design-reset accent (WHOOP blue) — pinned to the iOS values, never gold
+// MARK: - Labels on fills
 
-/** The reset accent blue (iOS `StrandPalette.accent`: #234F9E light / #60A0E0 dark). */
-private val noopAccentBlue: Color
-    @Composable get() = if (Palette.isLight) Color(0xFF234F9E) else Color(0xFF60A0E0)
-
-/** Crisp white label/icon on accent + critical fills (iOS `goldDeepText` = #FFFFFF post-reset). */
+/** Crisp white label/icon on the critical fill (iOS `goldDeepText` = #FFFFFF). Accent fills use
+ *  [Palette.onAccent], which flips to near-black in dark so the label passes on the brand blue. */
 private val noopOnFill: Color = Color(0xFFFFFFFF)
 
 /** Resolves a [NoopButtonKind] to its concrete fill / label / border tokens. */
@@ -102,13 +99,13 @@ private data class NoopButtonAppearance(
 @Composable
 private fun appearanceFor(kind: NoopButtonKind): NoopButtonAppearance = when (kind) {
     NoopButtonKind.Primary -> NoopButtonAppearance(
-        fill = noopAccentBlue, label = noopOnFill, border = null,
+        fill = Palette.accent, label = Palette.onAccent, border = null,
     )
     NoopButtonKind.Secondary -> NoopButtonAppearance(
         fill = Palette.surfaceRaised, label = Palette.textPrimary, border = Palette.hairline,
     )
     NoopButtonKind.Tertiary -> NoopButtonAppearance(
-        fill = null, label = noopAccentBlue, border = null,
+        fill = null, label = Palette.accent, border = null,
     )
     NoopButtonKind.Destructive -> NoopButtonAppearance(
         fill = Palette.statusCritical, label = noopOnFill, border = null,

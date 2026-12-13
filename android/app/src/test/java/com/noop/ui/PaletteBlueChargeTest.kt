@@ -40,9 +40,12 @@ class PaletteBlueChargeTest {
         assertEquals(Color(0xFF248A3D), LightTokens.statusPositive)
     }
 
-    @Test fun mintAccentWorldIsBlue() {
-        assertEquals(Color(0xFF4090E0), DarkTokens.accent)
-        assertEquals(Color(0xFF2A78C8), LightTokens.accent)
+    /** The accent is the brand-blue ramp step that carries text at >= 4.5:1 on its mode's cards. */
+    @Test fun mintAccentWorldIsBrandBlue() {
+        assertEquals(Color(0xFF4897E7), DarkTokens.accent)
+        assertEquals(Color(0xFF166EBC), LightTokens.accent)
+        assertEquals(Color(0xFF1A2D42), DarkTokens.accentMuted)
+        assertEquals(Color(0xFFE6EFFA), LightTokens.accentMuted)
     }
 
     @Test fun cardFlatAndEdge() {

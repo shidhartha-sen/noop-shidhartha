@@ -86,7 +86,7 @@ fun SleepArrangeSheet(
                         enabled = shown.isNotEmpty(),
                         colors = ButtonDefaults.buttonColors(
                             containerColor = Palette.accent,
-                            contentColor = Palette.surfaceBase,
+                            contentColor = Palette.onAccent,
                         ),
                     ) { Text(uiString(R.string.l10n_today_screen_done_e9b450d1), style = NoopType.captionNumber) }
                 }

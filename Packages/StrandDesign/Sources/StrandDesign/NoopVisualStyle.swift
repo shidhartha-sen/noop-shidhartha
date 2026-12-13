@@ -25,9 +25,15 @@ public enum NoopVisualStyle {
 
     // The "mint" accent world keeps its name (stored preference value) but resolves to the Effort blue
     // since the 2026-11-28 UI refresh retired the teal.
-    public static let mint = Color(light: "#2A78C8", dark: "#4090E0")
-    public static let mintDeep = Color(light: "#1E5B96", dark: "#2A6FB0")
-    public static let mintGlow = Color(light: "#5AA0E0", dark: "#74B6F0")
+    // The brand-blue accent ramp, built from the app icon's #4090E0 at one OKLCH hue (251°). Each value is
+    // the step whose measured contrast fits its job: `mint` carries text and icons at >= 4.5:1 on the cards
+    // and canvas of its mode, `mintMuted` is a solid selected tint that `mint` text still passes on, and
+    // labels on a `mint` fill use `StrandPalette.onAccent` (white in light, near-black in dark).
+    public static let mint = Color(light: "#166EBC", dark: "#4897E7")
+    public static let mintDeep = Color(light: "#0C5CA0", dark: "#366697")
+    public static let mintGlow = Color(light: "#6DA9E9", dark: "#9BBEE5")
+    public static let mintMuted = Color(light: "#E6EFFA", dark: "#1A2D42")
+    public static let mintPressed = Color(light: "#0C5CA0", dark: "#6BA3DE")
 
     // 2026-11-28 UI refresh (reference metric card): one flat neutral charcoal card in dark, white in
     // light, with a faint edge in both themes so the card stays distinct from the canvas (#232323 sits

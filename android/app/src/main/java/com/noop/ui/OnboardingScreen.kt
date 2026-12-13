@@ -299,7 +299,7 @@ private fun OnboardingFooter(
             onClick = onNext,
             colors = ButtonDefaults.buttonColors(
                 containerColor = Palette.accent,
-                contentColor = Palette.surfaceBase,
+                contentColor = Palette.onAccent,
             ),
             modifier = Modifier.weight(1.4f),
         ) {
@@ -571,7 +571,7 @@ private fun ConnectStep(viewModel: AppViewModel) {
                                 onClick = { requestConnect() },
                                 colors = ButtonDefaults.buttonColors(
                                     containerColor = Palette.accent,
-                                    contentColor = Palette.surfaceBase,
+                                    contentColor = Palette.onAccent,
                                 ),
                                 modifier = Modifier.weight(1f),
                             ) {
@@ -1207,7 +1207,7 @@ private fun OnboardingActionButton(
         modifier = Modifier.fillMaxWidth(),
         colors = ButtonDefaults.buttonColors(
             containerColor = Palette.accent,
-            contentColor = Palette.surfaceBase,
+            contentColor = Palette.onAccent,
             disabledContainerColor = Palette.surfaceInset,
             disabledContentColor = Palette.textTertiary,
         ),

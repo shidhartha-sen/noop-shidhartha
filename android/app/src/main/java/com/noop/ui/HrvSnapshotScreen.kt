@@ -272,7 +272,7 @@ fun HrvSnapshotScreen(
                 enabled = bonded || phase == HrvPhase.Capturing,
                 colors = ButtonDefaults.buttonColors(
                     containerColor = if (phase == HrvPhase.Capturing) Palette.statusCritical else Palette.accent,
-                    contentColor = Palette.surfaceBase,
+                    contentColor = if (phase == HrvPhase.Capturing) Palette.surfaceBase else Palette.onAccent,
                 ),
             ) {
                 if (phase == HrvPhase.Capturing) {

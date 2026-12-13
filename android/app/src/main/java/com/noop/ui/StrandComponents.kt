@@ -88,7 +88,7 @@ internal fun ThreeDaySelectorBar(
                     text = date,
                     style = NoopType.captionNumber,
                     // Selected date reads in bright gold-light; unselected sits muted.
-                    color = if (selected) Palette.accentHover else Palette.textTertiary,
+                    color = if (selected) Palette.accent else Palette.textTertiary,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.padding(top = Metrics.space2),
@@ -174,7 +174,7 @@ internal fun DayNavBar(
                 date,
                 style = NoopType.captionNumber,
                 // The single gold pop on the chip — the date itself, on a clean material surface.
-                color = Palette.accentHover,
+                color = Palette.accent,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.padding(top = Metrics.space2),
