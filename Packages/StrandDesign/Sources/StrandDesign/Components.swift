@@ -77,6 +77,8 @@ public enum NoopMetrics {
     // MARK: Named layout constants — the canonical margins/heights screens compose with.
     /// Horizontal page margin (the gutter on the left/right edge of a screen). Use via `.screenPadding()`.
     public static let screenHPadding: CGFloat = NoopVisualStyle.pagePadding
+    /// macOS page margin: the desktop window keeps a wider gutter than the phone.
+    public static let desktopScreenPadding: CGFloat = 28
     /// Vertical gap between top-level page sections.
     public static let sectionSpacing: CGFloat = NoopVisualStyle.sectionGap
     /// Interior padding inside a card's content (matches `cardPadding`).

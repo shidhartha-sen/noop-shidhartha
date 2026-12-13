@@ -141,7 +141,7 @@ fun RhythmConsentGate(
 ) {
     var checked by remember { mutableStateOf(false) }
     Surface(modifier = Modifier.fillMaxSize(), color = Palette.surfaceBase) {
-        Column(modifier = Modifier.fillMaxSize().padding(horizontal = Metrics.space24)) {
+        Column(modifier = Modifier.fillMaxSize().padding(horizontal = Metrics.screenPadding)) {
             Spacer(Modifier.height(Metrics.space40))
             Text(uiString(R.string.l10n_rhythm_screen_before_you_turn_on_rhythm_e85a832c), style = NoopType.title1, color = Palette.textPrimary)
             Spacer(Modifier.height(Metrics.space4))

@@ -76,7 +76,7 @@ fun TermsGateScreen(onAccept: () -> Unit) {
     val checks = remember { mutableStateListOf(*Array(Terms.attestations.size) { false }) }
     val allChecked = checks.all { it }
     Surface(modifier = Modifier.fillMaxSize(), color = Palette.surfaceBase) {
-        Column(modifier = Modifier.fillMaxSize().padding(horizontal = Metrics.space24)) {
+        Column(modifier = Modifier.fillMaxSize().padding(horizontal = Metrics.screenPadding)) {
             Spacer(Modifier.height(Metrics.space40))
             Text(stringResource(R.string.terms_title), style = NoopType.title1, color = Palette.textPrimary)
             Spacer(Modifier.height(Metrics.space4))

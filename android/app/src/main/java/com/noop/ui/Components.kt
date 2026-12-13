@@ -1405,8 +1405,8 @@ fun ScreenScaffold(
                 // backdrop paints behind and around the glass, while the scrolling content still stops
                 // clear of the bar. Zero when the overlay is off, so the slot layout is untouched.
                 .padding(
-                    start = Metrics.sectionGap,
-                    end = 28.dp,
+                    start = Metrics.screenPadding,
+                    end = Metrics.screenPadding,
                     top = topPadding,
                     bottom = 28.dp + BottomBarStyleStore.barHeightForContent(),
                 ),
@@ -1571,7 +1571,7 @@ fun LazyScreenScaffold(
         LazyColumn(
             modifier = listModifier.scrollEdgeFade(),
             state = listState,
-            contentPadding = PaddingValues(start = Metrics.sectionGap, top = topPadding, end = Metrics.sectionGap, bottom = Metrics.sectionGap),
+            contentPadding = PaddingValues(start = Metrics.screenPadding, top = topPadding, end = Metrics.screenPadding, bottom = Metrics.sectionGap),
             // #765: the shared inter-card spacing token by default (Today/Explore + the eager screens share
             // one uniform card rhythm); a caller may pass a tighter [rowSpacing] (the liquid Today does, for
             // the iOS-compact section rhythm).
