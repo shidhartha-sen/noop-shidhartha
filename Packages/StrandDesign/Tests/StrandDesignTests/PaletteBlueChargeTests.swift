@@ -45,7 +45,7 @@ final class PaletteBlueChargeTests: XCTestCase {
         assertSame(NoopVisualStyle.cardTop, Color(light: "#FFFFFF", dark: "#373940"))
         assertSame(NoopVisualStyle.cardBottom, Color(light: "#FFFFFF", dark: "#303238"))
         assertSame(NoopVisualStyle.inset, Color(light: "#E8E9ED", dark: "#2E3037"))
-        assertSame(NoopVisualStyle.cardEdge, Color(light: "#0000001A", dark: "#FFFFFF14"))
+        assertSame(NoopVisualStyle.cardEdge, Color(light: "#0000000F", dark: "#FFFFFF14"))
         assertSame(NoopVisualStyle.pillFill, Color(light: "#0000000F", dark: "#FFFFFF1A"))
     }
 

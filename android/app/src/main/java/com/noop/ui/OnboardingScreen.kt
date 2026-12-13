@@ -961,7 +961,7 @@ private fun NotificationsStep() {
 // A late step that tells new users NOOP's look is theirs to set — the same System / Light / Dark
 // choice that lives in Settings → Appearance, with a live preview. Writing the choice flips the whole
 // app immediately (AppearancePrefs.mode is snapshot state; Palette re-resolves live), so the picker
-// IS the preview — and two mini swatches show both the warm-paper Light and dark blue-grey looks.
+// IS the preview — and two mini swatches show both the grey Light and charcoal Dark looks.
 @Composable
 private fun AppearanceStep() {
     val context = LocalContext.current
@@ -976,7 +976,7 @@ private fun AppearanceStep() {
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(18.dp),
         ) {
-            // Two mini look-swatches so the choice is concrete: warm-paper Light and dark blue-grey.
+            // Two mini look-swatches so the choice is concrete: grey Light and charcoal Dark.
             // The one matching the live theme carries an accent (blue) rim; System shows whichever
             // the phone is currently on.
             Row(

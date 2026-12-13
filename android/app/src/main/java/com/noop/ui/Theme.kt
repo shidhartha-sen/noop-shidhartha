@@ -77,6 +77,7 @@ object Palette {
     val heroBorder get() = active.heroBorder
     val cardFlat get() = active.cardFlat
     val cardEdge get() = active.cardEdge
+    val cardShadow get() = active.cardShadow
     val pillFill get() = active.pillFill
     val cardTop get() = active.cardTop
     val cardBottom get() = active.cardBottom
@@ -607,7 +608,7 @@ fun NoopTheme(content: @Composable () -> Unit) {
     val tokens = if (dark) DarkTokens else LightTokens
     if (Palette.active !== tokens) Palette.active = tokens
 
-    // Status-/nav-bar icon appearance: light icons on the dark theme, dark icons on the warm-paper
+    // Status-/nav-bar icon appearance: light icons on the dark theme, dark icons on the light grey
     // light theme (otherwise the icons are invisible). Edge-to-edge keeps the bars transparent.
     val view = LocalView.current
     if (!view.isInEditMode) {

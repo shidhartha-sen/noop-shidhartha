@@ -117,9 +117,9 @@ import kotlin.math.sin
 // neutral gold wash).
 
 /**
- * Paint the frosted-card surface (navy fill + faint diagonal accent wash + flat hairline
- * border, no shadow) behind the content. [tint] colours the wash + border bias; null uses a
- * near-neutral gold wash. Drawn with `drawBehind` so the animation/recomposition of the card's
+ * Paint the frosted-card surface (cardTop -> cardFlat -> cardBottom ramp, cardEdge line and a
+ * light-theme resting shadow) behind the content. [tint] and washStrength are accepted but
+ * ignored: cards are never tinted. Drawn with `drawBehind` so the animation/recomposition of the card's
  * content never reaches this surface subtree. Mirrors StrandDesign's FrostedCardSurface.
  */
 /** App-wide card-surface opacity (0f = fully see-through, 1f = solid), driven by the "Card transparency"
@@ -142,14 +142,19 @@ fun Modifier.frostedCardSurface(
     // opacity so cards fade toward the background. Reading the reactive value here makes the slider
     // live-preview. Content drawn above the surface is unaffected, so numbers/labels stay readable.
     val op = CardAppearance.opacity
-    this
-        // Elevation idiom: every lit card carries a soft drop shadow under its highlight rim, so it reads
-        // as lifted off the canvas in both themes (mirrors NoopPanelSurface's resting shadow on Apple).
-        .shadow(elevation = (6f * op).dp, shape = RoundedCornerShape(cornerRadius), clip = false)
+    // Resting shadow: light theme only (cardShadow is clear in dark, where the edge does the work).
+    // Mirrors NoopPanelSurface's resting shadow on Apple.
+    val shadowColor = Palette.cardShadow
+    (if (shadowColor.alpha > 0f) {
+        this.shadow(
+            elevation = (3f * op).dp, shape = RoundedCornerShape(cornerRadius), clip = false,
+            ambientColor = shadowColor, spotColor = shadowColor,
+        )
+    } else this)
         .drawBehind {
             // 2026-11-28 reference look: a lit glass card. A vertical ramp cardTop -> cardFlat (22%) ->
-            // cardBottom, a 1dp inner top highlight, and the cardEdge line. `tint`/`washStrength` stay in the
-            // signature so no caller changes. Light theme tokens make the ramp a flat white card.
+            // cardBottom, a 1dp inner top highlight, and the cardEdge line. `tint`/`washStrength` are accepted
+            // but ignored: cards are never tinted. Light theme tokens make the ramp a flat white card.
             val radiusPx = cornerRadius.toPx()
             val corner = androidx.compose.ui.geometry.CornerRadius(radiusPx, radiusPx)
             fun Color.op() = copy(alpha = alpha * op)
@@ -179,9 +184,8 @@ fun Modifier.frostedCardSurface(
 
 // MARK: - NoopCard — the one card surface (Titanium & Gold frosted card, 16dp radius)
 //
-// PUBLIC API is unchanged (modifier, padding, content); an optional [tint] was ADDED
-// (defaulted null) so callers can opt into a per-domain accent wash without breaking
-// existing call sites. Every existing NoopCard re-skins to the navy fill + flat hairline.
+// PUBLIC API is unchanged (modifier, padding, content). The optional [tint] is accepted
+// but ignored: every NoopCard draws the same neutral surface.
 
 @Composable
 fun NoopCard(
@@ -1316,7 +1320,7 @@ fun ScenicHeroBackground(
             }
 
             // Deterministic starfield — fixed positions/sizes so it can't flicker. A night-sky field
-            // only belongs on the dark hero; on the warm-paper light field it reads as dirt, so it's
+            // only belongs on the dark hero; on the light field it reads as dirt, so it's
             // suppressed there (the radial + domain bloom carry the light hero alone).
             if (!Palette.isLight) {
                 val wi = maxOf(1, w.toInt())

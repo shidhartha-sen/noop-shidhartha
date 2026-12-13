@@ -100,6 +100,9 @@ data class PaletteTokens(
     // tint wash, no edge) and white on paper in light, where a faint edge keeps it off the canvas.
     val cardFlat: Color,
     val cardEdge: Color,
+    // Resting card shadow: light only. A black shadow on the dark canvas cannot be seen, so dark cards
+    // rely on cardEdge alone.
+    val cardShadow: Color,
     // The range pill's capsule: a translucent lift over whatever card it sits on (surfaceInset is
     // near-identical to cardFlat in dark, so the capsule vanished).
     val pillFill: Color,
@@ -114,8 +117,8 @@ data class PaletteTokens(
 // Titanium column byte-for-byte: charcoal canvas, blue recovery ramp and blue Charge (2026-11-28),
 // blue Effort, slate Rest, amber Stress. NO gold anywhere — accent/gold tokens point to WHOOP blue.
 val DarkTokens = PaletteTokens(
-    surfaceBase = Color(0xFF1F2023), surfaceRaised = Color(0xFF25292C), surfaceOverlay = Color(0xFF1C1F26),
-    surfaceInset = Color(0xFF2E3037), hairline = Color(0xFF21304A), hairlineStrong = Color(0xFF2E3C57),
+    surfaceBase = Color(0xFF1F2023), surfaceRaised = Color(0xFF2A2C34), surfaceOverlay = Color(0xFF1C1F26),
+    surfaceInset = Color(0xFF2E3037), hairline = Color(0xFF383A43), hairlineStrong = Color(0xFF4B4E59),
     textPrimary = Color(0xFFF4F6F8), textSecondary = Color(0xFFC8CFD8), textTertiary = Color(0xFF8A94A4),
     glowAmbient = Color(0xFF3A2D0A),
     // Brand accent: the "mint" accent world now resolves to the Effort blue (2026-11-28 UI refresh — teal
@@ -139,13 +142,13 @@ val DarkTokens = PaletteTokens(
     titaniumTop = Color(0xFFF1F3F5), titaniumMid = Color(0xFFC9CFD4), titaniumLow = Color(0xFF969DA4), titaniumDeep = Color(0xFF6B737B),
     tipCore = Color(0xFFFFFFFF),
     heroFill = Color(0xCC0D0E14), heroBorder = Color(0x1CFFFFFF),
-    cardFlat = Color(0xFF33353C), cardEdge = Color(0x14FFFFFF), pillFill = Color(0x1AFFFFFF),
+    cardFlat = Color(0xFF33353C), cardEdge = Color(0x14FFFFFF), cardShadow = Color(0x00000000), pillFill = Color(0x1AFFFFFF),
     cardTop = Color(0xFF373940), cardBottom = Color(0xFF303238), cardHighlight = Color(0x17FFFFFF),
 )
 
 val LightTokens = PaletteTokens(
-    surfaceBase = Color(0xFFEAE3D4), surfaceRaised = Color(0xFFFFFFFF), surfaceOverlay = Color(0xFFFFFFFF),
-    surfaceInset = Color(0xFFDFD8C8), hairline = Color(0xFFD8D0BD), hairlineStrong = Color(0xFFC7BCA4),
+    surfaceBase = Color(0xFFF3F4F6), surfaceRaised = Color(0xFFFFFFFF), surfaceOverlay = Color(0xFFFFFFFF),
+    surfaceInset = Color(0xFFE8E9ED), hairline = Color(0xFFE4E5E9), hairlineStrong = Color(0xFFD8DAE0),
     textPrimary = Color(0xFF1A2230), textSecondary = Color(0xFF4C5564), textTertiary = Color(0xFF7C8696),
     glowAmbient = Color(0xFFF0E4C0),
     // Light chrome accent: the "mint" accent world now resolves to the Effort blue (2026-11-28 UI refresh),
@@ -171,7 +174,7 @@ val LightTokens = PaletteTokens(
     // Frosted WHITE hero in light mode (#1160), subtle dark edge. (Hero text uses the flip-able text*
     // tokens now, so no separate label token is needed.)
     heroFill = Color(0xD9FFFFFF), heroBorder = Color(0x1A000000),
-    cardFlat = Color(0xFFFFFFFF), cardEdge = Color(0x1A000000), pillFill = Color(0x0F000000),
+    cardFlat = Color(0xFFFFFFFF), cardEdge = Color(0x0F000000), cardShadow = Color(0x14000000), pillFill = Color(0x0F000000),
     cardTop = Color(0xFFFFFFFF), cardBottom = Color(0xFFFFFFFF), cardHighlight = Color(0x00FFFFFF),
 )
 

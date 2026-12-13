@@ -44,7 +44,10 @@ public enum NoopVisualStyle {
     public static let cardTop = Color(light: "#FFFFFF", dark: "#373940")
     public static let cardBottom = Color(light: "#FFFFFF", dark: "#303238")
     public static let cardHighlight = Color(light: "#FFFFFF00", dark: "#FFFFFF17")
-    public static let cardEdge = Color(light: "#0000001A", dark: "#FFFFFF14")
+    public static let cardEdge = Color(light: "#0000000F", dark: "#FFFFFF14")
+    /// Resting card shadow. Light only: a black shadow on the dark canvas cannot be seen, so dark
+    /// cards rely on `cardEdge` alone.
+    public static let cardShadow = Color(light: "#00000014", dark: "#00000000")
     public static let pillFill = Color(light: "#0000000F", dark: "#FFFFFF1A")
 
     // The corner-radius scale. Every rounded surface picks one of these; no literal radii in screens.
@@ -83,8 +86,8 @@ public struct NoopPanelSurface: View {
 
     public var body: some View {
         // 2026-11-28 reference look: every panel is a lit glass card, a vertical cardTop -> cardFlat ->
-        // cardBottom ramp with a soft inner top highlight and the cardEdge line. `tint` stays in the API so
-        // no caller changes. An `elevated` surface (a floating chart tooltip over a card of the same fill)
+        // cardBottom ramp with a soft inner top highlight and the cardEdge line. `tint` is accepted but
+        // ignored: cards are never tinted. An `elevated` surface (a floating chart tooltip over a card of the same fill)
         // keeps a shadow so it still reads as above what it covers.
         let shape = RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
         shape
@@ -101,9 +104,10 @@ public struct NoopPanelSurface: View {
                     lineWidth: 1
                 )
             )
-            // Every lit card carries a soft resting drop shadow under its highlight rim so it reads as
-            // lifted off the canvas; an `elevated` surface (a floating tooltip) gets the deeper one.
-            .shadow(color: .black.opacity(elevated ? 0.34 : 0.22), radius: elevated ? 14 : 8, x: 0, y: elevated ? 6 : 4)
+            // A resting card gets a soft light-mode shadow (`cardShadow`, clear in dark, where the edge
+            // does the work); an `elevated` surface (a floating tooltip) keeps the deeper one.
+            .shadow(color: elevated ? .black.opacity(0.34) : NoopVisualStyle.cardShadow,
+                    radius: elevated ? 14 : 6, x: 0, y: elevated ? 6 : 2)
             .opacity(surfaceOpacity)
     }
 }
