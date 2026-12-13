@@ -351,7 +351,7 @@ struct StageDetailView: View {
                 }
             }
             .frame(height: 34)
-            .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+            .clipShape(RoundedRectangle(cornerRadius: NoopMetrics.chipRadius, style: .continuous))
             .accessibilityElement(children: .ignore)
             .accessibilityLabel("Sleep stage breakdown: deep \(stageSharePercent(.deep, s)) percent, light \(stageSharePercent(.light, s)) percent, REM \(stageSharePercent(.rem, s)) percent, awake \(stageSharePercent(.awake, s)) percent")
             HStack(spacing: 16) {
@@ -375,7 +375,7 @@ struct StageDetailView: View {
     @ViewBuilder
     private func legend(_ stage: SleepStage, _ label: String) -> some View {
         HStack(spacing: 5) {
-            RoundedRectangle(cornerRadius: 2, style: .continuous)
+            RoundedRectangle(cornerRadius: NoopMetrics.hairlineRadius, style: .continuous)
                 .fill(StrandPalette.sleepStageColor(stage))
                 .frame(width: 9, height: 9)
             Text(label).font(StrandFont.footnote).foregroundStyle(StrandPalette.textTertiary)
@@ -422,7 +422,7 @@ struct StageDetailView: View {
         let isSelected = selectedStage == stage
         let othersSelected = selectedStage != nil && !isSelected
         HStack(spacing: 10) {
-            RoundedRectangle(cornerRadius: 3, style: .continuous)
+            RoundedRectangle(cornerRadius: NoopMetrics.hairlineRadius, style: .continuous)
                 .fill(color)
                 .frame(width: 12, height: 12)
                 .accessibilityHidden(true)
@@ -446,7 +446,7 @@ struct StageDetailView: View {
         .padding(.vertical, 4)
         .padding(.horizontal, 6)
         .background(
-            RoundedRectangle(cornerRadius: 8, style: .continuous)
+            RoundedRectangle(cornerRadius: NoopMetrics.chipRadius, style: .continuous)
                 .fill(color.opacity(isSelected ? 0.14 : 0))
         )
         .opacity(othersSelected ? 0.55 : 1.0)
@@ -661,24 +661,24 @@ struct StageDetailView: View {
                     ForEach(intervals.filter { $0.stage == stage }) { iv in
                         let x0 = CGFloat((iv.start - origin) / span) * geo.size.width
                         let w = max(2, CGFloat((iv.end - iv.start) / span) * geo.size.width)
-                        RoundedRectangle(cornerRadius: 1.5, style: .continuous)
+                        RoundedRectangle(cornerRadius: NoopMetrics.hairlineRadius, style: .continuous)
                             .fill(dimmed ? StrandPalette.textTertiary.opacity(0.55) : color)
                             .frame(width: w, height: geo.size.height)
                             .offset(x: x0)
                     }
                 }
-                .clipShape(RoundedRectangle(cornerRadius: 4, style: .continuous))
+                .clipShape(RoundedRectangle(cornerRadius: NoopMetrics.chipRadius, style: .continuous))
             }
             .frame(height: 20)
         }
         .padding(.vertical, 8)
         .padding(.horizontal, 10)
         .background(
-            RoundedRectangle(cornerRadius: 10, style: .continuous)
+            RoundedRectangle(cornerRadius: NoopMetrics.tileRadius, style: .continuous)
                 .fill(StrandPalette.textPrimary.opacity(0.045))
         )
         .overlay(
-            RoundedRectangle(cornerRadius: 10, style: .continuous)
+            RoundedRectangle(cornerRadius: NoopMetrics.tileRadius, style: .continuous)
                 .stroke(isSelected ? StrandPalette.hairlineStrong : Color.clear, lineWidth: 1.5)
         )
         .contentShape(Rectangle())

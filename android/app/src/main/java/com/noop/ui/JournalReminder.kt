@@ -123,7 +123,7 @@ fun JournalReminderCard(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
             ) {
-                val shape = RoundedCornerShape(3.dp)
+                val shape = RoundedCornerShape(Metrics.cornerXs)
                 dayKeys.forEachIndexed { i, key ->
                     val off = (JOURNAL_STRIP_DAYS - 1 - i).toLong()   // dayKeys[0] = 6 days ago … [last] = today
                     val isLogged = key in logged

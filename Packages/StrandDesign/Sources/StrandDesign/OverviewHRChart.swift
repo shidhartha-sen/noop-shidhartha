@@ -635,7 +635,7 @@ private struct WorkoutBadge: View {
             .foregroundStyle(StrandPalette.textPrimary)
             .frame(width: 22, height: 22)
             .background(
-                RoundedRectangle(cornerRadius: 6, style: .continuous)
+                RoundedRectangle(cornerRadius: NoopMetrics.chipRadius, style: .continuous)
                     .fill(tint)
             )
             .shadow(color: tint.opacity(0.5), radius: 4, y: 1)
@@ -654,7 +654,7 @@ private struct MarkerLabel: View {
             .foregroundStyle(color)
             .padding(.horizontal, 6)
             .padding(.vertical, 3)
-            .background(NoopPanelSurface(cornerRadius: 6, elevated: true, surfaceOpacity: 0.92))
+            .background(NoopPanelSurface(cornerRadius: NoopMetrics.chipRadius, elevated: true, surfaceOpacity: 0.92))
             .fixedSize()
             .allowsHitTesting(false)
     }
@@ -671,7 +671,7 @@ private struct SleepBandLabel: View {
         .foregroundStyle(StrandPalette.sleepLight)
         .padding(.horizontal, 6)
         .padding(.vertical, 3)
-        .background(NoopPanelSurface(cornerRadius: 6, elevated: true, surfaceOpacity: 0.92))
+        .background(NoopPanelSurface(cornerRadius: NoopMetrics.chipRadius, elevated: true, surfaceOpacity: 0.92))
         .fixedSize()
         .allowsHitTesting(false)
     }

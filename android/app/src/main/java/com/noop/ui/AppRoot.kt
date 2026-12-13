@@ -1032,7 +1032,7 @@ private fun MoreGroupHeader(title: String, expanded: Boolean, onToggle: () -> Un
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(8.dp))
+            .clip(RoundedCornerShape(Metrics.cornerChip))
             .clickable(onClick = onToggle)
             .semantics {
                 contentDescription = title
@@ -1304,7 +1304,7 @@ private fun BarSlot(
     val haptic = LocalHapticFeedback.current
     Column(
         modifier = modifier
-            .clip(RoundedCornerShape(14.dp))
+            .clip(RoundedCornerShape(Metrics.cornerSm))
             .clickable(
                 interactionSource = remember { MutableInteractionSource() },
                 indication = null,
@@ -1364,7 +1364,7 @@ private fun QuickActionPanel(
     unreadUpdates: Int,
     onPick: (String?) -> Unit,
 ) {
-    val shape = RoundedCornerShape(32.dp)
+    val shape = RoundedCornerShape(Metrics.cardRadius)
     Surface(
         shape = shape,
         color = Palette.cardTop.copy(alpha = BottomBarStyleStore.barAlpha),
@@ -1419,7 +1419,7 @@ private fun QuickActionButton(
 ) {
     Column(
         modifier = modifier
-            .clip(RoundedCornerShape(16.dp))
+            .clip(RoundedCornerShape(Metrics.cardRadius))
             .clickable(onClick = onClick)
             .semantics { contentDescription = title },
         horizontalAlignment = Alignment.CenterHorizontally,

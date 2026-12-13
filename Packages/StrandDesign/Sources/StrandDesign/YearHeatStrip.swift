@@ -255,7 +255,7 @@ public struct YearHeatStrip: View {
             let center = cellCenter(week: h.week, row: h.row)
             ZStack(alignment: .topLeading) {
                 // subtle highlight ring on the hovered cell
-                RoundedRectangle(cornerRadius: 3, style: .continuous)
+                RoundedRectangle(cornerRadius: NoopMetrics.hairlineRadius, style: .continuous)
                     .stroke(StrandPalette.hairlineStrong, lineWidth: 1.5)
                     .frame(width: cellSize + 3, height: cellSize + 3)
                     .position(center)
@@ -277,7 +277,7 @@ public struct YearHeatStrip: View {
 
     @ViewBuilder
     private func cell(_ day: RecoveryDay?, isHovered: Bool) -> some View {
-        let shape = RoundedRectangle(cornerRadius: 2.5)
+        let shape = RoundedRectangle(cornerRadius: NoopMetrics.hairlineRadius)
         if let day, let score = day.score {
             shape
                 .fill(StrandPalette.recoveryColor(score))

@@ -874,7 +874,7 @@ private struct QuickActionSheet: View {
                     .font(.system(size: 17, weight: .semibold))
                     .foregroundStyle(tint)
                     .frame(width: 38, height: 38)
-                    .background(RoundedRectangle(cornerRadius: 11, style: .continuous).fill(StrandPalette.surfaceInset))
+                    .background(RoundedRectangle(cornerRadius: NoopMetrics.tileRadius, style: .continuous).fill(StrandPalette.surfaceInset))
                 Text(title)
                     .font(StrandFont.headline)
                     .foregroundStyle(StrandPalette.textPrimary)
@@ -885,7 +885,7 @@ private struct QuickActionSheet: View {
             }
             .padding(.vertical, 10)
             .padding(.horizontal, 12)
-            .background(NoopPanelSurface(cornerRadius: 14))
+            .background(NoopPanelSurface(cornerRadius: NoopMetrics.tileRadius))
             .contentShape(Rectangle())
         }
         .tapButtonStyle(.plain)
@@ -917,7 +917,7 @@ private struct QuickActionPanel: View {
         .padding(.vertical, NoopMetrics.space6)
         .padding(.horizontal, NoopMetrics.space3)
         .frame(maxWidth: 520)
-        .glassEffect(.regular, in: .rect(cornerRadius: 32))
+        .glassEffect(.regular, in: .rect(cornerRadius: NoopMetrics.cardRadius))
     }
 
     private func item(_ title: LocalizedStringKey, icon: String, _ pick: QuickPanelPick) -> some View {

@@ -36,7 +36,7 @@ public enum NoopButtonMetrics {
     /// across the app. The hit area still never drops below `minHitTarget`.
     public static let height: CGFloat = 40
     /// Corner radius (11) — softer than a card, not a pill. Scaled with the smaller height.
-    public static let cornerRadius: CGFloat = 11
+    public static let cornerRadius: CGFloat = NoopVisualStyle.tileRadius
     /// Horizontal label inset.
     public static let hPadding: CGFloat = 14
     /// Spacing between a leading icon and the label.

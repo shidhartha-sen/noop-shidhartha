@@ -88,7 +88,7 @@ struct SleepDebtLedgerCard: View {
                     let frac = CGFloat(abs(d) / scale)
                     let h = max(2, frac * (midY - 2))
                     let x = slot * CGFloat(i) + slot / 2
-                    RoundedRectangle(cornerRadius: 2, style: .continuous)
+                    RoundedRectangle(cornerRadius: NoopMetrics.hairlineRadius, style: .continuous)
                         .fill(d >= 0 ? StrandPalette.accent : StrandPalette.metricRose)
                         .frame(width: barW, height: h)
                         // Surplus grows upward from the centre, deficit downward.

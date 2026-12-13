@@ -132,7 +132,7 @@ struct HydrationView: View {
         content()
             .padding(padding)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(NoopPanelSurface(cornerRadius: 22, surfaceOpacity: cardOpacity))
+            .background(NoopPanelSurface(cornerRadius: NoopMetrics.cardRadius, surfaceOpacity: cardOpacity))
     }
 
     // MARK: - Quick log (Sip / Cup / Bottle, secondary style)
@@ -302,12 +302,12 @@ struct HydrationView: View {
                 ForEach(Array(history.enumerated()), id: \.element.day) { idx, bar in
                     VStack(spacing: 6) {
                         ZStack(alignment: .bottom) {
-                            RoundedRectangle(cornerRadius: 6, style: .continuous)
+                            RoundedRectangle(cornerRadius: NoopMetrics.chipRadius, style: .continuous)
                                 .fill(StrandPalette.textPrimary.opacity(0.10))
                                 .frame(height: 96)
                             let frac = min(1.0, max(0.0, bar.value / ceiling))
                             if frac > 0 {
-                                RoundedRectangle(cornerRadius: 6, style: .continuous)
+                                RoundedRectangle(cornerRadius: NoopMetrics.chipRadius, style: .continuous)
                                     .fill(idx == lastIndex ? StrandPalette.accent
                                                            : StrandPalette.accent.opacity(0.45))
                                     .frame(height: max(3, 96 * CGFloat(frac)))

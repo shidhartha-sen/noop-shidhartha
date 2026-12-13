@@ -415,7 +415,7 @@ private fun EmptyWorkouts() {
  */
 @Composable
 private fun PostLogNoteBanner(text: String) {
-    val shape = RoundedCornerShape(12.dp)
+    val shape = RoundedCornerShape(Metrics.cornerSm)
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -919,7 +919,7 @@ private fun CalorieHeatmapSection(recentDays: List<com.noop.data.DailyMetric>) {
                     Box(
                         Modifier
                             .size(10.dp)
-                            .clip(RoundedCornerShape(2.dp))
+                            .clip(RoundedCornerShape(Metrics.cornerXs))
                             .background(colorFor(lvl)),
                     )
                 }
@@ -1129,7 +1129,7 @@ private fun ZoneStat(zone: Int, minutes: Double, total: Double, modifier: Modifi
             Box(
                 Modifier
                     .size(9.dp)
-                    .background(Palette.hrZoneColor(zone), RoundedCornerShape(2.dp)),
+                    .background(Palette.hrZoneColor(zone), RoundedCornerShape(Metrics.cornerXs)),
             )
             Spacer(Modifier.width(5.dp))
             Overline("Z$zone")
@@ -2129,7 +2129,7 @@ private fun ManualWorkoutDialog(
                 Box(
                     modifier = Modifier
                         .size(30.dp)
-                        .clip(RoundedCornerShape(9.dp))
+                        .clip(RoundedCornerShape(Metrics.cornerChip))
                         .background(Palette.effortColor.copy(alpha = 0.14f)),
                     contentAlignment = Alignment.Center,
                 ) {
@@ -2265,9 +2265,9 @@ private fun SpanTimeField(caption: String, millis: Long, onPick: (Long) -> Unit)
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(10.dp))
+                .clip(RoundedCornerShape(Metrics.cornerSm))
                 .background(Palette.surfaceInset)
-                .border(1.dp, Palette.hairline, RoundedCornerShape(10.dp))
+                .border(1.dp, Palette.hairline, RoundedCornerShape(Metrics.cornerSm))
                 .clickable {
                     val cal = Calendar.getInstance().apply { timeInMillis = millis }
                     DatePickerDialog(

@@ -1120,7 +1120,7 @@ private fun CompareChartTooltip(
     val context = LocalContext.current
     val unitSystem = UnitPrefs.system(context)
     val tempUnit = UnitPrefs.temperature(context)
-    val shape = RoundedCornerShape(10.dp)
+    val shape = RoundedCornerShape(Metrics.cornerSm)
     Column(
         modifier = modifier
             .width(220.dp)
@@ -1197,7 +1197,7 @@ private fun Legend(series: List<CompareSeries>) {
                     modifier = Modifier
                         .width(14.dp)
                         .height(3.dp)
-                        .clip(RoundedCornerShape(2.dp))
+                        .clip(RoundedCornerShape(Metrics.cornerXs))
                         .background(s.color),
                 )
                 Text(

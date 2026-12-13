@@ -2225,7 +2225,7 @@ struct TodayView: View {
                                 .foregroundStyle(StrandPalette.textTertiary)
                         }
                         .padding(14)
-                        .background(NoopPanelSurface(cornerRadius: 14))
+                        .background(NoopPanelSurface(cornerRadius: NoopMetrics.tileRadius))
                         .contentShape(Rectangle())
                     }
                     .tapButtonStyle(.plain)
@@ -2529,7 +2529,7 @@ struct TodayView: View {
                         .font(StrandFont.subhead)
                         .foregroundStyle(StrandPalette.textTertiary)
                         .frame(maxWidth: .infinity, minHeight: 60, alignment: .center)
-                        .background(NoopPanelSurface(tint: StrandPalette.restColor, cornerRadius: 12))
+                        .background(NoopPanelSurface(tint: StrandPalette.restColor, cornerRadius: NoopMetrics.tileRadius))
                 }
             }
         case .nightDetail:
@@ -2544,7 +2544,7 @@ struct TodayView: View {
                         .font(StrandFont.subhead)
                         .foregroundStyle(StrandPalette.textTertiary)
                         .frame(maxWidth: .infinity, minHeight: 60, alignment: .center)
-                        .background(NoopPanelSurface(tint: StrandPalette.restColor, cornerRadius: 12))
+                        .background(NoopPanelSurface(tint: StrandPalette.restColor, cornerRadius: NoopMetrics.tileRadius))
                 }
             }
         case .sleepDebt:
@@ -2559,7 +2559,7 @@ struct TodayView: View {
                         .font(StrandFont.subhead)
                         .foregroundStyle(StrandPalette.textTertiary)
                         .frame(maxWidth: .infinity, minHeight: 60, alignment: .center)
-                        .background(NoopPanelSurface(tint: StrandPalette.restColor, cornerRadius: 12))
+                        .background(NoopPanelSurface(tint: StrandPalette.restColor, cornerRadius: NoopMetrics.tileRadius))
                 }
             }
         case .stages:
@@ -2575,7 +2575,7 @@ struct TodayView: View {
                         .font(StrandFont.subhead)
                         .foregroundStyle(StrandPalette.textTertiary)
                         .frame(maxWidth: .infinity, minHeight: 60, alignment: .center)
-                        .background(NoopPanelSurface(tint: StrandPalette.restColor, cornerRadius: 12))
+                        .background(NoopPanelSurface(tint: StrandPalette.restColor, cornerRadius: NoopMetrics.tileRadius))
                 }
             }
         case .hoursVsNeeded:
@@ -2591,7 +2591,7 @@ struct TodayView: View {
                         .font(StrandFont.subhead)
                         .foregroundStyle(StrandPalette.textTertiary)
                         .frame(maxWidth: .infinity, minHeight: 60, alignment: .center)
-                        .background(NoopPanelSurface(tint: StrandPalette.restColor, cornerRadius: 12))
+                        .background(NoopPanelSurface(tint: StrandPalette.restColor, cornerRadius: NoopMetrics.tileRadius))
                 }
             }
         case .consistency:
@@ -2607,7 +2607,7 @@ struct TodayView: View {
                         .font(StrandFont.subhead)
                         .foregroundStyle(StrandPalette.textTertiary)
                         .frame(maxWidth: .infinity, minHeight: 60, alignment: .center)
-                        .background(NoopPanelSurface(tint: StrandPalette.restColor, cornerRadius: 12))
+                        .background(NoopPanelSurface(tint: StrandPalette.restColor, cornerRadius: NoopMetrics.tileRadius))
                 }
             }
         }
@@ -2824,7 +2824,7 @@ struct TodayView: View {
     private func pinnedCardRowBody(icon: String, tint: Color, title: String, subtitle: String,
                                    value: String) -> some View {
         HStack(spacing: 12) {
-            RoundedRectangle(cornerRadius: 9, style: .continuous)
+            RoundedRectangle(cornerRadius: NoopMetrics.chipRadius, style: .continuous)
                 .fill(tint.opacity(0.14))
                 .frame(width: 34, height: 34)
                 .overlay(Image(systemName: icon).font(.system(size: 15, weight: .semibold)).foregroundStyle(tint))

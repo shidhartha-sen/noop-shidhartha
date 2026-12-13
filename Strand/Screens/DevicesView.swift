@@ -130,8 +130,8 @@ private struct DevicesContent: View {
             Spacer(minLength: 0)
         }
         .padding(NoopMetrics.space3)
-        .background(NoopPanelSurface(cornerRadius: 18))
-        .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous)
+        .background(NoopPanelSurface(cornerRadius: NoopMetrics.cardRadius))
+        .overlay(RoundedRectangle(cornerRadius: NoopMetrics.cardRadius, style: .continuous)
             .strokeBorder(StrandPalette.statusWarning.opacity(0.5), lineWidth: 1))
         .accessibilityElement(children: .combine)
         .accessibilityLabel("Reconnect help: \(guide)")
@@ -1297,7 +1297,7 @@ struct SignalBars: View {
         let level = Self.level(for: rssi)
         HStack(alignment: .bottom, spacing: 2) {
             ForEach(0..<4, id: \.self) { i in
-                RoundedRectangle(cornerRadius: 1, style: .continuous)
+                RoundedRectangle(cornerRadius: NoopMetrics.hairlineRadius, style: .continuous)
                     .fill(i < level ? StrandPalette.accent : StrandPalette.hairlineStrong)
                     .frame(width: 3, height: 6 + CGFloat(i) * 3)
             }

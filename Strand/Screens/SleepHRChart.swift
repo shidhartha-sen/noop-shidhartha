@@ -130,7 +130,7 @@ struct SleepHRChart: View {
                                style: StrokeStyle(lineWidth: 1, dash: [3, 3]))
                 }
             }
-            .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
+            .clipShape(RoundedRectangle(cornerRadius: NoopMetrics.chipRadius, style: .continuous))
             .overlay {
                 hoverLayer(buckets: buckets, nightStartTs: nightStartTs, lo: lo, hi: hi)
             }

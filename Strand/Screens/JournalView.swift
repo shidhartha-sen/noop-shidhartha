@@ -238,7 +238,7 @@ struct JournalView: View {
             .frame(maxWidth: .infinity)
             .background {
                 if selected {
-                    RoundedRectangle(cornerRadius: 16, style: .continuous)
+                    RoundedRectangle(cornerRadius: NoopMetrics.cardRadius, style: .continuous)
                         .fill(StrandPalette.surfaceInset)
                 }
             }
@@ -324,8 +324,8 @@ struct JournalView: View {
         .padding(.horizontal, NoopMetrics.space4)
         .padding(.vertical, NoopMetrics.space3)
         .frame(minHeight: 64)
-        .background(StrandPalette.cardFlat, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous)
+        .background(StrandPalette.cardFlat, in: RoundedRectangle(cornerRadius: NoopMetrics.cardRadius, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: NoopMetrics.cardRadius, style: .continuous)
             .strokeBorder(StrandPalette.hairline, lineWidth: 1))
     }
 
@@ -344,7 +344,7 @@ struct JournalView: View {
                     .font(.system(size: 15, weight: .semibold))
                     .foregroundStyle(StrandPalette.textSecondary)
                     .frame(width: 44, height: 40)
-                    .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous)
+                    .overlay(RoundedRectangle(cornerRadius: NoopMetrics.tileRadius, style: .continuous)
                         .strokeBorder(StrandPalette.hairline, lineWidth: 1))
             }
             .contentShape(Rectangle())
@@ -368,8 +368,8 @@ struct JournalView: View {
             .padding(.horizontal, NoopMetrics.space4)
             .padding(.vertical, NoopMetrics.space3)
             .frame(minHeight: 64)
-            .background(StrandPalette.cardFlat, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous)
+            .background(StrandPalette.cardFlat, in: RoundedRectangle(cornerRadius: NoopMetrics.cardRadius, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: NoopMetrics.cardRadius, style: .continuous)
                 .strokeBorder(highlighted ? StrandPalette.accent : StrandPalette.hairline,
                               lineWidth: highlighted ? 2 : 1))
     }
@@ -627,7 +627,7 @@ struct JournalView: View {
             .contentShape(Rectangle())
         }
         .tapButtonStyle(.plain)
-        .nativeLiquidGlassPanel(RoundedRectangle(cornerRadius: 28, style: .continuous))
+        .nativeLiquidGlassPanel(RoundedRectangle(cornerRadius: NoopMetrics.cardRadius, style: .continuous))
     }
 
     /// Fill the day's unanswered yes/no items with the previous day's answers. An item already answered
@@ -673,7 +673,7 @@ private struct JournalTriStateControl: View {
             segment(symbol: "checkmark", target: true, tint: StrandPalette.statusPositive)
         }
         .padding(NoopMetrics.space1 / 2)
-        .background(StrandPalette.surfaceInset, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .background(StrandPalette.surfaceInset, in: RoundedRectangle(cornerRadius: NoopMetrics.tileRadius, style: .continuous))
     }
 
     private func segment(symbol: String, target: Bool?, tint: Color) -> some View {
@@ -687,9 +687,9 @@ private struct JournalTriStateControl: View {
                 .frame(width: 42, height: 38)
                 .background {
                     if selected {
-                        RoundedRectangle(cornerRadius: 11, style: .continuous)
+                        RoundedRectangle(cornerRadius: NoopMetrics.tileRadius, style: .continuous)
                             .fill(StrandPalette.cardFlat)
-                            .overlay(RoundedRectangle(cornerRadius: 11, style: .continuous)
+                            .overlay(RoundedRectangle(cornerRadius: NoopMetrics.tileRadius, style: .continuous)
                                 .strokeBorder(StrandPalette.hairline, lineWidth: 1))
                     }
                 }
@@ -736,7 +736,7 @@ private struct JournalNumericSheet: View {
                 step(1)
             }
             .padding(NoopMetrics.space3)
-            .background(StrandPalette.surfaceInset, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+            .background(StrandPalette.surfaceInset, in: RoundedRectangle(cornerRadius: NoopMetrics.cardRadius, style: .continuous))
             HStack {
                 Button("Clear") {
                     onSave(nil)

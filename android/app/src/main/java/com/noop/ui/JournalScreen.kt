@@ -324,7 +324,7 @@ private fun JournalWeekStrip(
             Column(
                 modifier = Modifier
                     .weight(1f)
-                    .clip(RoundedCornerShape(16.dp))
+                    .clip(RoundedCornerShape(Metrics.cardRadius))
                     .background(if (selected) Palette.surfaceInset else Color.Transparent)
                     .clickable(enabled = ok) { onSelect(off) }
                     .semantics { this.selected = selected }
@@ -400,7 +400,7 @@ private fun JournalEntryRow(
     onAnswer: (Boolean?) -> Unit,
     onOpenNumeric: () -> Unit,
 ) {
-    val shape = RoundedCornerShape(18.dp)
+    val shape = RoundedCornerShape(Metrics.cardRadius)
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -436,7 +436,7 @@ private fun JournalEntryRow(
                 Box(
                     modifier = Modifier
                         .size(width = 44.dp, height = 40.dp)
-                        .border(1.dp, Palette.hairline, RoundedCornerShape(12.dp)),
+                        .border(1.dp, Palette.hairline, RoundedCornerShape(Metrics.cornerSm)),
                     contentAlignment = Alignment.Center,
                 ) {
                     Icon(Icons.AutoMirrored.Filled.ArrowForward, contentDescription = null,
@@ -454,7 +454,7 @@ private fun JournalEntryRow(
 private fun JournalTriState(value: Boolean?, onChange: (Boolean?) -> Unit) {
     Row(
         modifier = Modifier
-            .clip(RoundedCornerShape(14.dp))
+            .clip(RoundedCornerShape(Metrics.cornerSm))
             .background(Palette.surfaceInset)
             .padding(2.dp),
     ) {
@@ -466,7 +466,7 @@ private fun JournalTriState(value: Boolean?, onChange: (Boolean?) -> Unit) {
 
 @Composable
 private fun JournalTriSegment(icon: ImageVector, label: String, selected: Boolean, tint: Color, onClick: () -> Unit) {
-    val shape = RoundedCornerShape(11.dp)
+    val shape = RoundedCornerShape(Metrics.cornerSm)
     Box(
         modifier = Modifier
             .size(width = 42.dp, height = 38.dp)
@@ -487,7 +487,7 @@ private fun JournalCopyFromYesterday(onClick: () -> Unit) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(28.dp))
+            .clip(RoundedCornerShape(Metrics.cardRadius))
             .background(Palette.pillFill)
             .clickable(interactionSource = interaction, indication = null, onClick = onClick)
             .liquidPress(interaction)
@@ -715,7 +715,7 @@ private fun JournalRowCard(
     highlighted: Boolean = false,
     content: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit,
 ) {
-    val shape = RoundedCornerShape(18.dp)
+    val shape = RoundedCornerShape(Metrics.cardRadius)
     Row(
         modifier = modifier
             .fillMaxWidth()
@@ -850,7 +850,7 @@ private fun JournalNameDialog(
                 singleLine = true,
                 textStyle = NoopType.body,
                 colors = journalFieldColors(),
-                shape = RoundedCornerShape(12.dp),
+                shape = RoundedCornerShape(Metrics.cornerSm),
                 modifier = Modifier.fillMaxWidth(),
             )
         },
@@ -894,7 +894,7 @@ private fun JournalNumericDialog(
                     textStyle = NoopType.headline.copy(textAlign = TextAlign.Center),
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                     colors = journalFieldColors(),
-                    shape = RoundedCornerShape(12.dp),
+                    shape = RoundedCornerShape(Metrics.cornerSm),
                     modifier = Modifier.weight(1f),
                 )
                 unit?.takeIf { it.isNotEmpty() }?.let {

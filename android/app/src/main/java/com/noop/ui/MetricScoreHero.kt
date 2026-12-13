@@ -59,7 +59,7 @@ internal fun MetricScoreHero(
     val tint = if (key == HERO_EFFORT_METRIC_KEY) Palette.effortColor else Palette.recoveryColor(rawValue)
     val word = metricScoreHeroWord(key, rawValue)
     // 26dp: the same corner as the Sleep and Today liquid hero cards (their private LIQUID_HERO_RADIUS).
-    val shape = RoundedCornerShape(26.dp)
+    val shape = RoundedCornerShape(Metrics.cardRadius)
     Column(verticalArrangement = Arrangement.spacedBy(Metrics.gap)) {
         SectionHeader(title, trailing = trailing)
         Box(

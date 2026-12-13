@@ -200,8 +200,8 @@ fun DevicesScreen(
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .background(Palette.surfaceRaised, RoundedCornerShape(12.dp))
-                        .border(1.dp, Palette.statusWarning.copy(alpha = 0.5f), RoundedCornerShape(12.dp))
+                        .background(Palette.surfaceRaised, RoundedCornerShape(Metrics.cornerSm))
+                        .border(1.dp, Palette.statusWarning.copy(alpha = 0.5f), RoundedCornerShape(Metrics.cornerSm))
                         .padding(12.dp),
                     verticalArrangement = Arrangement.spacedBy(3.dp),
                 ) {
@@ -1653,7 +1653,7 @@ private fun PickActiveDialog(
                         color = Palette.accent,
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clip(RoundedCornerShape(8.dp))
+                            .clip(RoundedCornerShape(Metrics.cornerChip))
                             .clickable { onPick(device) }
                             .padding(vertical = 10.dp),
                     )
@@ -1687,7 +1687,7 @@ internal fun SignalBars(rssi: Int) {
                 modifier = Modifier
                     .width(3.dp)
                     .height((6 + i * 3).dp)
-                    .clip(RoundedCornerShape(1.dp))
+                    .clip(RoundedCornerShape(Metrics.cornerXs))
                     .background(if (i < level) Palette.accent else Palette.hairlineStrong),
             )
         }

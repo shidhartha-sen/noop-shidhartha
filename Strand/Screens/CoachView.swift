@@ -258,8 +258,8 @@ struct CoachView: View {
                             .foregroundStyle(StrandPalette.textPrimary)
                             .padding(.horizontal, 12)
                             .padding(.vertical, 9)
-                            .background(StrandPalette.surfaceInset, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
-                            .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous)
+                            .background(StrandPalette.surfaceInset, in: RoundedRectangle(cornerRadius: NoopMetrics.tileRadius, style: .continuous))
+                            .overlay(RoundedRectangle(cornerRadius: NoopMetrics.tileRadius, style: .continuous)
                                 .strokeBorder(StrandPalette.hairline, lineWidth: 1))
                             .disableAutocorrection(true)
                             .accessibilityLabel("Server URL")
@@ -303,8 +303,8 @@ struct CoachView: View {
                             .foregroundStyle(StrandPalette.textPrimary)
                             .padding(.horizontal, 12)
                             .padding(.vertical, 9)
-                            .background(StrandPalette.surfaceInset, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
-                            .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous)
+                            .background(StrandPalette.surfaceInset, in: RoundedRectangle(cornerRadius: NoopMetrics.tileRadius, style: .continuous))
+                            .overlay(RoundedRectangle(cornerRadius: NoopMetrics.tileRadius, style: .continuous)
                                 .strokeBorder(StrandPalette.hairline, lineWidth: 1))
                             .onSubmit { coach.provider == .custom ? connectCustom() : saveKey() }
                             .accessibilityLabel("API key")
@@ -378,8 +378,8 @@ struct CoachView: View {
                         .foregroundStyle(StrandPalette.textPrimary)
                         .padding(.horizontal, 12)
                         .padding(.vertical, 9)
-                        .background(StrandPalette.surfaceInset, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
-                        .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous)
+                        .background(StrandPalette.surfaceInset, in: RoundedRectangle(cornerRadius: NoopMetrics.tileRadius, style: .continuous))
+                        .overlay(RoundedRectangle(cornerRadius: NoopMetrics.tileRadius, style: .continuous)
                             .strokeBorder(StrandPalette.hairline, lineWidth: 1))
                         .onSubmit(applyCustomModel)
                         .accessibilityLabel("Custom model id")
@@ -447,7 +447,7 @@ struct CoachView: View {
                         .background(
                             LinearGradient(colors: [StrandPalette.accent.opacity(0.95), StrandPalette.accent.opacity(0.7)],
                                            startPoint: .top, endPoint: .bottom),
-                            in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+                            in: RoundedRectangle(cornerRadius: NoopMetrics.cardRadius, style: .continuous))
                         .frame(maxWidth: 520, alignment: .trailing)
                 }
             }
@@ -585,8 +585,8 @@ struct CoachView: View {
                     .foregroundStyle(StrandPalette.textPrimary)
                     .padding(.horizontal, 12)
                     .padding(.vertical, 9)
-                    .background(StrandPalette.surfaceInset, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
-                    .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous)
+                    .background(StrandPalette.surfaceInset, in: RoundedRectangle(cornerRadius: NoopMetrics.tileRadius, style: .continuous))
+                    .overlay(RoundedRectangle(cornerRadius: NoopMetrics.tileRadius, style: .continuous)
                         .strokeBorder(StrandPalette.hairline, lineWidth: 1))
                     .onSubmit(saveRepairedKey)
                     .accessibilityLabel(coach.keyRejected ? Text("Corrected API key") : Text("API key"))
@@ -874,9 +874,9 @@ struct CoachView: View {
             // pressed. The inset tone used before was too close to the drawer's backdrop to read.
             .background {
                 if isCurrent {
-                    RoundedRectangle(cornerRadius: 12, style: .continuous)
+                    RoundedRectangle(cornerRadius: NoopMetrics.tileRadius, style: .continuous)
                         .fill(StrandPalette.cardFlat)
-                        .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous)
+                        .overlay(RoundedRectangle(cornerRadius: NoopMetrics.tileRadius, style: .continuous)
                             .strokeBorder(StrandPalette.hairline, lineWidth: 1))
                 }
             }
@@ -887,7 +887,7 @@ struct CoachView: View {
         // The long-press preview takes the card's rounded shape instead of a square-cornered slab.
         // iOS only: macOS has no context-menu preview (a right-click menu lifts nothing).
         #if os(iOS)
-        .contentShape(.contextMenuPreview, RoundedRectangle(cornerRadius: 12, style: .continuous))
+        .contentShape(.contextMenuPreview, RoundedRectangle(cornerRadius: NoopMetrics.tileRadius, style: .continuous))
         #endif
         .contextMenu {
             Button(role: .destructive) {
@@ -1215,8 +1215,8 @@ struct CoachView: View {
         }
         .tapButtonStyle(.plain)
         // Liquid Glass on iOS 26 (interactive, so it reacts to the touch); the panel surface elsewhere.
-        .contentShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
-        .nativeLiquidGlassPanel(RoundedRectangle(cornerRadius: 22, style: .continuous))
+        .contentShape(RoundedRectangle(cornerRadius: NoopMetrics.cardRadius, style: .continuous))
+        .nativeLiquidGlassPanel(RoundedRectangle(cornerRadius: NoopMetrics.cardRadius, style: .continuous))
         .disabled(coach.replyInFlight)
     }
 
@@ -1244,7 +1244,7 @@ struct CoachView: View {
             }
         }
         .padding(NoopMetrics.space3)
-        .nativeLiquidGlassPanel(RoundedRectangle(cornerRadius: 28, style: .continuous))
+        .nativeLiquidGlassPanel(RoundedRectangle(cornerRadius: NoopMetrics.cardRadius, style: .continuous))
     }
 
     /// The starters again (once the cards have gone with the first message) and Coach settings.
@@ -1336,7 +1336,7 @@ struct CoachView: View {
         HStack(spacing: NoopMetrics.space2) {
             attachmentThumbnail(attachment)
                 .frame(width: 36, height: 36)
-                .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+                .clipShape(RoundedRectangle(cornerRadius: NoopMetrics.chipRadius, style: .continuous))
             Text(verbatim: attachment.name)
                 .font(StrandFont.footnote)
                 .foregroundStyle(StrandPalette.textPrimary)
@@ -1357,7 +1357,7 @@ struct CoachView: View {
         }
         .padding(NoopMetrics.space1)
         .padding(.trailing, NoopMetrics.space1)
-        .background(StrandPalette.surfaceInset, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+        .background(StrandPalette.surfaceInset, in: RoundedRectangle(cornerRadius: NoopMetrics.tileRadius, style: .continuous))
     }
 
     @ViewBuilder

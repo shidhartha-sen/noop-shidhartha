@@ -89,12 +89,12 @@ struct JournalReminderCard: View {
                             .frame(maxWidth: .infinity)
                             .frame(height: 22)                    // taller invisible tap target
                             .overlay {
-                                RoundedRectangle(cornerRadius: 3)
+                                RoundedRectangle(cornerRadius: NoopMetrics.hairlineRadius)
                                     .fill(isLogged ? StrandPalette.accent : StrandPalette.textTertiary.opacity(0.22))
                                     .frame(height: 10)
                                     .overlay {
                                         if off == 0, !isLogged {
-                                            RoundedRectangle(cornerRadius: 3)
+                                            RoundedRectangle(cornerRadius: NoopMetrics.hairlineRadius)
                                                 .strokeBorder(StrandPalette.accent, lineWidth: 1)
                                         }
                                     }
