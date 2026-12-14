@@ -2826,4 +2826,6 @@
     <string name="sleep_tile_rem">Быстрый сон</string>
     <string name="sleep_tile_restorative">Восстанавливающий</string>
     <string name="stress_hero_monitor_label">Монитор стресса</string>
+    <string name="workout_detail_duration">Длительность</string>
+    <string name="workout_detail_avg_hr">Средний пульс</string>
 </resources>

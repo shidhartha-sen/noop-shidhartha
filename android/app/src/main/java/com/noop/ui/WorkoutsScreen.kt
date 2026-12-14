@@ -1509,8 +1509,8 @@ internal fun WorkoutDetailSheet(vm: AppViewModel, row: WorkoutRow, onDismiss: ()
             // The session's stats as a two-column grid of reference tiles.
             val unitSystem = UnitPrefs.distanceSystem(LocalContext.current)
             val tiles = buildList<@Composable (Modifier) -> Unit> {
-                add { m -> StatTile("Duration", value = durationLabel(row.durationS), modifier = m, icon = Icons.Filled.Timer) }
-                row.avgHr?.let { hr -> add { m -> StatTile("Avg HR", value = "$hr", unit = "bpm", modifier = m, icon = Icons.Filled.Favorite) } }
+                add { m -> StatTile(uiString(R.string.workout_detail_duration), value = durationLabel(row.durationS), modifier = m, icon = Icons.Filled.Timer) }
+                row.avgHr?.let { hr -> add { m -> StatTile(uiString(R.string.workout_detail_avg_hr), value = "$hr", unit = "bpm", modifier = m, icon = Icons.Filled.Favorite) } }
                 row.maxHr?.let { hr -> add { m -> StatTile(stringResource(R.string.l10n_live_screen_max_hr_6acd9e07), value = "$hr", unit = "bpm", modifier = m, icon = Icons.Filled.Favorite) } }
                 row.energyKcal?.let { kcal -> add { m -> StatTile(stringResource(R.string.today_card_calories), value = grouped(kcal), unit = "kcal", modifier = m, icon = Icons.Filled.LocalFireDepartment) } }
                 row.distanceM?.let { d ->

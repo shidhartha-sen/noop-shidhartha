@@ -2960,4 +2960,6 @@
     <string name="sleep_tile_rem">REM</string>
     <string name="sleep_tile_restorative">Restorative</string>
     <string name="stress_hero_monitor_label">Stress monitor</string>
+    <string name="workout_detail_duration">Duration</string>
+    <string name="workout_detail_avg_hr">Avg HR</string>
 </resources>

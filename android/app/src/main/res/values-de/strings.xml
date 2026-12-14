@@ -2944,4 +2944,6 @@
     <string name="sleep_tile_rem">REM</string>
     <string name="sleep_tile_restorative">Erholsam</string>
     <string name="stress_hero_monitor_label">Stress-Monitor</string>
+    <string name="workout_detail_duration">Dauer</string>
+    <string name="workout_detail_avg_hr">Ø HF</string>
 </resources>
