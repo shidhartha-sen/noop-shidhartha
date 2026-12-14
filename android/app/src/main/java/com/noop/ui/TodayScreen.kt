@@ -6003,11 +6003,9 @@ private fun MetricGrid(
         calibrationPrompt = stepsCalibrationPrompt,
     )
 
-    // FIX 3 (iOS `keyMetricsSection` parity): a 3-COLUMN grid of COMPACT liquid tiles, each an iOS `ktile`
-    // — a 9sp/+1.2 overline label, a value + small unit, and a thin 8dp LiquidTube fill bar — REPLACING the
-    // old 2-column large sparkline cards. One descriptor per KeyMetric, carrying the SAME value/tint reads
-    // the old builders used PLUS the tile's LiquidTube fraction (mirroring the iOS ktile frac). The #251
-    // editor + enabled-order + collapse expander are all preserved; only the tile look changes.
+    // iOS `keyMetricsSection` parity: a 2-column grid of liquid tiles, each an iOS `ktile`. One descriptor
+    // per KeyMetric carries the value/tint reads, the LiquidTube fraction, the trend series and the number
+    // the "vs N-day avg" delta compares. The #251 editor, enabled order and collapse expander are unchanged.
     val descriptors: Map<KeyMetric, KeyTileData> = mapOf(
         KeyMetric.CHARGE to run {
             val v = d?.recovery ?: lastScoredCharge?.value
@@ -6020,6 +6018,8 @@ private fun MetricGrid(
                 tint = v?.let { Palette.recoveryColor(it) } ?: Palette.chargeColor,
                 frac = v?.let { (it / 100.0).coerceIn(0.0, 1.0) },
                 spark = w.recovery,
+                current = v,
+                polarity = DeltaPolarity.HIGHER_IS_BETTER,
             )
         },
         KeyMetric.EFFORT to KeyTileData(
@@ -6046,6 +6046,8 @@ private fun MetricGrid(
             tint = restScore?.let { Palette.recoveryColor(it) } ?: Palette.restColor,
             frac = restScore?.let { (it / 100.0).coerceIn(0.0, 1.0) },
             spark = restSpark,
+            current = restScore,
+            polarity = DeltaPolarity.HIGHER_IS_BETTER,
             // Composed from the two shipped strings rather than a third one needing four translations.
             // Matches the single iOS caption "Pending sync · strap history still offloading": the second
             // half alone read as a fragment, and more so now that a real number sits above it (#2012).
@@ -6064,6 +6066,8 @@ private fun MetricGrid(
                 tint = Palette.metricCyan,
                 frac = v?.let { (it / 120.0).coerceIn(0.0, 1.0) },
                 spark = w.hrv,
+                current = v,
+                polarity = DeltaPolarity.HIGHER_IS_BETTER,
             )
         },
         KeyMetric.RESTING_HR to run {
@@ -6075,6 +6079,8 @@ private fun MetricGrid(
                 tint = Palette.metricRose,
                 frac = v?.let { (it / 100.0).coerceIn(0.0, 1.0) },
                 spark = w.rhr,
+                current = v?.toDouble(),
+                polarity = DeltaPolarity.LOWER_IS_BETTER,
             )
         },
         KeyMetric.BLOOD_OXYGEN to run {
@@ -6098,6 +6104,9 @@ private fun MetricGrid(
                 // showed an unlabelled figure, which is the harder of the two to argue with.
                 caption = if (onCandidate) uiString(R.string.spo2_strap_estimate_caption) else null,
                 spark = spo2SparkSeries(w.spo2, w.spo2Candidate),
+                // No delta on the strap estimate: it is unvalidated, so a change in it is not news.
+                current = if (onCandidate) null else v,
+                polarity = DeltaPolarity.HIGHER_IS_BETTER,
             )
         },
         KeyMetric.RESPIRATORY to run {
@@ -6109,6 +6118,8 @@ private fun MetricGrid(
                 tint = Palette.accent,
                 frac = v?.let { (it / 24.0).coerceIn(0.0, 1.0) },
                 spark = w.resp,
+                current = v,
+                deltaDecimals = 1,
             )
         },
         KeyMetric.STEPS to run {
@@ -6121,6 +6132,8 @@ private fun MetricGrid(
                 tint = Palette.metricCyan,
                 frac = steps?.let { (it / 10000.0).coerceIn(0.0, 1.0) },
                 spark = w.steps,   // #616: was missing → no trend line under the tile
+                current = steps?.toDouble(),
+                polarity = DeltaPolarity.HIGHER_IS_BETTER,
                 // A measured count needs no explanation; an ESTIMATE says what it was fitted from
                 // (#760/#792); a BLANK tile on a strap that estimates says what would unblock it (#1491).
                 caption = when {
@@ -6151,6 +6164,7 @@ private fun MetricGrid(
                 tint = Palette.metricAmber,
                 frac = kcal?.let { (it / 800.0).coerceIn(0.0, 1.0) },
                 spark = caloriesSpark,   // #616: imported-first trend (was missing → no trend line)
+                current = kcal,
             )
         },
         KeyMetric.SKIN_TEMP to run {
@@ -6206,15 +6220,14 @@ private fun MetricGrid(
     val hasOverflow = allTiles.size > METRICS_COLLAPSED_CAP
     val tiles = if (metricsExpanded || !hasOverflow) allTiles else allTiles.take(METRICS_COLLAPSED_CAP)
 
-    // iOS `keyMetricsSection` LazyVGrid: 3 columns, spacing 8. Build from rows so tile heights tile uniformly
-    // and a partial last row pads with empty weight so the columns stay aligned.
+    // iOS `keyMetricsSection` LazyVGrid: 2 columns. Build from rows so tile heights tile uniformly and a
+    // partial last row pads with empty weight so the columns stay aligned.
     Column(verticalArrangement = Arrangement.spacedBy(Metrics.space8)) {
-        tiles.chunked(3).forEach { rowTiles ->
-            // Detailed rows equalise heights (IntrinsicSize.Max + fillMaxHeight, the #399 idiom): a
-            // graph-less tile (Steps/Weight/Calories) sharing a row with graphed neighbours must not
-            // shrink its card. Compact rows keep the plain layout, byte-identical to before.
+        tiles.chunked(2).forEach { rowTiles ->
+            // Rows equalise heights (IntrinsicSize.Max + fillMaxHeight, the #399 idiom): a tile with no
+            // delta or caption sharing a row with one that has them must not shrink its card.
             Row(
-                modifier = if (detailed) Modifier.height(IntrinsicSize.Max) else Modifier,
+                modifier = Modifier.height(IntrinsicSize.Max),
                 horizontalArrangement = Arrangement.spacedBy(Metrics.space8),
             ) {
                 rowTiles.forEach { (metric, tile) ->
@@ -6224,10 +6237,10 @@ private fun MetricGrid(
                         detailed = detailed,
                         windowDays = windowDays,
                         onClick = tapFor(metric),
-                        modifier = Modifier.weight(1f).then(if (detailed) Modifier.fillMaxHeight() else Modifier),
+                        modifier = Modifier.weight(1f).fillMaxHeight(),
                     )
                 }
-                repeat(3 - rowTiles.size) { Spacer(Modifier.weight(1f)) }
+                repeat(2 - rowTiles.size) { Spacer(Modifier.weight(1f)) }
             }
         }
         // S5: the "Show all metrics" / "Show fewer" expander — a centered link like iOS. Toggles visibility
@@ -6268,7 +6281,7 @@ internal fun stepsTileShouldOpenCalibration(
  *  trailing trend series (oldest→newest) the DETAILED tile style graphs, capped at render to the editor's
  *  chosen window; empty hides the graph (a metric with no windowed series — Steps/Weight/Calories —
  *  stays tube-only even in detailed mode). */
-private data class KeyTileData(
+internal data class KeyTileData(
     val label: String,
     val value: String,
     val unit: String,
@@ -6278,6 +6291,12 @@ private data class KeyTileData(
      *  estimate's calibration status, or why a blank tile is blank. Null leaves the tile exactly as it was. */
     val caption: String? = null,
     val spark: List<Double> = emptyList(),
+    /** The tile's value as a number, for the "vs N-day avg" delta; null shows no delta. Left null where
+     *  the figure and its series are on different scales (Effort's WHOOP axis) or the series is a
+     *  different quantity (a skin-temp deviation, an SpO2 strap estimate). */
+    val current: Double? = null,
+    val polarity: DeltaPolarity = DeltaPolarity.NEUTRAL,
+    val deltaDecimals: Int = 0,
 )
 
 /** The per-metric glyph shown beside a Key-Metric tile's label — the Android twin of iOS
@@ -6299,31 +6318,53 @@ private fun keyMetricIcon(metric: KeyMetric): ImageVector = when (metric) {
     KeyMetric.SKIN_TEMP -> Icons.Filled.Thermostat
 }
 
+/** A small filled direction triangle for a tile delta, drawn rather than typed so it sits on the text's
+ *  centre line at any font scale. Decorative: the delta text beside it is what is read out. */
+@Composable
+private fun DeltaTriangle(up: Boolean, color: Color) {
+    androidx.compose.foundation.Canvas(Modifier.size(width = 8.dp, height = 7.dp)) {
+        val path = androidx.compose.ui.graphics.Path().apply {
+            if (up) {
+                moveTo(size.width / 2f, 0f); lineTo(size.width, size.height); lineTo(0f, size.height)
+            } else {
+                moveTo(0f, 0f); lineTo(size.width, 0f); lineTo(size.width / 2f, size.height)
+            }
+            close()
+        }
+        drawPath(path, color)
+    }
+}
+
 /**
- * One iOS `ktile`: a compact 3-column tile — a 9sp / +1.2 overline label, the value (number 17) + small
- * unit (caption), and a thin 8dp [LiquidTube] fill bar tinted [KeyTileData.tint] to [KeyTileData.frac].
- * Flat surfaceRaised fill + a 16dp-corner hairline (iOS ktile background), padding 12h / 11v. Replaces the
- * old tall 2-column SparkStatTile. A No-Data value dims and the tube reads empty.
+ * One Key-Metric tile, the twin of iOS `LiquidTodayView.ktile`, in the reference card anatomy: a metric
+ * glyph and plain label, a large value with a small unit, a delta against the tile's own trailing average,
+ * then the trend itself as a filled [AreaSparkline] pinned to the bottom edge.
  *
- * [detailed] (the #251 editor's "Detailed tiles" switch): the tile grows a trend [Sparkline] in the
- * metric's tint under the fill bar — taller/squarer, per the tester mock — over the editor's [windowDays]
- * window (7 / 14 / 30). A metric with no windowed series (Steps/Weight/Calories) or fewer than two points
- * stays tube-only, so no tile ever draws a fake flat line.
+ * [detailed] (the #251 editor's "Detailed tiles" switch) chooses between that graph and the compact
+ * [LiquidTube] fill bar. A metric with fewer than two windowed points has no graph to draw, so it keeps
+ * the bar rather than a fake flat line. The delta only appears where [KeyTileData.current] is set and the
+ * window holds three or more points (see [keyTileDelta]).
  */
 @Composable
-private fun LiquidKeyTile(
+internal fun LiquidKeyTile(
     data: KeyTileData,
     icon: ImageVector,
-    detailed: Boolean = false,
+    detailed: Boolean = true,
     windowDays: Int = 14,
     onClick: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
 ) {
     val hasValue = data.value != NO_DATA
     val displayValue = localizedMetricValue(data.value)
-    // Tap -> the tile's focused trend detail (the Sleep night-detail tile idiom): liquidPress on the
-    // tappable tile, indication = null so only the liquid settle shows. A null onClick keeps the tile
-    // inert with zero modifier overhead (byte-identical to before).
+    val window = data.spark.takeLast(windowDays)
+    val delta = if (hasValue) keyTileDelta(data.current, window, data.deltaDecimals) else null
+    val deltaColor = when {
+        delta == null || delta == 0.0 || data.polarity == DeltaPolarity.NEUTRAL -> Palette.textSecondary
+        (delta > 0) == (data.polarity == DeltaPolarity.HIGHER_IS_BETTER) -> Palette.statusPositive
+        else -> Palette.statusWarning
+    }
+    // Tap -> the tile's focused trend detail: liquidPress on the tappable tile, indication = null so only
+    // the liquid settle shows. A null onClick keeps the tile inert.
     val interaction = remember { MutableInteractionSource() }
     val base = if (onClick != null) {
         modifier
@@ -6335,29 +6376,24 @@ private fun LiquidKeyTile(
     Column(
         modifier = base
             .clip(RoundedCornerShape(Metrics.cardRadius))
-            .frostedCardSurface(cornerRadius = 16.dp)
-            .padding(horizontal = Metrics.space12, vertical = Metrics.space10)
+            .frostedCardSurface(cornerRadius = Metrics.cardRadius)
+            .padding(Metrics.cardPadding)
             .semantics { contentDescription = uiString(R.string.l10n_today_screen_data_label_data_value_data_unit_27f6fd6b, data.label, displayValue, data.unit).trim() },
-        verticalArrangement = Arrangement.spacedBy(Metrics.space6),
     ) {
-        // iOS ktile parity: a small metric glyph before the overline label, tinted to the tile colour at
-        // 0.72 opacity (LiquidTodayView `Image(systemName:).foregroundStyle(tint.opacity(0.72))`). Decorative
-        // — the tile's own semantics already announce the label/value, so the icon is contentDescription-null.
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(Metrics.space4),
+            horizontalArrangement = Arrangement.spacedBy(Metrics.space6),
         ) {
-            // 2026-11-28 reference look: icon + grey title-case label, and a trailing arrow only when the
-            // tile opens something. Twin of the iOS ktile.
+            // Decorative: the tile's semantics already announce the label and value.
             Icon(
                 icon,
                 contentDescription = null,
-                tint = data.tint.copy(alpha = 0.85f),
-                modifier = Modifier.size(14.dp),
+                tint = data.tint,
+                modifier = Modifier.size(16.dp),
             )
             Text(
                 data.label,
-                style = NoopType.caption.copy(fontWeight = FontWeight.SemiBold),
+                style = NoopType.subhead,
                 color = Palette.textSecondary,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -6372,63 +6408,75 @@ private fun LiquidKeyTile(
                 )
             }
         }
+        Spacer(Modifier.height(Metrics.space8))
         Row(verticalAlignment = Alignment.Bottom) {
             Text(
                 displayValue,
-                style = NoopType.number(19f),
+                style = NoopType.number(24f, FontWeight.Bold),
                 color = if (hasValue) Palette.textPrimary else Palette.textTertiary,
                 maxLines = 1,
             )
             if (data.unit.isNotEmpty() && hasValue) {
                 Text(
                     uiString(R.string.l10n_today_screen_data_unit_c768ef8c, data.unit),
-                    style = NoopType.caption,
-                    color = Palette.textPrimary,
+                    style = NoopType.subhead,
+                    color = Palette.textTertiary,
                     maxLines = 1,
+                    modifier = Modifier.padding(bottom = 2.dp),
                 )
             }
         }
-        // #1491: the Steps subtitle — the calibration status behind an estimate (#760/#792, computed and
-        // then dropped on the floor until now: `stepsEstimateCaption` was passed into this grid and never
-        // read), or, on a blank tile, what actually unblocks it. One line, ellipsised, and only rendered
-        // when a tile supplies one, so every other tile keeps its current height.
+        if (delta != null) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(Metrics.space4),
+                modifier = Modifier.padding(top = Metrics.space2),
+            ) {
+                // The triangle carries the direction, so the figure drops its sign ("▲ 8", not "▲ +8").
+                if (delta != 0.0) DeltaTriangle(up = delta > 0, color = deltaColor)
+                Text(
+                    keyTileDeltaText(delta, data.deltaDecimals),
+                    style = NoopType.footnote.copy(fontWeight = FontWeight.SemiBold),
+                    color = deltaColor,
+                    maxLines = 1,
+                )
+                Text(
+                    uiString(R.string.today_tile_vs_window_avg, windowDays),
+                    style = NoopType.footnote,
+                    color = Palette.textTertiary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+        }
+        // #1491: the optional one-line subtitle (the Steps calibration status, the SpO2 estimate caveat).
         data.caption?.let { cap ->
             Text(
                 cap,
-                style = NoopType.caption,
+                style = NoopType.footnote,
                 color = Palette.textTertiary,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.padding(top = Metrics.space2),
             )
         }
-        // Detailed rows are height-equalised (fillMaxHeight): pin the bar + graph to the bottom edge so a
-        // graph-less tile's bar lines up with its neighbours' bars rather than floating mid-card.
-        if (detailed) Spacer(Modifier.weight(1f))
-        LiquidTube(
-            frac = data.frac ?: 0.0,
-            tint = data.tint,
-            height = 8.dp,
-            animated = false,
-            modifier = Modifier.fillMaxWidth(),
-        )
-        // Detailed tiles: the windowed trend graph under the bar (same Sparkline leaf the Sleep tiles use,
-        // at the shared tile spark height), tinted to the metric so the graph reads as the same signal.
-        // Cap to the editor's chosen window (7 / 14 / 30) so "1 month" draws its full span; the w-based
-        // series is already windowed, but calories/rest sparks run longer, so this trims them to match.
-        if (detailed) {
-            val tail = data.spark.takeLast(windowDays)
-            if (tail.size >= 2) {
-                Sparkline(
-                    values = tail,
-                    color = data.tint,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        // A touch more air between the fill bar and the graph (tester feedback: the two
-                        // read as one element when they nearly touch).
-                        .padding(top = Metrics.space6)
-                        .height(Metrics.sparkHeight),
-                )
-            }
+        // Rows are height-equalised (fillMaxHeight), so pin the graph or bar to the bottom edge and every
+        // tile in a row lines its graphic up with its neighbour's.
+        Spacer(Modifier.weight(1f).heightIn(min = Metrics.space10))
+        if (detailed && window.size >= 2) {
+            AreaSparkline(
+                values = window,
+                color = data.tint,
+                modifier = Modifier.fillMaxWidth().height(32.dp),
+            )
+        } else if (data.frac != null) {
+            LiquidTube(
+                frac = data.frac,
+                tint = data.tint,
+                height = 8.dp,
+                animated = false,
+                modifier = Modifier.fillMaxWidth(),
+            )
         }
     }
 }

@@ -55,6 +55,33 @@ internal fun lastWorkoutsFeed(rows: List<WorkoutRow>): List<WorkoutRow> =
         .sortedByDescending { it.startTs }
         .take(4)
 
+/** Which way a Key-Metric tile's "vs average" delta is good news, so the delta can be coloured. */
+internal enum class DeltaPolarity { HIGHER_IS_BETTER, LOWER_IS_BETTER, NEUTRAL }
+
+/**
+ * A Key-Metric tile's change against its own trailing window: [current] minus the mean of [window]
+ * (the same windowed series the tile graphs, selected day included), rounded to [decimals]. Null when
+ * there is no current value or fewer than three window points, since a mean of one or two days is not
+ * an average worth comparing against. Twin of iOS `LiquidTodayView.keyTileDelta`; both round half away
+ * from zero, so the two platforms print the same figure for the same inputs.
+ */
+internal fun keyTileDelta(current: Double?, window: List<Double>, decimals: Int = 0): Double? {
+    if (current == null || window.size < 3) return null
+    val diff = current - window.average()
+    val scale = Math.pow(10.0, decimals.toDouble())
+    val rounded = Math.signum(diff) * Math.floor(Math.abs(diff) * scale + 0.5) / scale
+    return if (rounded == 0.0) 0.0 else rounded
+}
+
+/** The delta's magnitude as tile text ("8", "1,240", "0,4"): locale grouping and decimals, no sign,
+ *  because the tile draws the direction as a glyph beside it. */
+internal fun keyTileDeltaText(delta: Double, decimals: Int = 0, locale: java.util.Locale = java.util.Locale.getDefault()): String =
+    java.text.NumberFormat.getNumberInstance(locale).apply {
+        minimumFractionDigits = decimals
+        maximumFractionDigits = decimals
+        isGroupingUsed = true
+    }.format(Math.abs(delta))
+
 /** S5: the Key-Metric overflow cap, mirroring TodayView.metricsCollapsedCap (two columns, three rows). */
 internal const val METRICS_COLLAPSED_CAP = 6
 

@@ -1410,6 +1410,64 @@
     "Historical trend": {"localizations":{"de":{"stringUnit":{"state":"translated","value":"Historischer Verlauf"}},"es":{"stringUnit":{"state":"translated","value":"Tendencia histórica"}},"fr":{"stringUnit":{"state":"translated","value":"Évolution historique"}},"pt-PT":{"stringUnit":{"state":"translated","value":"Tendência histórica"}},"pl":{"stringUnit":{"state":"translated","value":"Trend historyczny"}},"ru":{"stringUnit":{"state":"translated","value":"История изменений"}},"it":{"stringUnit":{"state":"translated","value":"Andamento storico"}},"zh-Hans":{"stringUnit":{"state":"translated","value":"历史趋势"}},"zh-Hant":{"stringUnit":{"state":"translated","value":"歷史趨勢"}}}},
     "bar": {"localizations":{"de":{"stringUnit":{"state":"translated","value":"Balken"}},"es":{"stringUnit":{"state":"translated","value":"barra"}},"fr":{"stringUnit":{"state":"translated","value":"barre"}},"pt-PT":{"stringUnit":{"state":"translated","value":"barra"}},"pl":{"stringUnit":{"state":"translated","value":"słupek"}},"ru":{"stringUnit":{"state":"translated","value":"столбец"}},"it":{"stringUnit":{"state":"translated","value":"barra"}},"zh-Hans":{"stringUnit":{"state":"translated","value":"柱形"}},"zh-Hant":{"stringUnit":{"state":"translated","value":"長條"}}}},
     "bars": {"localizations":{"de":{"stringUnit":{"state":"translated","value":"Balken"}},"es":{"stringUnit":{"state":"translated","value":"barras"}},"fr":{"stringUnit":{"state":"translated","value":"barres"}},"pt-PT":{"stringUnit":{"state":"translated","value":"barras"}},"pl":{"stringUnit":{"state":"translated","value":"słupki"}},"ru":{"stringUnit":{"state":"translated","value":"столбцы"}},"it":{"stringUnit":{"state":"translated","value":"barre"}},"zh-Hans":{"stringUnit":{"state":"translated","value":"柱形"}},"zh-Hant":{"stringUnit":{"state":"translated","value":"長條"}}}},
+    "vs %lld-day avg": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ggü. %lld-Tage-Schnitt"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "vs. media de %lld días"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "vs moy. sur %lld j"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "vs media di %lld gg"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "vs śr. z %lld dni"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "vs média de %lld dias"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "к среднему за %lld дн."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "对比 %lld 日均值"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "對比 %lld 日均值"
+          }
+        }
+      }
+    },
     "week of %@": {"localizations":{"de":{"stringUnit":{"state":"translated","value":"Woche ab %@"}},"es":{"stringUnit":{"state":"translated","value":"semana del %@"}},"fr":{"stringUnit":{"state":"translated","value":"semaine du %@"}},"pt-PT":{"stringUnit":{"state":"translated","value":"semana de %@"}},"pl":{"stringUnit":{"state":"translated","value":"tydzień od %@"}},"ru":{"stringUnit":{"state":"translated","value":"неделя с %@"}},"it":{"stringUnit":{"state":"translated","value":"settimana del %@"}},"zh-Hans":{"stringUnit":{"state":"translated","value":"%@ 所在周"}},"zh-Hant":{"stringUnit":{"state":"translated","value":"%@ 所在週"}}}},
     "2W": {"localizations":{"de":{"stringUnit":{"state":"translated","value":"2W"}},"es":{"stringUnit":{"state":"translated","value":"2S"}},"fr":{"stringUnit":{"state":"translated","value":"2S"}},"pt-PT":{"stringUnit":{"state":"translated","value":"2S"}},"pl":{"stringUnit":{"state":"translated","value":"2T"}},"ru":{"stringUnit":{"state":"translated","value":"2Н"}},"it":{"stringUnit":{"state":"translated","value":"2S"}},"zh-Hans":{"stringUnit":{"state":"translated","value":"2周"}},"zh-Hant":{"stringUnit":{"state":"translated","value":"2週"}}}},
     "3W": {"localizations":{"de":{"stringUnit":{"state":"translated","value":"3W"}},"es":{"stringUnit":{"state":"translated","value":"3S"}},"fr":{"stringUnit":{"state":"translated","value":"3S"}},"pt-PT":{"stringUnit":{"state":"translated","value":"3S"}},"pl":{"stringUnit":{"state":"translated","value":"3T"}},"ru":{"stringUnit":{"state":"translated","value":"3Н"}},"it":{"stringUnit":{"state":"translated","value":"3S"}},"zh-Hans":{"stringUnit":{"state":"translated","value":"3周"}},"zh-Hant":{"stringUnit":{"state":"translated","value":"3週"}}}},

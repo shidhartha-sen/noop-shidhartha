@@ -256,7 +256,7 @@ struct TodayView: View {
     // body for the same reason. Also makes the value observed, so a strap-model change re-renders the
     // tile rather than waiting on an unrelated recomposition.
     @AppStorage("selectedWhoopModel") private var selectedWhoopModelRaw = ""
-    @AppStorage("today.keyMetricsDetailed") private var keyMetricsDetailed = false
+    @AppStorage("today.keyMetricsDetailed") private var keyMetricsDetailed = true
     @AppStorage("today.keyMetricsWindowDays") private var keyMetricsWindowDays = 14
     private var enabledKeyMetrics: [KeyMetric] { KeyMetricPrefs.decodeEnabled(keyMetricsRaw) }
 

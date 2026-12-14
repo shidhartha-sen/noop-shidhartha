@@ -114,7 +114,7 @@ struct LiquidTodayView: View {
     // Android (byte-identical @AppStorage keys). `kSparks` holds the trailing-30-day series the detailed
     // tiles graph (keyed by metric-catalog key), filled by the loader alongside everything else.
     @AppStorage(KeyMetricPrefs.layoutKey) private var keyMetricsRaw = ""
-    @AppStorage("today.keyMetricsDetailed") private var keyMetricsDetailed = false
+    @AppStorage("today.keyMetricsDetailed") private var keyMetricsDetailed = true
     /// The detailed graphs' trailing window — 1 week / 2 weeks / 1 month (shared key with Android). The
     /// loader banks a day-keyed 30-day superset; render filters down, so a window change applies instantly.
     @AppStorage("today.keyMetricsWindowDays") private var keyMetricsWindowDays = 14
@@ -1401,7 +1401,8 @@ struct LiquidTodayView: View {
             // hero are the same number, so a carry that reached only one of them would put two answers for
             // Charge on one screen. (#543: one prior row feeds every recovery-derived read-out.) Strain below
             // stays raw, matching the Effort hero, which correctly does not carry.
-            ktile(String(localized: "Recovery"), icon: keyMetricIcon(metric), intText(chargeDisplay.pct), "%", StrandPalette.chargeColor, frac(chargeDisplay.pct), key: HeroRingMetric.charge)
+            ktile(String(localized: "Recovery"), icon: keyMetricIcon(metric), intText(chargeDisplay.pct), "%", StrandPalette.chargeColor, frac(chargeDisplay.pct), key: HeroRingMetric.charge,
+                  current: chargeDisplay.pct, polarity: .higherIsBetter)
         case .effort:
             // #492: Effort is a load index (0–100 NOOP / 0–21 WHOOP), NOT a percentage, and the unit was
             // wrong on either axis. Fixed on Android and in `TodayView` at the time; THIS view kept the old
@@ -1410,11 +1411,14 @@ struct LiquidTodayView: View {
             // rows use, so all three now agree by construction.
             ktile(String(localized: "Strain"), icon: keyMetricIcon(metric), effortText(effortStrain(displayDay)), "", StrandPalette.effortColor, frac(effortStrain(displayDay)), key: HeroRingMetric.effort)
         case .rest:
-            ktile(String(localized: "Rest"), icon: keyMetricIcon(metric), intText(restScore), "%", StrandPalette.restColor, frac(restScore), key: HeroRingMetric.rest)
+            ktile(String(localized: "Rest"), icon: keyMetricIcon(metric), intText(restScore), "%", StrandPalette.restColor, frac(restScore), key: HeroRingMetric.rest,
+                  current: restScore, polarity: .higherIsBetter)
         case .hrv:
-            ktile("HRV", icon: keyMetricIcon(metric), intText(hrv), "ms", StrandPalette.metricCyan, fracOver(hrv, 120), key: "hrv")
+            ktile("HRV", icon: keyMetricIcon(metric), intText(hrv), "ms", StrandPalette.metricCyan, fracOver(hrv, 120), key: "hrv",
+                  current: hrv, polarity: .higherIsBetter)
         case .restingHr:
-            ktile(String(localized: "Rest HR"), icon: keyMetricIcon(metric), intText(rhr), "bpm", StrandPalette.metricRose, fracOver(rhr, 100), key: "rhr")
+            ktile(String(localized: "Rest HR"), icon: keyMetricIcon(metric), intText(rhr), "bpm", StrandPalette.metricRose, fracOver(rhr, 100), key: "rhr",
+                  current: rhr, polarity: .lowerIsBetter)
         case .bloodOxygen:
             // Queue 11a: the Liquid tile used to read `spo2Pct` only, with no candidate fallback at all
             // (unlike the classic `TodayView`/`VitalSignsSummary`), so an Oura-only or BLE-only WHOOP
@@ -1429,13 +1433,17 @@ struct LiquidTodayView: View {
                 : nil
             let spo2 = spo2Real ?? spo2CandidateValue
             ktile(String(localized: "Blood Oxygen"), icon: keyMetricIcon(metric), intText(spo2), "%", StrandPalette.metricCyan, fracOver(spo2, 100), key: spo2CandidateValue != nil ? "spo2_candidate" : "spo2",
-                  caption: spo2CandidateValue != nil ? String(localized: "strap estimate (unverified)") : nil)
+                  caption: spo2CandidateValue != nil ? String(localized: "strap estimate (unverified)") : nil,
+                  // No delta on the strap estimate: it is unvalidated, so a change in it is not news.
+                  current: spo2CandidateValue == nil ? spo2 : nil, polarity: .higherIsBetter)
         case .respiratory:
             let resp = displayDay?.respRateBpm ?? vitalsDay?.respRateBpm ?? respDay?.respRateBpm
-            ktile(String(localized: "Respiratory"), icon: keyMetricIcon(metric), resp.map { String(format: "%.1f", locale: AppLanguage.activeLocale, $0) } ?? "—", "rpm", StrandPalette.accent, fracOver(resp, 24), key: "resp_rate")
+            ktile(String(localized: "Respiratory"), icon: keyMetricIcon(metric), resp.map { String(format: "%.1f", locale: AppLanguage.activeLocale, $0) } ?? "—", "rpm", StrandPalette.accent, fracOver(resp, 24), key: "resp_rate",
+                  current: resp, deltaDecimals: 1)
         case .steps:
             ktile(String(localized: "Steps"), icon: keyMetricIcon(metric), stepsText, "", StrandPalette.chargeColor,
-                  fracOver(stepCount, 10000), key: stepsDetailKey, detailMetric: stepsDetailMetric)
+                  fracOver(stepCount, 10000), key: stepsDetailKey, detailMetric: stepsDetailMetric,
+                  current: stepCount, polarity: .higherIsBetter)
         case .weight:
             let (val, cap) = weightTile(weightKg)
             ktile(String(localized: "Weight"), icon: keyMetricIcon(metric), val, "", StrandPalette.metricAmber, nil, key: "weight", caption: cap)
@@ -1443,7 +1451,8 @@ struct LiquidTodayView: View {
             // #616: imported-first value (imported ?: activeKcalEst) + route the tap to the matching
             // detail source, so the number, its sparkline and the chart it opens all agree.
             ktile(String(localized: "Calories"), icon: keyMetricIcon(metric), intText(caloriesCount), "kcal", StrandPalette.metricAmber,
-                  fracOver(caloriesCount, 800), key: "energy_kcal", detailMetric: caloriesDetailMetric)
+                  fracOver(caloriesCount, 800), key: "energy_kcal", detailMetric: caloriesDetailMetric,
+                  current: caloriesCount)
         case .skinTemp:
             // Added 2026-08-24 (queue 11c follow-up): first Key Metrics appearance for Skin Temp — was
             // already a "Your Cards" tile (`DashboardCard.skinTemp`), never a Key Metrics one. Same
@@ -1476,23 +1485,41 @@ struct LiquidTodayView: View {
         }
     }
 
+    /// The window the "vs N-day avg" delta and the detailed graph cover, coerced like the editor stores it.
+    private var keyMetricsWindow: Int {
+        (keyMetricsWindowDays == 7 || keyMetricsWindowDays == 30) ? keyMetricsWindowDays : 14
+    }
+
+    /// One Key-Metric tile in the reference card anatomy: glyph and plain label, a large value with a
+    /// small unit, a delta against the tile's own trailing average, then the trend as a filled
+    /// `AreaSparkline` pinned to the bottom edge. Twin of Android `LiquidKeyTile`.
+    ///
+    /// `keyMetricsDetailed` (the editor's "Detailed tiles") chooses between that graph and the compact
+    /// fill bar. A metric with fewer than two windowed points keeps the bar rather than a fake flat line.
+    /// `current` feeds the delta; leave it nil where the figure and its series are on different scales.
     private func ktile(_ label: String, icon: String, _ value: String, _ unit: String, _ tint: Color, _ frac: Double?,
-                       key: String? = nil, detailMetric: MetricDescriptor? = nil, caption: String? = nil) -> some View {
-        let displayValue = Self.tileDisplayValue(value, unit: unit)
+                       key: String? = nil, detailMetric: MetricDescriptor? = nil, caption: String? = nil,
+                       current: Double? = nil, polarity: KeyTileDeltaPolarity = .neutral,
+                       deltaDecimals: Int = 0) -> some View {
         // The destination is resolved first so the tile can show the arrow only when it actually opens
         // something (the reference card's trailing arrow is a promise; an inert tile makes none).
         let destination = detailMetric ?? key.flatMap { key in MetricCatalog.all.first(where: { $0.key == key }) }
         let hasValue = value != Self.noValueDash
-        // 2026-11-28 reference look: icon + grey title-case label, a trailing arrow when tappable, and a
-        // large value that turns tertiary grey when there is no reading. Twin of Android LiquidKeyTile.
-        let tile = VStack(alignment: .leading, spacing: NoopMetrics.space2_5) {
+        let window = key.map { windowedSpark($0) } ?? []
+        let delta = hasValue ? Self.keyTileDelta(current: current, window: window, decimals: deltaDecimals) : nil
+        let deltaColor: Color = {
+            guard let delta, delta != 0, polarity != .neutral else { return StrandPalette.textSecondary }
+            return (delta > 0) == (polarity == .higherIsBetter) ? StrandPalette.statusPositive : StrandPalette.statusWarning
+        }()
+        let showsGraph = keyMetricsDetailed && window.count >= 2
+        let tile = VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: NoopMetrics.space1_5) {
                 Image(systemName: icon)
-                    .font(StrandFont.footnote)
-                    .foregroundStyle(tint.opacity(0.85))
-                    .frame(width: 16)
+                    .font(StrandFont.subhead)
+                    .foregroundStyle(tint)
+                    .frame(width: 18)
                 Text(label)
-                    .font(StrandFont.footnote.weight(.semibold))
+                    .font(StrandFont.subhead)
                     .foregroundStyle(StrandPalette.textSecondary)
                     .lineLimit(1)
                     .minimumScaleFactor(0.82)
@@ -1504,48 +1531,66 @@ struct LiquidTodayView: View {
                         .accessibilityHidden(true)
                 }
             }
-            Text(verbatim: displayValue)
-                // 22 (was 19): the value grows ~1.15x with the app's larger text, matching Android, where the
-                // app-wide font scale already enlarges it. A fixed size, so Dynamic Type alone would not.
-                .font(StrandFont.number(22))
-                .foregroundStyle(hasValue ? StrandPalette.textPrimary : StrandPalette.textTertiary)
-                .lineLimit(1)
-                .minimumScaleFactor(0.6)
-                .contentTransition(.numericText())
-                .animation(.easeOut(duration: 0.9), value: displayValue)
-            // Optional sub-value caveat (queue 11a): only ever set for an unvalidated candidate fallback
-            // (e.g. the SpO₂ strap estimate), so every other `ktile` call site — no `caption` argument —
-            // renders byte-identical to before this parameter existed.
+            HStack(alignment: .lastTextBaseline, spacing: NoopMetrics.space1) {
+                Text(verbatim: value)
+                    .font(StrandFont.number(26, weight: .bold))
+                    .foregroundStyle(hasValue ? StrandPalette.textPrimary : StrandPalette.textTertiary)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.6)
+                    .contentTransition(.numericText())
+                    .animation(.easeOut(duration: 0.9), value: value)
+                if hasValue && !unit.isEmpty {
+                    Text(verbatim: unit)
+                        .font(StrandFont.subhead)
+                        .foregroundStyle(StrandPalette.textTertiary)
+                        .lineLimit(1)
+                }
+            }
+            .padding(.top, NoopMetrics.space2)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(Text(verbatim: Self.tileDisplayValue(value, unit: unit)))
+            if let delta {
+                HStack(spacing: NoopMetrics.space1) {
+                    // The triangle carries the direction, so the figure drops its sign ("▲ 8", not "▲ +8").
+                    if delta != 0 {
+                        Image(systemName: delta > 0 ? "arrowtriangle.up.fill" : "arrowtriangle.down.fill")
+                            .font(.system(size: 8, weight: .bold))
+                            .foregroundStyle(deltaColor)
+                            .accessibilityHidden(true)
+                    }
+                    Text(verbatim: Self.keyTileDeltaText(delta, decimals: deltaDecimals))
+                        .font(StrandFont.footnote.weight(.semibold).monospacedDigit())
+                        .foregroundStyle(deltaColor)
+                    Text(String(localized: "vs \(keyMetricsWindow)-day avg"))
+                        .font(StrandFont.footnote)
+                        .foregroundStyle(StrandPalette.textTertiary)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.85)
+                }
+                .padding(.top, NoopMetrics.spaceHalf)
+            }
+            // Optional sub-value caveat (queue 11a): the SpO2 strap estimate, the weight source.
             if let caption {
                 Text(caption)
                     .font(StrandFont.footnote)
                     .foregroundStyle(StrandPalette.textTertiary)
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
+                    .padding(.top, NoopMetrics.spaceHalf)
             }
-            LiquidTube(frac: frac ?? 0, tint: tint, height: 9, animated: false,
-                       showsHighlight: false, usesCleanFill: true)
-            // #430 parity: DETAILED tiles grow the trend graph under the bar, tinted to the metric and
-            // windowed to the editor's 1-week / 2-week / 1-month choice (the Android twin). A metric with no
-            // windowed series keeps a clear placeholder of the same height so every tile in a detailed row
-            // stays equal-height with its bars aligned.
-            if keyMetricsDetailed {
-                let spark = key.map { windowedSpark($0) } ?? []
-                if spark.count >= 2 {
-                    Sparkline(values: spark,
-                              gradient: Gradient(colors: [tint.opacity(0.5), tint]))
-                        .frame(height: 22)
-                        .padding(.top, NoopMetrics.space1_5)
-                        .accessibilityHidden(true)
-                } else {
-                    Color.clear.frame(height: 22).padding(.top, NoopMetrics.space1_5)
-                }
+            Spacer(minLength: NoopMetrics.space2_5)
+            if showsGraph {
+                AreaSparkline(values: window, color: tint)
+                    .frame(height: 32)
+                    .accessibilityHidden(true)
+            } else if let frac {
+                LiquidTube(frac: frac, tint: tint, height: 9, animated: false,
+                           showsHighlight: false, usesCleanFill: true)
             }
         }
-        .padding(.horizontal, NoopMetrics.space3_5)
-        .padding(.vertical, NoopMetrics.space3_5)
+        .padding(NoopMetrics.space4)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .frame(minHeight: keyMetricsDetailed ? 154 : 116, alignment: .topLeading)
+        .frame(minHeight: keyMetricsDetailed ? 168 : 124, alignment: .topLeading)
         .background(NoopPanelSurface(tint: tint, cornerRadius: NoopMetrics.cardRadius, surfaceOpacity: cardOpacity))
         // #430 parity: tap -> the metric's trend detail (the same Explore dossier its MetricRow pushes,
         // closure-based NavigationLink per #38). A metric with no catalog entry stays inert.
@@ -1630,14 +1675,18 @@ struct LiquidTodayView: View {
     /// Matches the Android twin, whose `SectionHeader` already takes `trailing: String? = null`.
     private func sectionHead(_ title: String, trailing: String? = nil) -> some View {
         HStack(alignment: .firstTextBaseline) {
-            Text(LocalizedStringKey(title)).font(StrandFont.overline).foregroundStyle(StrandPalette.textTertiary)
+            // Reference look: the section title is a real heading in primary ink, not a grey overline.
+            Text(LocalizedStringKey(title))
+                .font(StrandFont.headline)
+                .foregroundStyle(StrandPalette.textPrimary)
+                .accessibilityAddTraits(.isHeader)
             Spacer()
             if let trailing {
-                Text(LocalizedStringKey(trailing)).font(StrandFont.caption).foregroundStyle(StrandPalette.textTertiary)
+                Text(LocalizedStringKey(trailing)).font(StrandFont.footnote).foregroundStyle(StrandPalette.textTertiary)
             }
         }
         .padding(.horizontal, NoopMetrics.spaceHalf)
-        .padding(.top, NoopMetrics.space1)
+        .padding(.top, NoopMetrics.space2)
     }
 
     private func card<V: View>(@ViewBuilder _ content: () -> V) -> some View {
@@ -2047,6 +2096,24 @@ struct LiquidTodayView: View {
     /// What a tile shows when the metric has no value. One constant rather than a dash repeated at each
     /// site, because the unit-suppression below has to recognise it.
     static let noValueDash = "–"
+
+    /// A Key-Metric tile's change against its own trailing window: `current` minus the mean of `window`
+    /// (the windowed series the tile graphs, selected day included), rounded half away from zero to
+    /// `decimals`. Nil without a current value or with fewer than three window points. Twin of Android
+    /// `keyTileDelta` (TodayMetricsLogic.kt); `KeyTileDeltaTest` pins the same cases.
+    static func keyTileDelta(current: Double?, window: [Double], decimals: Int = 0) -> Double? {
+        guard let current, window.count >= 3 else { return nil }
+        let diff = current - window.reduce(0, +) / Double(window.count)
+        let scale = pow(10.0, Double(decimals))
+        let rounded = (diff < 0 ? -1.0 : 1.0) * (abs(diff) * scale + 0.5).rounded(.down) / scale
+        return rounded == 0 ? 0 : rounded
+    }
+
+    /// The delta's magnitude as tile text ("8", "1,240", "0,4"): locale grouping and decimals, no sign,
+    /// because the tile draws the direction beside it. Twin of Android `keyTileDeltaText`.
+    static func keyTileDeltaText(_ delta: Double, decimals: Int = 0, locale: Locale = AppLanguage.activeLocale) -> String {
+        abs(delta).formatted(.number.precision(.fractionLength(decimals)).grouping(.automatic).locale(locale))
+    }
 
     /// Join a formatted tile value with its unit, dropping the unit when there is no value.
     ///
@@ -3261,3 +3328,6 @@ extension View {
         }
     }
 }
+
+/// Which way a Key-Metric tile's "vs average" delta is good news. Twin of Android `DeltaPolarity`.
+enum KeyTileDeltaPolarity { case higherIsBetter, lowerIsBetter, neutral }

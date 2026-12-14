@@ -59,11 +59,11 @@ object KeyMetricPrefs {
     private const val KEY_LAYOUT = "today.keyMetrics"
     private const val KEY_DETAILED = "today.keyMetricsDetailed"
 
-    /** Whether the Key-Metrics tiles render DETAILED — taller/squarer with a trend graph under the
-     *  fill bar. Display-only, default off (the Today-only compact ktile look). Set by the editor;
+    /** Whether the Key-Metrics tiles draw their trend as an area graph (DETAILED) or as the compact fill
+     *  bar. Display-only, default on: the graph is the tile's main graphic. Set by the editor;
      *  key name is parity-ready for the macOS/iOS twin (@AppStorage "today.keyMetricsDetailed"). */
     fun detailed(context: Context): Boolean =
-        NoopPrefs.of(context).getBoolean(KEY_DETAILED, false)
+        NoopPrefs.of(context).getBoolean(KEY_DETAILED, true)
 
     fun setDetailed(context: Context, value: Boolean) {
         NoopPrefs.of(context).edit().putBoolean(KEY_DETAILED, value).apply()

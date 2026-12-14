@@ -2314,7 +2314,7 @@
     <string name="today_section_hero">Recovery / Strain / Sleep</string>
     <string name="today_section_live_session">Start session</string>
     <string name="today_section_synthesis">Synthesis</string>
-    <string name="today_section_key_metrics">Key Metrics</string>
+    <string name="today_section_key_metrics">Key metrics</string>
     <string name="today_section_workouts">Workouts</string>
     <string name="today_section_heart_rate">Heart Rate</string>
     <string name="today_section_recovery_vitals">Recovery Vitals</string>
@@ -2954,4 +2954,5 @@
     <string name="sleep_trends_title">Trends</string>
     <string name="metric_info_charge_body">How recovered you are. It is led by last night\'s HRV against your own baseline, plus resting heart rate, sleep, breathing rate and skin temperature. NOOP needs a few nights to learn your baseline.</string>
     <string name="metric_info_effort_body">How hard your heart worked today. Time in harder heart-rate zones counts more, on a logarithmic 0–100 scale, so easy days sit low and an all-out day nears 100. Steps and active energy count long, easy activity.</string>
+    <string name="today_tile_vs_window_avg">vs %1$d-day avg</string>
 </resources>
