@@ -483,7 +483,7 @@
     <string name="l10n_live_screen_signal_trust_4a91fe00">Confiance du signal</string>
     <string name="l10n_live_screen_start_a_live_stream_419bf5aa">Démarrer une transmission en direct</string>
     <string name="l10n_live_screen_top_zone_282d0f66">Zone supérieure</string>
-    <string name="l10n_live_screen_zone_zone_b8e9c0f9">ZONE %1$s</string>
+    <string name="l10n_live_screen_zone_zone_b8e9c0f9">Zone %1$s</string>
     <string name="l10n_live_session_screen_above_6370c271">Au-dessus</string>
     <string name="l10n_live_session_screen_below_5ba07a31">Ci-dessous</string>
     <string name="l10n_live_session_screen_done_e9b450d1">Terminé</string>

@@ -730,7 +730,7 @@
     <string name="l10n_live_screen_signal_trust_4a91fe00">Affidabilità del segnale</string>
     <string name="l10n_live_screen_start_a_live_stream_419bf5aa">Avvia uno streaming in diretta</string>
     <string name="l10n_live_screen_top_zone_282d0f66">Zona massima</string>
-    <string name="l10n_live_screen_zone_zone_b8e9c0f9">ZONA %1$s</string>
+    <string name="l10n_live_screen_zone_zone_b8e9c0f9">Zona %1$s</string>
     <string name="l10n_live_session_screen_above_6370c271">Sopra</string>
     <string name="l10n_live_session_screen_below_5ba07a31">Sotto</string>
     <string name="l10n_live_session_screen_done_e9b450d1">Fatto</string>

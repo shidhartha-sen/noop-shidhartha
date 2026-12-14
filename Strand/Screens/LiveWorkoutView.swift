@@ -240,7 +240,7 @@ struct LiveWorkoutView: View {
         let tint = zone >= 1 ? StrandPalette.hrZoneColor(zone) : StrandPalette.effortColor
         return VStack(alignment: .leading, spacing: NoopMetrics.space2) {
             HStack {
-                Text("HR ZONE")
+                Text("HR zone")
                     .font(StrandFont.overline).tracking(StrandFont.overlineTracking)
                     .foregroundStyle(StrandPalette.textSecondary)
                 Spacer()
@@ -287,7 +287,7 @@ struct LiveWorkoutView: View {
                 stat(String(localized: "AVG"), (w?.avgHr ?? 0) > 0 ? "\(w!.avgHr)" : "—",
                      tint: (w?.avgHr ?? 0) > 0 ? StrandPalette.metricRose : StrandPalette.textPrimary)
                 statDivider
-                stat(String(localized: "PEAK"), (w?.peakHr ?? 0) > 0 ? "\(w!.peakHr)" : "—",
+                stat(String(localized: "Peak"), (w?.peakHr ?? 0) > 0 ? "\(w!.peakHr)" : "—",
                      tint: (w?.peakHr ?? 0) > 0 ? StrandPalette.metricRose : StrandPalette.textPrimary)
                 statDivider
                 stat(String(localized: "Effort"), UnitFormatter.effortDisplay(w?.liveStrain ?? 0, scale: effortScale),

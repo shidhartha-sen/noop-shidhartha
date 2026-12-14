@@ -78,7 +78,7 @@ struct HowNoopWorksView: View {
         /// Short overline tag above the section title.
         var overline: String {
             switch self {
-            case .sleepSorting: return String(localized: "SLEEP")
+            case .sleepSorting: return String(localized: "Sleep")
             case .scores:       return String(localized: "Scores")
             case .recording:    return String(localized: "Recording")
             case .provenance:   return String(localized: "Provenance")

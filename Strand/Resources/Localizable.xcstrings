@@ -78161,42 +78161,42 @@
         }
       }
     },
-    "HR ZONE": {
+    "HR zone": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "HF-ZONE"
+            "value": "HF-Zone"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "ZONA DE FC"
+            "value": "Zona de FC"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "ZONE FC"
+            "value": "Zone FC"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "ZONA FC"
+            "value": "Zona FC"
           }
         },
         "pt-PT": {
           "stringUnit": {
             "state": "translated",
-            "value": "ZONA RH"
+            "value": "Zona RH"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "ЗОНА ПУЛЬСА"
+            "value": "Зона пульса"
           }
         },
         "zh-Hans": {
@@ -78214,7 +78214,7 @@
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "STREFA HR"
+            "value": "Strefa HR"
           }
         }
       }

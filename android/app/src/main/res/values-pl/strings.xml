@@ -624,7 +624,7 @@
     <string name="l10n_live_screen_signal_trust_4a91fe00">Zaufanie sygnału</string>
     <string name="l10n_live_screen_start_a_live_stream_419bf5aa">Rozpocznij transmisję na żywo</string>
     <string name="l10n_live_screen_top_zone_282d0f66">Górna strefa</string>
-    <string name="l10n_live_screen_zone_zone_b8e9c0f9">STREFA %1$s</string>
+    <string name="l10n_live_screen_zone_zone_b8e9c0f9">Strefa %1$s</string>
     <string name="l10n_live_session_screen_above_6370c271">Powyżej</string>
     <string name="l10n_live_session_screen_below_5ba07a31">Poniżej</string>
     <string name="l10n_live_session_screen_done_e9b450d1">Gotowe</string>

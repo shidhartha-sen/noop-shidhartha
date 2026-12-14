@@ -684,7 +684,7 @@
     <string name="l10n_live_screen_signal_trust_4a91fe00">Достоверность сигнала</string>
     <string name="l10n_live_screen_start_a_live_stream_419bf5aa">Начать прямую трансляцию</string>
     <string name="l10n_live_screen_top_zone_282d0f66">Верхняя зона</string>
-    <string name="l10n_live_screen_zone_zone_b8e9c0f9">ЗОНА %1$s</string>
+    <string name="l10n_live_screen_zone_zone_b8e9c0f9">Зона %1$s</string>
     <string name="l10n_live_session_screen_above_6370c271">Выше</string>
     <string name="l10n_live_session_screen_below_5ba07a31">Ниже</string>
     <string name="l10n_live_session_screen_done_e9b450d1">Готово</string>

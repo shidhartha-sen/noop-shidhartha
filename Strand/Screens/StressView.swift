@@ -666,9 +666,9 @@ struct StressView: View {
                     .fixedSize(horizontal: false, vertical: true)
                 Divider().overlay(StrandPalette.hairline)
                 HStack(spacing: 0) {
-                    bandLegend("0-1", String(localized: "LOW"), StressRamp.calm)
+                    bandLegend("0-1", String(localized: "Low"), StressRamp.calm)
                     bandLegend("1-2", String(localized: "Medium"), StressRamp.steady)
-                    bandLegend("2-3", String(localized: "HIGH"), StressRamp.tense)
+                    bandLegend("2-3", String(localized: "High"), StressRamp.tense)
                 }
             }
         }
@@ -707,9 +707,9 @@ enum StressBand {
 
     var title: String {
         switch self {
-        case .low:    return String(localized: "LOW")
+        case .low:    return String(localized: "Low")
         case .medium: return String(localized: "Medium")
-        case .high:   return String(localized: "HIGH")
+        case .high:   return String(localized: "High")
         }
     }
 
