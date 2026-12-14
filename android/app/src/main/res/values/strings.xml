@@ -156,7 +156,7 @@
 
     <!-- Today screen: header of the workouts feed. Renamed from "Last Workouts" ("Last" read as
          "final", #34/#53 follow-up); wording mirrored on iOS in Localizable.xcstrings. -->
-    <string name="today_latest_workouts">Latest Workouts</string>
+    <string name="today_latest_workouts">Latest workouts</string>
     <string name="today_customize_title">Customize Today</string>
     <string name="today_customize_action">Customize</string>
     <string name="today_customize_description">Reorder what is shown, or move a section to Hidden without deleting it.</string>
@@ -2316,12 +2316,12 @@
     <string name="today_section_synthesis">Synthesis</string>
     <string name="today_section_key_metrics">Key metrics</string>
     <string name="today_section_workouts">Workouts</string>
-    <string name="today_section_heart_rate">Heart Rate</string>
-    <string name="today_section_recovery_vitals">Recovery Vitals</string>
-    <string name="today_section_your_cards">Your Cards</string>
-    <string name="today_section_menstrual_cycle">Menstrual Cycle</string>
+    <string name="today_section_heart_rate">Heart rate</string>
+    <string name="today_section_recovery_vitals">Recovery vitals</string>
+    <string name="today_section_your_cards">Your cards</string>
+    <string name="today_section_menstrual_cycle">Menstrual cycle</string>
     <string name="today_section_journal">Journal</string>
-    <string name="today_section_added_cards">Added Cards</string>
+    <string name="today_section_added_cards">Added cards</string>
     <string name="today_hr_window_today">Today</string>
     <string name="today_hr_window_24h">24h</string>
     <string name="today_hr_window_12h">12h</string>
@@ -2383,9 +2383,9 @@
     <string name="today_card_resting_hr_subtitle">Resting heart rate</string>
     <string name="today_card_respiratory">Respiratory</string>
     <string name="today_card_respiratory_subtitle">Breaths per minute</string>
-    <string name="today_card_blood_oxygen">Blood Oxygen</string>
+    <string name="today_card_blood_oxygen">Blood oxygen</string>
     <string name="today_card_blood_oxygen_subtitle">Blood oxygen</string>
-    <string name="today_card_skin_temp">Skin Temp</string>
+    <string name="today_card_skin_temp">Skin temp</string>
     <string name="today_card_skin_temp_subtitle">Skin temperature</string>
     <string name="today_card_sleep">Sleep</string>
     <string name="today_card_sleep_subtitle">Last night</string>
@@ -2395,9 +2395,9 @@
     <string name="today_card_calories_subtitle">Active energy</string>
     <string name="today_card_stress">Stress</string>
     <string name="today_card_stress_subtitle">Autonomic load</string>
-    <string name="today_card_fitness_age">Fitness Age</string>
+    <string name="today_card_fitness_age">Fitness age</string>
     <string name="today_card_fitness_age_subtitle">Updated weekly</string>
-    <string name="today_card_vo2max">VO₂ Max</string>
+    <string name="today_card_vo2max">VO₂ max</string>
     <string name="today_card_vo2max_subtitle">Estimated, updated weekly</string>
     <string name="today_card_vitality">Vitality</string>
     <string name="today_card_vitality_subtitle">Wellness score</string>

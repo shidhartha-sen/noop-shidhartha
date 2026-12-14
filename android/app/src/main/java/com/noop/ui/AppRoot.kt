@@ -1040,7 +1040,7 @@ private fun MoreGroupHeader(title: String, expanded: Boolean, onToggle: () -> Un
             },
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Overline(title, modifier = Modifier.weight(1f), color = Palette.textTertiary)
+        Text(title, style = NoopType.subhead, color = Palette.textSecondary, modifier = Modifier.weight(1f))
         Icon(
             Icons.Filled.ChevronRight,
             contentDescription = null,
@@ -1067,7 +1067,7 @@ private fun MoreRow(dest: Destination, onClick: () -> Unit) {
     ) {
         Icon(dest.icon, contentDescription = null, tint = Palette.accent, modifier = Modifier.size(18.dp))
         Spacer(Modifier.width(Metrics.space14))
-        Text(stringResource(dest.titleRes), style = NoopType.subhead, color = Palette.textPrimary, modifier = Modifier.weight(1f))
+        Text(stringResource(dest.titleRes), style = NoopType.body, color = Palette.textPrimary, modifier = Modifier.weight(1f))
         Icon(
             Icons.Filled.ChevronRight,
             contentDescription = null,
@@ -1162,19 +1162,15 @@ private fun GlassBottomBar(
             // the default (step 6), so an untouched install is unchanged.
             // 2026-11-28 reference look: the bar is the lit glass card's top tone (charcoal in dark, white in
             // light), untinted by Material's tonal elevation so it matches the cards it floats over.
-            color = Palette.cardTop.copy(alpha = BottomBarStyleStore.barAlpha),
+            // 2026-12 reference look: a FLAT pill, the cards' own surface and hairline edge, no shadow.
+            color = Palette.cardFlat.copy(alpha = BottomBarStyleStore.barAlpha),
             tonalElevation = 0.dp,
-            shadowElevation = 4.dp,
+            shadowElevation = 0.dp,
             modifier = Modifier
                 // Takes the row's width beside the Coach island; the row caps it on tablets so the pill
                 // stays a centred floating island, not a full-bleed bar.
                 .weight(1f)
-                // Dark: the cards' soft lit edge; light keeps the hairline rim (its highlight token is clear).
-                .border(
-                    if (Palette.isLight) 0.5.dp else 1.dp,
-                    if (Palette.isLight) Palette.hairline.copy(alpha = 0.6f) else Palette.cardHighlight,
-                    barShape,
-                ),
+                .border(Metrics.divider, Palette.cardEdge, barShape),
         ) {
             Row(
                 modifier = Modifier
@@ -1226,14 +1222,10 @@ private fun GlassBottomBar(
             Spacer(Modifier.width(Metrics.space10))
             Surface(
                 shape = CircleShape,
-                color = Palette.cardTop.copy(alpha = BottomBarStyleStore.barAlpha),
+                color = Palette.cardFlat.copy(alpha = BottomBarStyleStore.barAlpha),
                 tonalElevation = 0.dp,
-                shadowElevation = 4.dp,
-                modifier = Modifier.border(
-                    if (Palette.isLight) 0.5.dp else 1.dp,
-                    if (Palette.isLight) Palette.hairline.copy(alpha = 0.6f) else Palette.cardHighlight,
-                    CircleShape,
-                ),
+                shadowElevation = 0.dp,
+                modifier = Modifier.border(Metrics.divider, Palette.cardEdge, CircleShape),
             ) {
                 BarSlot(
                     icon = coach.icon,
@@ -1249,16 +1241,12 @@ private fun GlassBottomBar(
         Spacer(Modifier.width(Metrics.space10))
         Surface(
             shape = CircleShape,
-            color = Palette.cardTop.copy(alpha = BottomBarStyleStore.barAlpha),
+            color = Palette.cardFlat.copy(alpha = BottomBarStyleStore.barAlpha),
             tonalElevation = 0.dp,
-            shadowElevation = 4.dp,
+            shadowElevation = 0.dp,
             modifier = Modifier
                 .size(56.dp * BottomBarStyleStore.scale)
-                .border(
-                    if (Palette.isLight) 0.5.dp else 1.dp,
-                    if (Palette.isLight) Palette.hairline.copy(alpha = 0.6f) else Palette.cardHighlight,
-                    CircleShape,
-                ),
+                .border(Metrics.divider, Palette.cardEdge, CircleShape),
         ) {
             val haptic = LocalHapticFeedback.current
             val label = if (quickActionsOpen) {
@@ -1289,8 +1277,8 @@ private fun GlassBottomBar(
     }
 }
 
-/** One nav slot: an icon over a small label. Active = gold accent (semibold), inactive = textSecondary.
- *  No selection pill, no glow — just the colour swap, matching the iOS bar. */
+/** One nav slot: an icon over a small label. Active = textPrimary on a subtle filled capsule (the
+ *  reference look), inactive = textTertiary. No glow, no accent colour. */
 @Composable
 private fun BarSlot(
     icon: ImageVector,
@@ -1299,12 +1287,13 @@ private fun BarSlot(
     modifier: Modifier = Modifier,
     onClick: () -> Unit,
 ) {
-    val tint = if (active) Palette.accent else Palette.textSecondary
+    val tint = if (active) Palette.textPrimary else Palette.textTertiary
     // A selection tick when the tab actually changes; re-tapping the current tab stays silent.
     val haptic = LocalHapticFeedback.current
     Column(
         modifier = modifier
-            .clip(RoundedCornerShape(Metrics.cornerSm))
+            .clip(RoundedCornerShape(Metrics.cornerPill))
+            .background(if (active) Palette.pillFill else Color.Transparent)
             .clickable(
                 interactionSource = remember { MutableInteractionSource() },
                 indication = null,
@@ -1367,17 +1356,13 @@ private fun QuickActionPanel(
     val shape = RoundedCornerShape(Metrics.cardRadius)
     Surface(
         shape = shape,
-        color = Palette.cardTop.copy(alpha = BottomBarStyleStore.barAlpha),
+        color = Palette.cardFlat.copy(alpha = BottomBarStyleStore.barAlpha),
         tonalElevation = 0.dp,
-        shadowElevation = 8.dp,
+        shadowElevation = 0.dp,
         modifier = modifier
             .widthIn(max = 520.dp)
             .fillMaxWidth()
-            .border(
-                if (Palette.isLight) 0.5.dp else 1.dp,
-                if (Palette.isLight) Palette.hairline.copy(alpha = 0.6f) else Palette.cardHighlight,
-                shape,
-            ),
+            .border(Metrics.divider, Palette.cardEdge, shape),
     ) {
         val entries: List<Triple<String, ImageVector, String?>> =
             quickActions.map { Triple(stringResource(it.titleRes), it.icon, it.route) } +
