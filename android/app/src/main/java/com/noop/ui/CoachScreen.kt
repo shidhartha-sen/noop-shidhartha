@@ -174,7 +174,7 @@ private fun CoachSetup(vm: CoachViewModel) {
 
             // Provider choice.
             Column(verticalArrangement = Arrangement.spacedBy(Metrics.space8)) {
-                SettingsLabel("Provider")
+                SettingsLabel(uiString(R.string.revamp_provider))
                 SegmentedPillControl(
                     items = AiProvider.entries,
                     selection = provider,
@@ -186,7 +186,7 @@ private fun CoachSetup(vm: CoachViewModel) {
             // Server URL, Custom (local LLM) only.
             if (isCustom) {
                 Column(verticalArrangement = Arrangement.spacedBy(Metrics.space8)) {
-                    SettingsLabel("Server URL")
+                    SettingsLabel(uiString(R.string.l10n_coach_screen_server_url_1d5d1eff))
                     OutlinedTextField(
                         value = customBaseUrl,
                         onValueChange = { vm.setCustomBaseUrl(context, it) },
@@ -248,7 +248,7 @@ private fun CoachSetup(vm: CoachViewModel) {
                 // Model dropdown + live-list refresh.
                 Column(verticalArrangement = Arrangement.spacedBy(Metrics.space8)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        SettingsLabel("Model")
+                        SettingsLabel(uiString(R.string.revamp_model))
                         Spacer(Modifier.weight(1f))
                         RefreshModelsButton(
                             refreshing = refreshingModels,
@@ -266,7 +266,7 @@ private fun CoachSetup(vm: CoachViewModel) {
 
                 // Masked key field, optional for a local Custom server.
                 Column(verticalArrangement = Arrangement.spacedBy(Metrics.space8)) {
-                    SettingsLabel(if (isCustom) "API key (optional)" else "API key")
+                    SettingsLabel(if (isCustom) uiString(R.string.revamp_api_key_optional) else uiString(R.string.revamp_api_key))
                     CoachKeyField(
                         value = keyInput,
                         onValueChange = { keyInput = it },
@@ -670,7 +670,7 @@ private fun ChatBubble(msg: ChatMsg, vm: CoachViewModel) {
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(Metrics.space4)) {
                 SettingsLabel(
-                    if (isUser) "You" else "Coach",
+                    if (isUser) uiString(R.string.revamp_you) else uiString(R.string.l10n_coach_screen_coach_b32c9ad3),
                     color = Palette.textTertiary,
                 )
                 if (isUser) {
@@ -750,7 +750,7 @@ internal val SUGGESTED_PROMPTS: List<String> get() = CoachPrompts.SUGGESTIONS
 @Composable
 private fun SuggestedPrompts(prompts: List<String>, onPick: (String) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(Metrics.space8)) {
-        SettingsLabel("Try asking")
+        SettingsLabel(uiString(R.string.revamp_try_asking))
         // Simple wrapped column of chips (one per row keeps long prompts readable).
         prompts.forEach { prompt ->
             val shape = RoundedCornerShape(50)

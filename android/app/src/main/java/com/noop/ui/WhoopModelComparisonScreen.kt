@@ -148,7 +148,7 @@ private fun IntroCard() {
 private fun CapabilityTableCard() {
     NoopCard() {
         Column(verticalArrangement = Arrangement.spacedBy(Metrics.space14)) {
-            SettingsLabel("Feature by strap")
+            SettingsLabel(uiString(R.string.revamp_feature_by_strap))
             // Column header.
             Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Text(uiString(R.string.l10n_whoop_model_comparison_screen_feature_ad565d9d), style = NoopType.caption, color = Palette.textTertiary, modifier = Modifier.weight(1f))
@@ -218,7 +218,7 @@ private fun Header(onClose: () -> Unit) {
         horizontalArrangement = Arrangement.spacedBy(Metrics.space12),
     ) {
         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Metrics.space4)) {
-            SettingsLabel("Your strap", color = Palette.textTertiary)
+            SettingsLabel(uiString(R.string.revamp_your_strap), color = Palette.textTertiary)
             Text(uiString(R.string.l10n_whoop_model_comparison_screen_4_0_vs_5_0_mg_56099a02), style = NoopType.display(26f), color = Palette.textPrimary)
             Text(uiString(R.string.l10n_whoop_model_comparison_screen_what_each_can_read_and_why_4348bd67), style = NoopType.caption, color = Palette.textSecondary)
         }

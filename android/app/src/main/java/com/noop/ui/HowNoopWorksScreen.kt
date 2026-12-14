@@ -176,7 +176,7 @@ private fun Header(onClose: () -> Unit) {
             modifier = Modifier.weight(1f),
             verticalArrangement = Arrangement.spacedBy(Metrics.space4),
         ) {
-            SettingsLabel("The basics", color = Palette.textTertiary)
+            SettingsLabel(uiString(R.string.revamp_the_basics), color = Palette.textTertiary)
             Text(uiString(R.string.l10n_how_noop_works_screen_how_noop_works_3396b27a), style = NoopType.display(26f), color = Palette.textPrimary)
             Text(
                 uiString(R.string.l10n_how_noop_works_screen_sleep_scores_recording_where_your_numbers_1b3e981f),
@@ -201,7 +201,7 @@ private fun Header(onClose: () -> Unit) {
 private fun IntroCard() {
     NoopCard() {
         Column(verticalArrangement = Arrangement.spacedBy(Metrics.space14)) {
-            SettingsLabel("The one rule")
+            SettingsLabel(uiString(R.string.revamp_the_one_rule))
             Text(
                 uiString(R.string.l10n_how_noop_works_screen_noop_never_shows_you_a_number_d1db9958),
                 style = NoopType.subheadLong,

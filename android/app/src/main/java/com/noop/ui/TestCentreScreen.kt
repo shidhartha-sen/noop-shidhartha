@@ -1312,7 +1312,7 @@ private fun SettingsSectionTC(
     NoopCard() {
         Column(verticalArrangement = Arrangement.spacedBy(Metrics.space16)) {
             Column(verticalArrangement = Arrangement.spacedBy(Metrics.space2)) {
-                SettingsLabel("Test Centre")
+                SettingsLabel(uiString(R.string.l10n_test_centre_screen_test_centre_37b36828))
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(Metrics.space10),

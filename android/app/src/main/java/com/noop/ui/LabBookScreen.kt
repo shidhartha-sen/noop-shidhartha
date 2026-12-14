@@ -233,7 +233,7 @@ fun LabBookScreen(vm: AppViewModel) {
                 )
                 // Secondary, so "Add a reading" stays the screen's one primary action.
                 SecondaryActionButton(
-                    if (csvImporting) "Importing…" else "Choose CSV…",
+                    if (csvImporting) uiString(R.string.onboarding_importing) else uiString(R.string.revamp_choose_csv),
                     Icons.Filled.FileUpload,
                     enabled = !csvImporting,
                 ) { csvImportLauncher.launch(arrayOf("*/*")) }

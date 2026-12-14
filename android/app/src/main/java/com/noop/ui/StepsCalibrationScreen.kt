@@ -196,7 +196,7 @@ private fun Header(onClose: () -> Unit) {
         horizontalArrangement = Arrangement.spacedBy(Metrics.space12),
     ) {
         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Metrics.space4)) {
-            SettingsLabel("Steps estimate", color = Palette.textTertiary)
+            SettingsLabel(uiString(R.string.l10n_settings_screen_steps_estimate_ce7a604d), color = Palette.textTertiary)
             Text(uiString(R.string.l10n_steps_calibration_screen_calibrate_your_steps_38b4e814), style = NoopType.display(26f), color = Palette.textPrimary)
             Text(uiString(R.string.l10n_steps_calibration_screen_whoop_4_0_motion_steps_a63239dc), style = NoopType.caption, color = Palette.textSecondary)
         }
@@ -284,7 +284,7 @@ private fun NoMotionNote() {
 private fun CurrentFitCard(profile: ProfileStore, matchedDays: Int) {
     NoopCard() {
         Column(verticalArrangement = Arrangement.spacedBy(Metrics.space12)) {
-            SettingsLabel("Current calibration")
+            SettingsLabel(uiString(R.string.revamp_current_calibration))
             if (profile.stepsCalibrationCoefficient > 0 || profile.stepsManualCoefficient > 0) {
                 val coeff = if (profile.stepsManualCoefficient > 0) {
                     profile.stepsManualCoefficient
@@ -346,7 +346,7 @@ private fun stepsCalibrationHeadline(headline: StepsEstimateEngine.CalibrationSt
 private fun ComparisonCard(rows: List<StepsComparisonRow>) {
     NoopCard() {
         Column(verticalArrangement = Arrangement.spacedBy(Metrics.space12)) {
-            SettingsLabel("Estimated vs your phone")
+            SettingsLabel(uiString(R.string.revamp_estimated_vs_your_phone))
             if (rows.isEmpty()) {
                 Text(
                     uiString(R.string.l10n_steps_calibration_screen_no_days_yet_where_both_noop_71d6005b),
@@ -419,7 +419,7 @@ private fun ManualAdjustCard(
 
     NoopCard() {
         Column(verticalArrangement = Arrangement.spacedBy(Metrics.space12)) {
-            SettingsLabel("Adjust manually")
+            SettingsLabel(uiString(R.string.revamp_adjust_manually))
             Text(
                 uiString(R.string.l10n_steps_calibration_screen_override_the_automatic_fit_with_your_36a7b6fa),
                 style = NoopType.footnote,

@@ -66,6 +66,41 @@ import androidx.compose.material.icons.filled.Upload
 import androidx.compose.material.icons.filled.Vibration
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material.icons.outlined.AccountCircle
+import androidx.compose.material.icons.outlined.WaterDrop
+import androidx.compose.material.icons.outlined.VisibilityOff
+import androidx.compose.material.icons.outlined.Vibration
+import androidx.compose.material.icons.outlined.Tune
+import androidx.compose.material.icons.outlined.Timeline
+import androidx.compose.material.icons.outlined.Thermostat
+import androidx.compose.material.icons.outlined.Sync
+import androidx.compose.material.icons.outlined.Straighten
+import androidx.compose.material.icons.outlined.Speed
+import androidx.compose.material.icons.outlined.Share
+import androidx.compose.material.icons.outlined.Sensors
+import androidx.compose.material.icons.outlined.Science
+import androidx.compose.material.icons.outlined.Schedule
+import androidx.compose.material.icons.outlined.Palette
+import androidx.compose.material.icons.outlined.MonitorWeight
+import androidx.compose.material.icons.outlined.LightMode
+import androidx.compose.material.icons.outlined.Language
+import androidx.compose.material.icons.outlined.Height
+import androidx.compose.material.icons.outlined.HealthAndSafety
+import androidx.compose.material.icons.outlined.FormatSize
+import androidx.compose.material.icons.outlined.FitnessCenter
+import androidx.compose.material.icons.outlined.FavoriteBorder
+import androidx.compose.material.icons.outlined.Event
+import androidx.compose.material.icons.outlined.EditNote
+import androidx.compose.material.icons.outlined.DataUsage
+import androidx.compose.material.icons.outlined.Dashboard
+import androidx.compose.material.icons.outlined.DarkMode
+import androidx.compose.material.icons.outlined.ColorLens
+import androidx.compose.material.icons.outlined.Cake
+import androidx.compose.material.icons.outlined.Bolt
+import androidx.compose.material.icons.outlined.BarChart
+import androidx.compose.material.icons.outlined.AutoAwesome
+import androidx.compose.material.icons.outlined.Apps
+import androidx.compose.material.icons.outlined.Animation
+import androidx.compose.material.icons.outlined.Air
 import androidx.compose.material.icons.outlined.Image
 import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material3.AlertDialog
@@ -977,7 +1012,7 @@ fun SettingsScreen(
                 SettingsNoteRow(
                     Icons.Outlined.AccountCircle,
                     Palette.textTertiary,
-                    "Optional. Add a photo for the avatar in the top-left. Stored only on this phone. NOOP is offline, so it's never uploaded.",
+                    uiString(R.string.revamp_optional_add_a_photo_for_the_avatar_in_t),
                 )
                 Row(horizontalArrangement = Arrangement.spacedBy(Metrics.space12)) {
                     NoopButton(
@@ -1009,7 +1044,7 @@ fun SettingsScreen(
             blurb = "These power your heart-rate zones, calorie estimates and recovery baselines. Keep them accurate.",
         ) {
             Column {
-                SettingsFormRow(label = uiString(R.string.l10n_settings_screen_age_ff9f1ff3)) {
+                SettingsFormRow(label = uiString(R.string.l10n_settings_screen_age_ff9f1ff3), icon = Icons.Outlined.Cake) {
                     StepperField(
                         value = profile.age.toString(),
                         accessibility = "Age, ${profile.age} years",
@@ -1021,7 +1056,7 @@ fun SettingsScreen(
                     )
                 }
                 SettingsRowDivider()
-                SettingsFormRow(label = uiString(R.string.l10n_settings_screen_sex_e301dd60)) {
+                SettingsFormRow(label = uiString(R.string.l10n_settings_screen_sex_e301dd60), icon = Icons.Outlined.Person) {
                     SegmentedPillControl(
                         items = SEX_OPTIONS,
                         selection = SEX_OPTIONS.firstOrNull { it.tag == profile.sex } ?: SEX_OPTIONS[0],
@@ -1033,7 +1068,7 @@ fun SettingsScreen(
                 // With "Use weight from Health Connect" ON the synced reading owns the value, so the
                 // stepper is locked rather than letting a manual edit be overwritten on the next sync.
                 val weightFromHc = profile.useHealthConnectWeight
-                SettingsFormRow(label = uiString(R.string.l10n_settings_screen_weight_69c0b815)) {
+                SettingsFormRow(label = uiString(R.string.l10n_settings_screen_weight_69c0b815), icon = Icons.Outlined.MonitorWeight) {
                     // Imperial mode steps in whole pounds and stores the kg equivalent; metric steps in
                     // 0.5 kg. The profile is always SI — only the entry unit changes.
                     if (unitSystem == UnitSystem.IMPERIAL) {
@@ -1075,6 +1110,7 @@ fun SettingsScreen(
                 SettingsRowDivider()
                 SettingsToggleRow(
                     title = uiString(R.string.l10n_settings_screen_use_weight_from_health_connect_c1fe3e2a),
+                    icon = Icons.Outlined.Sync,
                     detail = uiString(R.string.l10n_settings_screen_use_weight_from_health_connect_detail_40238f8a),
                     checked = weightFromHc,
                     onCheckedChange = { on ->
@@ -1085,7 +1121,7 @@ fun SettingsScreen(
                     },
                 )
                 SettingsRowDivider()
-                SettingsFormRow(label = uiString(R.string.l10n_settings_screen_height_3f608b49)) {
+                SettingsFormRow(label = uiString(R.string.l10n_settings_screen_height_3f608b49), icon = Icons.Outlined.Height) {
                     // Imperial mode steps in whole inches and stores the cm equivalent; metric steps in cm.
                     if (unitSystem == UnitSystem.IMPERIAL) {
                         val (ft, inch) = UnitFormatter.cmToFeetInches(profile.heightCm)
@@ -1116,7 +1152,7 @@ fun SettingsScreen(
                 // full-width helper text in the control starves the label to ~0 width — it then wrapped
                 // one character per line, rendering blank while inflating the row to ~300dp of dead space.
                 val hasWaist = profile.waistCm > 0.0
-                SettingsFormRow(label = uiString(R.string.l10n_settings_screen_waist_optional_d5356703)) {
+                SettingsFormRow(label = uiString(R.string.l10n_settings_screen_waist_optional_d5356703), icon = Icons.Outlined.Straighten) {
                     Column(horizontalAlignment = Alignment.End) {
                         if (unitSystem == UnitSystem.IMPERIAL) {
                             val totalInches = UnitFormatter.cmToInches(profile.waistCm).roundToInt()
@@ -1168,7 +1204,7 @@ fun SettingsScreen(
                     color = if (hasWaist) Palette.accent else Palette.textTertiary,
                 )
                 SettingsRowDivider()
-                SettingsFormRow(label = uiString(R.string.l10n_settings_screen_max_heart_rate_3d4ed858)) {
+                SettingsFormRow(label = uiString(R.string.l10n_settings_screen_max_heart_rate_3d4ed858), icon = Icons.Outlined.FavoriteBorder) {
                     Column(horizontalAlignment = Alignment.End) {
                         StepperField(
                             value = if (profile.hrMaxOverride > 0) profile.hrMaxOverride.toString() else "Auto",
@@ -1197,7 +1233,7 @@ fun SettingsScreen(
                 SettingsRowDivider()
                 // Custom HR zones (#531, @kavemang): five personalized inclusive BPM lower bounds that
                 // replace the conventional %HRmax bands. Off -> the effective set stays conventional.
-                SettingsFormRow(label = uiString(R.string.l10n_settings_screen_custom_hr_zones_84736ca5)) {
+                SettingsFormRow(label = uiString(R.string.l10n_settings_screen_custom_hr_zones_84736ca5), icon = Icons.Outlined.Tune) {
                     HapticSwitch(
                         checked = profile.hasCustomHrZones,
                         onCheckedChange = { mutate { profile.setCustomHrZonesEnabled(it) } },
@@ -1235,7 +1271,7 @@ fun SettingsScreen(
                 // 1.0 = raw pass-through until the true 5/MG tick rate is known. The divisor goes
                 // up to 30 because a 5/MG motion counter can overcount by ~24×; the stepper uses a
                 // variable increment (fine near 1.0, coarse up top) so high values stay reachable.
-                SettingsFormRow(label = uiString(R.string.l10n_settings_screen_step_calibration_351c09bf)) {
+                SettingsFormRow(label = uiString(R.string.l10n_settings_screen_step_calibration_351c09bf), icon = Icons.Outlined.Timeline) {
                     StepperField(
                         value = "%.1f".format(profile.stepTicksPerStep),
                         accessibility = "Step calibration, %.1f counter ticks per step"
@@ -1307,7 +1343,7 @@ fun SettingsScreen(
             blurb = uiString(R.string.settings_day_cycle_description),
         ) {
             Column {
-                SettingsFormRow(label = uiString(R.string.settings_day_cycle_starts)) {
+                SettingsFormRow(label = uiString(R.string.settings_day_cycle_starts), icon = Icons.Outlined.Schedule) {
                     SegmentedPillControl(
                         items = listOf(DayCycleMode.SLEEP_ONSET, DayCycleMode.MIDNIGHT),
                         selection = dayCycleMode,
@@ -1341,7 +1377,7 @@ fun SettingsScreen(
             blurb = uiString(R.string.units_settings_blurb),
         ) {
             Column {
-                SettingsFormRow(label = uiString(R.string.units_body_measurements)) {
+                SettingsFormRow(label = uiString(R.string.units_body_measurements), icon = Icons.Outlined.Straighten) {
                     SegmentedPillControl(
                         items = listOf(UnitSystem.METRIC, UnitSystem.IMPERIAL),
                         selection = unitSystem,
@@ -1353,7 +1389,7 @@ fun SettingsScreen(
                     )
                 }
                 SettingsRowDivider()
-                SettingsFormRow(label = uiString(R.string.units_exercise_distance_pace)) {
+                SettingsFormRow(label = uiString(R.string.units_exercise_distance_pace), icon = Icons.Outlined.Speed) {
                     SegmentedPillControl(
                         items = listOf(UnitSystem.METRIC, UnitSystem.IMPERIAL),
                         selection = distanceUnitSystem,
@@ -1368,7 +1404,7 @@ fun SettingsScreen(
                     )
                 }
                 SettingsRowDivider()
-                SettingsFormRow(label = uiString(R.string.l10n_settings_screen_temperature_0a9062a9)) {
+                SettingsFormRow(label = uiString(R.string.l10n_settings_screen_temperature_0a9062a9), icon = Icons.Outlined.Thermostat) {
                     // Three-way: the default follows body measurements; °C / °F pin it explicitly.
                     SegmentedPillControl(
                         items = listOf("", TemperatureUnit.CELSIUS.raw, TemperatureUnit.FAHRENHEIT.raw),
@@ -1387,7 +1423,7 @@ fun SettingsScreen(
                     )
                 }
                 SettingsRowDivider()
-                SettingsFormRow(label = uiString(R.string.l10n_settings_screen_skin_temperature_fc103030)) {
+                SettingsFormRow(label = uiString(R.string.l10n_settings_screen_skin_temperature_fc103030), icon = Icons.Outlined.Thermostat) {
                     // #1846: lead with a temperature ("33.5 °C") or with the move from your own baseline
                     // ("-0.1 Δ°C"). Only a PREFERENCE — a night that measured just one of the two still
                     // shows that one, so the choice can never blank a card.
@@ -1413,7 +1449,7 @@ fun SettingsScreen(
                 SettingsRowDivider()
                 // Effort scale (#268) — NOOP's native 0–100 Effort or WHOOP's 0–21 Day Strain axis.
                 // Display-only; the stored value never changes, so a flip just re-labels every read-out.
-                SettingsFormRow(label = uiString(R.string.l10n_settings_screen_effort_scale_81afa9ef)) {
+                SettingsFormRow(label = uiString(R.string.l10n_settings_screen_effort_scale_81afa9ef), icon = Icons.Outlined.Bolt) {
                     SegmentedPillControl(
                         items = listOf(EffortScale.HUNDRED, EffortScale.WHOOP),
                         selection = effortScale,
@@ -1483,7 +1519,7 @@ fun SettingsScreen(
                 if (it == AppLanguage.SYSTEM) uiString(R.string.settings_language_system)
                 else it.autonym
             }
-            SettingsFormRow(label = uiString(R.string.settings_language)) {
+            SettingsFormRow(label = uiString(R.string.settings_language), icon = Icons.Outlined.Language) {
                 WheelPickerField(
                     value = languageLabels[languages.indexOf(appLanguage)],
                     accessibility = uiString(R.string.settings_language),
@@ -1504,7 +1540,7 @@ fun SettingsScreen(
             // #1821: Clock format. Sits with Language because it is an app-owned display CONVENTION, and
             // like Language it offers "System default" - which here means the device's own 12/24h switch,
             // not the region default that was silently deciding this for everyone. Twin of the Apple row.
-            SettingsFormRow(label = uiString(R.string.l10n_settings_screen_clock_04f6b3ea)) {
+            SettingsFormRow(label = uiString(R.string.l10n_settings_screen_clock_04f6b3ea), icon = Icons.Outlined.Schedule) {
                 SegmentedPillControl(
                     items = listOf(
                         ClockFormatPreference.SYSTEM,
@@ -1532,7 +1568,7 @@ fun SettingsScreen(
             // much in your face"; bold display numerals are the house style on BOTH platforms, so this is
             // a preference rather than a defect and Bold stays the default. Only the WEIGHT is offered:
             // the size is pinned to the iOS ratio and is not a per-platform knob. Twin of the Apple row.
-            SettingsFormRow(label = uiString(R.string.l10n_settings_screen_gauge_numbers_db0d45e3)) {
+            SettingsFormRow(label = uiString(R.string.l10n_settings_screen_gauge_numbers_db0d45e3), icon = Icons.Outlined.Speed) {
                 SegmentedPillControl(
                     items = listOf(GaugeNumeralStyle.BOLD, GaugeNumeralStyle.SOFT),
                     selection = gaugeNumerals,
@@ -1551,7 +1587,7 @@ fun SettingsScreen(
             SettingsRowDivider()
             // Theme presets — one-tap bundles coordinating accent + chart world + backdrop + card opacity.
             // Derived (no stored value): tweaking any control below flips this to Custom.
-            SettingsFormRow(label = uiString(R.string.l10n_settings_screen_preset)) {
+            SettingsFormRow(label = uiString(R.string.l10n_settings_screen_preset), icon = Icons.Outlined.Palette) {
                 ThemePresetDropdown(
                     current = ThemePreset.matching(
                         accentColor, chartStyle, showDayCycleBackground, (cardOpacity * 100).roundToInt(),
@@ -1573,7 +1609,7 @@ fun SettingsScreen(
                 )
             }
             SettingsRowDivider()
-            SettingsFormRow(label = uiString(R.string.l10n_settings_screen_theme_a797e309)) {
+            SettingsFormRow(label = uiString(R.string.l10n_settings_screen_theme_a797e309), icon = Icons.Outlined.DarkMode) {
                 SegmentedPillControl(
                     items = listOf(AppearanceMode.SYSTEM, AppearanceMode.LIGHT, AppearanceMode.DARK),
                     selection = themeMode,
@@ -1592,7 +1628,7 @@ fun SettingsScreen(
             }
             SettingsRowDivider()   // #79 parity: the hairline every other section has between FormRows (Android rows
                            // were already 16dp-spaced, unlike iOS where they touched — this matches both)
-            SettingsFormRow(label = uiString(R.string.l10n_settings_screen_chart_colours_525f4a37)) {
+            SettingsFormRow(label = uiString(R.string.l10n_settings_screen_chart_colours_525f4a37), icon = Icons.Outlined.BarChart) {
                 // Titanium = brand gold/amber/blue ramps; Classic = throwback red→green readiness scale
                 // (cool→hot zones, green→red stress). Re-colours every gauge/chart, in both schemes.
                 SegmentedPillControl(
@@ -1611,7 +1647,7 @@ fun SettingsScreen(
             SettingsRowDivider()
             // Chrome accent colour — links/buttons/selection tint only. The recovery/strain/sleep DATA
             // colours follow "Chart colours", never this. Custom reveals RGB sliders.
-            SettingsFormRow(label = uiString(R.string.l10n_settings_screen_accent)) {
+            SettingsFormRow(label = uiString(R.string.l10n_settings_screen_accent), icon = Icons.Outlined.ColorLens) {
                 SegmentedPillControl(
                     items = listOf(AccentColor.MINT, AccentColor.WHOOP_BLUE, AccentColor.CUSTOM),
                     selection = accentColor,
@@ -1635,7 +1671,7 @@ fun SettingsScreen(
             SettingsRowDivider()
             // Trend chart style (line vs bar). Display-only: flips the Trends tab's charts between the
             // gradient line and value-ramp bars. The plotted data is identical either way.
-            SettingsFormRow(label = uiString(R.string.l10n_settings_screen_trend_charts_19085c81)) {
+            SettingsFormRow(label = uiString(R.string.l10n_settings_screen_trend_charts_19085c81), icon = Icons.Outlined.Timeline) {
                 SegmentedPillControl(
                     items = listOf(TrendChartStyle.LINE, TrendChartStyle.BAR),
                     selection = trendChartStyle,
@@ -1692,6 +1728,7 @@ fun SettingsScreen(
             SettingsRowDivider()
             SettingsToggleRow(
                 title = uiString(R.string.l10n_settings_screen_reduce_motion_in_noop_59a6180d),
+                icon = Icons.Outlined.Animation,
                 detail = uiString(R.string.l10n_settings_screen_holds_the_liquid_gauges_the_sky_41872b57),
                 checked = quietMotion,
                 onCheckedChange = {
@@ -1706,6 +1743,7 @@ fun SettingsScreen(
             SettingsRowDivider()
             SettingsToggleRow(
                 title = uiString(R.string.l10n_settings_screen_ring_gauges_on_today_7a532de2),
+                icon = Icons.Outlined.DataUsage,
                 detail = uiString(R.string.l10n_settings_screen_off_returns_the_liquid_vessels_6bb9236e),
                 checked = todayRingGauges,
                 onCheckedChange = {
@@ -1881,7 +1919,7 @@ fun SettingsScreen(
             // the Today launcher card with it, and cancels the daily brief (which otherwise keeps calling
             // a provider from the background and posting notifications, with no UI attached to reveal that
             // it is still running). The saved provider key is kept, so this is a flip and not a re-setup.
-            SettingsFormRow(label = uiString(R.string.l10n_settings_screen_ai_coach_130c3eab)) {
+            SettingsFormRow(label = uiString(R.string.l10n_settings_screen_ai_coach_130c3eab), icon = Icons.Outlined.AutoAwesome) {
                 HapticSwitch(
                     checked = BottomBarStyleStore.coachEnabled,
                     onCheckedChange = { BottomBarStyleStore.setCoachEnabled(context, it) },
@@ -1891,7 +1929,7 @@ fun SettingsScreen(
             // #1836: which bottom-bar layout to draw. Default OFF — the shipped reserved slot. The
             // overlay lets a screen's own backdrop show through the bar's glass, which is what it was
             // built for, but it is app-shell layout no test can judge, so it ships switchable.
-            SettingsFormRow(label = uiString(R.string.l10n_settings_screen_bottom_bar_overlay_f257c96f)) {
+            SettingsFormRow(label = uiString(R.string.l10n_settings_screen_bottom_bar_overlay_f257c96f), icon = Icons.Outlined.Dashboard) {
                 HapticSwitch(
                     checked = BottomBarStyleStore.overlay,
                     onCheckedChange = { BottomBarStyleStore.set(context, it) },
@@ -1906,7 +1944,7 @@ fun SettingsScreen(
             // does nothing is worse than one that is plainly unavailable, so it greys out for the same
             // reason it does without the overlay.
             val autoHideAvailable = BottomBarStyleStore.overlay && !rememberReduceMotion()
-            SettingsFormRow(label = uiString(R.string.l10n_settings_screen_hide_bar_when_scrolling_b077d9f3)) {
+            SettingsFormRow(label = uiString(R.string.l10n_settings_screen_hide_bar_when_scrolling_b077d9f3), icon = Icons.Outlined.VisibilityOff) {
                 HapticSwitch(
                     checked = BottomBarStyleStore.autoHide,
                     enabled = autoHideAvailable,
@@ -1929,7 +1967,7 @@ fun SettingsScreen(
             // Size. A dropdown of fixed multipliers rather than a slider: these are the sizes worth
             // having, and a continuous control here mostly produces sizes a user cannot tell apart.
             var sizeMenuOpen by remember { mutableStateOf(false) }
-            SettingsFormRow(label = uiString(R.string.l10n_settings_screen_bar_size_2304bfbb)) {
+            SettingsFormRow(label = uiString(R.string.l10n_settings_screen_bar_size_2304bfbb), icon = Icons.Outlined.FormatSize) {
                 Box {
                     Row(
                         modifier = Modifier
@@ -2043,6 +2081,7 @@ fun SettingsScreen(
                 // Master gate + scaling only make sense once an image exists.
                 SettingsToggleRow(
                     title = "Show custom background",
+                    icon = Icons.Outlined.Image,
                     detail = "Draw your photo behind every tab, replacing the day-cycle sky.",
                     checked = BackgroundImageStore.enabled,
                     onCheckedChange = { BackgroundImageStore.setEnabled(context, it) },
@@ -2089,7 +2128,7 @@ fun SettingsScreen(
             title = uiString(R.string.l10n_settings_screen_app_icon_abde7a74),
             blurb = "Choose how NOOP looks on your home screen. The launcher may take a moment to refresh the icon after you change it.",
         ) {
-            SettingsFormRow(label = uiString(R.string.l10n_settings_screen_icon_716f63b9)) {
+            SettingsFormRow(label = uiString(R.string.l10n_settings_screen_icon_716f63b9), icon = Icons.Outlined.Apps) {
                 SegmentedPillControl(
                     items = APP_ICON_ALIASES.keys.toList(),
                     selection = appIconChoice,
@@ -2581,7 +2620,7 @@ fun SettingsScreen(
                 // the whole night (NOOP's long-standing value) or DEEP sleep only (WHOOP-style, reads lower
                 // and more comparable to WHOOP/Polar). Unlike the Effort scale this CHANGES the number, so a
                 // switch forces a re-score + re-baseline.
-                SettingsFormRow(label = uiString(R.string.l10n_settings_screen_hrv_window_e74320b8)) {
+                SettingsFormRow(label = uiString(R.string.l10n_settings_screen_hrv_window_e74320b8), icon = Icons.Outlined.Timeline) {
                     SegmentedPillControl(
                         items = listOf(HrvWindow.WHOLE_NIGHT, HrvWindow.DEEP_SLEEP),
                         selection = hrvWindow,
@@ -3333,6 +3372,7 @@ fun SettingsScreen(
             Column(verticalArrangement = Arrangement.spacedBy(Metrics.space16)) {
                 SettingsToggleRow(
                     title = uiString(R.string.l10n_settings_screen_illness_heads_up_97e10035),
+                    icon = Icons.Outlined.HealthAndSafety,
                     detail = "Watches your resting heart rate, HRV and skin temperature for the pattern that often shows up before you feel unwell, and surfaces a gentle heads-up. An observation about your own numbers, not a diagnosis.",
                     checked = illnessWatch,
                     onCheckedChange = {
@@ -3353,6 +3393,7 @@ fun SettingsScreen(
                     // Twin of the iOS Automations "Show cycle awareness" toggle.
                     SettingsToggleRow(
                         title = uiString(R.string.l10n_settings_screen_show_cycle_awareness_59709019),
+                        icon = Icons.Outlined.Event,
                         detail = "Shows the cycle-awareness card on Today and in Health. Turn off to hide it entirely — a private choice, never based on your age. You can turn it back on here any time.",
                         checked = !cycleHidden,
                         onCheckedChange = { show ->
@@ -3365,6 +3406,7 @@ fun SettingsScreen(
                     if (!cycleHidden) {
                         SettingsToggleRow(
                             title = uiString(R.string.l10n_settings_screen_cycle_awareness_ffb94783),
+                            icon = Icons.Outlined.Event,
                             detail = "Reads a coarse menstrual-cycle phase from your nightly skin-temperature shift, on this device only. Awareness only: not contraception, not a fertility predictor, not a medical service.",
                             checked = cycleTracking,
                             onCheckedChange = {
@@ -3377,6 +3419,7 @@ fun SettingsScreen(
                 }
                 SettingsToggleRow(
                     title = uiString(R.string.l10n_settings_screen_hydration_tracking_579a2b32),
+                    icon = Icons.Outlined.WaterDrop,
                     detail = "Adds a simple fluid log with a daily goal that adjusts to your effort. Tap to add a sip, cup or bottle and watch a progress ring fill. On this phone only. Nothing is synced.",
                     checked = hydrationTracking,
                     onCheckedChange = {
@@ -3387,6 +3430,7 @@ fun SettingsScreen(
                 SettingsRowDivider()
                 SettingsToggleRow(
                     title = uiString(R.string.l10n_settings_screen_auto_detect_workouts_bed4cf2a),
+                    icon = Icons.Outlined.FitnessCenter,
                     detail = "After a sync, NOOP looks over your recent heart rate for a sustained, raised stretch that looks like exercise and offers to save it. It only ever suggests. Nothing is saved until you tap Save, and you can dismiss any suggestion. Turning this off stops future suggestions; workouts already in your history remain. Deliberately conservative, so the odd workout may be missed. On this phone only.",
                     checked = autoDetectWorkouts,
                     onCheckedChange = {
@@ -3397,6 +3441,7 @@ fun SettingsScreen(
                 SettingsRowDivider()
                 SettingsToggleRow(
                     title = uiString(R.string.l10n_journal_reminder_journal_reminder_0fdc0d9c),
+                    icon = Icons.Outlined.EditNote,
                     detail = uiString(R.string.l10n_journal_reminder_show_a_today_card_reminding_you_to_log_your_journal_8228bc77),
                     checked = journalReminder,
                     onCheckedChange = {
@@ -3407,6 +3452,7 @@ fun SettingsScreen(
                 SettingsRowDivider()
                 SettingsToggleRow(
                     title = uiString(R.string.l10n_settings_screen_keep_screen_on_during_a_workout_42d27284),
+                    icon = Icons.Outlined.LightMode,
                     detail = "Holds the screen awake while you're recording a workout, so your live heart rate stays visible without the phone dimming. Only applies during a recording. The screen sleeps normally the rest of the time. Leaving it on does use a bit more battery, and means your unlocked screen stays visible for the whole workout, so flip it off if that's a concern.",
                     checked = workoutKeepScreenOn,
                     onCheckedChange = {
@@ -3419,6 +3465,7 @@ fun SettingsScreen(
                 // gates the Today entry so anyone can wave the beta away here with one flip.
                 SettingsToggleRow(
                     title = uiString(R.string.l10n_settings_screen_live_sessions_beta_2ca3a97f),
+                    icon = Icons.Outlined.Sensors,
                     detail = "Silence-first strap coaching during workouts.",
                     checked = liveSessionsBeta,
                     onCheckedChange = {
@@ -3429,6 +3476,7 @@ fun SettingsScreen(
                 SettingsRowDivider()
                 SettingsToggleRow(
                     title = uiString(R.string.l10n_settings_screen_stress_check_ins_haptic_bf2746ba),
+                    icon = Icons.Outlined.Vibration,
                     detail = "Lets NOOP notice a fresh HRV dip while you're still and offer a minute to breathe. \"Stress\" here is an autonomic proxy from your own baseline, never a diagnosis. The strap gives one light confirming buzz; no push notification.",
                     checked = stressCheckIn,
                     onCheckedChange = {
@@ -3441,6 +3489,7 @@ fun SettingsScreen(
                 if (stressCheckIn) {
                     SettingsToggleRow(
                         title = uiString(R.string.l10n_settings_screen_offer_a_breath_automatically_6c709dee),
+                        icon = Icons.Outlined.Air,
                         detail = "When a dip is detected, surface the check-in card on its own (rate-limited, quiet-hours aware). Off keeps it manual.",
                         checked = stressAutoNudge,
                         onCheckedChange = {
@@ -3452,6 +3501,7 @@ fun SettingsScreen(
                 SettingsRowDivider()
                 SettingsToggleRow(
                     title = uiString(R.string.l10n_settings_screen_rhythm_experimental_12d357da),
+                    icon = Icons.Outlined.Science,
                     detail = "An experimental picture of your beat-to-beat timing: a Poincaré scatter and plain regularity stats from quiet resting windows. Not an ECG and not a diagnosis; you'll read a short disclaimer and accept before it turns on.",
                     checked = rhythmEnabled,
                     onCheckedChange = {
@@ -3469,6 +3519,7 @@ fun SettingsScreen(
                 SettingsRowDivider()
                 SettingsToggleRow(
                     title = uiString(R.string.l10n_settings_screen_share_on_device_signals_with_the_b3fd747e),
+                    icon = Icons.Outlined.Share,
                     detail = "When the opt-in Coach is set up with your own key, also include a short summary of your strongest on-device patterns and Lab Book markers in its context. Summary only; no raw data leaves your phone. Requires the Coach's own data consent first.",
                     checked = coachSignals,
                     onCheckedChange = {
@@ -4107,7 +4158,7 @@ fun SettingsScreen(
                 SettingsRowDivider()
 
                 Column(verticalArrangement = Arrangement.spacedBy(Metrics.space6)) {
-                    SettingsLabel("Built on")
+                    SettingsLabel(uiString(R.string.revamp_built_on))
                     SettingsAttributionRow(repo = "my-whoop", note = "WHOOP 4.0 protocol")
                     SettingsAttributionRow(repo = "goose", note = "WHOOP 5.0 protocol")
                 }

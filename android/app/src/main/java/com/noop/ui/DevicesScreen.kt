@@ -360,7 +360,7 @@ fun DevicesScreen(
         strapCompare?.let { c -> item { CompareCard(c) } }
 
         if (removedDevices.isNotEmpty()) {
-            item { SettingsLabel("Removed", modifier = Modifier.padding(top = Metrics.space4)) }
+            item { SettingsLabel(uiString(R.string.revamp_removed), modifier = Modifier.padding(top = Metrics.space4)) }
             items(removedDevices) { device ->
                 DeviceCard(
                     device = device,
@@ -668,7 +668,7 @@ private fun strapCompareFootnote(): String =
 private fun CompareCard(c: StrapCompareData) {
     NoopCard() {
         Column(verticalArrangement = Arrangement.spacedBy(Metrics.space12)) {
-            SettingsLabel("How your straps compare")
+            SettingsLabel(uiString(R.string.revamp_how_your_straps_compare))
             Row {
                 Text(c.aName, style = NoopType.caption, color = Palette.textSecondary, modifier = Modifier.weight(1f))
                 Text(c.bName, style = NoopType.caption, color = Palette.textSecondary)

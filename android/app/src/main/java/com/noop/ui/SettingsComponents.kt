@@ -237,14 +237,18 @@ internal fun SettingsToggleRow(
     detail: String,
     checked: Boolean,
     onCheckedChange: (Boolean) -> Unit,
+    icon: ImageVector? = null,
+    tint: Color = Palette.accent,
 ) {
     Row(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(Metrics.space16),
+        horizontalArrangement = Arrangement.spacedBy(Metrics.space12),
     ) {
-        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Metrics.space4)) {
-            Text(title, style = NoopType.subhead, color = Palette.textPrimary)
+        // The leading tinted icon square, as on every settings list row.
+        if (icon != null) SettingsIconBadge(icon = icon, tint = tint)
+        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Metrics.space2)) {
+            Text(title, style = NoopType.body, color = Palette.textPrimary)
             Text(detail, style = NoopType.footnote, color = Palette.textTertiary)
         }
         HapticSwitch(
@@ -275,15 +279,22 @@ internal fun SettingsToggleRow(
  * fine.
  */
 @Composable
-internal fun SettingsFormRow(label: String, control: @Composable () -> Unit) {
+internal fun SettingsFormRow(
+    label: String,
+    icon: ImageVector? = null,
+    tint: Color = Palette.accent,
+    control: @Composable () -> Unit,
+) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .heightIn(min = 60.dp)
             .padding(vertical = Metrics.space8),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(Metrics.space16),
+        horizontalArrangement = Arrangement.spacedBy(Metrics.space12),
     ) {
+        // The leading tinted icon square, as on every settings list row.
+        if (icon != null) SettingsIconBadge(icon = icon, tint = tint)
         Text(
             label,
             style = NoopType.body,

@@ -498,7 +498,7 @@ private fun SinglePoint(value: Double, accent: Color, fmt: (Double) -> String) {
         contentAlignment = Alignment.CenterStart,
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(Metrics.space6)) {
-            SettingsLabel("Latest reading")
+            SettingsLabel(uiString(R.string.revamp_latest_reading))
             Text(fmt(value), style = NoopType.number(34f), color = accent)
         }
     }

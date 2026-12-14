@@ -544,8 +544,8 @@ private fun SettingsSection(
         Column(verticalArrangement = Arrangement.spacedBy(Metrics.space16)) {
             Column(verticalArrangement = Arrangement.spacedBy(Metrics.space2)) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Metrics.space8)) {
-                    SettingsLabel("Automation")
-                    if (active) SettingsLabel("On", color = Palette.statusPositive)
+                    SettingsLabel(uiString(R.string.revamp_automation))
+                    if (active) SettingsLabel(uiString(R.string.revamp_on), color = Palette.statusPositive)
                 }
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(
