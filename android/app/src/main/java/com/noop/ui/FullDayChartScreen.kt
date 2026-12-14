@@ -262,17 +262,17 @@ fun FullDayChartScreen(vm: AppViewModel, onBack: () -> Unit) {
             )
         }
 
-        NoopCard(tint = Palette.metricRose) {
+        NoopCard {
             Column(verticalArrangement = Arrangement.spacedBy(Metrics.space12)) {
                 Row(verticalAlignment = Alignment.Top) {
-                    Column(modifier = Modifier.weight(1f)) {
-                        Overline(metric.title)
+                    Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Metrics.space4)) {
+                        Text(metric.title, style = NoopType.subhead, color = Palette.textSecondary)
+                        displayPoints.lastOrNull()?.let {
+                            Text(formatValue(metric, it.value) + unitSuffix(metric, tempUnit),
+                                style = NoopType.number(30f, weight = androidx.compose.ui.text.font.FontWeight.Bold), color = Palette.textPrimary)
+                        }
                         Text(resolutionSubtitle(points, isRaw, bucketSeconds),
                             style = NoopType.footnote, color = Palette.textTertiary)
-                    }
-                    displayPoints.lastOrNull()?.let {
-                        Text(formatValue(metric, it.value) + unitSuffix(metric, tempUnit),
-                            style = NoopType.bodyNumber, color = Palette.textPrimary)
                     }
                 }
 

@@ -239,7 +239,7 @@ private fun sleepHoursLabel(hours: Double): String {
 
 @Composable
 private fun ExplainerCard(effortScale: EffortScale) {
-    NoopCard(padding = 20.dp, tint = Palette.chargeColor) {
+    NoopCard {
         Column(verticalArrangement = Arrangement.spacedBy(Metrics.space10)) {
             Row(
                 horizontalArrangement = Arrangement.spacedBy(Metrics.space10),
@@ -266,7 +266,7 @@ private fun ExplainerCard(effortScale: EffortScale) {
 
 @Composable
 private fun EmptyNote() {
-    NoopCard(padding = 20.dp, tint = Palette.chargeColor) {
+    NoopCard {
         Row(
             horizontalArrangement = Arrangement.spacedBy(Metrics.space10),
             verticalAlignment = Alignment.Top,
@@ -294,7 +294,7 @@ private fun EmptyNote() {
 
 @Composable
 private fun ModelBreakdownCard(effortScale: EffortScale) {
-    NoopCard(padding = 20.dp, tint = Palette.chargeColor) {
+    NoopCard {
         Column(verticalArrangement = Arrangement.spacedBy(Metrics.space14)) {
             Overline("Recovery model")
             WeightRow("Heart-rate variability", "~55%", 0.55f, Palette.metricPurple)
@@ -368,7 +368,7 @@ private fun Meter(fraction: Float, color: Color) {
 
 @Composable
 private fun DayCard(d: DailyMetric, effortScale: EffortScale) {
-    NoopCard(padding = 18.dp, tint = Palette.chargeColor) {
+    NoopCard {
         Column(verticalArrangement = Arrangement.spacedBy(Metrics.space12)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(

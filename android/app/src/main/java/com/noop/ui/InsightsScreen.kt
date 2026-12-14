@@ -48,6 +48,7 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -442,7 +443,6 @@ fun InsightsScreen(vm: AppViewModel, onOpenInsightsHub: () -> Unit = {}, onOpenJ
 private fun JournalLink(onOpen: () -> Unit) {
     val interaction = remember { MutableInteractionSource() }
     NoopCard(
-        tint = Palette.restColor,
         modifier = Modifier
             .clickable(interactionSource = interaction, indication = null, onClick = onOpen)
             .liquidPress(interaction),
@@ -455,7 +455,7 @@ private fun JournalLink(onOpen: () -> Unit) {
                 modifier = Modifier
                     .size(30.dp)
                     .clip(RoundedCornerShape(Metrics.cornerChip))
-                    .background(Palette.accent.copy(alpha = 0.14f)),
+                    .background(Palette.surfaceInset),
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(
@@ -466,17 +466,17 @@ private fun JournalLink(onOpen: () -> Unit) {
                 )
             }
             Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Metrics.space4)) {
-                Overline(uiString(R.string.journal_link_title), color = Palette.textPrimary)
+                Text(uiString(R.string.journal_link_title), style = NoopType.body.copy(fontWeight = FontWeight.SemiBold), color = Palette.textPrimary)
                 Text(
                     uiString(R.string.journal_link_body),
                     style = NoopType.footnote,
-                    color = Palette.textTertiary,
+                    color = Palette.textSecondary,
                 )
             }
             Icon(
                 Icons.Filled.ChevronRight,
                 contentDescription = null,
-                tint = Palette.accent,
+                tint = Palette.textTertiary,
                 modifier = Modifier.size(16.dp),
             )
         }
@@ -490,7 +490,6 @@ private fun WhatMovesYouLink(onOpen: () -> Unit) {
     // settle reads (no ripple). Same onOpen nav + same combined accessibility label.
     val interaction = remember { MutableInteractionSource() }
     NoopCard(
-        tint = Palette.chargeColor,
         modifier = Modifier
             .clickable(interactionSource = interaction, indication = null, onClick = onOpen)
             .liquidPress(interaction)
@@ -507,7 +506,7 @@ private fun WhatMovesYouLink(onOpen: () -> Unit) {
                 modifier = Modifier
                     .size(30.dp)
                     .clip(RoundedCornerShape(Metrics.cornerChip))
-                    .background(Palette.accent.copy(alpha = 0.14f)),
+                    .background(Palette.surfaceInset),
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(
@@ -530,7 +529,7 @@ private fun WhatMovesYouLink(onOpen: () -> Unit) {
             Icon(
                 Icons.Filled.ChevronRight,
                 contentDescription = null,
-                tint = Palette.accent,
+                tint = Palette.textTertiary,
                 modifier = Modifier.size(14.dp),
             )
         }
@@ -614,7 +613,7 @@ private fun ActivityCostCard(cost: com.noop.analytics.ActivityCost) {
     val solid = cost.confidence == com.noop.analytics.ScoreConfidence.SOLID
     val pointsLabel = (if (cost.delta >= 0) "−" else "+") + abs(cost.delta).roundToInt()
 
-    NoopCard(tint = accent) {
+    NoopCard {
         Column(verticalArrangement = Arrangement.spacedBy(Metrics.gap)) {
             Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Icon(
@@ -633,7 +632,7 @@ private fun ActivityCostCard(cost: com.noop.analytics.ActivityCost) {
                     modifier = Modifier.weight(1f),
                 )
                 StatePill(
-                    if (solid) "SOLID" else "BUILDING",
+                    if (solid) "Solid" else "Building",
                     tone = if (solid) StrandTone.Positive else StrandTone.Accent,
                     showsDot = false,
                 )
@@ -740,7 +739,7 @@ private fun EffectCard(e: BehaviorEffect, outcome: Outcome) {
 
     // The card wash reads as the OUTCOME's colour world (so the whole Behaviour Effects
     // section sits in one world), while the dot / StatTile accents stay sign-aware.
-    NoopCard(tint = outcome.domain.color) {
+    NoopCard {
         Column(verticalArrangement = Arrangement.spacedBy(Metrics.gap)) {
 
             // Header: behaviour name (tinted dot) + significance pill.
@@ -768,7 +767,7 @@ private fun EffectCard(e: BehaviorEffect, outcome: Outcome) {
                     )
                 }
                 StatePill(
-                    if (e.significant) "SIGNIFICANT" else "EXPLORATORY",
+                    if (e.significant) "Significant" else "Exploratory",
                     tone = if (e.significant) StrandTone.Positive else StrandTone.Neutral,
                     showsDot = false,
                 )
@@ -861,7 +860,7 @@ private data class ExperimentSnapshot(
 ) {
     val progress: Float get() = (daysElapsed.toFloat() / durationDays.coerceAtLeast(1)).coerceIn(0f, 1f)
     val phaseLabel: String get() =
-        if (daysElapsed >= durationDays) "COMPLETE" else "DAY $daysElapsed/$durationDays"
+        if (daysElapsed >= durationDays) "Complete" else "Day $daysElapsed/$durationDays"
     val phaseTone: StrandTone get() =
         if (daysElapsed >= durationDays) StrandTone.Positive else StrandTone.Accent
     val delta: Double? get() {
@@ -1320,9 +1319,9 @@ private fun experimentConfidence(
 ): ExperimentConfidence {
     val paired = minOf(baselineCount, interventionCount)
     return when {
-        paired >= 10 && compliance >= 0.65 -> ExperimentConfidence("STRONGER SIGNAL", StrandTone.Positive)
-        paired >= 5 -> ExperimentConfidence("EARLY SIGNAL", StrandTone.Accent)
-        else -> ExperimentConfidence("LOW SIGNAL", StrandTone.Warning)
+        paired >= 10 && compliance >= 0.65 -> ExperimentConfidence("Stronger signal", StrandTone.Positive)
+        paired >= 5 -> ExperimentConfidence("Early signal", StrandTone.Accent)
+        else -> ExperimentConfidence("Low signal", StrandTone.Warning)
     }
 }
 
@@ -1410,7 +1409,7 @@ private fun RelationshipsSection(rels: List<Relationship>) {
         } else {
             // Every curated relationship terminates in Charge, so the card sits in the
             // Charge (green) colour world via a faint wash.
-            NoopCard(tint = DomainTheme.Charge.color) {
+            NoopCard {
                 Column {
                     rels.forEachIndexed { idx, rel ->
                         RelationshipRow(rel)

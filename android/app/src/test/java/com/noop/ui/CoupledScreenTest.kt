@@ -45,16 +45,16 @@ class CoupledScreenTest {
 
     @Test fun strainBandWord_thresholds_matchTheGauge() {
         // Fractions of 21, matching the StrandDesign StrainGauge bands at 6/10/14/18.
-        assertEquals("LIGHT", strainBandWord(4.0 / 21))
-        assertEquals("MODERATE", strainBandWord(8.0 / 21))
-        assertEquals("STRENUOUS", strainBandWord(12.0 / 21))
-        assertEquals("HIGH", strainBandWord(16.0 / 21))
-        assertEquals("ALL-OUT", strainBandWord(20.0 / 21))
+        assertEquals("Light", strainBandWord(4.0 / 21))
+        assertEquals("Moderate", strainBandWord(8.0 / 21))
+        assertEquals("Strenuous", strainBandWord(12.0 / 21))
+        assertEquals("High", strainBandWord(16.0 / 21))
+        assertEquals("All-out", strainBandWord(20.0 / 21))
         // Boundaries are exclusive-below: exactly 6/21 rolls into MODERATE.
-        assertEquals("MODERATE", strainBandWord(6.0 / 21))
-        assertEquals("STRENUOUS", strainBandWord(10.0 / 21))
-        assertEquals("HIGH", strainBandWord(14.0 / 21))
-        assertEquals("ALL-OUT", strainBandWord(18.0 / 21))
+        assertEquals("Moderate", strainBandWord(6.0 / 21))
+        assertEquals("Strenuous", strainBandWord(10.0 / 21))
+        assertEquals("High", strainBandWord(14.0 / 21))
+        assertEquals("All-out", strainBandWord(18.0 / 21))
     }
 
     @Test fun hoursMinutes_formatsAsHandM() {

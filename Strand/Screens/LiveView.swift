@@ -409,14 +409,13 @@ struct LiveView: View {
                     // beside it, which would leave the card asserting both at once. Reuses the "Paused"
                     // string #1533 already localized. (The Today card says "IN PROGRESS", which stays
                     // true while paused, so it keeps its label and takes the tag instead.)
-                    Text(w.isPaused ? "Paused" : "Recording workout").font(StrandFont.overline)
-                        .tracking(StrandFont.overlineTracking)
-                        .foregroundStyle(w.isPaused ? StrandPalette.textSecondary : StrandPalette.metricRose)
+                    Text(w.isPaused ? "Paused" : "Recording workout").font(StrandFont.subhead)
+                        .foregroundStyle(w.isPaused ? StrandPalette.textSecondary : StrandPalette.textPrimary)
                     Spacer()
                     // Re-render once a second so the elapsed clock ticks without a manual Timer.
                     TimelineView(.periodic(from: .now, by: 1)) { context in
                         Text(ActiveWorkoutClock.clock(Int(w.elapsed(at: context.date))))
-                            .font(StrandFont.number(17)).monospacedDigit()
+                            .font(StrandFont.number(28, weight: .bold)).monospacedDigit()
                             .foregroundStyle(StrandPalette.textPrimary)
                     }
                 }
@@ -476,8 +475,6 @@ struct LiveView: View {
         }
         .padding(NoopMetrics.space3)
         .background(NoopPanelSurface(cornerRadius: NoopMetrics.cardRadius))
-        .overlay(RoundedRectangle(cornerRadius: NoopMetrics.cardRadius, style: .continuous)
-            .strokeBorder(StrandPalette.statusWarning.opacity(0.5), lineWidth: 1))
         .accessibilityElement(children: .combine)
         .accessibilityLabel("Reconnect help: \(guide)")
     }
@@ -498,8 +495,6 @@ struct LiveView: View {
         }
         .padding(NoopMetrics.space3)
         .background(NoopPanelSurface(cornerRadius: NoopMetrics.cardRadius))
-        .overlay(RoundedRectangle(cornerRadius: NoopMetrics.cardRadius, style: .continuous)
-            .strokeBorder(StrandPalette.statusWarning.opacity(0.5), lineWidth: 1))
         .accessibilityElement(children: .combine)
         .accessibilityLabel("Pairing help: \(hint)")
     }
@@ -534,9 +529,7 @@ struct LiveView: View {
             Spacer(minLength: 0)
         }
         .padding(NoopMetrics.space3)
-        .background(NoopPanelSurface(tint: StrandPalette.accent, cornerRadius: NoopMetrics.cardRadius))
-        .overlay(RoundedRectangle(cornerRadius: NoopMetrics.cardRadius, style: .continuous)
-            .strokeBorder(StrandPalette.accent.opacity(0.4), lineWidth: 1))
+        .background(NoopPanelSurface(cornerRadius: NoopMetrics.cardRadius))
         .accessibilityElement(children: .combine)
         .accessibilityLabel("Standard HR mode, low bandwidth. \(detail)")
     }
@@ -612,8 +605,6 @@ struct LiveView: View {
                 scanButton
             }
         }
-        .overlay(RoundedRectangle(cornerRadius: NoopMetrics.cardRadius, style: .continuous)
-            .strokeBorder(StrandPalette.accent.opacity(0.30), lineWidth: 1))
     }
 
     // MARK: - Manage devices link
@@ -711,8 +702,6 @@ struct LiveView: View {
                 ringReconnectButton
             }
         }
-        .overlay(RoundedRectangle(cornerRadius: NoopMetrics.cardRadius, style: .continuous)
-            .strokeBorder(StrandPalette.accent.opacity(0.30), lineWidth: 1))
     }
 
     /// The ring's row in the `controls` slot: one primary action. No Buzz (the ring has no haptic) and no
@@ -895,55 +884,77 @@ private struct LiveHeartReadout: View {
     }
 
     @State private var shown: Double = 0
+    /// Rolling live-HR trace for the area graph: the smoothed bpm sampled once a second while this card
+    /// is on screen (about two minutes kept). Presentation-only memory; nothing is stored.
+    @State private var history: [Double] = []
+    private static let historyWindow = 120
 
     var body: some View {
         let tint = hrTint
-        return VStack(alignment: .center, spacing: NoopMetrics.space2) {
-            Text("Heart rate")
-                .font(StrandFont.overline)
-                .tracking(StrandFont.overlineTracking)
-                .foregroundStyle(StrandPalette.textSecondary)
-            ZStack {
-                // The live BPM gauge: a liquid vessel that fills to the HR-zone fraction and sloshes.
-                LiquidVessel(value: hrFrac, tint: tint, animated: displayHR != nil)
-                    .frame(width: 210, height: 210)
-                VStack(spacing: 0) {
-                    // The big focal HR numeral counts up to the live value (the hero number); a crisp
-                    // em-dash while there's no HR yet.
-                    if displayHR != nil {
-                        CountUpNumber(value: shown, font: StrandFont.rounded(88, weight: .semibold))
-                            .foregroundStyle(tint)
-                            .shadow(color: .black.opacity(0.4), radius: 6, y: 1)
-                    } else {
-                        Text("—")
-                            .font(StrandFont.rounded(88, weight: .semibold))
-                            .foregroundStyle(StrandPalette.textTertiary)
-                    }
-                    Text("bpm")
-                        .font(StrandFont.caption)
-                        .foregroundStyle(StrandPalette.textSecondary)
-                    if liveZone >= 1 {
-                        Text("ZONE \(liveZone)")
-                            .font(StrandFont.overline)
-                            .tracking(StrandFont.overlineTracking)
-                            .foregroundStyle(tint)
-                            .padding(.top, NoopMetrics.space1)
-                    }
+        // Reference hero: icon + sentence-case label, one big live number, a flat zone bar, the rolling
+        // HR area graph, then the trust caption. Colour lives in the data, not the card.
+        return VStack(alignment: .leading, spacing: NoopMetrics.space3) {
+            HStack(spacing: NoopMetrics.space1_5) {
+                Image(systemName: "heart.fill")
+                    .font(StrandFont.subhead)
+                    .foregroundStyle(StrandPalette.metricRose)
+                    .accessibilityHidden(true)
+                Text("Heart rate")
+                    .font(StrandFont.subhead)
+                    .foregroundStyle(StrandPalette.textSecondary)
+                Spacer(minLength: 0)
+                if liveZone >= 1 {
+                    Text("Zone \(liveZone)")
+                        .font(StrandFont.footnote)
+                        .foregroundStyle(tint)
                 }
-                .allowsHitTesting(false)   // taps fall through to the vessel → splash
             }
-            .frame(width: 210, height: 210)
+            HStack(alignment: .firstTextBaseline, spacing: NoopMetrics.space1_5) {
+                if displayHR != nil {
+                    CountUpNumber(value: shown, font: StrandFont.number(72, weight: .bold))
+                        .foregroundStyle(StrandPalette.textPrimary)
+                } else {
+                    Text("—")
+                        .font(StrandFont.number(72, weight: .bold))
+                        .foregroundStyle(StrandPalette.textTertiary)
+                }
+                Text("bpm")
+                    .font(StrandFont.body)
+                    .foregroundStyle(StrandPalette.textTertiary)
+            }
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(displayHR.map { "Heart rate \($0) beats per minute" } ?? "Heart rate not available")
+            // Flat zone indicator: five equal segments, filled up to the live zone in each zone's colour.
+            HStack(spacing: NoopMetrics.space1) {
+                ForEach(1...5, id: \.self) { z in
+                    Capsule()
+                        .fill(displayHR != nil && z <= liveZone ? StrandPalette.hrZoneColor(z) : StrandPalette.surfaceInset)
+                        .frame(height: NoopMetrics.space1_5)
+                }
+            }
+            .accessibilityHidden(true)
+            if history.count > 1 {
+                AreaSparkline(values: history, color: liveZone >= 1 ? tint : StrandPalette.metricRose)
+                    .frame(height: NoopMetrics.space10 + NoopMetrics.space6)
+                    .accessibilityHidden(true)
+            }
             Text(signalTrustSummary)
                 .font(StrandFont.footnote)
-                .foregroundStyle(StrandPalette.textTertiary)
-                .multilineTextAlignment(.center)
+                .foregroundStyle(StrandPalette.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
         }
-        .frame(maxWidth: .infinity)
+        .frame(maxWidth: .infinity, alignment: .leading)
         .onAppear { rollTo(displayHR) }
         .onChangeCompat(of: displayHR) { rollTo($0) }
+        .task {
+            while !Task.isCancelled {
+                try? await Task.sleep(nanoseconds: 1_000_000_000)
+                if let bpm = model.bpm {
+                    history.append(Double(bpm))
+                    if history.count > Self.historyWindow { history.removeFirst(history.count - Self.historyWindow) }
+                }
+            }
+        }
     }
 
     /// Roll the count-up numeral to the new HR, matching the vessel's fill animation.
@@ -984,8 +995,7 @@ private struct LivePhysiology: View {
             HStack(alignment: .firstTextBaseline) {
                 VStack(alignment: .leading, spacing: NoopMetrics.spaceHalf) {
                     Text("Live physiology")
-                        .font(StrandFont.overline)
-                        .tracking(StrandFont.overlineTracking)
+                        .font(StrandFont.subhead)
                         .foregroundStyle(StrandPalette.textSecondary)
                     Text(connectionModeDetail)
                         .font(StrandFont.headline)
@@ -1236,7 +1246,7 @@ private struct ActiveWorkoutLive: View {
 
     private func stat(_ title: String, _ value: String, tint: Color = StrandPalette.textPrimary) -> some View {
         VStack(alignment: .leading, spacing: NoopMetrics.spaceHalf) {
-            Text(title).font(StrandFont.overline).tracking(StrandFont.overlineTracking)
+            Text(title).font(StrandFont.footnote)
                 .foregroundStyle(StrandPalette.textSecondary)
             Text(value).font(StrandFont.number(17))
                 .foregroundStyle(tint).lineLimit(1).minimumScaleFactor(0.6)
@@ -1282,7 +1292,7 @@ private struct LiveLogCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: NoopMetrics.space2) {
             HStack(spacing: NoopMetrics.space3) {
-                Text("Strap log").font(StrandFont.overline).tracking(StrandFont.overlineTracking)
+                Text("Strap log").font(StrandFont.footnote)
                     .foregroundStyle(StrandPalette.textSecondary)
                 Spacer()
                 // Export the log so people can attach it to a bug report (issue #17 — macOS users
@@ -1419,19 +1429,18 @@ private struct SignalTrustTile: View {
     var body: some View {
         VStack(alignment: .leading, spacing: NoopMetrics.space2_5) {
             HStack(spacing: NoopMetrics.space2) {
-                // The signal's liquid gauge — a static-posed small vessel (no per-frame cost).
-                LiquidVessel(value: tile.frac, tint: tile.tint, animated: false)
-                    .frame(width: 22, height: 22)
+                // The signal's state colour lives on a small dot, not on the card.
+                Circle().fill(tile.tint)
+                    .frame(width: NoopMetrics.space2, height: NoopMetrics.space2)
                     .accessibilityHidden(true)
                 Text(tile.title)
-                    .font(StrandFont.overline)
-                    .tracking(StrandFont.overlineTracking)
+                    .font(StrandFont.subhead)
                     .foregroundStyle(StrandPalette.textSecondary)
                 Spacer(minLength: 0)
             }
             Text(tile.value)
-                .font(StrandFont.headline)
-                .foregroundStyle(tile.tint)
+                .font(StrandFont.number(20, weight: .bold))
+                .foregroundStyle(StrandPalette.textPrimary)
                 .lineLimit(1)
                 .minimumScaleFactor(0.65)
             Text(tile.detail)

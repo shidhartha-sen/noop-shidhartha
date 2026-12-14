@@ -84,14 +84,16 @@ struct WorkoutDetailView: View {
                        // needs no extra macOS NavigationStack of its own.
                        topBackground: liquidScaffoldSky()) {
             headerCard
-            statStrip
-            routeCard
-            hrCurveCard
-            zonesCard
-            heartRateRecoveryCard
+            // Reference detail: the session's effort as the hero, the stats as a two-column tile grid,
+            // then the HR area chart and the zone segment bar.
             if let strain = row.strain {
                 effortCard(strain: strain)
             }
+            statStrip
+            hrCurveCard
+            zonesCard
+            routeCard
+            heartRateRecoveryCard
         }
         .toolbar {
             // A Done affordance for the sheet on both platforms (iOS gets the grabber too).
@@ -175,7 +177,7 @@ struct WorkoutDetailView: View {
             VStack(alignment: .leading, spacing: NoopMetrics.gap) {
                 SectionHeader("Heart Rate Recovery", overline: "After high-intensity effort",
                               trailing: String(localized: "Peak \(recovery.endHR) bpm"))
-                NoopCard(tint: StrandPalette.metricRose) {
+                NoopCard {
                     VStack(alignment: .leading, spacing: NoopMetrics.space3_5) {
                         HStack(spacing: 0) {
                             recoveryStat(String(localized: "1 min"), value: recovery.after1Minute)
@@ -195,9 +197,11 @@ struct WorkoutDetailView: View {
 
     private func recoveryStat(_ label: String, value: Int?) -> some View {
         VStack(alignment: .leading, spacing: NoopMetrics.space1) {
-            Text(label).strandOverline()
+            Text(label)
+                .font(StrandFont.footnote)
+                .foregroundStyle(StrandPalette.textSecondary)
             Text(value.map { "\($0)" } ?? "–")
-                .font(StrandFont.number(24))
+                .font(StrandFont.number(26, weight: .bold))
                 .foregroundStyle(value.map { $0 >= 0 ? StrandPalette.statusPositive
                                                      : StrandPalette.statusWarning }
                                  ?? StrandPalette.textTertiary)
@@ -214,14 +218,13 @@ struct WorkoutDetailView: View {
     // MARK: - Header
 
     private var headerCard: some View {
-        NoopCard(tint: StrandPalette.effortColor) {
+        NoopCard {
             HStack(alignment: .center, spacing: NoopMetrics.space3_5) {
                 Image(systemName: sportSymbol(row.sport))
                     .font(.system(size: 22, weight: .semibold))
                     .foregroundStyle(StrandPalette.effortColor)
                     .frame(width: 44, height: 44)
-                    .background(StrandPalette.effortColor.opacity(0.14),
-                                in: RoundedRectangle(cornerRadius: NoopMetrics.tileRadius, style: .continuous))
+                    .background(StrandPalette.surfaceInset, in: Circle())
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: NoopMetrics.space1) {
                     Text(WorkoutSource.displaySport(row.sport))
@@ -241,29 +244,27 @@ struct WorkoutDetailView: View {
     // MARK: - Stat strip
 
     @ViewBuilder private var statStrip: some View {
-        LazyVGrid(columns: [GridItem(.adaptive(minimum: 150), spacing: NoopMetrics.gap)],
+        LazyVGrid(columns: [GridItem(.flexible(), spacing: NoopMetrics.gap),
+                            GridItem(.flexible(), spacing: NoopMetrics.gap)],
                   alignment: .leading, spacing: NoopMetrics.gap) {
             StatTile(label: "Duration",
                      value: durationLabel(row.durationS),
                      caption: String(localized: "active"),
-                     accent: StrandPalette.effortColor)
+                     icon: "timer")
             StatTile(label: "Avg HR",
                      value: row.avgHr.map { "\($0)" } ?? "–",
-                     caption: row.avgHr != nil ? "bpm" : nil,
-                     accent: row.avgHr != nil ? StrandPalette.metricRose : StrandPalette.textTertiary)
+                     icon: "heart.fill", unit: row.avgHr != nil ? "bpm" : nil)
             StatTile(label: "Max HR",
                      value: row.maxHr.map { "\($0)" } ?? "–",
-                     caption: row.maxHr != nil ? "bpm" : nil,
-                     accent: row.maxHr != nil ? StrandPalette.metricRose : StrandPalette.textTertiary)
+                     icon: "heart.fill", unit: row.maxHr != nil ? "bpm" : nil)
             StatTile(label: "Calories",
                      value: row.energyKcal.map { grouped($0) } ?? "–",
-                     caption: row.energyKcal != nil ? "kcal" : nil,
-                     accent: row.energyKcal != nil ? StrandPalette.metricAmber : StrandPalette.textTertiary)
+                     icon: "flame.fill", unit: row.energyKcal != nil ? "kcal" : nil)
             if row.distanceM != nil {
                 StatTile(label: "Distance",
                          value: distanceLabel(row.distanceM),
                          caption: String(localized: "covered"),
-                         accent: StrandPalette.metricCyan)
+                         icon: "ruler")
             }
             // Steps for an on-foot sport (#398). Shown for the on-foot set even before the value lands, so
             // the tile doesn't pop in; "–" until a source has data. Caption is honest about the source.
@@ -272,7 +273,7 @@ struct WorkoutDetailView: View {
                          value: steps.map { grouped(Double($0.count)) } ?? "–",
                          caption: steps.map { $0.fromStrap ? String(localized: "strap")
                                                           : String(localized: "phone") },
-                         accent: steps != nil ? StrandPalette.metricCyan : StrandPalette.textTertiary)
+                         icon: "figure.walk")
             }
         }
     }
@@ -413,8 +414,7 @@ struct WorkoutDetailView: View {
                 ChartCard(
                     title: "Heart rate",
                     subtitle: String(localized: "Beats per minute across the session"),
-                    trailing: row.avgHr.map { String(localized: "avg \($0)") },
-                    tint: StrandPalette.effortColor
+                    trailing: row.avgHr.map { String(localized: "avg \($0)") }
                 ) {
                     TrendChart(
                         points: hrPoints,
@@ -465,12 +465,11 @@ struct WorkoutDetailView: View {
     @ViewBuilder private var zonesCard: some View {
         if let z = zoneMinutes, z.reduce(0, +) > 0 {
             let total = z.reduce(0, +)
-            let busiest = z.indices.max(by: { z[$0] < z[$1] }) ?? 0
             VStack(alignment: .leading, spacing: NoopMetrics.gap) {
                 SectionHeader("HR Zones",
                               overline: zonesFromImport ? "Whoop import" : "From strap HR",
                               trailing: String(localized: "\(Int(total.rounded()))m in zone"))
-                NoopCard(tint: StrandPalette.effortColor) {
+                NoopCard {
                     VStack(alignment: .leading, spacing: NoopMetrics.space3) {
                         GeometryReader { geo in
                             HStack(spacing: NoopMetrics.spaceHalf) {
@@ -478,17 +477,11 @@ struct WorkoutDetailView: View {
                                     Rectangle()
                                         .fill(StrandPalette.hrZoneColor(i + 1))
                                         .frame(width: max(0, CGFloat(z[i] / total) * geo.size.width))
-                                        .overlay {
-                                            if i == busiest {
-                                                Rectangle()
-                                                    .strokeBorder(StrandPalette.textPrimary.opacity(0.85), lineWidth: 1.5)
-                                            }
-                                        }
                                 }
                             }
                         }
-                        .frame(height: 34)
-                        .clipShape(RoundedRectangle(cornerRadius: NoopMetrics.chipRadius, style: .continuous))
+                        .frame(height: NoopMetrics.space3)
+                        .clipShape(Capsule())
                         .accessibilityElement(children: .ignore)
                         .accessibilityLabel(String(localized: "Heart-rate zone split: \((1...5).map { String(localized: "zone \($0) \(Int((z[$0 - 1] / total * 100).rounded())) percent") }.joined(separator: ", "))"))
                         Divider().overlay(StrandPalette.hairline)
@@ -514,10 +507,12 @@ struct WorkoutDetailView: View {
                 RoundedRectangle(cornerRadius: NoopMetrics.hairlineRadius, style: .continuous)
                     .fill(StrandPalette.hrZoneColor(zone))
                     .frame(width: 9, height: 9)
-                Text("Z\(zone)" as String).strandOverline()
+                Text("Z\(zone)" as String)
+                    .font(StrandFont.footnote)
+                    .foregroundStyle(StrandPalette.textSecondary)
             }
             Text("\(Int((minutes / max(total, 0.001) * 100).rounded()))%")
-                .font(StrandFont.number(15))
+                .font(StrandFont.number(17, weight: .bold))
                 .foregroundStyle(StrandPalette.textPrimary)
             Text(durationLabel(minutes * 60))
                 .font(StrandFont.footnote)
@@ -534,39 +529,33 @@ struct WorkoutDetailView: View {
         // same hero language as the Workouts list's Typical Effort gauge and the Sleep Rest hero. The
         // explanatory sentence keeps its place beside the gauge.
         let displayValue = UnitFormatter.effortValue(strain, scale: effortScale)
-        let scaleMax: Double = effortScale == .whoop ? 21 : 100
-        let fraction = max(0, min(1, displayValue / scaleMax))
-        return VStack(alignment: .leading, spacing: NoopMetrics.gap) {
-            SectionHeader("Effort", overline: "This session")
-            NoopCard(tint: StrandPalette.effortColor) {
-                HStack(alignment: .center, spacing: NoopMetrics.space4_5) {
-                    ZStack {
-                        // Static (posed) vessel — a compact liquid gauge inside a card, so it costs a single
-                        // cached frame rather than a live canvas (same call as Trends' pip vessels).
-                        LiquidVessel(value: fraction, tint: StrandPalette.effortColor, animated: false)
-                            .frame(width: 88, height: 88)
-                        VStack(spacing: 0) {
-                            // The session's Effort contribution ticks up to its value — the NOOP signature.
-                            CountUpText(value: displayValue,
-                                        format: { String(format: "%.1f", $0) },
-                                        font: StrandFont.rounded(28),
-                                        color: StrandPalette.textPrimary)
-                                .shadow(color: .black.opacity(0.5), radius: 5, y: 1)
-                            Text(effortScale == .whoop ? "of 21" : "of 100")
-                                .font(StrandFont.caption)
-                                .foregroundStyle(StrandPalette.textSecondary)
-                        }
-                        .allowsHitTesting(false)
-                    }
-                    .accessibilityElement(children: .ignore)
-                    .accessibilityLabel(String(localized: "Strain \(UnitFormatter.effortDisplay(strain, scale: effortScale)) \(effortScale == .whoop ? "of 21" : "of 100")"))
-                    Spacer(minLength: 0)
-                    Text("This session's contribution to the day's Effort, as captured during the workout.")
+        // Flat hero: icon + sentence-case label, the big count-up value with its scale, one sentence.
+        return NoopCard {
+            VStack(alignment: .leading, spacing: NoopMetrics.space2) {
+                HStack(spacing: NoopMetrics.space1_5) {
+                    Image(systemName: "bolt.fill")
+                        .font(StrandFont.subhead)
+                        .foregroundStyle(StrandPalette.effortColor)
+                        .accessibilityHidden(true)
+                    Text("This session")
                         .font(StrandFont.subhead)
                         .foregroundStyle(StrandPalette.textSecondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .frame(maxWidth: 240, alignment: .leading)
                 }
+                HStack(alignment: .firstTextBaseline, spacing: NoopMetrics.space1_5) {
+                    CountUpText(value: displayValue,
+                                format: { String(format: "%.1f", $0) },
+                                font: StrandFont.number(36, weight: .bold),
+                                color: StrandPalette.textPrimary)
+                    Text(effortScale == .whoop ? "of 21" : "of 100")
+                        .font(StrandFont.subhead)
+                        .foregroundStyle(StrandPalette.textTertiary)
+                }
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(String(localized: "Strain \(UnitFormatter.effortDisplay(strain, scale: effortScale)) \(effortScale == .whoop ? "of 21" : "of 100")"))
+                Text("This session's contribution to the day's Effort, as captured during the workout.")
+                    .font(StrandFont.footnote)
+                    .foregroundStyle(StrandPalette.textSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
             }
         }
     }

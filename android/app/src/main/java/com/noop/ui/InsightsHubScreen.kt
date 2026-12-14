@@ -191,7 +191,7 @@ private fun MoverCard(r: RankedEffect, outcome: InsightsOutcome) {
     val deltaText = e.pctChange?.let { "$arrow ${abs(it).roundToInt()}%" }
         ?: "$arrow ${String.format(Locale.US, "%.1f", abs(e.delta))}"
 
-    NoopCard(tint = outcome.domain.color) {
+    NoopCard {
         Column(verticalArrangement = Arrangement.spacedBy(Metrics.gap)) {
             // Header: behaviour name + lead/lag chip + confidence pill.
             Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -287,7 +287,7 @@ private fun DoseResponseCard(card: DoseCardData) {
     // The evening preview dose, defaulting to a 2nd drink so the headline reads as a 2nd-drink forecast.
     var previewDose by remember(card.id) { mutableStateOf(2) }
 
-    NoopCard(tint = domain.color) {
+    NoopCard {
         Column(verticalArrangement = Arrangement.spacedBy(Metrics.gap)) {
             // Header.
             Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -464,7 +464,7 @@ private fun DoseCurveChart(points: List<DoseCurvePoint>, accent: Color, modifier
                 if (i == 0) moveTo(x, y) else lineTo(x, y)
             }
         }
-        drawPath(line, color = accent, style = Stroke(width = 2.5.dp.toPx(), cap = StrokeCap.Round))
+        drawPath(line, color = accent, style = Stroke(width = 2.dp.toPx(), cap = StrokeCap.Round))
 
         // Dose markers.
         points.forEachIndexed { i, pt ->
