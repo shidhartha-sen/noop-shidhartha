@@ -130,7 +130,23 @@ fun BodyClockDialCard(
         Column(verticalArrangement = Arrangement.spacedBy(Metrics.gap)) {
             Row(verticalAlignment = Alignment.Top) {
                 Column(modifier = Modifier.weight(1f)) {
-                    Overline(uiString(R.string.l10n_body_clock_dial_card_body_clock_b0b9b988))
+                    // 2026-12 reference look: icon + plain sentence-case label, not an overline.
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(Metrics.space6),
+                    ) {
+                        Icon(
+                            Icons.Filled.Bedtime,
+                            contentDescription = null,
+                            tint = Palette.restColor,
+                            modifier = Modifier.size(16.dp),
+                        )
+                        Text(
+                            uiString(R.string.l10n_body_clock_dial_card_body_clock_b0b9b988),
+                            style = NoopType.subhead,
+                            color = Palette.textSecondary,
+                        )
+                    }
                     Text(
                         uiString(R.string.l10n_body_clock_dial_card_last_night_against_your_clock_9183a37c),
                         style = NoopType.footnote,
@@ -197,8 +213,8 @@ private fun TimeColumn(icon: ImageVector, label: String, time: String, modifier:
         }
         Spacer(Modifier.width(Metrics.space10))
         Column {
-            Overline(label)
-            Text(time, style = NoopType.number(22f), color = Palette.textPrimary, maxLines = 1)
+            Text(label, style = NoopType.footnote, color = Palette.textSecondary, maxLines = 1)
+            Text(time, style = NoopType.number(22f, FontWeight.Bold), color = Palette.textPrimary, maxLines = 1)
         }
     }
 }

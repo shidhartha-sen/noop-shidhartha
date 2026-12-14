@@ -327,7 +327,7 @@ fun HydrationScreen(viewModel: AppViewModel) {
         item {
             NoopCard(padding = 18.dp) {
                 Column(verticalArrangement = Arrangement.spacedBy(Metrics.space8)) {
-                    Overline("Today")
+                    Text(uiString(R.string.nav_today), style = NoopType.subhead, color = Palette.textSecondary)
                     if (totalMl <= 0.0) {
                         Text(
                             uiString(R.string.l10n_hydration_screen_no_drinks_logged_yet_tap_sip_cc0d2f72),
@@ -454,15 +454,7 @@ private fun LiquidLogTile(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(Metrics.space8),
     ) {
-        Box(
-            modifier = Modifier
-                .size(34.dp)
-                .clip(RoundedCornerShape(Metrics.cornerChip))
-                .background(accent.copy(alpha = 0.14f)),
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(icon, contentDescription = null, tint = accent, modifier = Modifier.size(17.dp))
-        }
+        Icon(icon, contentDescription = null, tint = accent, modifier = Modifier.size(22.dp))
         Text(
             label,
             style = NoopType.headline.copy(fontWeight = FontWeight.SemiBold),
