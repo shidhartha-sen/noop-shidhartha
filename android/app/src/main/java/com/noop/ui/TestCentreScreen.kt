@@ -1309,10 +1309,10 @@ private fun SettingsSectionTC(
     blurb: String,
     content: @Composable () -> Unit,
 ) {
-    NoopCard(padding = 20.dp, tint = Palette.accent) {
+    NoopCard() {
         Column(verticalArrangement = Arrangement.spacedBy(Metrics.space16)) {
             Column(verticalArrangement = Arrangement.spacedBy(Metrics.space2)) {
-                Overline("Test Centre")
+                SettingsLabel(uiString(R.string.l10n_test_centre_screen_test_centre_37b36828))
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(Metrics.space10),

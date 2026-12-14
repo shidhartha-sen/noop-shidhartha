@@ -222,7 +222,7 @@ struct XiaomiBandView: View {
             HStack(spacing: NoopMetrics.space2) {
                 SegmentedPillControl(RangeWindow.allCases, selection: $range) { $0.label }
                 Spacer()
-                Text(range.caption).strandOverline()
+                Text(range.caption).settingsLabel()
             }
             Text(rangeSummaryCaption)
                 .font(StrandFont.footnote)
@@ -249,7 +249,7 @@ struct XiaomiBandView: View {
     }
 
     private var loadingState: some View {
-        NoopCard(tint: StrandPalette.metricAmber) {
+        NoopCard() {
             HStack(spacing: NoopMetrics.space2_5) {
                 ConnectionDot(tone: .accent, pulsing: true)
                 Text("Reading your Mi Band history…")
@@ -428,7 +428,7 @@ struct XiaomiBandView: View {
 
     private func singlePoint(_ value: Double, fmt: (Double) -> String, accent: Color) -> some View {
         VStack(alignment: .leading, spacing: NoopMetrics.space1_5) {
-            Text("Latest reading").strandOverline()
+            Text("Latest reading").settingsLabel()
             Text(fmt(value)).font(StrandFont.number(34)).foregroundStyle(accent)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)

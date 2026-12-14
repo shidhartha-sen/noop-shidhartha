@@ -131,8 +131,7 @@ struct ScoringGuideView: View {
     private var header: some View {
         HStack(spacing: NoopMetrics.space3) {
             VStack(alignment: .leading, spacing: NoopMetrics.space1) {
-                Text("Your daily scores").font(StrandFont.overline)
-                    .tracking(StrandFont.overlineTracking)
+                Text("Your daily scores").font(StrandFont.subhead)
                     .foregroundStyle(StrandPalette.textTertiary)
                 Text("How your scores work").font(StrandFont.rounded(26, weight: .bold))
                     .foregroundStyle(StrandPalette.textPrimary)
@@ -169,8 +168,7 @@ struct ScoringGuideView: View {
     private var introCard: some View {
         NoopCard {
             VStack(alignment: .leading, spacing: NoopMetrics.space3_5) {
-                Text("The three scores").font(StrandFont.overline)
-                    .tracking(StrandFont.overlineTracking)
+                Text("The three scores").font(StrandFont.subhead)
                     .foregroundStyle(StrandPalette.textSecondary)
                 Text("NOOP gives you three daily scores (Charge, Effort and Rest), each on a 0–100 scale. They're built from your strap's raw signals using published, peer-reviewed sport science, and computed entirely on your device. They are NOT WHOOP's scores: we don't have WHOOP's private algorithms and don't pretend to. They aim at the same three questions using open science, so they'll usually track WHOOP's in direction, but won't match number-for-number. And that's the point.")
                     .font(StrandFont.subhead)
@@ -205,7 +203,7 @@ struct ScoringGuideView: View {
     /// Design Reset: a flat GlowRing (no bloom) replaces the old BevelGauge; the accent is a Reset score
     /// token, never gold / strain / sleep-purple.
     private func scoreCard(_ section: ScoreSection, headline: String, body: String, vsWhoop: String) -> some View {
-        NoopCard(tint: section.accent) {
+        NoopCard() {
             VStack(alignment: .leading, spacing: NoopMetrics.space3_5) {
                 // Header row — the flat sample ring sits beside the accent icon + headline.
                 HStack(alignment: .center, spacing: NoopMetrics.space3_5) {
@@ -218,8 +216,7 @@ struct ScoringGuideView: View {
                                 .foregroundStyle(section.accent)
                                 .accessibilityHidden(true)
                             Text(section.displayName)
-                                .font(StrandFont.overline)
-                                .tracking(StrandFont.overlineTracking)
+                                .font(StrandFont.subhead)
                                 .foregroundStyle(section.accent)
                         }
                         Text(headline).font(StrandFont.headline)
@@ -236,8 +233,7 @@ struct ScoringGuideView: View {
                     .strandLongform()
                 Divider().overlay(StrandPalette.hairline)
                 HStack(alignment: .top, spacing: NoopMetrics.space2) {
-                    Text("vs WHOOP").font(StrandFont.overline)
-                        .tracking(StrandFont.overlineTracking)
+                    Text("vs WHOOP").font(StrandFont.subhead)
                         .foregroundStyle(section.accent)
                         .padding(.top, NoopMetrics.spaceHalf)
                     Text(vsWhoop)
@@ -275,8 +271,7 @@ struct ScoringGuideView: View {
                 lineWidth: 8
             )
             Text(section.displayName)
-                .font(StrandFont.overline)
-                .tracking(StrandFont.overlineTracking)
+                .font(StrandFont.subhead)
                 .foregroundStyle(StrandPalette.textTertiary)
         }
     }

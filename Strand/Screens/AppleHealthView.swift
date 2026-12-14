@@ -293,7 +293,7 @@ struct AppleHealthView: View {
             HStack(spacing: NoopMetrics.space2) {
                 SegmentedPillControl(RangeWindow.allCases, selection: $range) { $0.label }
                 Spacer()
-                Text(range.caption).strandOverline()
+                Text(range.caption).settingsLabel()
             }
             Text(rangeSummaryCaption)
                 .font(StrandFont.footnote)
@@ -351,7 +351,7 @@ struct AppleHealthView: View {
     }
 
     private var loadingState: some View {
-        NoopCard(tint: StrandPalette.metricCyan) {
+        NoopCard() {
             HStack(spacing: NoopMetrics.space2_5) {
                 ConnectionDot(tone: .accent, pulsing: true)
                 Text("Reading your Apple Health history…")
@@ -370,7 +370,7 @@ struct AppleHealthView: View {
     #if os(iOS)
     @ViewBuilder
     private var liveSyncCard: some View {
-        StrandCard(padding: 20, tint: StrandPalette.metricCyan) {
+        StrandCard(padding: NoopMetrics.cardPadding) {
             VStack(alignment: .leading, spacing: NoopMetrics.space3) {
                 HStack(spacing: NoopMetrics.space2_5) {
                     Image(systemName: "heart.text.square.fill")
@@ -674,7 +674,7 @@ struct AppleHealthView: View {
     /// Lone-reading body for series with exactly one point in range.
     private func singlePoint(_ value: Double, fmt: (Double) -> String, accent: Color) -> some View {
         VStack(alignment: .leading, spacing: NoopMetrics.space1_5) {
-            Text("Latest reading").strandOverline()
+            Text("Latest reading").settingsLabel()
             Text(fmt(value)).font(StrandFont.number(34)).foregroundStyle(accent)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)

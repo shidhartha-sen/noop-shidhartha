@@ -260,7 +260,7 @@ struct MarkerEditorView: View {
     private var valueField: some View {
         VStack(alignment: .leading, spacing: NoopMetrics.space1_5) {
             HStack {
-                Text("Value").strandOverline()
+                Text("Value").settingsLabel()
                 Spacer()
                 if unitOptions.count > 1 {
                     // The transparent unit switcher (e.g. mmol/L ↔ mg/dL).
@@ -462,7 +462,7 @@ struct MarkerEditorView: View {
 
     private func field<Content: View>(_ label: String, @ViewBuilder _ content: () -> Content) -> some View {
         VStack(alignment: .leading, spacing: NoopMetrics.space1_5) {
-            Text(label).strandOverline()
+            Text(label).settingsLabel()
             content()
         }
         .frame(maxWidth: .infinity, alignment: .leading)

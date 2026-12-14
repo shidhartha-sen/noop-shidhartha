@@ -547,9 +547,9 @@ private struct DevicesContent: View {
     }
 
     @ViewBuilder private func compareCard(_ c: StrapCompareData) -> some View {
-        StrandCard(padding: 18, tint: StrandPalette.accent) {
+        StrandCard(padding: NoopMetrics.cardPadding) {
             VStack(alignment: .leading, spacing: NoopMetrics.space3) {
-                Text(compareTitle).strandOverline()
+                Text(compareTitle).settingsLabel()
                 HStack {
                     Text(c.aName).font(StrandFont.caption).foregroundStyle(StrandPalette.textSecondary)
                     Spacer()
@@ -601,7 +601,7 @@ private struct DevicesContent: View {
 
     private func sectionHead(_ title: LocalizedStringKey, trailing: String) -> some View {
         HStack(alignment: .firstTextBaseline) {
-            Text(title).font(StrandFont.overline).foregroundStyle(StrandPalette.textTertiary)
+            Text(title).font(StrandFont.subhead).foregroundStyle(StrandPalette.textTertiary)
             Spacer()
             Text(trailing).font(StrandFont.caption).foregroundStyle(StrandPalette.textTertiary)
         }
@@ -679,7 +679,7 @@ private struct DeviceSyncStatusCard: View {
         tint: Color,
         accessibility: String
     ) -> some View {
-        NoopCard(tint: tint) {
+        NoopCard() {
             HStack(alignment: .center, spacing: NoopMetrics.space3) {
                 Image(systemName: systemImage)
                     .font(.system(size: 18, weight: .semibold))
@@ -799,16 +799,14 @@ private struct DeviceCard: View {
     /// The card's visible content. The required `body` wraps this in the whole-card liquid press button +
     /// the ⋮ menu overlay.
     private var cardContent: some View {
-        StrandCard(padding: 18, tint: isActive ? StrandPalette.accent : nil) {
+        StrandCard(padding: NoopMetrics.cardPadding) {
             VStack(alignment: .leading, spacing: NoopMetrics.cardInnerSpacing) {
-                HStack(alignment: .top, spacing: NoopMetrics.space3) {
-                    Image(systemName: icon)
-                        .font(StrandFont.title2)
-                        .foregroundStyle(isActive ? StrandPalette.accent : StrandPalette.textSecondary)
-                        .frame(width: 28)
-                        .accessibilityHidden(true)
+                HStack(alignment: .center, spacing: NoopMetrics.space3) {
+                    SettingsIconBadge(systemName: icon,
+                                      tint: isActive ? StrandPalette.accent : StrandPalette.textSecondary,
+                                      size: isActive ? 40 : 32)
 
-                    VStack(alignment: .leading, spacing: NoopMetrics.space1) {
+                    VStack(alignment: .leading, spacing: NoopMetrics.spaceHalf) {
                         Text(device.displayName)
                             .font(StrandFont.headline)
                             .foregroundStyle(StrandPalette.textPrimary)
@@ -816,12 +814,21 @@ private struct DeviceCard: View {
                             .font(StrandFont.subhead)
                             .foregroundStyle(StrandPalette.textSecondary)
                     }
-                    Spacer()
+                    Spacer(minLength: 0)
+                }
+                // The state pills sit on their own line under the name so a long model id never squeezes them.
+                HStack(spacing: NoopMetrics.space2) {
+                    statePill
                     // Locally-adopted Oura is Beta: a non-dot Beta chip sits beside the usual state pill.
                     if device.sourceKind == .oura {
                         StatePill("Beta", tone: .warning, showsDot: false)
                     }
-                    statePill
+                }
+
+                // Live battery as the card's hero figure for the active+connected device: a big number, a
+                // small unit and a flat bar, the same surface for WHOOP / strap / FTMS.
+                if let pct = liveBatteryPct {
+                    batteryTube(pct)
                 }
 
                 // Honest local-takeover state row for an adopted Oura ring that is paired but not the
@@ -832,6 +839,7 @@ private struct DeviceCard: View {
                     ouraLocalStateNote
                 }
 
+                Rectangle().fill(StrandPalette.hairline).frame(height: 1)
                 // What this device CAPTURES — honest, per-model (not the generic stored set, which would
                 // mislabel e.g. a "Blood oxygen" chip when no SpO₂ % ever comes off the strap).
                 capabilityRow(symbol: "waveform.path.ecg", text: profile.captures,
@@ -855,12 +863,6 @@ private struct DeviceCard: View {
                         .foregroundStyle(StrandPalette.statusWarning)
                         .fixedSize(horizontal: false, vertical: true)
                         .accessibilityLabel(hint)
-                }
-
-                // Live battery for the active+connected device, shown as a liquid tube that fills to the
-                // charge — same surface for WHOOP / strap / FTMS. The tube reads the charge band's colour.
-                if let pct = liveBatteryPct {
-                    batteryTube(pct)
                 }
 
                 // #987: strap clock state for the active+connected strap - "clock latched" + frame
@@ -921,7 +923,7 @@ private struct DeviceCard: View {
                     if let hint = primaryActionHint {
                         Text("·").font(StrandFont.footnote).foregroundStyle(StrandPalette.textTertiary)
                         Text(hint)
-                            .font(StrandFont.overlineScaled(10))
+                            .font(StrandFont.caption)
                             .foregroundStyle(StrandPalette.accent)
                         Image(systemName: "chevron.right").font(.system(size: 10, weight: .semibold))
                             .foregroundStyle(StrandPalette.accent)
@@ -978,16 +980,26 @@ private struct DeviceCard: View {
     /// The live battery as a liquid tube (fills to the charge, coloured by band) with a trailing percent.
     /// Static-posed so it costs nothing per frame — one of many small liquid elements on the screen.
     private func batteryTube(_ pct: Int) -> some View {
-        HStack(spacing: NoopMetrics.space2_5) {
-            Image(systemName: batterySymbol(pct))
-                .font(StrandFont.caption)
-                .foregroundStyle(batteryTint(pct))
-                .frame(width: 18)
-                .accessibilityHidden(true)
-            LiquidTube(frac: Double(pct) / 100, tint: batteryTint(pct), height: 8, animated: false)
-            Text("\(pct)%")
-                .font(StrandFont.captionNumber)
-                .foregroundStyle(StrandPalette.textSecondary)
+        let clamped = min(max(pct, 0), 100)
+        return VStack(alignment: .leading, spacing: NoopMetrics.space2 - 2) {
+            Text("Battery").settingsLabel()
+            HStack(alignment: .firstTextBaseline, spacing: NoopMetrics.space1) {
+                Text(verbatim: "\(clamped)")
+                    .font(StrandFont.number(30, weight: .bold))
+                    .foregroundStyle(StrandPalette.textPrimary)
+                Text(verbatim: "%")
+                    .font(StrandFont.subhead)
+                    .foregroundStyle(StrandPalette.textTertiary)
+            }
+            // A flat bar: the inset track and a solid fill in the charge band's colour. No liquid, no glow.
+            GeometryReader { geo in
+                ZStack(alignment: .leading) {
+                    Capsule().fill(StrandPalette.surfaceInset)
+                    Capsule().fill(batteryTint(clamped))
+                        .frame(width: geo.size.width * CGFloat(clamped) / 100)
+                }
+            }
+            .frame(height: NoopMetrics.space2)
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Battery \(pct) percent")
@@ -1111,14 +1123,14 @@ private struct DeviceCard: View {
 
     /// One icon-prefixed info row (captures / powers), matching the card's caption style.
     private func capabilityRow(symbol: String, text: String, tint: Color) -> some View {
-        HStack(alignment: .top, spacing: NoopMetrics.space1_5) {
+        HStack(alignment: .top, spacing: NoopMetrics.space2 + 2) {
             Image(systemName: symbol)
-                .font(StrandFont.caption)
+                .font(StrandFont.subhead)
                 .foregroundStyle(StrandPalette.textTertiary)
-                .frame(width: 14)
+                .frame(width: 18)
                 .accessibilityHidden(true)
             Text(text)
-                .font(StrandFont.caption)
+                .font(StrandFont.subhead)
                 .foregroundStyle(tint)
                 .fixedSize(horizontal: false, vertical: true)
         }

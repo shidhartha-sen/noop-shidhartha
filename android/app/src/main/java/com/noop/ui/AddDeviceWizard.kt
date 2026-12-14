@@ -714,7 +714,7 @@ private fun TypeStep(onPick: (DeviceType) -> Unit) {
 
         // EXPERIMENTAL tier - clearly labelled, opt-in, best-effort. Each is honest about what it can
         // actually read; none fabricates data.
-        Overline("Experimental", modifier = Modifier.padding(top = Metrics.space8))
+        SettingsLabel(uiString(R.string.revamp_experimental), modifier = Modifier.padding(top = Metrics.space8))
         ExperimentalTierNote()
         TypeRow(Icons.Filled.Circle, DeviceType.Oura.title, "Take over your ring locally. Beta. This replaces the Oura app.") {
             onPick(DeviceType.Oura)
@@ -1112,7 +1112,7 @@ private fun OuraGateStep(
                 .padding(Metrics.space16),
             verticalArrangement = Arrangement.spacedBy(Metrics.space14),
         ) {
-            Overline("What you get")
+            SettingsLabel(uiString(R.string.revamp_what_you_get))
             OuraBulletList(
                 listOf(
                     "Your ring talks to NOOP only, fully offline, no Oura account.",
@@ -1122,7 +1122,7 @@ private fun OuraGateStep(
                     "NOOP's own Recovery, Strain and Sleep, computed on your device from published methods.",
                 ),
             )
-            Overline("What you lose")
+            SettingsLabel(uiString(R.string.revamp_what_you_lose))
             OuraBulletList(
                 listOf(
                     "The Oura app and your Oura account stop working with this ring. This is the point. " +
@@ -1208,7 +1208,7 @@ private fun OuraAdvancedKeyStep(
                 "extract keys for you and cannot help you find one. If you do not know what this means, go " +
                 "back and use the standard setup or file import.",
         )
-        Overline("Ring key (32 hex characters)")
+        SettingsLabel(uiString(R.string.revamp_ring_key_32_hex_characters))
         OutlinedTextField(
             value = keyDraft,
             onValueChange = { onKeyDraft(it) },
@@ -1387,7 +1387,7 @@ private fun OuraConfirmStep(
             )
         }
 
-        Overline("Name")
+        SettingsLabel(uiString(R.string.l10n_devices_screen_name_709a2322))
         OutlinedTextField(
             value = name,
             onValueChange = onName,
@@ -1675,7 +1675,7 @@ private fun ConfirmStep(
             }
         }
 
-        Overline("Name")
+        SettingsLabel(uiString(R.string.l10n_devices_screen_name_709a2322))
         OutlinedTextField(
             value = name,
             onValueChange = onName,

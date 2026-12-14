@@ -55,7 +55,7 @@ fun CoachLauncherSheet(
             modifier = Modifier.fillMaxWidth().padding(horizontal = Metrics.space16, vertical = Metrics.space8),
             verticalArrangement = Arrangement.spacedBy(Metrics.space12),
         ) {
-            Overline(uiString(R.string.nav_coach))
+            SettingsLabel(uiString(R.string.nav_coach))
             // Frames BOTH branches, so the sheet says what Coach is before it either offers questions or
             // asks for a provider. Using it once also avoids the duplicate that an unconfigured-only
             // explainer produced, where "Connect a provider" read as both the description and the button.

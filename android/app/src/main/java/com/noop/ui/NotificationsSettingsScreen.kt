@@ -958,10 +958,10 @@ private fun AlertSection(
     overline: String = "Alerts",
     content: @Composable () -> Unit,
 ) {
-    NoopCard(padding = 20.dp, tint = Palette.accent) {
+    NoopCard() {
         Column(verticalArrangement = Arrangement.spacedBy(Metrics.space16)) {
             Column(verticalArrangement = Arrangement.spacedBy(Metrics.space2)) {
-                Overline(overline)
+                SettingsLabel(overline)
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Metrics.space10)) {
                     Icon(icon, contentDescription = null, tint = Palette.accent, modifier = Modifier.size(18.dp))
                     Text(title, style = NoopType.title2, color = Palette.textPrimary)

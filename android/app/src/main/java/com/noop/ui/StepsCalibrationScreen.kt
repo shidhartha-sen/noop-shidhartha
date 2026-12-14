@@ -196,7 +196,7 @@ private fun Header(onClose: () -> Unit) {
         horizontalArrangement = Arrangement.spacedBy(Metrics.space12),
     ) {
         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Metrics.space4)) {
-            Overline("Steps estimate", color = Palette.textTertiary)
+            SettingsLabel(uiString(R.string.l10n_settings_screen_steps_estimate_ce7a604d), color = Palette.textTertiary)
             Text(uiString(R.string.l10n_steps_calibration_screen_calibrate_your_steps_38b4e814), style = NoopType.display(26f), color = Palette.textPrimary)
             Text(uiString(R.string.l10n_steps_calibration_screen_whoop_4_0_motion_steps_a63239dc), style = NoopType.caption, color = Palette.textSecondary)
         }
@@ -233,7 +233,7 @@ private fun Hairline() {
 /** The honest "it's an estimate, not a step counter" framing — reused verbatim from the engine doc. */
 @Composable
 private fun ExplainerCard() {
-    NoopCard(padding = 20.dp) {
+    NoopCard() {
         Column(verticalArrangement = Arrangement.spacedBy(Metrics.space10)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Metrics.space8)) {
                 Icon(Icons.AutoMirrored.Filled.DirectionsWalk, contentDescription = null, tint = Palette.accent, modifier = Modifier.size(20.dp))
@@ -258,7 +258,7 @@ private fun ExplainerCard() {
  *  so without a backfill there's nothing to estimate from — calibration can't help until it syncs. */
 @Composable
 private fun NoMotionNote() {
-    NoopCard(padding = 20.dp, tint = Palette.metricAmber) {
+    NoopCard() {
         Column(verticalArrangement = Arrangement.spacedBy(Metrics.space10)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Metrics.space8)) {
                 Icon(Icons.Filled.SyncProblem, contentDescription = null, tint = Palette.metricAmber, modifier = Modifier.size(20.dp))
@@ -282,9 +282,9 @@ private fun NoMotionNote() {
  *  an honest "what we still need" prompt when nothing's fit and no manual value is set. */
 @Composable
 private fun CurrentFitCard(profile: ProfileStore, matchedDays: Int) {
-    NoopCard(padding = 20.dp, tint = Palette.accent) {
+    NoopCard() {
         Column(verticalArrangement = Arrangement.spacedBy(Metrics.space12)) {
-            Overline("Current calibration")
+            SettingsLabel(uiString(R.string.revamp_current_calibration))
             if (profile.stepsCalibrationCoefficient > 0 || profile.stepsManualCoefficient > 0) {
                 val coeff = if (profile.stepsManualCoefficient > 0) {
                     profile.stepsManualCoefficient
@@ -344,9 +344,9 @@ private fun stepsCalibrationHeadline(headline: StepsEstimateEngine.CalibrationSt
  *  can SEE how close the estimate runs. Empty until enough both-have days exist. */
 @Composable
 private fun ComparisonCard(rows: List<StepsComparisonRow>) {
-    NoopCard(padding = 20.dp) {
+    NoopCard() {
         Column(verticalArrangement = Arrangement.spacedBy(Metrics.space12)) {
-            Overline("Estimated vs your phone")
+            SettingsLabel(uiString(R.string.revamp_estimated_vs_your_phone))
             if (rows.isEmpty()) {
                 Text(
                     uiString(R.string.l10n_steps_calibration_screen_no_days_yet_where_both_noop_71d6005b),
@@ -417,9 +417,9 @@ private fun ManualAdjustCard(
         onProfileChanged()
     }
 
-    NoopCard(padding = 20.dp) {
+    NoopCard() {
         Column(verticalArrangement = Arrangement.spacedBy(Metrics.space12)) {
-            Overline("Adjust manually")
+            SettingsLabel(uiString(R.string.revamp_adjust_manually))
             Text(
                 uiString(R.string.l10n_steps_calibration_screen_override_the_automatic_fit_with_your_36a7b6fa),
                 style = NoopType.footnote,

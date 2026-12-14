@@ -88,8 +88,7 @@ struct NoopLimitationsView: View {
     private var tableCard: some View {
         NoopCard {
             VStack(alignment: .leading, spacing: NoopMetrics.space3_5) {
-                Text("What NOOP reads").font(StrandFont.overline)
-                    .tracking(StrandFont.overlineTracking)
+                Text("What NOOP reads").font(StrandFont.subhead)
                     .foregroundStyle(StrandPalette.textTertiary)
                 // Column header.
                 HStack {
@@ -123,8 +122,7 @@ struct NoopLimitationsView: View {
     private var legendCard: some View {
         NoopCard {
             VStack(alignment: .leading, spacing: NoopMetrics.space2_5) {
-                Text("Legend").font(StrandFont.overline)
-                    .tracking(StrandFont.overlineTracking)
+                Text("Legend").font(StrandFont.subhead)
                     .foregroundStyle(StrandPalette.textTertiary)
                 legendRow(.full, "Read live off the strap")
                 legendRow(.partial, "On-device estimate, or experimental / firmware-gated")

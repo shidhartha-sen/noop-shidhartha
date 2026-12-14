@@ -108,29 +108,10 @@ public struct OnboardingWizard: View {
     // MARK: Backgrounds
 
     private var background: some View {
-        ZStack {
-            StrandPalette.surfaceBase
-            // A slow ambient bloom that breathes — the substrate feels alive. Kept subtle
-            // (≈⅓ the old gold opacity) so it's a minimal gold hint, not a wash.
-            RadialGradient(
-                colors: [StrandPalette.glowAmbient.opacity(0.18), .clear],
-                center: .center,
-                startRadius: 40,
-                endRadius: glow ? 620 : 480
-            )
-            .blendMode(.plusLighter)
-            .opacity(glow ? 0.4 : 0.28)
-            .animation(StrandMotion.breathe(reduced: poseStill), value: glow)
+        // The plain page colour (2026-12 revamp): no ambient bloom, no wash. The illustrations carry
+        // the colour.
+        StrandPalette.surfaceBase
             .ignoresSafeArea()
-
-            // A faint indigo wash from the top — instrument-grade depth.
-            LinearGradient(
-                colors: [StrandPalette.accentMuted.opacity(0.20), .clear],
-                startPoint: .top,
-                endPoint: .center
-            )
-            .ignoresSafeArea()
-        }
     }
 
     // MARK: Top bar
@@ -330,6 +311,8 @@ private struct WhatItDoesStep: View {
     var body: some View {
         StepShell(title: String(localized: "What NOOP does"), subtitle: String(localized: "Three quiet promises.")) {
             VStack(spacing: NoopMetrics.space3_5) {
+                OnboardingIllustration(motif: .heart, size: 140)
+                    .padding(.bottom, NoopMetrics.space2)
                 ForEach(Array(slides.enumerated()), id: \.element.id) { index, slide in
                     SlideRow(slide: slide, index: index)
                 }
@@ -381,6 +364,8 @@ private struct ExpectationsStep: View {
         StepShell(title: String(localized: "What to expect"),
                   subtitle: String(localized: "A few honest words, so nothing's a surprise.")) {
             VStack(spacing: NoopMetrics.space3) {
+                OnboardingIllustration(motif: .moon, size: 140)
+                    .padding(.bottom, NoopMetrics.space2)
                 ForEach(Array(AppChangelog.expectations.enumerated()), id: \.element.id) { index, e in
                     HStack(alignment: .top, spacing: NoopMetrics.space3_5) {
                         Image(systemName: e.icon)
@@ -459,20 +444,7 @@ private struct BluetoothStep: View {
         StepShell(title: String(localized: "A quick word before we connect"),
                   subtitle: String(localized: "\(Platform.deviceNoun) will ask for Bluetooth in a moment.")) {
             VStack(spacing: NoopMetrics.space6) {
-                ZStack {
-                    Circle()
-                        .stroke(StrandPalette.accent.opacity(0.25), lineWidth: 2)
-                        .frame(width: 120, height: 120)
-                        .scaleEffect(pulse ? 1.25 : 0.9)
-                        .opacity(pulse ? 0 : 0.8)
-                    Circle()
-                        .fill(StrandPalette.accentMuted.opacity(0.5))
-                        .frame(width: 86, height: 86)
-                    Image(systemName: "wave.3.right")
-                        .font(.system(size: 34, weight: .semibold))
-                        .foregroundStyle(StrandPalette.accent)
-                }
-                .frame(height: 130)
+                OnboardingIllustration(motif: .signal, size: 140)
 
                 InfoCard(
                     icon: "lock.fill",
@@ -498,17 +470,8 @@ private struct WearStep: View {
     var body: some View {
         StepShell(title: String(localized: "Put your strap on"),
                   subtitle: String(localized: "And make sure it's charged.")) {
-            VStack(spacing: NoopMetrics.space5) {
-                ZStack {
-                    Circle()
-                        .fill(StrandPalette.accent.opacity(0.16))
-                        .frame(width: 130, height: 130)
-                        .blur(radius: 24)
-                    Image(systemName: "applewatch.side.right")
-                        .font(.system(size: 58, weight: .regular))
-                        .foregroundStyle(StrandPalette.textPrimary)
-                }
-                .frame(height: 140)
+            VStack(spacing: 22) {
+                OnboardingIllustration(motif: .strap, size: 140)
 
                 VStack(spacing: NoopMetrics.space3) {
                     Checkline(text: String(localized: "Wear it snug on your wrist or bicep, sensor against skin."))
@@ -761,7 +724,7 @@ private struct ProfileStep: View {
                         Divider().overlay(StrandPalette.hairline)
 
                         VStack(alignment: .leading, spacing: NoopMetrics.space2) {
-                            Text("Sex").strandOverline()
+                            Text("Sex").settingsLabel()
                             Picker("Sex", selection: $profile.sex) {
                                 ForEach(sexes, id: \.0) { key, label in
                                     Text(label).tag(key)
@@ -776,7 +739,7 @@ private struct ProfileStep: View {
                         // Keep the two choices explicit here: "Metric/Imperial" alone cannot describe
                         // common mixed conventions such as Canadian pounds with kilometres.
                         VStack(alignment: .leading, spacing: NoopMetrics.space2) {
-                            Text("Body measurements").strandOverline()
+                            Text("Body measurements").settingsLabel()
                             Picker("Body measurements", selection: $unitSystemRaw) {
                                 Text("Metric").tag(UnitSystem.metric.rawValue)
                                 Text("Imperial").tag(UnitSystem.imperial.rawValue)
@@ -788,7 +751,7 @@ private struct ProfileStep: View {
                         Divider().overlay(StrandPalette.hairline)
 
                         VStack(alignment: .leading, spacing: NoopMetrics.space2) {
-                            Text("Exercise distance & pace").strandOverline()
+                            Text("Exercise distance & pace").settingsLabel()
                             Picker("Exercise distance & pace", selection: distanceSystemBinding) {
                                 Text("Kilometres").tag(UnitSystem.metric.rawValue)
                                 Text("Miles").tag(UnitSystem.imperial.rawValue)
@@ -1031,23 +994,9 @@ private struct DoneStep: View {
         StepShell {
             VStack(spacing: NoopMetrics.space5) {
                 Spacer()
-                ZStack {
-                    Circle()
-                        .fill(StrandPalette.recovery100)
-                        .frame(width: 120, height: 120)
-                        .blur(radius: 64)
-                        .opacity(appear ? 0.5 : 0)
-                        .blendMode(.plusLighter)
-                    Image(systemName: "point.topleft.down.curvedto.point.bottomright.up")
-                        .font(.system(size: 52, weight: .light))
-                        .foregroundStyle(
-                            LinearGradient(gradient: StrandPalette.recoveryGradient,
-                                           startPoint: .topLeading, endPoint: .bottomTrailing)
-                        )
-                        .scaleEffect(appear ? 1 : 0.8)
-                        .opacity(appear ? 1 : 0)
-                }
-                .frame(height: 130)
+                OnboardingIllustration(motif: .done, size: 150)
+                    .scaleEffect(appear ? 1 : 0.9)
+                    .opacity(appear ? 1 : 0)
 
                 VStack(spacing: NoopMetrics.space2_5) {
                     Text("Your thread starts here.")
@@ -1311,7 +1260,7 @@ private struct FieldRow: View {
     let value: String
     var body: some View {
         HStack {
-            Text(label).strandOverline()
+            Text(label).settingsLabel()
             Spacer()
             Text(value)
                 .font(StrandFont.bodyNumber)

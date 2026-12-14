@@ -167,14 +167,14 @@ fun LabBookScreen(vm: AppViewModel) {
     ) {
         // Header card: count + scope + add action.
         item {
-        NoopCard(padding = 18.dp, tint = Palette.metricCyan) {
+        NoopCard() {
             Column(verticalArrangement = Arrangement.spacedBy(Metrics.space12)) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Metrics.space10)) {
                     Box(
                         modifier = Modifier
                             .size(30.dp)
                             .clip(RoundedCornerShape(Metrics.cornerChip))
-                            .background(Palette.metricCyan.copy(alpha = 0.14f)),
+                            .background(Palette.metricCyan.copy(alpha = StrandAlpha.selectedFill)),
                         contentAlignment = Alignment.Center,
                     ) {
                         Icon(Icons.AutoMirrored.Filled.MenuBook, contentDescription = null, tint = Palette.metricCyan, modifier = Modifier.size(16.dp))
@@ -212,14 +212,14 @@ fun LabBookScreen(vm: AppViewModel) {
         // value, unit) rows with tolerant headers, catalog + custom marker mapping, and
         // skip-and-count on anything unreadable. Twin of LabBookView's importCard.
         item {
-        NoopCard(padding = 18.dp, tint = Palette.metricAmber) {
+        NoopCard() {
             Column(verticalArrangement = Arrangement.spacedBy(Metrics.space10)) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Metrics.space10)) {
                     Box(
                         modifier = Modifier
                             .size(30.dp)
                             .clip(RoundedCornerShape(Metrics.cornerChip))
-                            .background(Palette.metricAmber.copy(alpha = 0.14f)),
+                            .background(Palette.metricAmber.copy(alpha = StrandAlpha.selectedFill)),
                         contentAlignment = Alignment.Center,
                     ) {
                         Icon(Icons.Filled.FileUpload, contentDescription = null, tint = Palette.metricAmber, modifier = Modifier.size(16.dp))
@@ -231,8 +231,9 @@ fun LabBookScreen(vm: AppViewModel) {
                     style = NoopType.subhead,
                     color = Palette.textSecondary,
                 )
-                PrimaryActionButton(
-                    if (csvImporting) "Importing…" else "Choose CSV…",
+                // Secondary, so "Add a reading" stays the screen's one primary action.
+                SecondaryActionButton(
+                    if (csvImporting) uiString(R.string.onboarding_importing) else uiString(R.string.revamp_choose_csv),
                     Icons.Filled.FileUpload,
                     enabled = !csvImporting,
                 ) { csvImportLauncher.launch(arrayOf("*/*")) }
@@ -406,7 +407,7 @@ private fun MarkerDetailSheet(
 
             // Trend (descriptive arithmetic, never interpretation).
             SectionHeader("Trend", overline = "your readings over time")
-            NoopCard(tint = Palette.metricCyan) {
+            NoopCard() {
                 Column(verticalArrangement = Arrangement.spacedBy(Metrics.space10)) {
                     val nums = numeric.mapNotNull { it.value }
                     if (nums.size > 1) {
@@ -810,6 +811,24 @@ internal fun NoopBottomSheet(onDismiss: () -> Unit, content: @Composable () -> U
     }
 }
 
+/** A full-width secondary action: the raised NoopButton, so a card's primary stays the only accent fill. */
+@Composable
+private fun SecondaryActionButton(
+    label: String,
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    enabled: Boolean = true,
+    onClick: () -> Unit,
+) {
+    NoopButton(
+        text = label,
+        leadingIcon = icon,
+        kind = NoopButtonKind.Secondary,
+        fullWidth = true,
+        enabled = enabled,
+        onClick = onClick,
+    )
+}
+
 /** The accent primary CTA, matching the .noopPrimary button style on Apple. */
 @Composable
 internal fun PrimaryActionButton(
@@ -824,9 +843,7 @@ internal fun PrimaryActionButton(
         modifier = Modifier
             .fillMaxWidth()
             .height(46.dp)
-            // A crisp, subtle NEUTRAL elevation (soft dark lift, no bloom) — matching the iOS
-            // .noopPrimary refresh, which trades any cast-glow for a clean neutral shadow.
-            .let { if (enabled) it.shadow(elevation = 4.dp, shape = shape, clip = false) else it }
+            // Flat (2026-12 revamp): no elevation or cast shadow; the accent fill alone marks the action.
             .clip(shape)
             .background(container)
             .let { if (enabled) it.clickable(onClick = onClick) else it }

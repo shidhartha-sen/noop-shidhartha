@@ -215,7 +215,7 @@ struct CoachView: View {
     // MARK: - Setup (no key yet)
 
     private var setupCard: some View {
-        StrandCard(padding: 20) {
+        StrandCard(padding: NoopMetrics.cardPadding) {
             VStack(alignment: .leading, spacing: NoopMetrics.space4) {
                 HStack(spacing: NoopMetrics.space2_5) {
                     Image(systemName: "sparkles")
@@ -233,7 +233,7 @@ struct CoachView: View {
 
                 // Provider
                 VStack(alignment: .leading, spacing: NoopMetrics.space1_5) {
-                    Text("Provider").strandOverline()
+                    Text("Provider").settingsLabel()
                     Picker("Provider", selection: $coach.provider) {
                         ForEach(AIProvider.allCases) { p in
                             Text(p.displayName).tag(p)
@@ -251,7 +251,7 @@ struct CoachView: View {
                 // Server URL (Custom / local LLM only)
                 if coach.provider == .custom {
                     VStack(alignment: .leading, spacing: NoopMetrics.space1_5) {
-                        Text("Server URL").strandOverline()
+                        Text("Server URL").settingsLabel()
                         TextField("http://localhost:11434/v1", text: $coach.customBaseURL)
                             .textFieldStyle(.plain)
                             .font(StrandFont.body)
@@ -270,7 +270,7 @@ struct CoachView: View {
                     }
 
                     VStack(alignment: .leading, spacing: NoopMetrics.space1_5) {
-                        Text("Key header").strandOverline()
+                        Text("Key header").settingsLabel()
                         Picker("Key header", selection: $coach.customAuthHeader) {
                             ForEach(CustomAIAuthHeader.allCases) { header in
                                 Text(header.displayName).tag(header)
@@ -294,7 +294,7 @@ struct CoachView: View {
 
                     // Key
                     VStack(alignment: .leading, spacing: NoopMetrics.space1_5) {
-                        Text(coach.provider == .custom ? "API key (optional)" : "API key").strandOverline()
+                        Text(coach.provider == .custom ? "API key (optional)" : "API key").settingsLabel()
                         SecureField(coach.provider == .custom
                                     ? "Only if your server requires one"
                                     : "Paste your \(coach.provider.displayName) API key", text: $keyDraft)
@@ -342,7 +342,7 @@ struct CoachView: View {
     private var modelSelector: some View {
         VStack(alignment: .leading, spacing: NoopMetrics.space1_5) {
             HStack {
-                Text("Model").strandOverline()
+                Text("Model").settingsLabel()
                 Spacer()
                 Button {
                     Task { await coach.refreshModels() }
@@ -420,7 +420,7 @@ struct CoachView: View {
     // MARK: - Connected state
 
 
-    /// One turn. The wearer's question is a gradient bubble on the right; the coach's reply is plain,
+    /// One turn. The wearer's question is a flat raised bubble on the right; the coach's reply is plain,
     /// full-width Markdown with a row of actions (Copy, Share, Save to Journal) and its time under it.
     @ViewBuilder
     private func bubble(_ message: ChatMessage) -> some View {
@@ -443,11 +443,10 @@ struct CoachView: View {
                         .textSelection(.enabled)
                         .multilineTextAlignment(.leading)
                         .padding(.horizontal, NoopMetrics.space4)
-                        .padding(.vertical, NoopMetrics.space2_5)
-                        .background(
-                            LinearGradient(colors: [StrandPalette.accent.opacity(0.95), StrandPalette.accent.opacity(0.7)],
-                                           startPoint: .top, endPoint: .bottom),
-                            in: RoundedRectangle(cornerRadius: NoopMetrics.cardRadius, style: .continuous))
+                        .padding(.vertical, 11)
+                        // A flat raised bubble: no gradient, no accent fill (2026-12 revamp).
+                        .background(StrandPalette.surfaceRaised,
+                                    in: RoundedRectangle(cornerRadius: NoopMetrics.cardRadius, style: .continuous))
                         .frame(maxWidth: 520, alignment: .trailing)
                 }
             }
@@ -548,7 +547,7 @@ struct CoachView: View {
     }
 
     private func errorBanner(_ message: String) -> some View {
-        StrandCard(padding: 14) {
+        StrandCard(padding: NoopMetrics.cardPadding) {
             HStack(alignment: .top, spacing: NoopMetrics.space2_5) {
                 Image(systemName: "exclamationmark.triangle.fill")
                     .foregroundStyle(StrandPalette.statusCritical)
@@ -571,7 +570,7 @@ struct CoachView: View {
     /// custom provider: far more than correcting a typo asks for, and named for an outcome the wearer
     /// is trying to avoid. Twin of the Kotlin editor in `CoachChat`.
     private var keyRepairPanel: some View {
-        StrandCard(padding: 14) {
+        StrandCard(padding: NoopMetrics.cardPadding) {
             VStack(alignment: .leading, spacing: NoopMetrics.space2) {
                 if coach.keyRejected {
                     Text("Paste the corrected key. Your conversation is kept.")
@@ -771,8 +770,8 @@ struct CoachView: View {
                         .frame(width: 48, height: 48)
                 }
                 .tapButtonStyle(.plain)
+                .background(StrandPalette.surfaceInset, in: Circle())
                 .contentShape(Circle())
-                .nativeLiquidGlassPanel(Circle())
                 .accessibilityLabel("New chat")
             }
             .padding(.horizontal, NoopMetrics.space4)
@@ -1244,7 +1243,11 @@ struct CoachView: View {
             }
         }
         .padding(NoopMetrics.space3)
-        .nativeLiquidGlassPanel(RoundedRectangle(cornerRadius: NoopMetrics.cardRadius, style: .continuous))
+        // The input bar: one flat raised surface with a hairline edge, no glass.
+        .background(StrandPalette.surfaceRaised,
+                    in: RoundedRectangle(cornerRadius: NoopMetrics.cardRadius, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: NoopMetrics.cardRadius, style: .continuous)
+            .strokeBorder(StrandPalette.hairline, lineWidth: 1))
     }
 
     /// The starters again (once the cards have gone with the first message) and Coach settings.
@@ -1280,8 +1283,8 @@ struct CoachView: View {
                 .font(.system(size: 17, weight: .semibold))
                 .foregroundStyle(StrandPalette.textPrimary)
                 .frame(width: 40, height: 40)
+                .background(StrandPalette.surfaceInset, in: Circle())
                 .contentShape(Circle())
-                .nativeLiquidGlassPanel(Circle())
         }
         #if os(macOS)
         .menuStyle(.borderlessButton)

@@ -127,8 +127,7 @@ struct HowNoopWorksView: View {
     private var header: some View {
         HStack(spacing: NoopMetrics.space3) {
             VStack(alignment: .leading, spacing: NoopMetrics.space1) {
-                Text("The basics").font(StrandFont.overline)
-                    .tracking(StrandFont.overlineTracking)
+                Text("The basics").font(StrandFont.subhead)
                     .foregroundStyle(StrandPalette.textTertiary)
                 Text("How NOOP works").font(StrandFont.rounded(26, weight: .bold))
                     .foregroundStyle(StrandPalette.textPrimary)
@@ -166,8 +165,7 @@ struct HowNoopWorksView: View {
     private var introCard: some View {
         NoopCard {
             VStack(alignment: .leading, spacing: NoopMetrics.space3_5) {
-                Text("The one rule").font(StrandFont.overline)
-                    .tracking(StrandFont.overlineTracking)
+                Text("The one rule").font(StrandFont.subhead)
                     .foregroundStyle(StrandPalette.textSecondary)
                 Text("NOOP never shows you a number it had to make up. If a score isn't ready, it tells you why and what to do next. Everything here runs on your device, from your strap.")
                     .font(StrandFont.subhead)
@@ -183,7 +181,7 @@ struct HowNoopWorksView: View {
     /// title, then the plain-English body. The icon is decorative (hidden from
     /// VoiceOver); the card reads its title and body together.
     private func primerCard(_ section: Section) -> some View {
-        NoopCard(tint: section.tint) {
+        NoopCard() {
             VStack(alignment: .leading, spacing: NoopMetrics.space3) {
                 HStack(spacing: NoopMetrics.space2_5) {
                     Image(systemName: section.icon)
@@ -193,8 +191,7 @@ struct HowNoopWorksView: View {
                         .accessibilityHidden(true)
                     VStack(alignment: .leading, spacing: NoopMetrics.spaceHalf) {
                         Text(section.overline)
-                            .font(StrandFont.overline)
-                            .tracking(StrandFont.overlineTracking)
+                            .font(StrandFont.subhead)
                             .foregroundStyle(section.tint)
                         Text(section.title)
                             .font(StrandFont.headline)
@@ -271,7 +268,7 @@ struct HowNoopWorksView: View {
     /// A7 , the "How your scores are computed" card: one row per score naming its published method
     /// family, honest about the approach without claiming a proprietary-identical result.
     private var scoringMethodsCard: some View {
-        NoopCard(tint: DomainTheme.charge.color) {
+        NoopCard() {
             VStack(alignment: .leading, spacing: NoopMetrics.space3_5) {
                 HStack(spacing: NoopMetrics.space2_5) {
                     Image(systemName: "function")
@@ -281,8 +278,7 @@ struct HowNoopWorksView: View {
                         .accessibilityHidden(true)
                     VStack(alignment: .leading, spacing: NoopMetrics.spaceHalf) {
                         Text("Method")
-                            .font(StrandFont.overline)
-                            .tracking(StrandFont.overlineTracking)
+                            .font(StrandFont.subhead)
                             .foregroundStyle(DomainTheme.charge.color)
                         Text("How your scores are computed")
                             .font(StrandFont.headline)
@@ -315,7 +311,7 @@ struct HowNoopWorksView: View {
                     .font(StrandFont.subhead)
                     .foregroundStyle(StrandPalette.textPrimary)
                 Text(m.family)
-                    .font(StrandFont.overline)
+                    .font(StrandFont.subhead)
                     .tracking(0.4)
                     .foregroundStyle(m.tint)
                 Spacer(minLength: 0)

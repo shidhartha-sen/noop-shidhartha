@@ -113,7 +113,7 @@ private fun CoachModelCard(vm: CoachViewModel) {
     val availableModels by vm.availableModels.collectAsStateWithLifecycle()
     val refreshingModels by vm.refreshingModels.collectAsStateWithLifecycle()
 
-    NoopCard(padding = 14.dp, tint = Palette.chargeColor) {
+    NoopCard() {
         Column(verticalArrangement = Arrangement.spacedBy(Metrics.space8)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
@@ -157,7 +157,7 @@ private fun CoachModelCard(vm: CoachViewModel) {
 private fun CoachConsentCard(vm: CoachViewModel) {
     val context = LocalContext.current
     val consent by vm.consent.collectAsStateWithLifecycle()
-    NoopCard(padding = 14.dp, tint = Palette.chargeColor) {
+    NoopCard() {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Metrics.space2)) {
                 Text(uiString(R.string.l10n_coach_screen_let_the_coach_use_my_data_405d1188), style = NoopType.subhead, color = Palette.textPrimary)
@@ -188,7 +188,7 @@ private fun MorningBriefCard(vm: CoachViewModel) {
     val generating by vm.briefGenerating.collectAsStateWithLifecycle()
     val status by vm.briefStatus.collectAsStateWithLifecycle()
 
-    NoopCard(padding = 14.dp, tint = Palette.chargeColor) {
+    NoopCard() {
         Column(verticalArrangement = Arrangement.spacedBy(Metrics.space10)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Metrics.space2)) {
@@ -249,7 +249,7 @@ private fun CoachInstructions(vm: CoachViewModel) {
     // green, which the plain (non --ci) run does not check.
     val collapseLabel = uiString(R.string.l10n_coach_settings_screen_collapse_coach_instructions_0933974a)
     val editLabel = uiString(R.string.l10n_coach_settings_screen_edit_coach_instructions_63a38c3a)
-    NoopCard(padding = 14.dp, tint = Palette.chargeColor) {
+    NoopCard() {
         Column(verticalArrangement = Arrangement.spacedBy(if (expanded) 10.dp else 0.dp)) {
             Row(
                 modifier = Modifier

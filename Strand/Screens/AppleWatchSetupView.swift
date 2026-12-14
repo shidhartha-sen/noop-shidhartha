@@ -69,8 +69,7 @@ struct AppleWatchSetupView: View {
     private var header: some View {
         HStack(spacing: NoopMetrics.space3) {
             VStack(alignment: .leading, spacing: NoopMetrics.space1) {
-                Text("Apple Watch").font(StrandFont.overline)
-                    .tracking(StrandFont.overlineTracking)
+                Text("Apple Watch").font(StrandFont.subhead)
                     .foregroundStyle(StrandPalette.textTertiary)
                 Text("Use NOOP with your watch").font(StrandFont.rounded(26, weight: .bold))
                     .foregroundStyle(StrandPalette.textPrimary)
@@ -143,7 +142,7 @@ struct AppleWatchSetupView: View {
 
     private var introBody: some View {
         VStack(alignment: .leading, spacing: NoopMetrics.sectionGap) {
-            NoopCard(tint: StrandPalette.accent) {
+            NoopCard() {
                 VStack(alignment: .leading, spacing: NoopMetrics.space3) {
                     HStack(spacing: NoopMetrics.space2_5) {
                         Image(systemName: "applewatch")
@@ -178,10 +177,9 @@ struct AppleWatchSetupView: View {
     }
 
     private var goodAtCard: some View {
-        NoopCard(tint: StrandPalette.statusPositive) {
+        NoopCard() {
             VStack(alignment: .leading, spacing: NoopMetrics.space3) {
-                Text("What it's great at").font(StrandFont.overline)
-                    .tracking(StrandFont.overlineTracking)
+                Text("What it's great at").font(StrandFont.subhead)
                     .foregroundStyle(StrandPalette.statusPositive)
                 bullet("bed.double.fill", String(localized: "Sleep & Rest"),
                        String(localized: "Apple's sleep stages are strong, and they drive your Rest score directly."))
@@ -195,10 +193,9 @@ struct AppleWatchSetupView: View {
     }
 
     private var lighterCard: some View {
-        NoopCard(tint: StrandPalette.statusWarning) {
+        NoopCard() {
             VStack(alignment: .leading, spacing: NoopMetrics.space3) {
-                Text("Where it's lighter than a strap").font(StrandFont.overline)
-                    .tracking(StrandFont.overlineTracking)
+                Text("Where it's lighter than a strap").font(StrandFont.subhead)
                     .foregroundStyle(StrandPalette.statusWarning)
                 bullet("heart.fill", String(localized: "Recovery takes about a week"),
                        String(localized: "A watch samples your heart-rate variability rather than streaming it all night, so your Charge score needs roughly seven nights to calibrate. Until then NOOP shows \u{201C}needs more data\u{201D}, never a guessed number."))
@@ -235,7 +232,7 @@ struct AppleWatchSetupView: View {
 
     @ViewBuilder private var permissionBody: some View {
         #if os(iOS)
-        NoopCard(tint: StrandPalette.metricCyan) {
+        NoopCard() {
             VStack(alignment: .leading, spacing: NoopMetrics.space3_5) {
                 HStack(spacing: NoopMetrics.space2_5) {
                     Image(systemName: "heart.text.square.fill")
@@ -319,7 +316,7 @@ struct AppleWatchSetupView: View {
         }
         #else
         // macOS has no HealthKit at all. Be honest: the watch path is an iPhone feature.
-        NoopCard(tint: StrandPalette.metricCyan) {
+        NoopCard() {
             VStack(alignment: .leading, spacing: NoopMetrics.space3) {
                 HStack(spacing: NoopMetrics.space2_5) {
                     Image(systemName: "iphone")

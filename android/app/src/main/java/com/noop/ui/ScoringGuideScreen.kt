@@ -237,7 +237,7 @@ private fun Header(onClose: () -> Unit) {
             modifier = Modifier.weight(1f),
             verticalArrangement = Arrangement.spacedBy(Metrics.space4),
         ) {
-            Overline(uiString(R.string.scoring_guide_daily_scores), color = Palette.textTertiary)
+            SettingsLabel(uiString(R.string.scoring_guide_daily_scores), color = Palette.textTertiary)
             Text(uiString(R.string.l10n_scoring_guide_screen_how_your_scores_work_21a0e2be), style = NoopType.display(26f), color = Palette.textPrimary)
             Text(
                 uiString(R.string.l10n_scoring_guide_screen_charge_effort_rest_f396a530),
@@ -260,9 +260,9 @@ private fun Header(onClose: () -> Unit) {
 
 @Composable
 private fun IntroCard() {
-    NoopCard(padding = 20.dp) {
+    NoopCard() {
         Column(verticalArrangement = Arrangement.spacedBy(Metrics.space14)) {
-            Overline(uiString(R.string.scoring_guide_three_scores))
+            SettingsLabel(uiString(R.string.scoring_guide_three_scores))
             Text(
                 uiString(R.string.scoring_guide_intro_body),
                 style = NoopType.subheadLong,
@@ -317,7 +317,7 @@ private fun ScoreCard(
             .clip(shape)
             // Design Reset: a FLAT neutral frosted surface (no domain-colour navy bevel), faintly washed
             // with the section's Reset accent so a glance still maps a card to its Today ring.
-            .frostedCardSurface(tint = section.accent, cornerRadius = Metrics.cardRadius)
+            .frostedCardSurface(cornerRadius = Metrics.cardRadius)
             .border(if (highlighted) 2.dp else 1.dp, ringColor, shape)
             .padding(Metrics.space20),
     ) {
@@ -344,7 +344,7 @@ private fun ScoreCard(
                         )
                         Text(
                             stringResource(section.labelRes),
-                            style = NoopType.overline,
+                            style = NoopType.subhead,
                             color = section.accent,
                         )
                     }
@@ -359,7 +359,7 @@ private fun ScoreCard(
             ) {
                 Text(
                     uiString(R.string.l10n_scoring_guide_screen_vs_whoop_9a8126a7),
-                    style = NoopType.overline,
+                    style = NoopType.subhead,
                     color = section.accent,
                     modifier = Modifier.padding(top = Metrics.space2),
                 )
@@ -394,7 +394,7 @@ private fun SampleRing(section: ScoreSection) {
         )
         Text(
             stringResource(section.labelRes),
-            style = NoopType.overline,
+            style = NoopType.subhead,
             color = Palette.textTertiary,
         )
     }
@@ -404,7 +404,7 @@ private fun SampleRing(section: ScoreSection) {
 
 @Composable
 private fun ConfidenceCard() {
-    NoopCard(padding = 20.dp) {
+    NoopCard() {
         Column(verticalArrangement = Arrangement.spacedBy(Metrics.space12)) {
             Text(
                 uiString(R.string.l10n_scoring_guide_screen_how_sure_is_noop_solid_building_c21d86d7),
