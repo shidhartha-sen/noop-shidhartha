@@ -103,7 +103,7 @@ fun UpdatesInboxScreen(
     ) {
         // Header — "INBOX" overline + "Updates" title + a live subtitle.
         Column(verticalArrangement = Arrangement.spacedBy(Metrics.space4)) {
-            Overline("Inbox", color = Palette.textTertiary)
+            SettingsLabel("Inbox", color = Palette.textTertiary)
             Text(uiString(R.string.l10n_updates_inbox_screen_updates_c76d1807), style = NoopType.title1, color = Palette.textPrimary)
             Text(subtitle(store), style = NoopType.caption, color = Palette.textSecondary)
         }
@@ -193,7 +193,7 @@ private fun InboxSection(
     onSwipeRead: (UpdateItem) -> Unit,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(Metrics.gap)) {
-        Overline(label, color = Palette.textTertiary)
+        SettingsLabel(label, color = Palette.textTertiary)
         items.forEach { item ->
             // key(item.id) so a row that flips read→falls-out-of-this-section recomposes cleanly and
             // its neighbours don't inherit a stale swipe state.

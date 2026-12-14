@@ -219,7 +219,7 @@ private fun RangeControl(data: AppleData, range: AppleRange, onSelect: (AppleRan
                 onSelect = onSelect,
             )
             Spacer(Modifier.weight(1f))
-            Overline(range.caption, color = Palette.textTertiary)
+            SettingsLabel(range.caption, color = Palette.textTertiary)
         }
         Text(
             caption,
@@ -233,7 +233,7 @@ private fun RangeControl(data: AppleData, range: AppleRange, onSelect: (AppleRan
 
 @Composable
 private fun LoadingCard() {
-    NoopCard(tint = Palette.metricCyan) {
+    NoopCard() {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Metrics.space10)) {
             ConnectionDot(tone = StrandTone.Accent, pulsing = true)
             Text(
@@ -449,11 +449,11 @@ private fun MetricChartCard(
         else "$n $unit · ${range.windowName}"
     }
 
-    NoopCard(tint = accent) {
+    NoopCard() {
         Column(verticalArrangement = Arrangement.spacedBy(Metrics.gap)) {
             Row(verticalAlignment = Alignment.Top) {
                 Column(modifier = Modifier.weight(1f)) {
-                    Overline(title)
+                    SettingsLabel(title)
                     Text(
                         subtitle,
                         style = NoopType.footnote,
@@ -498,7 +498,7 @@ private fun SinglePoint(value: Double, accent: Color, fmt: (Double) -> String) {
         contentAlignment = Alignment.CenterStart,
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(Metrics.space6)) {
-            Overline("Latest reading")
+            SettingsLabel("Latest reading")
             Text(fmt(value), style = NoopType.number(34f), color = accent)
         }
     }
@@ -519,7 +519,7 @@ private fun ChartFooterRow(items: List<Pair<String, String>>) {
     Row(horizontalArrangement = Arrangement.spacedBy(Metrics.sectionGap)) {
         items.forEach { (label, value) ->
             Column {
-                Overline(label, color = Palette.textTertiary)
+                SettingsLabel(label, color = Palette.textTertiary)
                 Text(value, style = NoopType.captionNumber, color = Palette.textSecondary)
             }
         }

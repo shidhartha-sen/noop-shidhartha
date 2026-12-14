@@ -167,14 +167,14 @@ fun LabBookScreen(vm: AppViewModel) {
     ) {
         // Header card: count + scope + add action.
         item {
-        NoopCard(padding = 18.dp, tint = Palette.metricCyan) {
+        NoopCard() {
             Column(verticalArrangement = Arrangement.spacedBy(Metrics.space12)) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Metrics.space10)) {
                     Box(
                         modifier = Modifier
                             .size(30.dp)
                             .clip(RoundedCornerShape(Metrics.cornerChip))
-                            .background(Palette.metricCyan.copy(alpha = 0.14f)),
+                            .background(Palette.metricCyan.copy(alpha = StrandAlpha.selectedFill)),
                         contentAlignment = Alignment.Center,
                     ) {
                         Icon(Icons.AutoMirrored.Filled.MenuBook, contentDescription = null, tint = Palette.metricCyan, modifier = Modifier.size(16.dp))
@@ -212,14 +212,14 @@ fun LabBookScreen(vm: AppViewModel) {
         // value, unit) rows with tolerant headers, catalog + custom marker mapping, and
         // skip-and-count on anything unreadable. Twin of LabBookView's importCard.
         item {
-        NoopCard(padding = 18.dp, tint = Palette.metricAmber) {
+        NoopCard() {
             Column(verticalArrangement = Arrangement.spacedBy(Metrics.space10)) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Metrics.space10)) {
                     Box(
                         modifier = Modifier
                             .size(30.dp)
                             .clip(RoundedCornerShape(Metrics.cornerChip))
-                            .background(Palette.metricAmber.copy(alpha = 0.14f)),
+                            .background(Palette.metricAmber.copy(alpha = StrandAlpha.selectedFill)),
                         contentAlignment = Alignment.Center,
                     ) {
                         Icon(Icons.Filled.FileUpload, contentDescription = null, tint = Palette.metricAmber, modifier = Modifier.size(16.dp))
@@ -231,11 +231,15 @@ fun LabBookScreen(vm: AppViewModel) {
                     style = NoopType.subhead,
                     color = Palette.textSecondary,
                 )
-                PrimaryActionButton(
-                    if (csvImporting) "Importing…" else "Choose CSV…",
-                    Icons.Filled.FileUpload,
+                // Secondary, so "Add a reading" stays the screen's one primary action.
+                NoopButton(
+                    text = if (csvImporting) "Importing…" else "Choose CSV…",
+                    leadingIcon = Icons.Filled.FileUpload,
+                    kind = NoopButtonKind.Secondary,
+                    fullWidth = true,
                     enabled = !csvImporting,
-                ) { csvImportLauncher.launch(arrayOf("*/*")) }
+                    onClick = { csvImportLauncher.launch(arrayOf("*/*")) },
+                )
                 csvSummary?.let { s ->
                     Text(
                         s,
@@ -406,7 +410,7 @@ private fun MarkerDetailSheet(
 
             // Trend (descriptive arithmetic, never interpretation).
             SectionHeader("Trend", overline = "your readings over time")
-            NoopCard(tint = Palette.metricCyan) {
+            NoopCard() {
                 Column(verticalArrangement = Arrangement.spacedBy(Metrics.space10)) {
                     val nums = numeric.mapNotNull { it.value }
                     if (nums.size > 1) {
@@ -824,9 +828,7 @@ internal fun PrimaryActionButton(
         modifier = Modifier
             .fillMaxWidth()
             .height(46.dp)
-            // A crisp, subtle NEUTRAL elevation (soft dark lift, no bloom) — matching the iOS
-            // .noopPrimary refresh, which trades any cast-glow for a clean neutral shadow.
-            .let { if (enabled) it.shadow(elevation = 4.dp, shape = shape, clip = false) else it }
+            // Flat (2026-12 revamp): no elevation or cast shadow; the accent fill alone marks the action.
             .clip(shape)
             .background(container)
             .let { if (enabled) it.clickable(onClick = onClick) else it }

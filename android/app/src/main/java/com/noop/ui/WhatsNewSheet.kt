@@ -119,7 +119,7 @@ private fun Header(onClose: () -> Unit) {
             modifier = Modifier.weight(1f),
             verticalArrangement = Arrangement.spacedBy(Metrics.space4),
         ) {
-            Overline("What's new", color = Palette.textTertiary)
+            SettingsLabel("What's new", color = Palette.textTertiary)
             Text(uiString(R.string.l10n_whats_new_sheet_noop_appchangelog_current_version_05dae27c, AppChangelog.CURRENT_VERSION), style = NoopType.display(26f), color = Palette.textPrimary)
             Text(uiString(R.string.l10n_whats_new_sheet_release_notes_cd5af734), style = NoopType.caption, color = Palette.textSecondary)
         }
@@ -138,9 +138,9 @@ private fun Header(onClose: () -> Unit) {
 
 @Composable
 private fun ExpectationsCard() {
-    NoopCard(padding = 20.dp, tint = Palette.accent) {
+    NoopCard() {
         Column(verticalArrangement = Arrangement.spacedBy(Metrics.space14)) {
-            Overline("What to expect")
+            SettingsLabel("What to expect")
             AppChangelog.expectations.forEach { e ->
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -172,7 +172,7 @@ private fun ExpectationsCard() {
 
 @Composable
 private fun ReleaseCard(release: AppChangelog.Release, isLatest: Boolean = false) {
-    NoopCard(padding = 20.dp, tint = if (isLatest) Palette.accent else null) {
+    NoopCard() {
         Column(verticalArrangement = Arrangement.spacedBy(Metrics.space10)) {
             Row(
                 modifier = Modifier.fillMaxWidth(),

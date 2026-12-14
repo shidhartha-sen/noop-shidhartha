@@ -77,9 +77,9 @@ fun NoopLimitationsScreen() {
 
 @Composable
 private fun LimitTableCard() {
-    NoopCard(padding = 20.dp) {
+    NoopCard() {
         Column(verticalArrangement = Arrangement.spacedBy(Metrics.space14)) {
-            Overline("What NOOP reads")
+            SettingsLabel("What NOOP reads")
             // Column header.
             Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Text("Feature", style = NoopType.caption, color = Palette.textTertiary, modifier = Modifier.weight(1f))
@@ -105,9 +105,9 @@ private fun LimitTableCard() {
 
 @Composable
 private fun LegendCard() {
-    NoopCard(padding = 20.dp) {
+    NoopCard() {
         Column(verticalArrangement = Arrangement.spacedBy(Metrics.space10)) {
-            Overline("Legend")
+            SettingsLabel("Legend")
             LegendRow(LimitState.FULL, "Read live off the strap")
             LegendRow(LimitState.PARTIAL, "On-device estimate, or experimental / firmware-gated")
             LegendRow(LimitState.NONE, "Not from the strap. SpO₂ can be filled by importing a WHOOP or Health export.")

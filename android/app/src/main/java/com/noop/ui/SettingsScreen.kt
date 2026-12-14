@@ -940,7 +940,7 @@ fun SettingsScreen(
         CompositionLocalProvider(
             LocalDensity provides Density(baseDensity.density, baseDensity.fontScale * SETTINGS_TEXT_SCALE),
         ) {
-        Column(verticalArrangement = Arrangement.spacedBy(Metrics.sectionGap + Metrics.space8)) {
+        Column(verticalArrangement = Arrangement.spacedBy(Metrics.sectionGap)) {
 
         // --- Profile photo (optional, on-device) ---
         // Split into its own section ahead of the body-numbers Profile card, mirroring the iOS
@@ -951,54 +951,52 @@ fun SettingsScreen(
         // Day streak (#569): consecutive days with a Charge score, computed on-device from your own
         // history. Uses NoopCard directly (not SettingsSection) to keep the wiring self-contained.
         val streaks by vm.streaks.collectAsStateWithLifecycle()
-        NoopCard(tint = Palette.chargeColor) {
-            Column(verticalArrangement = Arrangement.spacedBy(Metrics.space6)) {
-                Text(uiString(R.string.settings_streak_title), style = NoopType.subhead, color = Palette.textPrimary)
-                Text(
-                    pluralStringResource(R.plurals.settings_streak_run, streaks.current, streaks.current),
-                    style = NoopType.subhead, color = Palette.chargeColor,
-                )
-                Text(
-                    pluralStringResource(R.plurals.settings_streak_longest, streaks.longest, streaks.longest),
-                    style = NoopType.footnote, color = Palette.textSecondary,
-                )
-            }
-        }
-
-        SettingsCard(
-            icon = Icons.Outlined.AccountCircle,
-            title = uiString(R.string.l10n_settings_screen_profile_photo_33f385bb),
-            blurb = "Optional. Add a photo for the avatar in the top-left. Stored only on this phone. NOOP is offline, so it's never uploaded.",
-        ) {
-            Row(
-                modifier = Modifier.fillMaxWidth().padding(vertical = Metrics.space4),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(Metrics.space16),
-            ) {
-                ProfileAvatar(size = 64.dp, contentDescription = uiString(R.string.l10n_settings_screen_profile_photo_33f385bb))
-                Column(
-                    modifier = Modifier.weight(1f),
-                    verticalArrangement = Arrangement.spacedBy(Metrics.space8),
+        // Profile header card (2026-12 revamp): the avatar, the profile title and the day streak on one
+        // flat card at the top of Settings, with the photo controls under them. Nothing removed: the
+        // streak lines and the Choose/Change/Remove photo actions are the same calls as before.
+        NoopCard() {
+            Column(verticalArrangement = Arrangement.spacedBy(Metrics.space16)) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(Metrics.space16),
                 ) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(Metrics.space12)) {
-                        NoopButton(
-                            text = if (ProfileAvatarStore.hasAvatar) "Change photo" else "Choose photo",
-                            kind = NoopButtonKind.Secondary,
-                            modifier = Modifier.weight(1f),
-                            onClick = {
-                                avatarPickerLauncher.launch(
-                                    PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly),
-                                )
-                            },
+                    ProfileAvatar(size = 64.dp, contentDescription = uiString(R.string.l10n_settings_screen_profile_photo_33f385bb))
+                    Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Metrics.space2)) {
+                        Text(uiString(R.string.l10n_settings_screen_profile_ff4fc027), style = NoopType.headline, color = Palette.textPrimary)
+                        Text(
+                            pluralStringResource(R.plurals.settings_streak_run, streaks.current, streaks.current),
+                            style = NoopType.subhead, color = Palette.chargeColor,
                         )
-                        if (ProfileAvatarStore.hasAvatar) {
-                            NoopButton(
-                                text = uiString(R.string.l10n_settings_screen_remove_photo_c8f5eda8),
-                                kind = NoopButtonKind.Tertiary,
-                                modifier = Modifier.weight(1f),
-                                onClick = { ProfileAvatarStore.clearAvatar(context) },
+                        Text(
+                            pluralStringResource(R.plurals.settings_streak_longest, streaks.longest, streaks.longest),
+                            style = NoopType.footnote, color = Palette.textSecondary,
+                        )
+                    }
+                }
+                Text(
+                    "Optional. Add a photo for the avatar in the top-left. Stored only on this phone. NOOP is offline, so it's never uploaded.",
+                    style = NoopType.footnote,
+                    color = Palette.textTertiary,
+                )
+                Row(horizontalArrangement = Arrangement.spacedBy(Metrics.space12)) {
+                    NoopButton(
+                        text = if (ProfileAvatarStore.hasAvatar) "Change photo" else "Choose photo",
+                        kind = NoopButtonKind.Secondary,
+                        modifier = Modifier.weight(1f),
+                        onClick = {
+                            avatarPickerLauncher.launch(
+                                PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly),
                             )
-                        }
+                        },
+                    )
+                    if (ProfileAvatarStore.hasAvatar) {
+                        NoopButton(
+                            text = uiString(R.string.l10n_settings_screen_remove_photo_c8f5eda8),
+                            kind = NoopButtonKind.Tertiary,
+                            modifier = Modifier.weight(1f),
+                            onClick = { ProfileAvatarStore.clearAvatar(context) },
+                        )
                     }
                 }
             }
@@ -4109,7 +4107,7 @@ fun SettingsScreen(
                 SettingsRowDivider()
 
                 Column(verticalArrangement = Arrangement.spacedBy(Metrics.space6)) {
-                    Overline("Built on")
+                    SettingsLabel("Built on")
                     SettingsAttributionRow(repo = "my-whoop", note = "WHOOP 4.0 protocol")
                     SettingsAttributionRow(repo = "goose", note = "WHOOP 5.0 protocol")
                 }

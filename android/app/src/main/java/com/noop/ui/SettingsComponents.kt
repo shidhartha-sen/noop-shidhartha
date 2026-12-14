@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material3.Icon
 import androidx.compose.material3.SwitchDefaults
@@ -31,6 +32,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.noop.R
 
@@ -78,7 +80,7 @@ internal fun SettingsDisclosureGroup(
             horizontalArrangement = Arrangement.spacedBy(Metrics.space12),
         ) {
             Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Metrics.space2)) {
-                Text(title, style = NoopType.title2, color = Palette.textPrimary)
+                Text(title, style = NoopType.headline, color = Palette.textPrimary)
                 Text(subtitle, style = NoopType.subhead, color = Palette.textSecondary)
             }
             Icon(
@@ -104,8 +106,9 @@ internal fun SettingsDisclosureGroup(
 internal const val SETTINGS_TEXT_SCALE = 1.13f
 
 /**
- * A grouped settings card: a "Settings" overline + icon + title header, an explanatory blurb, then
- * content. A faint brand-green wash anchors the card to NOOP's neutral chrome (mirrors macOS).
+ * A grouped settings section: a sentence-case heading (a small tinted icon square + the title) sits on
+ * the page, and the blurb plus the section's rows sit inside one flat card below it. Colour lives in the
+ * icon only; the card itself carries no tint, wash or overline.
  */
 @Composable
 internal fun SettingsCard(
@@ -114,20 +117,109 @@ internal fun SettingsCard(
     blurb: String,
     content: @Composable () -> Unit,
 ) {
-    NoopCard(padding = Metrics.space24, tint = Palette.accent) {
-        Column(verticalArrangement = Arrangement.spacedBy(Metrics.screenRowSpacing)) {
-            Column(verticalArrangement = Arrangement.spacedBy(Metrics.space4)) {
-                Overline("Settings")
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(Metrics.space10),
-                ) {
-                    Icon(icon, contentDescription = null, tint = Palette.accent, modifier = Modifier.size(22.dp))
-                    Text(title, style = NoopType.title2, color = Palette.textPrimary)
+    Column(verticalArrangement = Arrangement.spacedBy(Metrics.space10)) {
+        SettingsSectionHeading(icon = icon, title = title)
+        NoopCard(padding = Metrics.cardPadding) {
+            Column(verticalArrangement = Arrangement.spacedBy(Metrics.space12)) {
+                if (blurb.isNotBlank()) {
+                    Text(blurb, style = NoopType.subhead, color = Palette.textSecondary)
                 }
+                content()
             }
-            Text(blurb, style = NoopType.subhead, color = Palette.textSecondary)
-            content()
+        }
+    }
+}
+
+/** The sentence-case heading above a settings card: a tinted icon square and the section title. */
+@Composable
+internal fun SettingsSectionHeading(icon: ImageVector, title: String, tint: Color = Palette.accent) {
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(horizontal = Metrics.space4),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(Metrics.space10),
+    ) {
+        SettingsIconBadge(icon = icon, tint = tint)
+        Text(title, style = NoopType.headline, color = Palette.textPrimary)
+    }
+}
+
+/**
+ * A leading icon in a small rounded square: the icon in its metric colour over a faint wash of the same
+ * colour. The one place a settings row carries colour.
+ */
+@Composable
+internal fun SettingsIconBadge(icon: ImageVector, tint: Color = Palette.accent, size: Dp = 30.dp) {
+    Box(
+        modifier = Modifier
+            .size(size)
+            .clip(RoundedCornerShape(Metrics.cornerChip))
+            .background(tint.copy(alpha = StrandAlpha.selectedFill)),
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(size * 0.56f))
+    }
+}
+
+/**
+ * A plain sentence-case label in secondary ink: the replacement for the old ALL-CAPS overline inside
+ * this area's cards. Same call shape as [Overline] so call sites swap one-for-one.
+ */
+@Composable
+internal fun SettingsLabel(text: String, modifier: Modifier = Modifier, color: Color = Palette.textSecondary) {
+    Text(text = text, style = NoopType.subhead, color = color, modifier = modifier)
+}
+
+/**
+ * One settings list row: a tinted icon square, a sentence-case title (plus an optional detail line), a
+ * trailing value in secondary ink, and a quiet tertiary chevron only when [onClick] navigates somewhere.
+ */
+@Composable
+internal fun SettingsListRow(
+    icon: ImageVector,
+    title: String,
+    modifier: Modifier = Modifier,
+    tint: Color = Palette.accent,
+    detail: String? = null,
+    value: String? = null,
+    onClick: (() -> Unit)? = null,
+    trailing: (@Composable () -> Unit)? = null,
+) {
+    val interaction = remember { MutableInteractionSource() }
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .heightIn(min = 52.dp)
+            .then(
+                if (onClick != null) {
+                    Modifier
+                        .liquidPress(interaction)
+                        .clickable(interactionSource = interaction, indication = null, onClick = onClick)
+                } else {
+                    Modifier
+                },
+            )
+            .padding(vertical = Metrics.space8),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(Metrics.space12),
+    ) {
+        SettingsIconBadge(icon = icon, tint = tint)
+        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Metrics.space2)) {
+            Text(title, style = NoopType.body, color = Palette.textPrimary)
+            if (!detail.isNullOrBlank()) {
+                Text(detail, style = NoopType.footnote, color = Palette.textTertiary)
+            }
+        }
+        if (value != null) {
+            Text(value, style = NoopType.body, color = Palette.textSecondary, maxLines = 1)
+        }
+        trailing?.invoke()
+        if (onClick != null) {
+            Icon(
+                Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                contentDescription = null,
+                tint = Palette.textTertiary,
+                modifier = Modifier.size(Metrics.iconSmall),
+            )
         }
     }
 }
@@ -234,7 +326,12 @@ internal fun SettingsAttributionRow(repo: String, note: String) {
             contentDescription = uiString(R.string.l10n_settings_screen_repo_note_0a694b50, repo, note)
         },
     ) {
-        Text("›", style = NoopType.headline, color = Palette.accent)
+        Box(
+            Modifier
+                .size(Metrics.space6)
+                .clip(RoundedCornerShape(Metrics.cornerPill))
+                .background(Palette.accent),
+        )
         Text(repo, style = NoopType.mono(12f), color = Palette.textPrimary)
         Text(
             uiString(R.string.l10n_settings_screen_note_a2481d6c, note),

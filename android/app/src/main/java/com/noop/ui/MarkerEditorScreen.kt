@@ -355,7 +355,7 @@ private fun DateRow(millis: Long, onPick: (Long) -> Unit) {
 @Composable
 private fun EditorField(label: String, modifier: Modifier = Modifier, content: @Composable () -> Unit) {
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(Metrics.space6)) {
-        Overline(label)
+        SettingsLabel(label)
         content()
     }
 }

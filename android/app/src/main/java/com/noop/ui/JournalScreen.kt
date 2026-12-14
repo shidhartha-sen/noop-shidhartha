@@ -368,7 +368,7 @@ private fun JournalWeekArrow(icon: ImageVector, label: String, enabled: Boolean,
         contentAlignment = Alignment.Center,
     ) {
         Icon(icon, contentDescription = null,
-            tint = if (enabled) Palette.textSecondary else Palette.textTertiary.copy(alpha = 0.3f),
+            tint = if (enabled) Palette.textSecondary else Palette.textTertiary.copy(alpha = Palette.disabledOpacity),
             modifier = Modifier.size(18.dp))
     }
 }

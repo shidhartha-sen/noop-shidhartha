@@ -166,7 +166,7 @@ fun BackupSyncScreen() {
     ) {
         // 1 · Destination folder
         item {
-            NoopCard(padding = 20.dp) {
+            NoopCard() {
                 Column(verticalArrangement = Arrangement.spacedBy(Metrics.space10)) {
                     Text(uiString(R.string.l10n_backup_sync_screen_backup_folder_2a33df93), style = NoopType.headline, color = Palette.textPrimary)
                     Text(
@@ -206,7 +206,7 @@ fun BackupSyncScreen() {
 
         // 2 · Auto-backup + back up now
         item {
-            NoopCard(padding = 20.dp, tint = if (auto && treeUri != null) Palette.accent else null) {
+            NoopCard() {
                 Column(verticalArrangement = Arrangement.spacedBy(Metrics.space14)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Column(
@@ -371,7 +371,7 @@ fun BackupSyncScreen() {
 
         // 3 · Restore (must-fix #1: from the chosen folder, newest-first)
         item {
-            NoopCard(padding = 20.dp) {
+            NoopCard() {
                 Column(verticalArrangement = Arrangement.spacedBy(Metrics.space10)) {
                     Text(uiString(R.string.l10n_backup_sync_screen_restore_3cbe6d6b), style = NoopType.headline, color = Palette.textPrimary)
                     Text(

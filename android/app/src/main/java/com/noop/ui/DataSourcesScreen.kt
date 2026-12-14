@@ -1009,7 +1009,7 @@ private fun SourceCard(
 ) {
     // A frosted, domain-tinted card: a tinted source glyph chip + title, the explainer line, then
     // the source's status pill + connect/import action(s). Replaces the old flat surface.
-    NoopCard(padding = 18.dp, tint = tint) {
+    NoopCard() {
         Column(verticalArrangement = Arrangement.spacedBy(Metrics.space12)) {
             Row(
                 horizontalArrangement = Arrangement.spacedBy(Metrics.space10),

@@ -540,12 +540,12 @@ private fun SettingsSection(
     active: Boolean = false,
     content: @Composable () -> Unit,
 ) {
-    NoopCard(padding = 20.dp, tint = Palette.accent) {
+    NoopCard() {
         Column(verticalArrangement = Arrangement.spacedBy(Metrics.space16)) {
             Column(verticalArrangement = Arrangement.spacedBy(Metrics.space2)) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Metrics.space8)) {
-                    Overline("Automation")
-                    if (active) Overline("ON", color = Palette.accent)
+                    SettingsLabel("Automation")
+                    if (active) SettingsLabel("On", color = Palette.statusPositive)
                 }
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(

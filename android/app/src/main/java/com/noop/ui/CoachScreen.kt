@@ -156,7 +156,7 @@ private fun CoachSetup(vm: CoachViewModel) {
     val isChatGpt = provider == AiProvider.CHATGPT
     val chatGptSigningIn by vm.chatGptSigningIn.collectAsStateWithLifecycle()
 
-    NoopCard(padding = 20.dp) {
+    NoopCard() {
         Column(verticalArrangement = Arrangement.spacedBy(Metrics.space18)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Metrics.space8)) {
                 Icon(Icons.Filled.Lock, contentDescription = null, tint = Palette.accent, modifier = Modifier.size(18.dp))
@@ -174,7 +174,7 @@ private fun CoachSetup(vm: CoachViewModel) {
 
             // Provider choice.
             Column(verticalArrangement = Arrangement.spacedBy(Metrics.space8)) {
-                Overline("Provider")
+                SettingsLabel("Provider")
                 SegmentedPillControl(
                     items = AiProvider.entries,
                     selection = provider,
@@ -186,7 +186,7 @@ private fun CoachSetup(vm: CoachViewModel) {
             // Server URL, Custom (local LLM) only.
             if (isCustom) {
                 Column(verticalArrangement = Arrangement.spacedBy(Metrics.space8)) {
-                    Overline("Server URL")
+                    SettingsLabel("Server URL")
                     OutlinedTextField(
                         value = customBaseUrl,
                         onValueChange = { vm.setCustomBaseUrl(context, it) },
@@ -203,7 +203,7 @@ private fun CoachSetup(vm: CoachViewModel) {
                 }
 
                 Column(verticalArrangement = Arrangement.spacedBy(Metrics.space8)) {
-                    Overline(uiString(R.string.l10n_coach_screen_key_header_3f2a9b10))
+                    SettingsLabel(uiString(R.string.l10n_coach_screen_key_header_3f2a9b10))
                     SegmentedPillControl(
                         items = CustomAiAuthHeader.entries,
                         selection = customAuthHeader,
@@ -248,7 +248,7 @@ private fun CoachSetup(vm: CoachViewModel) {
                 // Model dropdown + live-list refresh.
                 Column(verticalArrangement = Arrangement.spacedBy(Metrics.space8)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Overline("Model")
+                        SettingsLabel("Model")
                         Spacer(Modifier.weight(1f))
                         RefreshModelsButton(
                             refreshing = refreshingModels,
@@ -266,7 +266,7 @@ private fun CoachSetup(vm: CoachViewModel) {
 
                 // Masked key field, optional for a local Custom server.
                 Column(verticalArrangement = Arrangement.spacedBy(Metrics.space8)) {
-                    Overline(if (isCustom) "API Key (optional)" else "API Key")
+                    SettingsLabel(if (isCustom) "API key (optional)" else "API key")
                     CoachKeyField(
                         value = keyInput,
                         onValueChange = { keyInput = it },
@@ -395,7 +395,7 @@ private fun CoachChat(vm: CoachViewModel, onOpenSettings: () -> Unit, onOpenChat
         // conversation screen on both platforms also keeps that one split identical,
         // which is the part worth keeping identical. The two settings screens do NOT hold the same
         // cards: see CoachSettingsScreen's own note on the two Gemini/signals opt-ins.
-        NoopCard(padding = 14.dp, tint = Palette.chargeColor) {
+        NoopCard() {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 // ☰: the chat list (also a swipe right from anywhere on the screen).
                 val chatsInteraction = remember { MutableInteractionSource() }
@@ -487,7 +487,7 @@ private fun CoachChat(vm: CoachViewModel, onOpenSettings: () -> Unit, onOpenChat
 
         // Transcript or empty-state with suggested prompts.
         if (messages.isEmpty()) {
-            NoopCard(padding = 18.dp) {
+            NoopCard() {
                 Column(verticalArrangement = Arrangement.spacedBy(Metrics.space12)) {
                     Text(
                         uiString(R.string.l10n_coach_screen_ask_anything_about_your_recent_recovery_e6c287ca),
@@ -640,23 +640,22 @@ private fun ChatBubble(msg: ChatMsg, vm: CoachViewModel) {
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = if (isUser) Arrangement.End else Arrangement.Start,
     ) {
-        // User bubbles = a brand-green tinted bubble; Coach replies = a frosted Charge-tinted surface
-        // so the reply reads as a card in the green Coach world rather than a flat grey box.
+        // A calm chat (2026-12 revamp): the user's message sits in a flat raised bubble on the right; the
+        // Coach's reply sits straight on the page, full width, like a document rather than a card.
         val bubbleModifier = if (isUser) {
             Modifier
+                .widthIn(max = 320.dp)
                 .clip(bubbleShape)
-                .background(Palette.accentMuted)
-                .border(1.dp, Palette.accent.copy(alpha = 0.35f), bubbleShape)
+                .background(Palette.surfaceRaised)
+                .padding(horizontal = Metrics.space16, vertical = Metrics.space10)
         } else {
             Modifier
-                .clip(bubbleShape)
-                .frostedCardSurface(tint = Palette.chargeColor, cornerRadius = 16.dp)
+                .fillMaxWidth()
+                .padding(horizontal = Metrics.space4, vertical = Metrics.space4)
         }
         Box(
             modifier = Modifier
-                .widthIn(max = 320.dp)
                 .then(bubbleModifier)
-                .padding(horizontal = Metrics.space14, vertical = Metrics.space10)
                 // K8: long-press assistant bubbles to show Copy / Share / Save. User bubbles
                 // are not actionable (the text is the user's own input).
                 .then(
@@ -670,9 +669,10 @@ private fun ChatBubble(msg: ChatMsg, vm: CoachViewModel) {
                 ),
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(Metrics.space4)) {
-                Overline(
+                Text(
                     if (isUser) "You" else "Coach",
-                    color = if (isUser) Palette.accent else Palette.textTertiary,
+                    style = NoopType.caption,
+                    color = Palette.textTertiary,
                 )
                 if (isUser) {
                     Text(msg.text, style = NoopType.body, color = Palette.textPrimary)
@@ -723,9 +723,7 @@ private fun ThinkingBubble() {
     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Start) {
         Row(
             modifier = Modifier
-                .clip(RoundedCornerShape(Metrics.cardRadius))
-                .frostedCardSurface(tint = Palette.chargeColor, cornerRadius = 16.dp)
-                .padding(horizontal = Metrics.space14, vertical = Metrics.space12)
+                .padding(horizontal = Metrics.space4, vertical = Metrics.space8)
                 .semantics { contentDescription = uiString(R.string.l10n_coach_screen_coach_is_thinking_aaf91547) },
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(Metrics.space10),
@@ -753,23 +751,22 @@ internal val SUGGESTED_PROMPTS: List<String> get() = CoachPrompts.SUGGESTIONS
 @Composable
 private fun SuggestedPrompts(prompts: List<String>, onPick: (String) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(Metrics.space8)) {
-        Overline("Try asking")
+        SettingsLabel("Try asking")
         // Simple wrapped column of chips (one per row keeps long prompts readable).
         prompts.forEach { prompt ->
             val shape = RoundedCornerShape(50)
             val chipInteraction = remember { MutableInteractionSource() }
             Text(
                 prompt,
-                style = NoopType.caption,
+                style = NoopType.subhead,
                 color = Palette.textPrimary,
                 modifier = Modifier
                     .wrapContentWidth()
                     .clip(shape)
-                    .background(Palette.surfaceInset)
-                    .border(1.dp, Palette.hairline, shape)
+                    .background(Palette.surfaceRaised)
                     .liquidPress(chipInteraction)
                     .clickable(interactionSource = chipInteraction, indication = null) { onPick(prompt) }
-                    .padding(horizontal = Metrics.space12, vertical = Metrics.space8)
+                    .padding(horizontal = Metrics.space14, vertical = Metrics.space10)
                     .semantics { contentDescription = uiString(R.string.l10n_coach_screen_suggested_prompt_prompt_379c0b15, prompt) },
             )
         }
@@ -1054,15 +1051,15 @@ private fun MicComposerRow(
         }
     }
 
+    // The input bar: one flat raised pill holding a borderless field, the mic and a round send button.
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(Metrics.cardRadius))
-            .background(Palette.surfaceOverlay)
-            .border(1.dp, Palette.hairline, RoundedCornerShape(Metrics.cardRadius))
-            .padding(Metrics.space8),
+            .background(Palette.surfaceRaised)
+            .padding(horizontal = Metrics.space4, vertical = Metrics.space4),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(Metrics.space10),
+        horizontalArrangement = Arrangement.spacedBy(Metrics.space6),
     ) {
         OutlinedTextField(
             value = input,
@@ -1078,7 +1075,7 @@ private fun MicComposerRow(
             textStyle = NoopType.body,
             singleLine = false,
             maxLines = 4,
-            colors = coachFieldColors(),
+            colors = coachComposerFieldColors(),
             shape = RoundedCornerShape(Metrics.cornerSm),
         )
 
@@ -1131,17 +1128,16 @@ private fun MicButton(
     statusMessage: String?,
     onClick: () -> Unit,
 ) {
-    val bg = if (isRecording) Palette.statusCritical.copy(alpha = 0.15f) else Palette.surfaceInset
+    val bg = if (isRecording) Palette.statusCritical.copy(alpha = StrandAlpha.selectedFill) else Color.Transparent
     val tint = if (isRecording) Palette.statusCritical else Palette.textSecondary
     val interaction = remember { MutableInteractionSource() }
     val desc = if (isRecording) "Stop voice input" else "Voice input"
     val statusSuffix = statusMessage?.let { stringResource(R.string.coach_status_suffix, it) } ?: ""
     Box(
         modifier = Modifier
-            .size(48.dp)
-            .clip(RoundedCornerShape(Metrics.cornerSm))
+            .size(44.dp)
+            .clip(RoundedCornerShape(Metrics.cornerPill))
             .background(bg)
-            .border(1.dp, Palette.hairline, RoundedCornerShape(Metrics.cornerSm))
             .let {
                 if (enabled)
                     it
@@ -1169,10 +1165,9 @@ private fun SendButton(enabled: Boolean, sending: Boolean, onClick: () -> Unit) 
     val interaction = remember { MutableInteractionSource() }
     Box(
         modifier = Modifier
-            .size(52.dp)
-            .clip(RoundedCornerShape(Metrics.cornerSm))
+            .size(44.dp)
+            .clip(RoundedCornerShape(Metrics.cornerPill))
             .background(bg)
-            .border(1.dp, if (enabled) Color.Transparent else Palette.hairline, RoundedCornerShape(Metrics.cornerSm))
             .let {
                 if (enabled)
                     it
@@ -1222,6 +1217,21 @@ private fun PrivacyNote(local: Boolean = false, chatGpt: Boolean = false) {
 }
 
 // MARK: - Shared field colors (dark, design-system tinted)
+
+/** The chat composer's field: no border and no fill of its own, so it reads as part of the input bar. */
+@Composable
+private fun coachComposerFieldColors() = OutlinedTextFieldDefaults.colors(
+    focusedTextColor = Palette.textPrimary,
+    unfocusedTextColor = Palette.textPrimary,
+    disabledTextColor = Palette.textTertiary,
+    cursorColor = Palette.accent,
+    focusedBorderColor = Color.Transparent,
+    unfocusedBorderColor = Color.Transparent,
+    disabledBorderColor = Color.Transparent,
+    focusedContainerColor = Color.Transparent,
+    unfocusedContainerColor = Color.Transparent,
+    disabledContainerColor = Color.Transparent,
+)
 
 @Composable
 internal fun coachFieldColors() = OutlinedTextFieldDefaults.colors(
