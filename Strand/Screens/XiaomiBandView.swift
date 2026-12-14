@@ -93,8 +93,8 @@ struct XiaomiBandView: View {
         }
         var caption: String {
             switch self {
-            case .week: return String(localized: "7 DAYS"); case .month: return String(localized: "30 DAYS"); case .quarter: return String(localized: "90 DAYS")
-            case .half: return String(localized: "180 DAYS"); case .year: return String(localized: "365 DAYS"); case .all: return String(localized: "ALL TIME")
+            case .week: return String(localized: "7 days"); case .month: return String(localized: "30 days"); case .quarter: return String(localized: "90 days")
+            case .half: return String(localized: "180 days"); case .year: return String(localized: "365 days"); case .all: return String(localized: "All time")
             }
         }
         var name: String {

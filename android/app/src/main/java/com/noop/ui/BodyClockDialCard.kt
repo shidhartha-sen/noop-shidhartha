@@ -375,7 +375,7 @@ private fun CentreReadout(offsetMinutes: Int, inSync: Boolean, asleepMinutes: In
                 uiString(
                     if (offsetMinutes > 0) R.string.l10n_body_clock_dial_card_late_4f8a2d10
                     else R.string.l10n_body_clock_dial_card_early_a93b7e55,
-                ).uppercase(),
+                ),
                 style = NoopType.overline.copy(fontSize = with(density) { 11.dp.toSp() }),
                 color = Palette.textTertiary,
                 maxLines = 1,

@@ -79,9 +79,9 @@ struct HowNoopWorksView: View {
         var overline: String {
             switch self {
             case .sleepSorting: return String(localized: "SLEEP")
-            case .scores:       return String(localized: "SCORES")
-            case .recording:    return String(localized: "RECORDING")
-            case .provenance:   return String(localized: "PROVENANCE")
+            case .scores:       return String(localized: "Scores")
+            case .recording:    return String(localized: "Recording")
+            case .provenance:   return String(localized: "Provenance")
             }
         }
     }
@@ -127,7 +127,7 @@ struct HowNoopWorksView: View {
     private var header: some View {
         HStack(spacing: NoopMetrics.space3) {
             VStack(alignment: .leading, spacing: NoopMetrics.space1) {
-                Text("THE BASICS").font(StrandFont.overline)
+                Text("The basics").font(StrandFont.overline)
                     .tracking(StrandFont.overlineTracking)
                     .foregroundStyle(StrandPalette.textTertiary)
                 Text("How NOOP works").font(StrandFont.rounded(26, weight: .bold))
@@ -166,7 +166,7 @@ struct HowNoopWorksView: View {
     private var introCard: some View {
         NoopCard {
             VStack(alignment: .leading, spacing: NoopMetrics.space3_5) {
-                Text("THE ONE RULE").font(StrandFont.overline)
+                Text("The one rule").font(StrandFont.overline)
                     .tracking(StrandFont.overlineTracking)
                     .foregroundStyle(StrandPalette.textSecondary)
                 Text("NOOP never shows you a number it had to make up. If a score isn't ready, it tells you why and what to do next. Everything here runs on your device, from your strap.")
@@ -195,7 +195,6 @@ struct HowNoopWorksView: View {
                         Text(section.overline)
                             .font(StrandFont.overline)
                             .tracking(StrandFont.overlineTracking)
-                            .textCase(.uppercase)
                             .foregroundStyle(section.tint)
                         Text(section.title)
                             .font(StrandFont.headline)
@@ -252,10 +251,10 @@ struct HowNoopWorksView: View {
         /// The short method-family tag shown as an overline next to the score name.
         var family: String {
             switch self {
-            case .charge:     return String(localized: "RESTING HR + SLEEP + HRV")
-            case .effort:     return String(localized: "BANISTER TRIMP / HR ZONES")
-            case .rest:       return String(localized: "DURATION + EFFICIENCY + STAGES")
-            case .fitnessAge: return String(localized: "NES / HUNT VO2MAX")
+            case .charge:     return String(localized: "Resting HR + sleep + HRV")
+            case .effort:     return String(localized: "Banister TRIMP / HR zones")
+            case .rest:       return String(localized: "Duration + efficiency + stages")
+            case .fitnessAge: return String(localized: "NES / Hunt VO2max")
             }
         }
 
@@ -281,7 +280,7 @@ struct HowNoopWorksView: View {
                         .frame(width: 24)
                         .accessibilityHidden(true)
                     VStack(alignment: .leading, spacing: NoopMetrics.spaceHalf) {
-                        Text("METHOD")
+                        Text("Method")
                             .font(StrandFont.overline)
                             .tracking(StrandFont.overlineTracking)
                             .foregroundStyle(DomainTheme.charge.color)

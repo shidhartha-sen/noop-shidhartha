@@ -45,7 +45,7 @@ struct UpdatesInboxView: View {
     private var header: some View {
         HStack(spacing: NoopMetrics.space3) {
             VStack(alignment: .leading, spacing: NoopMetrics.space1) {
-                Text("INBOX").font(StrandFont.overline)
+                Text("Inbox").font(StrandFont.overline)
                     .tracking(StrandFont.overlineTracking)
                     .foregroundStyle(StrandPalette.textTertiary)
                 Text("Updates")
@@ -84,7 +84,7 @@ struct UpdatesInboxView: View {
                         section("NEW", items: unread)
                     }
                     if !read.isEmpty {
-                        section("EARLIER", items: read)
+                        section("Earlier", items: read)
                     }
                 }
                 .padding(NoopMetrics.space5)

@@ -81,7 +81,7 @@ enum ChargeBreakdownFormat {
     /// solid -> REL. (reliable). Unit-tested.
     static func tierTag(_ confidence: ScoreConfidence) -> String {
         switch confidence {
-        case .calibrating: return String(localized: "CALIBRATING")
+        case .calibrating: return String(localized: "Calibrating")
         case .building:    return String(localized: "EST.")
         case .solid:       return String(localized: "REL.")
         }

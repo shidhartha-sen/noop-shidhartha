@@ -85,25 +85,14 @@ public struct NoopPanelSurface: View {
     }
 
     public var body: some View {
-        // 2026-11-28 reference look: every panel is a lit glass card, a vertical cardTop -> cardFlat ->
-        // cardBottom ramp with a soft inner top highlight and the cardEdge line. `tint` is accepted but
-        // ignored: cards are never tinted. An `elevated` surface (a floating chart tooltip over a card of the same fill)
-        // keeps a shadow so it still reads as above what it covers.
+        // A flat card: one `cardFlat` fill and the faint `cardEdge` line, no gradient or highlight rim, so
+        // depth comes from the step between card and canvas. `tint` is accepted but ignored: cards are
+        // never tinted. An `elevated` surface (a floating chart tooltip over a card of the same fill)
+        // keeps a shadow so it still reads as above what it covers. Twin of Android frostedCardSurface.
         let shape = RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
         shape
-            .fill(LinearGradient(stops: [
-                .init(color: NoopVisualStyle.cardTop, location: 0),
-                .init(color: NoopVisualStyle.cardFlat, location: 0.22),
-                .init(color: NoopVisualStyle.cardBottom, location: 1),
-            ], startPoint: .top, endPoint: .bottom))
+            .fill(NoopVisualStyle.cardFlat)
             .overlay(shape.strokeBorder(NoopVisualStyle.cardEdge, lineWidth: 0.8))
-            .overlay(
-                shape.inset(by: 0.5).stroke(
-                    LinearGradient(colors: [NoopVisualStyle.cardHighlight, .clear],
-                                   startPoint: .top, endPoint: .center),
-                    lineWidth: 1
-                )
-            )
             // A resting card gets a soft light-mode shadow (`cardShadow`, clear in dark, where the edge
             // does the work); an `elevated` surface (a floating tooltip) keeps the deeper one.
             .shadow(color: elevated ? .black.opacity(0.34) : NoopVisualStyle.cardShadow,

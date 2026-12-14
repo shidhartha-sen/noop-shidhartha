@@ -378,7 +378,7 @@ internal fun FilledHypnogram(
                 ),
             ) {
                 Text(
-                    hit.stage.uppercase(),
+                    hit.stage,
                     style = NoopType.footnote,
                     color = Palette.textSecondary,
                     maxLines = 1,

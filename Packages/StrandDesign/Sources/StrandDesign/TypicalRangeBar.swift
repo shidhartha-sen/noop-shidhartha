@@ -175,7 +175,7 @@ public struct TypicalRangeRow: View {
 
             // Label + coloured value.
             HStack(spacing: NoopMetrics.space1_5) {
-                Text(label.uppercased())
+                Text(label)
                     .font(StrandFont.overline)
                     .tracking(StrandFont.overlineTracking)
                     .foregroundStyle(StrandPalette.textPrimary)

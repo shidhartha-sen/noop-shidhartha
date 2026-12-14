@@ -695,7 +695,7 @@ extension Color {
 @ViewBuilder
 private func swatchRow(_ title: String, _ items: [(String, Color)]) -> some View {
     VStack(alignment: .leading, spacing: NoopMetrics.space2) {
-        Text(title.uppercased())
+        Text(title)
             .font(.caption)
             .foregroundStyle(StrandPalette.textTertiary)
         HStack(spacing: NoopMetrics.space2_5) {

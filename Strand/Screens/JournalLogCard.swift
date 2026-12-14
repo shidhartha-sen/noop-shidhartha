@@ -157,7 +157,7 @@ struct JournalLogCard: View {
             VStack(alignment: .leading, spacing: NoopMetrics.space2) {
                 Button { toggleCollapsed(group) } label: {
                     HStack(spacing: NoopMetrics.space1_5) {
-                        Text(group.title.uppercased())
+                        Text(group.title)
                             .font(StrandFont.overline)
                             .tracking(StrandFont.overlineTracking)
                             .foregroundStyle(StrandPalette.textTertiary)

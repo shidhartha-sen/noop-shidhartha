@@ -516,7 +516,7 @@ private fun HydrationHistoryBars(
             history.forEach { (dayKey, _) ->
                 Text(
                     weekdayInitial(dayKey),
-                    style = NoopType.overline.copy(letterSpacing = 0.02.em),
+                    style = NoopType.overline,
                     color = Palette.textTertiary,
                     textAlign = TextAlign.Center,
                     modifier = Modifier.weight(1f),

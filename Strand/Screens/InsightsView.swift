@@ -916,12 +916,12 @@ struct InsightsView: View {
                                       compliance: Double) -> ExperimentConfidence {
         let pairedCount = min(baselineCount, interventionCount)
         if pairedCount >= 10, compliance >= 0.65 {
-            return .init(label: String(localized: "STRONGER SIGNAL"), tone: .positive)
+            return .init(label: String(localized: "Stronger signal"), tone: .positive)
         }
         if pairedCount >= 5 {
-            return .init(label: String(localized: "EARLY SIGNAL"), tone: .accent)
+            return .init(label: String(localized: "Early signal"), tone: .accent)
         }
-        return .init(label: String(localized: "LOW SIGNAL"), tone: .warning)
+        return .init(label: String(localized: "Low signal"), tone: .warning)
     }
 
     private func experimentReading(_ snapshot: ExperimentSnapshot) -> String {
@@ -1011,7 +1011,7 @@ struct InsightsView: View {
 
         var progress: Double { min(1, Double(daysElapsed) / Double(max(durationDays, 1))) }
         var phaseLabel: String {
-            daysElapsed >= durationDays ? String(localized: "COMPLETE")
+            daysElapsed >= durationDays ? String(localized: "Complete")
                                         : String(localized: "DAY \(daysElapsed)/\(durationDays)")
         }
         var phaseTone: StrandTone { daysElapsed >= durationDays ? .positive : .accent }
@@ -1126,7 +1126,7 @@ struct InsightsView: View {
                             .foregroundStyle(StrandPalette.textPrimary)
                     }
                     Spacer()
-                    StatePill(e.significant ? "SIGNIFICANT" : "EXPLORATORY",
+                    StatePill(e.significant ? "Significant" : "Exploratory",
                               tone: e.significant ? .positive : .neutral,
                               showsDot: false)
                 }

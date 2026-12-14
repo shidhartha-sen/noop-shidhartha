@@ -361,7 +361,7 @@ public extension View {
             ZStack {
                 TimeOfDayBackground(dayPart: part)
                 VStack(spacing: NoopMetrics.space1) {
-                    Text(part.rawValue.uppercased())
+                    Text(part.rawValue)
                         .font(StrandFont.overline)
                         .tracking(StrandFont.overlineTracking)
                         .foregroundStyle(StrandPalette.textPrimary)

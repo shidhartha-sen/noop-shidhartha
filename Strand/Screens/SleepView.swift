@@ -1329,7 +1329,7 @@ struct SleepView: View {
         let isSelected = selectedStage == stage
         let othersSelected = selectedStage != nil && !isSelected
         HStack(spacing: NoopMetrics.space2_5) {
-            Text(stage.label.uppercased())
+            Text(stage.label)
                 .font(StrandFont.overline)
                 .tracking(StrandFont.overlineTracking)
                 .foregroundStyle(StrandPalette.textPrimary)
@@ -1430,7 +1430,7 @@ struct SleepView: View {
                 Text(durationText(s.asleep))
                     .font(StrandFont.number(26))
                     .foregroundStyle(StrandPalette.textPrimary)
-                Text("HOURS OF SLEEP")
+                Text("Hours of sleep")
                     .font(StrandFont.overline)
                     .tracking(StrandFont.overlineTracking)
                     .foregroundStyle(StrandPalette.textTertiary)
@@ -1444,7 +1444,7 @@ struct SleepView: View {
                 Text(durationText(restorative))
                     .font(StrandFont.number(26))
                     .foregroundStyle(StrandPalette.sleepREM)
-                Text("RESTORATIVE SLEEP")
+                Text("Restorative sleep")
                     .font(StrandFont.overline)
                     .tracking(StrandFont.overlineTracking)
                     .foregroundStyle(StrandPalette.textTertiary)
@@ -1548,7 +1548,7 @@ struct SleepView: View {
         let dimmed = selectedStage != nil && !isSelected
         VStack(alignment: .leading, spacing: NoopMetrics.space1_5) {
             HStack(spacing: NoopMetrics.space2) {
-                Text(stage.label.uppercased())
+                Text(stage.label)
                     .font(StrandFont.overline)
                     .tracking(StrandFont.overlineTracking)
                     .foregroundStyle(StrandPalette.textPrimary)

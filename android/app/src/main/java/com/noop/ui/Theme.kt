@@ -439,7 +439,7 @@ object Metrics {
     // Spacer rows that broke that rhythm). One token = uniform, consistent gaps across the screens.
     val screenRowSpacing = 20.dp
     val screenPadding = 16.dp   // page side margin; matches iOS NoopMetrics.screenHPadding
-    val tileHeight = 140.dp   // every metric tile is this tall (grown for the 1.3× value, 2026-11-28)
+    val tileHeight = 156.dp   // every metric tile is this tall (label, value, delta and area graph)
     val chartHeight = 220.dp
     val dialogScrollableMaxHeight = 560.dp
     val divider = 1.dp
@@ -522,14 +522,12 @@ object NoopType {
     val bodyLong = body.copy(lineHeight = 1.45.em)
     val subheadLong = subhead.copy(lineHeight = 1.45.em)
 
-    /** Overline letter-spacing in em (0.05em: 0.55sp at 11sp). Matches StrandFont.overlineTracking. */
-    const val overlineTracking = 0.05f
+    /** Label letter-spacing in em. Labels are sentence case now, so they take no extra tracking. */
+    const val overlineTracking = 0f
 
-    /** Overline 11 / Semibold, +0.05em tracking, ALL-CAPS at use site. Matches iOS caption2 semibold. */
-    val overline = TextStyle(
-        fontFamily = sans, fontWeight = FontWeight.SemiBold, fontSize = 11.sp,
-        letterSpacing = overlineTracking.em,
-    )
+    /** Label 13 / Medium, sentence case: card and section labels (the old ALL-CAPS overline). Matches
+     *  StrandFont.overline on Apple. */
+    val overline = TextStyle(fontFamily = sans, fontWeight = FontWeight.Medium, fontSize = 13.sp)
 
     /** Mono 13 — raw / log views. */
     val mono = TextStyle(fontFamily = monoFamily, fontWeight = FontWeight.Normal, fontSize = 13.sp)

@@ -91,7 +91,7 @@ public struct MenuBarContent: View {
 
     private var recovery: Double? { repo.today?.recovery }
 
-    /// True when the pill should read the green "STREAMING" state. A live Oura ring has no WHOOP-style
+    /// True when the pill should read the green "Streaming" state. A live Oura ring has no WHOOP-style
     /// encrypted bond, so it signals via `streamingLiveHR`; the WHOOP path still keys off `bonded` (its
     /// encrypted-bond + buzz semantics). Either one being true means HR is actively streaming.
     private var isStreaming: Bool { live.streamingLiveHR || live.bonded }
@@ -101,8 +101,8 @@ public struct MenuBarContent: View {
     }
 
     private var connectionTitle: String {
-        isStreaming ? String(localized: "STREAMING")
-            : live.connected ? String(localized: "CONNECTED") : String(localized: "OFFLINE")
+        isStreaming ? String(localized: "Streaming")
+            : live.connected ? String(localized: "Connected") : String(localized: "Offline")
     }
 
     /// #2208: the strap's charge, or nil when it is not the active device's to report. This surface read
@@ -156,7 +156,7 @@ public struct MenuBarContent: View {
                 Text("NOOP")
                     .font(StrandFont.headline)
                     .foregroundStyle(StrandPalette.textPrimary)
-                Text("ALL YOUR DATA · NONE OF THE CLOUD")
+                Text("All your data · none of the cloud")
                     .font(StrandFont.overline)
                     .tracking(StrandFont.overlineTracking)
                     .foregroundStyle(StrandPalette.textTertiary)
@@ -177,7 +177,7 @@ public struct MenuBarContent: View {
             }
             Spacer(minLength: 0)
             VStack(alignment: .trailing, spacing: NoopMetrics.spaceHalf) {
-                Text("HEART RATE")
+                Text("Heart rate")
                     .font(StrandFont.overline)
                     .tracking(StrandFont.overlineTracking)
                     .foregroundStyle(StrandPalette.textTertiary)
@@ -204,7 +204,7 @@ public struct MenuBarContent: View {
                 Text("—")
                     .font(StrandFont.number(28))
                     .foregroundStyle(StrandPalette.textTertiary)
-                Text("NO DATA")
+                Text("No data")
                     .font(StrandFont.overline)
                     .tracking(StrandFont.overlineTracking)
                     .foregroundStyle(StrandPalette.textTertiary)

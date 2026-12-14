@@ -14,12 +14,12 @@ public enum NoopMetrics {
     public static let gap: CGFloat = NoopVisualStyle.itemGap
     public static let sectionGap: CGFloat = NoopVisualStyle.sectionGap
     public static let screenPadding: CGFloat = NoopVisualStyle.pagePadding
-    public static let tileHeight: CGFloat = 132  // grown for the 1.3× value numeral (2026-11-28)
+    public static let tileHeight: CGFloat = 148  // label, value, delta and area graph
     // Key Metrics grid: one fixed height every tile snaps to, so a sparkline-and-caption tile and a
     // plain value tile read the same. maxHeight: .infinity can't equalise them inside a LazyVGrid (the
     // grid only offers a cell its content height, so there's nothing for the shorter tile to grow into),
     // so we pin a single height that clears the tallest layout (value + inline sparkline + caption).
-    public static let keyMetricTileHeight: CGFloat = 150  // +28 for the 1.3× value numeral (2026-11-28)
+    public static let keyMetricTileHeight: CGFloat = 156  // label, value, delta and area graph
     public static let chartHeight: CGFloat = 220
     /// Minimum macOS detail-sheet footprint for a scrollable editor/history surface.
     public static let detailSheetMinWidth: CGFloat = 520
@@ -192,7 +192,7 @@ public struct SectionHeader: View {
         HStack(alignment: .firstTextBaseline) {
             VStack(alignment: .leading, spacing: NoopMetrics.spaceHalf) {
                 if let overline { Text(overline).strandOverline() }
-                Text(title).font(StrandFont.title2).foregroundStyle(StrandPalette.textPrimary)
+                Text(title).font(StrandFont.headline).foregroundStyle(StrandPalette.textPrimary)
             }
             Spacer()
             if let trailing {
@@ -239,47 +239,47 @@ public struct StatTile<Accessory: View>: View {
     public var body: some View {
         // The tile borrows its accent as a faint card wash, so each metric tile reads as
         // part of its colour world while staying legible on the deep blue-black.
-        NoopCard(padding: 14, tint: accent) {
+        // The reference tile: an icon and a sentence-case label, one large value with its unit, the change as
+        // plain coloured text, an optional caption, and the series as a small area graph at the foot. Colour
+        // lives on the value, the delta and the graph; the card itself stays neutral. Twin of Android StatTile.
+        let graphColor = accent == StrandPalette.textPrimary ? sparkColor : accent
+        NoopCard(padding: NoopMetrics.space4, tint: accent) {
             VStack(alignment: .leading, spacing: 0) {
                 // Header row: the metric label, and (right-aligned) the optional accessory laid out in
                 // flow so it reserves its own space rather than floating over the value below (#495).
-                HStack(alignment: .top, spacing: NoopMetrics.space1) {
+                HStack(alignment: .firstTextBaseline, spacing: NoopMetrics.space1_5) {
                     if let icon {
                         Image(systemName: icon)
-                            .font(.system(size: 11, weight: .semibold))
-                            .foregroundStyle(accent == StrandPalette.textPrimary ? StrandPalette.textTertiary : accent)
+                            .font(StrandFont.subhead)
+                            .foregroundStyle(StrandPalette.textSecondary)
                     }
-                    Text(label).strandOverline()
+                    Text(label).font(StrandFont.subhead).foregroundStyle(StrandPalette.textSecondary).lineLimit(1)
                     Spacer(minLength: 0)
                     accessory()
                 }
-                Spacer(minLength: NoopMetrics.space1)
-                HStack(alignment: .firstTextBaseline, spacing: NoopMetrics.space1_5) {
+                HStack(alignment: .firstTextBaseline, spacing: NoopMetrics.space1) {
                     // The value keeps its caller's accent (it carries state on many tiles). 0.45 keeps the
-                    // pre-refresh absolute floor so the larger numeral shrinks rather than truncating.
-                    Text(value).font(StrandFont.number(34)).foregroundStyle(accent).lineLimit(1).minimumScaleFactor(0.45)
+                    // absolute floor so the numeral shrinks rather than truncating.
+                    Text(value).font(StrandFont.number(24, weight: .bold)).foregroundStyle(accent).lineLimit(1).minimumScaleFactor(0.45)
                     if let unit {
                         Text(unit).font(StrandFont.subhead).foregroundStyle(StrandPalette.textTertiary).lineLimit(1)
                     }
-                    Spacer(minLength: 0)
-                    // Trend chip — the delta as a tinted pill with a direction arrow.
+                    Spacer(minLength: NoopMetrics.space2)
                     if let delta { TrendChip(text: delta, color: deltaColor) }
                 }
+                .padding(.top, NoopMetrics.space2)
                 if let status {
                     RangeStatusPill(text: status.text, status: status.status).padding(.top, NoopMetrics.space1_5)
                 }
-                // Sparkline isn't available on watchOS (it relies on chart-hover helpers); the watch
-                // doesn't use StatTile, but guard the reference so the file still compiles there.
-                #if !os(watchOS)
-                if let sparkline, sparkline.count > 1 {
-                    Sparkline(values: sparkline, gradient: Gradient(colors: [sparkColor.opacity(0.5), sparkColor]))
-                        .frame(height: 22).padding(.top, NoopMetrics.space1)
-                        .accessibilityHidden(true)
-                }
-                #endif
                 if let caption {
-                    Text(caption).font(StrandFont.footnote).foregroundStyle(StrandPalette.textTertiary).lineLimit(1)
-                        .padding(.top, NoopMetrics.spaceHalf)
+                    Text(caption).font(StrandFont.footnote).foregroundStyle(StrandPalette.textSecondary).lineLimit(2)
+                        .padding(.top, NoopMetrics.space1)
+                }
+                Spacer(minLength: 0)
+                if let sparkline, sparkline.count > 1 {
+                    AreaSparkline(values: sparkline, color: graphColor)
+                        .frame(height: 28)
+                        .padding(.top, NoopMetrics.space2)
                 }
             }
         }
@@ -332,14 +332,13 @@ public struct TrendChip: View {
     }
     public var body: some View {
         HStack(spacing: NoopMetrics.space1) {
-            if let symbol { Image(systemName: symbol).font(.system(size: 8, weight: .bold)) }
+            if let symbol { Image(systemName: symbol).font(StrandFont.caption2.weight(.bold)) }
             // One line, always: a long chip (e.g. a workout's kcal) truncates rather than wraps, so
-            // the pill never grows a tile past its floor. Matches Android's unconditional ellipsize (#934).
-            Text(text).font(StrandFont.captionNumber).lineLimit(1)
+            // it never grows a tile past its floor. Matches Android's unconditional ellipsize (#934).
+            // Plain coloured text, no pill: the colour already carries the meaning.
+            Text(text).font(StrandFont.footnote.weight(.semibold).monospacedDigit()).lineLimit(1)
         }
         .foregroundStyle(color)
-        .padding(.horizontal, NoopMetrics.space1_5).padding(.vertical, NoopMetrics.spaceHalf)
-        .background(color.opacity(0.14), in: Capsule(style: .continuous))
         .accessibilityHidden(true)
     }
 }
@@ -393,7 +392,7 @@ public struct ChartFooter: View {
         HStack(spacing: 0) {
             ForEach(Array(items.enumerated()), id: \.offset) { _, it in
                 VStack(alignment: .leading, spacing: NoopMetrics.spaceHalf) {
-                    Text(it.0).textCase(.uppercase).font(StrandFont.footnote).foregroundStyle(StrandPalette.textTertiary)
+                    Text(it.0).font(StrandFont.footnote).foregroundStyle(StrandPalette.textTertiary)
                     Text(it.1).font(StrandFont.captionNumber).foregroundStyle(StrandPalette.textSecondary)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -610,7 +609,7 @@ public struct SourceBadge: View {
         // top-aligns — same number, different render. That one is matched to this, not the reverse.
         // The app-wide pill style: a solid lifted fill, no border, primary text. `tint` is kept for
         // source compatibility and no longer colours the badge.
-        Text(text).textCase(.uppercase).font(StrandFont.overline).tracking(StrandFont.overlineTracking)
+        Text(text).font(StrandFont.overline).tracking(StrandFont.overlineTracking)
             .padding(.horizontal, NoopMetrics.space2).frame(height: NoopMetrics.sourceBadgeHeight)
             .background(NoopVisualStyle.pillFill, in: Capsule(style: .continuous))
             .foregroundStyle(StrandPalette.textPrimary)

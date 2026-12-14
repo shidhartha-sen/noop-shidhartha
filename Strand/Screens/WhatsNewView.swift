@@ -56,7 +56,7 @@ struct WhatsNewView: View {
     private var header: some View {
         HStack(spacing: NoopMetrics.space3) {
             VStack(alignment: .leading, spacing: NoopMetrics.space1) {
-                Text("WHAT'S NEW").font(StrandFont.overline)
+                Text("What's new").font(StrandFont.overline)
                     .tracking(StrandFont.overlineTracking)
                     .foregroundStyle(StrandPalette.textTertiary)
                 Text("NOOP \(AppChangelog.currentVersion)")
@@ -80,7 +80,7 @@ struct WhatsNewView: View {
     private var expectationsCard: some View {
         NoopCard(tint: StrandPalette.accent) {
             VStack(alignment: .leading, spacing: NoopMetrics.space3_5) {
-                Text("WHAT TO EXPECT").font(StrandFont.overline)
+                Text("What to expect").font(StrandFont.overline)
                     .tracking(StrandFont.overlineTracking)
                     .foregroundStyle(StrandPalette.textSecondary)
                 ForEach(AppChangelog.expectations) { e in

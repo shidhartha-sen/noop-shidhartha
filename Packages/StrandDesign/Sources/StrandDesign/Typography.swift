@@ -72,13 +72,10 @@ public enum StrandFont {
     /// Extra line spacing for long-form text: about 1.45 line height at body size.
     public static let longformLineSpacing: CGFloat = 3
 
-    /// Overline 11 / Semibold, 0.05em tracking (apply `.tracking(StrandFont.overlineTracking)` at
-    /// the use site; `strandOverline()` does it for you). Sparing ALL-CAPS labels. Scales with Dynamic Type.
-    ///
-    /// Also the face for compact status copy in constrained chrome (the Today header's sync capsule),
-    /// used there WITHOUT the tracking — that is sentence case, not an overline, and the letter-spacing
-    /// is what makes an overline read as one.
-    public static let overline = Font.system(.caption2, design: .rounded, weight: .semibold)
+    /// Label 13 / Medium, sentence case: card and section labels (the old ALL-CAPS overline; the name is
+    /// kept so call sites do not change). `strandOverline()` applies it. Scales with Dynamic Type.
+    /// Compact status copy in constrained chrome uses `overlineScaled(11)` instead.
+    public static let overline = Font.system(.footnote, design: .rounded, weight: .medium)
 
     /// `overline` at a custom point size — same Helvetica face, weight and Dynamic-Type scaling
     /// (relativeTo `.caption2`), just smaller. Passing 11 returns exactly `.overline`. Lets a caller
@@ -128,19 +125,18 @@ public enum StrandFont {
         .system(size: size, weight: weight, design: .monospaced)
     }
 
-    /// The tracking for overline text (ALL-CAPS labels): 0.05em at 11pt. Mirrors Android
+    /// Label tracking. Labels are sentence case now, so they take no extra tracking. Mirrors Android
     /// NoopType.overlineTracking.
-    public static let overlineTracking: CGFloat = 0.55
+    public static let overlineTracking: CGFloat = 0
 }
 
 // MARK: - Text helpers
 
 public extension Text {
-    /// Style as an overline label: ALL-CAPS, semibold, 0.05em tracking, secondary text.
+    /// Style as a label: sentence case, footnote medium, secondary text. (Labels were ALL CAPS before
+    /// the flat-card redesign; the name is kept so call sites do not change.)
     func strandOverline() -> some View {
         self.font(StrandFont.overline)
-            .tracking(StrandFont.overlineTracking)
-            .textCase(.uppercase)
             .foregroundStyle(StrandPalette.textSecondary)
     }
 }

@@ -3489,7 +3489,7 @@ private fun SynthesisHeroCard(
             val todayRecovery = day?.recovery
             StatePill(
                 title = if (todayRecovery != null) uiString(R.string.today_score_solid)
-                else uiString(R.string.score_state_title_calibrating).uppercase(),
+                else uiString(R.string.score_state_title_calibrating),
                 tone = if (todayRecovery != null) StrandTone.Accent else StrandTone.Neutral,
             )
         }
@@ -3623,7 +3623,7 @@ private fun ReadinessHeroPill(word: String, level: ReadinessEngine.Level, onTap:
             .semantics { contentDescription = uiString(R.string.l10n_today_screen_readiness_word_749b3330, word) },
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(word.uppercase(), style = NoopType.overline, color = tone)
+        Text(word, style = NoopType.overline, color = tone)
     }
 }
 
@@ -3923,7 +3923,7 @@ private fun TodayEditAction(
             Spacer(Modifier.width(Metrics.space4))
             Text(
                 uiString(R.string.l10n_today_screen_edit_5301648d).uppercase(Locale.getDefault()),
-                style = NoopType.overline.copy(letterSpacing = 0.04.em),
+                style = NoopType.overline,
                 color = Palette.accent,
             )
         }
@@ -4623,7 +4623,7 @@ private fun DashboardCardRow(
         ) {
             // iOS: overline 11 / +1.0 tracking, textPrimary.
             Text(
-                uiString(card.titleRes).uppercase(),
+                uiString(card.titleRes),
                 style = NoopType.overline,
                 color = Palette.textPrimary,
                 maxLines = 1,

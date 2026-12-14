@@ -312,7 +312,7 @@ struct IntelligenceView: View {
             // `lineLimit` + `minimumScaleFactor` so a long label shrinks instead of running into its
             // neighbour. The five stats share the width as equal columns with NO gap between them
             // (`HStack(spacing: 0)` above), so a label wide enough to fill its column touches the next
-            // one: "CHARGE" and "EFFORT" are the two longest and collide first, while REST / HRV / RHR
+            // one: "CHARGE" and "Effort" are the two longest and collide first, while REST / HRV / RHR
             // still look spaced. Reported from a device screenshot reading "CHARGEEFFORT".
             //
             // The VALUE below has carried this protection all along; only the label went without. The
@@ -322,7 +322,7 @@ struct IntelligenceView: View {
             // Scaled rather than truncated, matching how the value directly beneath is treated: "CHARG…"
             // reads worse than a slightly smaller "CHARGE". Larger Dynamic Type is where this bites, so
             // the floor has to leave room for the longest label at the widest text size.
-            Text(label.uppercased())
+            Text(label)
                 .font(StrandFont.footnote)
                 .foregroundStyle(StrandPalette.textTertiary)
                 .lineLimit(1)

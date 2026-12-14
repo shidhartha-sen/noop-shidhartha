@@ -179,7 +179,6 @@ struct HRVSnapshotView: View {
                         .animation(.snappy, value: dialValue)
                     Text(dialUnit)
                         .font(StrandFont.footnote)
-                        .tracking(0.8)
                         .foregroundStyle(StrandPalette.textTertiary)
                     if phase == .capturing {
                         Text("\(secondsRemaining)s left · \(captureBuffer.count) beats")
@@ -296,7 +295,7 @@ struct HRVSnapshotView: View {
     private func resultCard(_ result: HRVAnalyzer.HRVResult) -> some View {
         StrandCard(padding: 18, tint: StrandPalette.restColor) {
             VStack(alignment: .leading, spacing: NoopMetrics.space3_5) {
-                Text("YOUR READING").strandOverline()
+                Text("Your reading").strandOverline()
 
                 if result.rmssd == nil {
                     HStack(spacing: NoopMetrics.space2_5) {
@@ -322,7 +321,7 @@ struct HRVSnapshotView: View {
 
     private func metricTile(_ label: String, _ value: String, _ unit: String, _ accent: Color) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text(label.uppercased()).strandOverline()
+            Text(label).strandOverline()
             Spacer(minLength: NoopMetrics.space1_5)
             HStack(alignment: .firstTextBaseline, spacing: NoopMetrics.space1) {
                 Text(value)

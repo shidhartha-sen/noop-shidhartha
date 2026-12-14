@@ -835,9 +835,8 @@ private struct QuickActionSheet: View {
                 .padding(.top, NoopMetrics.space2_5)
                 .padding(.bottom, NoopMetrics.space3_5)
 
-            Text("QUICK ACTIONS")
+            Text("Quick actions")
                 .font(StrandFont.overline)
-                .tracking(1.6)
                 .foregroundStyle(StrandPalette.textTertiary)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.horizontal, NoopMetrics.space4)

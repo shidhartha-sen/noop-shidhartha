@@ -339,7 +339,6 @@ struct BodyClockDialCard: View {
                 Text(roundedOffsetMinutes > 0 ? String(localized: "Late") : String(localized: "Early"))
                     .font(.system(size: 11, weight: .semibold))
                     .tracking(StrandFont.overlineTracking)
-                    .textCase(.uppercase)
                     .foregroundStyle(StrandPalette.textTertiary)
                 Text((roundedOffsetMinutes > 0 ? "+" : "−") + Self.durationText(minutes: abs(roundedOffsetMinutes)))
                     .font(.system(size: 26, weight: .bold, design: .rounded))

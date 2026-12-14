@@ -475,7 +475,7 @@ private fun OverviewStat(
     color: Color,
 ) {
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(Metrics.space4)) {
-        Text(label.uppercase(), style = NoopType.footnote, color = Palette.textTertiary)
+        Text(label, style = NoopType.footnote, color = Palette.textTertiary)
         Text(value, style = NoopType.number(18f), color = color, maxLines = 1)
     }
 }

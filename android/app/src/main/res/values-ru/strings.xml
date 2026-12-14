@@ -819,7 +819,7 @@
     <string name="l10n_scoring_guide_screen_how_your_scores_work_21a0e2be">Как работают ваши показатели</string>
     <string name="l10n_scoring_guide_screen_noop_gives_you_three_daily_scores_36244209">NOOP даёт три ежедневные оценки (Восстановление, Нагрузка и Сон), каждая по шкале 0–100</string>
     <string name="l10n_scoring_guide_screen_these_are_independent_approximations_from_a_301457ed">Это независимые приближения по данным потребительского браслета, основанные на открытой науке: не медицинская рекомендация и не официальные оценки WHOOP.</string>
-    <string name="l10n_scoring_guide_screen_vs_whoop_9a8126a7">относительно WHOOP</string>
+    <string name="l10n_scoring_guide_screen_vs_whoop_9a8126a7">Относительно WHOOP</string>
     <string name="l10n_settings_screen_12_hour_41c18ba0">12-часовой</string>
     <string name="l10n_settings_screen_24_hour_18e86819">24-часовой</string>
     <string name="l10n_settings_screen_bottom_bar_overlay_f257c96f">Наложение нижней панели</string>

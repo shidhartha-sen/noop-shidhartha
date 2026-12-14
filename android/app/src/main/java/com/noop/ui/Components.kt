@@ -153,32 +153,14 @@ fun Modifier.frostedCardSurface(
         )
     } else this)
         .drawBehind {
-            // 2026-11-28 reference look: a lit glass card. A vertical ramp cardTop -> cardFlat (22%) ->
-            // cardBottom, a 1dp inner top highlight, and the cardEdge line. `tint`/`washStrength` are accepted
-            // but ignored: cards are never tinted. Light theme tokens make the ramp a flat white card.
+            // A flat card: one cardFlat fill and the faint cardEdge line, no gradient or highlight rim, so
+            // depth comes from the step between card and canvas. `tint`/`washStrength` are accepted but
+            // ignored: cards are never tinted.
             val radiusPx = cornerRadius.toPx()
             val corner = androidx.compose.ui.geometry.CornerRadius(radiusPx, radiusPx)
             fun Color.op() = copy(alpha = alpha * op)
-            val ramp = androidx.compose.ui.graphics.Brush.verticalGradient(
-                0f to Palette.cardTop.op(),
-                0.22f to Palette.cardFlat.op(),
-                1f to Palette.cardBottom.op(),
-            )
             val edge = Palette.cardEdge.op()
-            val highlight = Palette.cardHighlight.op()
-            drawRoundRect(brush = ramp, cornerRadius = corner)
-            if (highlight.alpha > 0f) {
-                val stroke = 1.dp.toPx()
-                drawRoundRect(
-                    brush = androidx.compose.ui.graphics.Brush.verticalGradient(
-                        0f to highlight, (3f * radiusPx / size.height).coerceIn(0.05f, 0.5f) to Color.Transparent,
-                    ),
-                    topLeft = androidx.compose.ui.geometry.Offset(stroke / 2, stroke / 2),
-                    size = androidx.compose.ui.geometry.Size(size.width - stroke, size.height - stroke),
-                    cornerRadius = androidx.compose.ui.geometry.CornerRadius(radiusPx - stroke / 2, radiusPx - stroke / 2),
-                    style = Stroke(width = stroke),
-                )
-            }
+            drawRoundRect(color = Palette.cardFlat.op(), cornerRadius = corner)
             if (edge.alpha > 0f) drawRoundRect(color = edge, cornerRadius = corner, style = Stroke(width = 1.dp.toPx()))
         }
 }
@@ -263,8 +245,9 @@ fun SyncingHistoryNote(chunks: Int, modifier: Modifier = Modifier) {
 
 @Composable
 fun Overline(text: String, modifier: Modifier = Modifier, color: Color = Palette.textSecondary) {
+    // A sentence-case label (footnote, medium). The app no longer sets labels in ALL CAPS.
     Text(
-        text = text.uppercase(),
+        text = text,
         style = NoopType.overline,
         color = color,
         modifier = modifier,
@@ -294,7 +277,7 @@ fun SectionHeader(
                 }
             }
         }
-        Text(title, style = NoopType.title2, color = Palette.textPrimary)
+        Text(title, style = NoopType.headline, color = Palette.textPrimary)
     }
 }
 
@@ -433,7 +416,7 @@ fun StatePill(
         // A pill is a single line: ellipsize a long title (e.g. a long custom model id) instead of
         // wrapping it, so it can't eat a whole Row and squeeze a sibling control to nothing (#1074).
         Text(
-            title, style = NoopType.overline.copy(letterSpacing = 0.04.em), color = tone.pillForeground,
+            title, style = NoopType.overline, color = tone.pillForeground,
             maxLines = 1, overflow = TextOverflow.Ellipsis,
         )
     }
@@ -461,7 +444,7 @@ fun SourceBadge(text: String, tint: Color = Palette.accent, modifier: Modifier =
         contentAlignment = Alignment.Center,
     ) {
         Text(
-            text = text.uppercase(),
+            text = text,
             style = NoopType.overline,
             color = Palette.textPrimary,
             maxLines = 1,                      // #74: e.g. "ON-DEVICE" stays on one line, never wraps the hero
@@ -486,18 +469,16 @@ fun TrendChip(text: String, color: Color = Palette.textTertiary, modifier: Modif
         // glyph. Previously this fell to "–", whose leading dash read as a negative ("-874 kcal" — #41).
         else -> null
     }
+    // Plain coloured text with a direction glyph, no pill: the colour already carries the meaning.
     Row(
-        modifier = modifier
-            .clip(RoundedCornerShape(50))
-            .background(color.copy(alpha = 0.14f))
-            .padding(horizontal = Metrics.space6, vertical = Metrics.space2),
+        modifier = modifier,
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Metrics.space4),
     ) {
-        if (symbol != null) Text(symbol, style = NoopType.captionNumber.copy(fontSize = 8.sp, fontWeight = FontWeight.Bold), color = color)
+        if (symbol != null) Text(symbol, style = NoopType.caption2.copy(fontWeight = FontWeight.Bold), color = color)
         // Ellipsize rather than overflow if a caller constrains the chip's width (e.g. the workout
         // tiles' compactDelta path) — keeps the pill inside its share of the row (#332).
-        Text(text, style = NoopType.captionNumber, color = color, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(text, style = NoopType.captionNumber.copy(fontSize = 13.sp, fontWeight = FontWeight.SemiBold), color = color, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
 
@@ -600,64 +581,60 @@ fun StatTile(
     status: RangeStatus? = null,
     sparkline: List<Double>? = null,
 ) {
-    NoopCard(modifier = modifier.height(Metrics.tileHeight), padding = 14.dp, tint = tint ?: accent) {
-        Column {
+    // The reference tile: an icon and a sentence-case label, one large value with its unit, the change as
+    // plain coloured text, an optional caption, and the series as a small area graph at the foot. Colour
+    // lives on the value, the delta and the graph; the card itself stays neutral.
+    val graphColor = if (accent == Palette.textPrimary) Palette.accent else accent
+    NoopCard(modifier = modifier.height(Metrics.tileHeight), padding = Metrics.cardPadding, tint = tint ?: accent) {
+        Column(Modifier.fillMaxSize()) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Metrics.space6)) {
                 if (icon != null) {
-                    Icon(icon, contentDescription = null, tint = if (accent == Palette.textPrimary) Palette.textTertiary else accent,
-                        modifier = Modifier.size(14.dp))
+                    Icon(icon, contentDescription = null, tint = Palette.textSecondary, modifier = Modifier.size(16.dp))
                 }
-                Overline(label)
+                Text(label, style = NoopType.subhead, color = Palette.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
-            Spacer(Modifier.weight(1f))
+            Spacer(Modifier.height(Metrics.space8))
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
+                verticalAlignment = Alignment.Bottom,
             ) {
-                // Value takes priority width and SHRINKS to fit (down to 0.6×) rather than
-                // truncating to "1…", matching the Swift tile's minimumScaleFactor (#319/#332).
-                // The chip keeps its intrinsic size at the end.
-                Row(modifier = Modifier.weight(1f), verticalAlignment = Alignment.Bottom) {
-                    // The value keeps its caller's accent (it carries state on many tiles); 0.45× floor keeps
-                    // the pre-refresh absolute minimum so the larger numeral shrinks rather than ellipsizes.
-                    AutoSizeValue(
-                        value,
-                        style = NoopType.number(34f),
-                        color = accent,
-                        minScale = 0.45f,
-                        modifier = Modifier.weight(1f, fill = false),
+                // Value takes priority width and SHRINKS to fit (down to 0.45x) rather than truncating to
+                // "1…", matching the Swift tile's minimumScaleFactor (#319/#332).
+                AutoSizeValue(
+                    value,
+                    style = NoopType.number(24f, weight = FontWeight.Bold),
+                    color = accent,
+                    minScale = 0.45f,
+                    modifier = Modifier.weight(1f, fill = false),
+                )
+                if (unit != null) {
+                    Text(
+                        unit, style = NoopType.subhead, color = Palette.textTertiary, maxLines = 1,
+                        modifier = Modifier.padding(start = Metrics.space4, bottom = Metrics.space4),
                     )
-                    if (unit != null) {
-                        Text(
-                            unit, style = NoopType.subhead, color = Palette.textTertiary, maxLines = 1,
-                            modifier = Modifier.padding(start = Metrics.space4, bottom = Metrics.space6),
-                        )
-                    }
                 }
                 if (delta != null) {
-                    Spacer(Modifier.width(Metrics.space8))
-                    // In compact mode the chip shares the row's remaining space (fill = false, so it
-                    // never grows past its content) — this guarantees the weighted value column keeps
-                    // its half and the primary reading remains intact beside a wide chip (#332/#492).
+                    Spacer(Modifier.weight(1f, fill = !compactDelta).widthIn(min = Metrics.space8))
                     TrendChip(
                         text = delta,
                         color = deltaColor,
-                        modifier = if (compactDelta) Modifier.weight(1f, fill = false) else Modifier,
+                        modifier = Modifier.padding(bottom = Metrics.space6),
                     )
                 }
             }
             if (statusText != null && status != null) {
                 RangeStatusPill(statusText, status, modifier = Modifier.padding(top = Metrics.space6))
             }
-            if (sparkline != null && sparkline.size > 1) {
-                Sparkline(sparkline, modifier = Modifier.fillMaxWidth().height(22.dp).padding(top = Metrics.space4), color = accent)
-            }
             if (caption != null) {
                 Text(
-                    caption, style = NoopType.footnote, color = Palette.textTertiary,
-                    maxLines = 1, overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.padding(top = Metrics.space2),
+                    caption, style = NoopType.footnote, color = Palette.textSecondary,
+                    maxLines = 2, overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.padding(top = Metrics.space4),
                 )
+            }
+            Spacer(Modifier.weight(1f))
+            if (sparkline != null && sparkline.size > 1) {
+                AreaSparkline(sparkline, modifier = Modifier.fillMaxWidth().height(28.dp), color = graphColor)
             }
         }
     }
