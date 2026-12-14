@@ -695,7 +695,7 @@ private struct ContributorBar: View {
             // The signature liquid tube: fills to the 0…1 strength, tinted to the contributor's world.
             // Static (posed) — a row of small bars shouldn't each run a live 30fps Canvas. Calibrating
             // (nil) reads as an empty 0 tube.
-            LiquidTube(frac: (strength ?? 0) / 100, tint: tint, height: 10, animated: false)
+            FlatBar(frac: (strength ?? 0) / 100, tint: tint, height: NoopMetrics.space2)
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("\(detail), \(word)")
@@ -909,12 +909,10 @@ private struct FitnessAgeSection: View {
                     // up over it. Same HeroScoreCell idiom as Today. tapPassesThrough is what actually makes
                     // taps reach the trend Button: a plain splash gesture on the vessel swallows them.
                     ZStack {
-                        LiquidVessel(value: fitnessAgeFraction(age), tint: StrandPalette.chargeColor,
-                                     animated: true, tapPassesThrough: true)
+                        FlatRing(frac: fitnessAgeFraction(age), tint: StrandPalette.chargeColor)
                             .frame(width: 96, height: 96)
-                        CountUpNumber(value: Double(shown), font: StrandFont.rounded(30), prefix: bound)
-                            .foregroundStyle(.white)
-                            .shadow(color: .black.opacity(0.5), radius: 6, y: 1)
+                        CountUpNumber(value: Double(shown), font: StrandFont.number(26, weight: .bold), prefix: bound)
+                            .foregroundStyle(StrandPalette.textPrimary)
                             .allowsHitTesting(false)
                     }
                     VStack(alignment: .leading, spacing: NoopMetrics.space1) {
@@ -1256,12 +1254,11 @@ private struct VitalitySection: View {
                 VStack(alignment: .leading, spacing: NoopMetrics.space1) {
                     Text("Vitality").strandOverline()
                     ZStack {
-                        LiquidVessel(value: max(0, min(1, v / 100)), tint: StrandPalette.chargeColor, animated: true)
+                        FlatRing(frac: max(0, min(1, v / 100)), tint: StrandPalette.chargeColor)
                             .frame(width: 108, height: 108)
                         VStack(spacing: 0) {
-                            CountUpNumber(value: v, font: StrandFont.rounded(38))
-                                .foregroundStyle(.white)
-                                .shadow(color: .black.opacity(0.5), radius: 6, y: 1)
+                            CountUpNumber(value: v, font: StrandFont.number(30, weight: .bold))
+                                .foregroundStyle(StrandPalette.textPrimary)
                             Text("of 100").font(StrandFont.caption).foregroundStyle(StrandPalette.textSecondary)
                         }
                         .allowsHitTesting(false)
@@ -1358,16 +1355,14 @@ private struct VitalsSection: View {
         VStack(alignment: .leading, spacing: NoopMetrics.gap) {
             SectionHeader("Vital Signs", overline: "Latest", trailing: BodyVitalSigns.latestDayLabel(readings))
             LazyVGrid(
-                columns: [GridItem(.adaptive(minimum: 168), spacing: NoopMetrics.gap)],
+                columns: areaMetricTileColumns,
                 alignment: .leading,
                 spacing: NoopMetrics.gap
             ) {
                 ForEach(Array(readings.enumerated()), id: \.element.id) { idx, v in
-                    // Each headline vital is now a liquid tile: the signature LiquidVessel gauge tinted
-                    // to the metric's colour world (rose RHR, purple HRV, cyan SpO₂, amber skin temp),
-                    // filled to the metric's fraction, with the value counting up beside it and the same
-                    // banding caption + sparkline the classic tile carried. Every binding + accessibility
-                    // label is preserved — this is the liquid restyle of the flat StatTile.
+                    // Each headline vital is a reference tile: value, delta against its own recent average,
+                    // range pill and the recent series as an area graph. Every binding + accessibility
+                    // label is preserved.
                     LiquidVitalTile(reading: v)
                         .staggeredAppear(index: idx)
                 }
@@ -1400,7 +1395,7 @@ private struct VitalsSection: View {
     }
 }
 
-// MARK: - Liquid vital tile (vessel gauge + count-up value + banding caption + spark trail)
+// MARK: - Vital tile (reference card: value, delta, range pill, area graph)
 
 /// One headline vital sign as the reference metric card (2026-11-28): icon + label, the value counting up
 /// with its unit beside it, the sparkline trail, and the banded state caption as a range pill.
@@ -1409,55 +1404,79 @@ private struct LiquidVitalTile: View {
     let reading: BodyVitalReading
 
     var body: some View {
-        // 2026-11-28 reference metric card: grey icon + label, a large white value with a small grey unit,
-        // and the caption carried as a range pill (check / warning from the reading's own banding). The
-        // liquid vessel is retired from the tile; the metric colour now tints only the sparkline. With no
-        // banded value the caption stays a plain footnote, so an empty tile still says why.
-        NoopCard(padding: 14, tint: reading.accent) {
-            VStack(alignment: .leading, spacing: 0) {
-                HStack(spacing: NoopMetrics.space1) {
-                    if let symbol = reading.symbol {
-                        Image(systemName: symbol)
-                            .font(.system(size: 11, weight: .semibold))
-                            .foregroundStyle(StrandPalette.textTertiary)
-                    }
-                    Text("\(reading.label)").strandOverline()
+        // The reference metric card: an icon tinted with the vital's colour and a plain label, a large value
+        // with a small grey unit, the change against the vital's own recent average (green / amber where a
+        // direction is good news), the caption as a range pill, and the recent series as an area graph
+        // pinned to the foot. The card stays neutral. Twin of Android VitalTile.
+        let polarity: KeyTileDeltaPolarity = reading.key == "rhr" ? .lowerIsBetter
+            : (reading.key == "hrv" ? .higherIsBetter : .neutral)
+        let decimals = (reading.key == "resp" || reading.key == "skin") ? 1 : 0
+        let series = reading.sparkline ?? []
+        let delta = reading.key == "spo2raw" ? nil
+            : TileDelta.from(current: reading.value, series: series, polarity: polarity, decimals: decimals)
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(spacing: NoopMetrics.space1_5) {
+                if let symbol = reading.symbol {
+                    Image(systemName: symbol)
+                        .font(StrandFont.subhead)
+                        .foregroundStyle(reading.metricColor)
+                        .frame(width: 18)
                 }
-                Spacer(minLength: NoopMetrics.space2)
-                HStack(alignment: .firstTextBaseline, spacing: NoopMetrics.space1) {
-                    if let value = reading.value {
-                        // Counts up on appear (snaps under Reduce Motion), using the reading's own formatter;
-                        // the unit sits beside it small and grey instead of inside the number.
-                        CountUpText(value: value,
-                                    format: { reading.format($0) },
-                                    font: StrandFont.number(34),
-                                    color: StrandPalette.textPrimary)
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.45)
-                        Text(reading.unit)
-                            .font(StrandFont.subhead).foregroundStyle(StrandPalette.textTertiary).lineLimit(1)
-                    } else {
-                        Text("—").font(StrandFont.number(34)).foregroundStyle(StrandPalette.textTertiary)
-                    }
-                    Spacer(minLength: 0)
-                }
-                #if !os(watchOS)
-                if let sparkline = reading.sparkline, sparkline.count > 1 {
-                    Sparkline(values: sparkline, gradient: Gradient(colors: [reading.metricColor.opacity(0.5), reading.metricColor]))
-                        .frame(height: 22).padding(.top, NoopMetrics.space1_5)
-                        .accessibilityHidden(true)
-                }
-                #endif
-                if let pill = reading.pillStatus {
-                    RangeStatusPill(text: reading.stateCaption, status: pill).padding(.top, NoopMetrics.space1_5)
+                Text(verbatim: reading.label)
+                    .font(StrandFont.subhead)
+                    .foregroundStyle(StrandPalette.textSecondary)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.82)
+                Spacer(minLength: 0)
+            }
+            HStack(alignment: .lastTextBaseline, spacing: NoopMetrics.space1) {
+                if let value = reading.value {
+                    // Counts up on appear (snaps under Reduce Motion), using the reading's own formatter;
+                    // the unit sits beside it small and grey instead of inside the number.
+                    CountUpText(value: value,
+                                format: { reading.format($0) },
+                                font: StrandFont.number(26, weight: .bold),
+                                color: StrandPalette.textPrimary)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.45)
+                    Text(reading.unit)
+                        .font(StrandFont.subhead).foregroundStyle(StrandPalette.textTertiary).lineLimit(1)
                 } else {
-                    Text(reading.stateCaption)
-                        .font(StrandFont.footnote).foregroundStyle(StrandPalette.textTertiary).lineLimit(1)
-                        .padding(.top, NoopMetrics.space1)
+                    Text("—").font(StrandFont.number(26, weight: .bold)).foregroundStyle(StrandPalette.textTertiary)
                 }
+                Spacer(minLength: 0)
+            }
+            .padding(.top, NoopMetrics.space2)
+            if let delta {
+                HStack(spacing: NoopMetrics.space1) {
+                    Text(verbatim: (delta.value > 0 ? "+" : (delta.value < 0 ? "−" : "")) + delta.text)
+                        .font(StrandFont.footnote.weight(.semibold).monospacedDigit())
+                        .foregroundStyle(delta.color)
+                    Text(String(localized: "vs \(series.count)-day avg"))
+                        .font(StrandFont.footnote)
+                        .foregroundStyle(StrandPalette.textTertiary)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.85)
+                }
+                .padding(.top, NoopMetrics.spaceHalf)
+            }
+            if let pill = reading.pillStatus {
+                RangeStatusPill(text: reading.stateCaption, status: pill).padding(.top, NoopMetrics.space1_5)
+            } else {
+                Text(reading.stateCaption)
+                    .font(StrandFont.footnote).foregroundStyle(StrandPalette.textTertiary).lineLimit(1)
+                    .padding(.top, NoopMetrics.space1)
+            }
+            Spacer(minLength: NoopMetrics.space2_5)
+            if series.count > 1 {
+                AreaSparkline(values: series, color: reading.metricColor)
+                    .frame(height: 32)
+                    .accessibilityHidden(true)
             }
         }
-        .frame(minHeight: NoopMetrics.tileHeight, maxHeight: .infinity)
+        .padding(NoopMetrics.cardPadding)
+        .frame(maxWidth: .infinity, minHeight: NoopMetrics.tileHeight, maxHeight: .infinity, alignment: .topLeading)
+        .background(NoopPanelSurface(cornerRadius: NoopMetrics.cardRadius))
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(reading.accessibilityText)
     }

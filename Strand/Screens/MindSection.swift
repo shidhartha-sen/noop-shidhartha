@@ -158,10 +158,10 @@ struct MindSection: View {
             ForEach(lines) { line in
                 NoopCard(tint: StrandPalette.restColor) {
                     HStack(alignment: .top, spacing: NoopMetrics.space3) {
-                        // A small liquid vessel filled to the link's strength (|r|) marks the row and reads
+                        // A small flat ring filled to the link's strength (|r|) marks the row and reads
                         // its magnitude at a glance — the leading-gauge idiom Insights' effect cards use.
                         // Rest-tinted so it carries no valence (a link is just a link, never good or bad).
-                        LiquidVessel(value: line.strength, tint: StrandPalette.restBright, animated: false)
+                        FlatRing(frac: line.strength, tint: StrandPalette.restColor, lineWidth: 3)
                             .frame(width: 22, height: 22)
                             .accessibilityHidden(true)
                         VStack(alignment: .leading, spacing: NoopMetrics.space1) {

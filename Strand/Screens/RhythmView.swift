@@ -454,14 +454,13 @@ struct RhythmView: View {
             HStack {
                 Text(label)
                     .font(StrandFont.overline)
-                    .tracking(StrandFont.overlineTracking)
                     .foregroundStyle(StrandPalette.textTertiary)
                 Spacer()
                 Text(percent(frac))
                     .font(StrandFont.captionNumber)
                     .foregroundStyle(StrandPalette.textSecondary)
             }
-            LiquidTube(frac: max(0, min(1, frac ?? 0)), tint: tint, height: 8, animated: false)
+            FlatBar(frac: max(0, min(1, frac ?? 0)), tint: tint, height: NoopMetrics.space2)
         }
         .accessibilityHidden(true)
     }
@@ -473,8 +472,6 @@ struct RhythmView: View {
             VStack(alignment: .leading, spacing: NoopMetrics.space3) {
                 Text("Beat-to-beat scatter").strandOverline()
                 ZStack {
-                    ScenicHeroBackground(domain: .rest, starCount: 36)
-                        .clipShape(RoundedRectangle(cornerRadius: NoopMetrics.tileRadius, style: .continuous))
                     PoincarePlot(points: allPoints)
                         .padding(NoopMetrics.space2)
                 }

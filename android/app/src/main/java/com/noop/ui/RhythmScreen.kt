@@ -353,8 +353,8 @@ private fun StatusChip(label: RhythmRegularity) {
         horizontalArrangement = Arrangement.spacedBy(Metrics.space6),
         modifier = Modifier
             .clip(shape)
-            .background(Palette.restColor.copy(alpha = 0.14f))
-            .border(1.dp, Palette.restColor.copy(alpha = 0.30f), shape)
+            .background(Palette.surfaceInset)
+            .border(1.dp, Palette.hairline, shape)
             .padding(horizontal = Metrics.space12, vertical = Metrics.space8),
     ) {
         Icon(icon, contentDescription = null, tint = Palette.restBright, modifier = Modifier.size(16.dp))
@@ -394,11 +394,6 @@ private fun PlotCard(points: List<RhythmScreener.PoincarePoint>) {
                     .height(Metrics.chartHeight + 24.dp)
                     .clip(androidx.compose.foundation.shape.RoundedCornerShape(Metrics.cornerSm)),
             ) {
-                ScenicHeroBackground(
-                    modifier = Modifier.fillMaxSize(),
-                    domain = DomainTheme.Rest,
-                    starCount = 36,
-                )
                 PoincarePlot(
                     points = points,
                     modifier = Modifier.fillMaxSize().padding(Metrics.space8),

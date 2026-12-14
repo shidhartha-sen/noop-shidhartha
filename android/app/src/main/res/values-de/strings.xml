@@ -2939,4 +2939,9 @@
     <string name="metric_info_charge_body">Wie erholt du bist. Im Mittelpunkt steht die HRV der letzten Nacht im Vergleich zu deinem eigenen Ausgangswert, dazu Ruhepuls, Schlaf, Atemfrequenz und Hauttemperatur. NOOP braucht einige Nächte, um deinen Ausgangswert zu lernen.</string>
     <string name="metric_info_effort_body">Wie hart dein Herz heute gearbeitet hat. Zeit in höheren Herzfrequenzzonen zählt mehr, auf einer logarithmischen Skala von 0–100: Ruhige Tage liegen niedrig, ein Tag mit vollem Einsatz nähert sich 100. Schritte und aktive Energie erfassen lange, lockere Aktivität.</string>
     <string name="today_tile_vs_window_avg">ggü. %1$d-Tage-Schnitt</string>
+    <string name="sleep_tile_efficiency">Effizienz</string>
+    <string name="sleep_tile_deep">Tief</string>
+    <string name="sleep_tile_rem">REM</string>
+    <string name="sleep_tile_restorative">Erholsam</string>
+    <string name="stress_hero_monitor_label">Stress-Monitor</string>
 </resources>

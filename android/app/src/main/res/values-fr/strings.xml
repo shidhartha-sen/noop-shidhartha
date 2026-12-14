@@ -2925,4 +2925,9 @@
     <string name="metric_info_charge_body">Votre niveau de récupération. Il repose surtout sur la VFC de la nuit dernière par rapport à votre propre référence, ainsi que sur la fréquence cardiaque au repos, le sommeil, la fréquence respiratoire et la température cutanée. NOOP a besoin de quelques nuits pour apprendre votre référence.</string>
     <string name="metric_info_effort_body">L\'effort fourni par votre cœur aujourd\'hui. Le temps passé dans les zones de fréquence cardiaque élevées compte davantage, sur une échelle logarithmique de 0 à 100 : les journées calmes restent basses et une journée à fond approche 100. Les pas et l\'énergie active comptent l\'activité longue et douce.</string>
     <string name="today_tile_vs_window_avg">vs moy. sur %1$d j</string>
+    <string name="sleep_tile_efficiency">Efficacité</string>
+    <string name="sleep_tile_deep">Profond</string>
+    <string name="sleep_tile_rem">REM</string>
+    <string name="sleep_tile_restorative">Réparateur</string>
+    <string name="stress_hero_monitor_label">Moniteur de stress</string>
 </resources>

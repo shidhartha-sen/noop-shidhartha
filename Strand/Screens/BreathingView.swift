@@ -328,8 +328,6 @@ private struct BreathingContent: View {
                 }
 
                 ZStack {
-                    ScenicHeroBackground(domain: .rest, starCount: 56)
-                        .clipShape(RoundedRectangle(cornerRadius: NoopMetrics.cardRadius, style: .continuous))
                     breathingOrb
                         .padding(.vertical, NoopMetrics.space1_5)
                 }
@@ -484,8 +482,17 @@ private struct BreathingContent: View {
                 // cued by water rising and falling rather than a swelling disc. Rest-tinted to match the
                 // world; under Reduce Motion `orbProgress` parks at a steady mid-level (no pulsing), and
                 // the phase word + haptics still carry the pace.
-                LiquidVessel(value: orbProgress, tint: StrandPalette.restColor, animated: running)
-                    .frame(width: maxDiameter, height: maxDiameter)
+                // Flat pacer: a disc in the Rest colour grows on the inhale and shrinks on the exhale, driven
+                // by the same `orbProgress`, inside a hairline ring. No liquid, sheen or glow.
+                ZStack {
+                    Circle().stroke(StrandPalette.surfaceInset, lineWidth: 2)
+                    Circle()
+                        .fill(StrandPalette.restColor.opacity(0.22))
+                        .overlay(Circle().stroke(StrandPalette.restColor, lineWidth: 2))
+                        .frame(width: maxDiameter * (0.42 + 0.52 * min(max(orbProgress, 0), 1)),
+                               height: maxDiameter * (0.42 + 0.52 * min(max(orbProgress, 0), 1)))
+                }
+                .frame(width: maxDiameter, height: maxDiameter)
 
                 VStack(spacing: NoopMetrics.spaceHalf) {
                     if let bpm = model.bpm {
@@ -502,8 +509,7 @@ private struct BreathingContent: View {
                         .font(StrandFont.footnote)
                         .foregroundStyle(StrandPalette.textTertiary)
                 }
-                .shadow(color: .black.opacity(0.5), radius: 6, y: 1)
-                .allowsHitTesting(false)   // taps fall through to the vessel → splash
+                .allowsHitTesting(false)
             }
             .frame(width: geo.size.width, height: geo.size.height)
         }
@@ -655,7 +661,7 @@ private struct BreathingContent: View {
                 // The coherence estimate as a filling liquid tube (the same horizontal vessel Today's Key
                 // Metrics use), Rest-tinted, filling to the RMSSD-derived fraction — replaces the flat
                 // gradient capsule. Live so it sloshes as the reading updates through a session.
-                LiquidTube(frac: coherenceFraction, tint: StrandPalette.restBright, height: 10)
+                FlatBar(frac: coherenceFraction, tint: StrandPalette.restBright, height: NoopMetrics.space2)
                     .accessibilityLabel("Coherence estimate")
                     .accessibilityValue("\(Int(coherenceFraction * 100)) percent")
 
@@ -1102,7 +1108,7 @@ private struct ResonanceModeView: View {
 
                 // Sweep progress as a filling liquid tube (the liquid idiom used across the redesign),
                 // Rest-tinted so it reads as one with the breathe world.
-                LiquidTube(frac: controller.sweepProgress, tint: StrandPalette.restColor, height: 10)
+                FlatBar(frac: controller.sweepProgress, tint: StrandPalette.restColor, height: NoopMetrics.space2)
                     .accessibilityLabel("Sweep progress")
                     .accessibilityValue("\(Int(controller.sweepProgress * 100)) percent")
 
@@ -1192,9 +1198,7 @@ private struct ResonanceModeView: View {
                         .frame(width: 34, alignment: .leading)
                     // Each pace's RSA amplitude as a static liquid tube — the same horizontal vessel used
                     // across the redesign. An unscored pace reads muted via a dimmed Rest tint.
-                    LiquidTube(frac: (s.rsaAmplitude ?? 0) / max(maxRsa, 0.0001),
-                               tint: StrandPalette.restBright.opacity(s.scored ? 1 : 0.35),
-                               height: 8, animated: false)
+                    FlatBar(frac: (s.rsaAmplitude ?? 0) / max(maxRsa, 0.0001), tint: StrandPalette.restBright.opacity(s.scored ? 1 : 0.35), height: NoopMetrics.space2)
                     Text(s.rsaAmplitude.map { String(format: "%.1f", $0) } ?? "—")
                         .font(StrandFont.captionNumber)
                         .foregroundStyle(s.scored ? StrandPalette.textSecondary : StrandPalette.textTertiary)

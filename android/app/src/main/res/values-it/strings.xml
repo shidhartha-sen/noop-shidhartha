@@ -2894,4 +2894,9 @@
     <string name="metric_info_charge_body">Quanto sei recuperato. Si basa soprattutto sull\'HRV della notte scorsa rispetto alla tua linea di base, più frequenza cardiaca a riposo, sonno, frequenza respiratoria e temperatura cutanea. NOOP ha bisogno di alcune notti per imparare la tua linea di base.</string>
     <string name="metric_info_effort_body">Quanto ha lavorato il tuo cuore oggi. Il tempo nelle zone di frequenza cardiaca più alte conta di più, su una scala logaritmica 0–100, quindi i giorni leggeri restano bassi e un giorno al massimo si avvicina a 100. Passi ed energia attiva contano l\'attività lunga e leggera.</string>
     <string name="today_tile_vs_window_avg">vs media di %1$d gg</string>
+    <string name="sleep_tile_efficiency">Efficienza</string>
+    <string name="sleep_tile_deep">Profondo</string>
+    <string name="sleep_tile_rem">REM</string>
+    <string name="sleep_tile_restorative">Rigenerante</string>
+    <string name="stress_hero_monitor_label">Monitor dello stress</string>
 </resources>

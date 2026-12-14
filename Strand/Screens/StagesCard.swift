@@ -428,7 +428,6 @@ struct StageDetailView: View {
                 .accessibilityHidden(true)
             Text(stage.label)
                 .font(StrandFont.overline)
-                .tracking(StrandFont.overlineTracking)
                 .foregroundStyle(StrandPalette.textPrimary)
                 .frame(width: 56, alignment: .leading)
             Text("\(percent)%")
@@ -527,7 +526,6 @@ struct StageDetailView: View {
                     .foregroundStyle(StrandPalette.textPrimary)
                 Text("Hours of sleep")
                     .font(StrandFont.overline)
-                    .tracking(StrandFont.overlineTracking)
                     .foregroundStyle(StrandPalette.textTertiary)
                 if let t = stageTypical(nil) {
                     Text("typically \(durationText(t.mean))")
@@ -541,7 +539,6 @@ struct StageDetailView: View {
                     .foregroundStyle(StrandPalette.sleepREM)
                 Text("Restorative sleep")
                     .font(StrandFont.overline)
-                    .tracking(StrandFont.overlineTracking)
                     .foregroundStyle(StrandPalette.textTertiary)
                 if let t = restorativeTypical() {
                     Text("typically \(durationText(t))")
@@ -645,7 +642,6 @@ struct StageDetailView: View {
             HStack(spacing: NoopMetrics.space2) {
                 Text(stage.label)
                     .font(StrandFont.overline)
-                    .tracking(StrandFont.overlineTracking)
                     .foregroundStyle(StrandPalette.textPrimary)
                 Text("\(percent)%")
                     .font(StrandFont.captionNumber)
@@ -675,7 +671,7 @@ struct StageDetailView: View {
         .padding(.horizontal, NoopMetrics.space2_5)
         .background(
             RoundedRectangle(cornerRadius: NoopMetrics.tileRadius, style: .continuous)
-                .fill(StrandPalette.textPrimary.opacity(0.045))
+                .fill(Color.clear)
         )
         .overlay(
             RoundedRectangle(cornerRadius: NoopMetrics.tileRadius, style: .continuous)

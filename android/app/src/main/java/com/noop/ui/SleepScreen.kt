@@ -804,9 +804,9 @@ fun SleepScreen(
                 SleepEmptyState()
             }
         } else {
-            // REST HERO — a scenic indigo backdrop with the night's sleep-performance score as a
-            // layered BevelGauge (Rest gradient), else a big rounded hours-slept headline. Mirrors the
-            // macOS SleepView.restHero. Presentation-only — reads the existing model figures. (Bevel)
+            // REST HERO — a flat card with the night's sleep-performance score (else the hours slept),
+            // a one-line read and the stages drawn flat. Mirrors the Apple SleepView.restHero.
+            // Presentation-only — reads the existing model figures.
             // The score is a full-history latest (series.last), so it reads from `tilesModel` when
             // the selected day's model failed to build (#940): real data over a zeroed gauge.
             item {
@@ -820,6 +820,9 @@ fun SleepScreen(
                     asleepMin = model?.stages?.asleep,
                     source = restHeroSource(imported, night?.dayKey ?: days.lastOrNull()?.day, activeIsOura),
                     overline = nightLabel,
+                    stages = model?.let { sm -> sm.realSegments?.takeIf { it.size >= 2 } ?: stageSegments(sm.stages) },
+                    onsetLabel = resultSnapshot?.let { clockTimeLabel(it.onset, is24h) },
+                    wakeLabel = resultSnapshot?.let { clockTimeLabel(it.wake, is24h) },
                 )
             }
             // The opening block, pinned under the hero: every metric of the night in one card. The
@@ -1028,7 +1031,7 @@ fun SleepScreen(
                     SleepReorderableSection(k, sleepListState, sleepSectionDrag, persistSleepOrder) {
                         Column(verticalArrangement = Arrangement.spacedBy(Metrics.gap)) {
                             Spacer(Modifier.height(Metrics.selectorTopUp))
-                            Text(uiString(R.string.sleep_trends_title), style = NoopType.title2, color = Palette.textPrimary)
+                            Text(uiString(R.string.sleep_trends_title), style = NoopType.headline, color = Palette.textPrimary)
                             VitalDetailScreen(vm = vm, key = HERO_REST_METRIC_KEY, embedded = true)
                         }
                     }
@@ -1262,78 +1265,119 @@ private fun DeletedSleepWindowsCard(
     }
 }
 
-// MARK: - Liquid hero tokens (the liquid Sleep restyle)
+// MARK: - 0. REST HERO — the night at a glance (reference card)
 //
-// The hero card the sleep-performance vessel floats on, ported from the liquid Today (TodayScreen.kt). The
-// fill is a translucent near-black (mock rgba(13,14,20,.80)) so the card floats OVER the day-of-sky and the
-// vessel + white count-up number stay crisp — the CARD does the contrast work, not a muted sky. Radius 26 +
-// a white@0.11 hairline give the frosted-glass edge. Same constants as the liquid Today heroCard.
-private val LIQUID_HERO_RADIUS: Dp = 26.dp
-
-// MARK: - 0. REST HERO — liquid sky + sleep-performance vessel (liquid restyle)
-//
-// The Rest world's opening, restyled to the liquid pilot: a frosted translucent-black hero card floating on
-// the screen-level liquid sky (the scaffold's topBackground), carrying — when the night has a 0–100
-// sleep-performance score — a [LiquidVessel] filled to score/100 in the Rest colour with the number counting
-// up over it (the Today HeroScoreVessel idiom). No score → the big count-up hours-slept headline. A
-// [SourceBadge] states whether the score is WHOOP's imported figure or NOOP's on-device estimate. The
-// figures, fraction math and Rest tint are UNCHANGED from the BevelGauge this replaced — presentation-only.
+// The Rest world's opening, in the reference card anatomy: a flat card with a moon glyph and the night's
+// label, the sleep-performance score as one large number (or, with no 0–100 score, the hours slept), a
+// one-line read of the night, and the night's stages drawn flat as a stepped hypnogram in the stage
+// colours with the bed and wake times under it. A [SourceBadge] states when the score is WHOOP's imported
+// figure or an Oura ring's. The figures are UNCHANGED from the vessel this replaced — presentation-only.
 
 @Composable
-private fun RestHero(score: Double?, asleepMin: Double?, source: String, overline: String) {
-    Column(verticalArrangement = Arrangement.spacedBy(Metrics.gap)) {
-        SectionHeader("Sleep performance", overline = overline, trailing = "Sleep score")
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                // The liquid hero CARD: a translucent near-black that floats over the day-of-sky so the
-                // vessel + white count-up number stay crisp. Rounded 26 corner + a faint white hairline give
-                // the frosted-glass edge of the liquid Today heroCard (fill rgba(13,14,20,.80), stroke
-                // white@0.11). Replaces the per-hero night atmosphere (the sky now lives at screen level).
-                .clip(RoundedCornerShape(LIQUID_HERO_RADIUS))
-                .background(Palette.heroFill.copy(alpha = Palette.heroFill.alpha * CardAppearance.opacity))
-                .border(1.dp, Palette.heroBorder.copy(alpha = Palette.heroBorder.alpha * CardAppearance.opacity), RoundedCornerShape(LIQUID_HERO_RADIUS)),
-        ) {
-            Column(
-                modifier = Modifier.fillMaxWidth().padding(Metrics.space24),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(Metrics.space14),
-            ) {
-                if (score != null) {
-                    // The sleep-performance score as a liquid VESSEL, filled to score/100 in the Rest colour
-                    // (the SAME recovery-colour scale the BevelGauge tipColor used), with the number counting
-                    // up over it. The vessel runs live (slosh + tilt) since a real value is loaded. Mirrors
-                    // the Today HeroScoreVessel.
-                    SleepHeroVessel(
-                        fraction = (score / 100.0).coerceIn(0.0, 1.0),
-                        value = score,
-                        tint = Palette.restColor,
-                        diameter = 184.dp,
-                    )
-                    Text(sleepScoreWord(score), style = NoopType.subhead, color = Palette.textSecondary)
-                } else {
-                    // No 0–100 score for the night — lead with hours slept as a big rounded headline
-                    // whose minutes tick up on appear (the same count-up the scored hero rolls). Mirrors the
-                    // macOS SleepView.restHero CountUpText fallback.
-                    Column(
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(Metrics.space4),
-                        modifier = Modifier.padding(vertical = Metrics.space16),
-                    ) {
-                        CountUpText(
-                            value = asleepMin ?: 0.0,
-                            format = { durationText(it) },
-                            style = NoopType.number(46f),
-                            color = Palette.restBright,
-                        )
-                        Text(uiString(R.string.l10n_sleep_screen_asleep_last_night_b969b068), style = NoopType.subhead, color = Palette.textSecondary)
-                    }
-                }
+internal fun RestHero(
+    score: Double?,
+    asleepMin: Double?,
+    source: String,
+    overline: String,
+    stages: List<Pair<String, Float>>? = null,
+    onsetLabel: String? = null,
+    wakeLabel: String? = null,
+) {
+    NoopCard {
+        Column(verticalArrangement = Arrangement.spacedBy(Metrics.space12)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Metrics.space6)) {
+                Icon(Icons.Filled.Bedtime, contentDescription = null, tint = Palette.restColor, modifier = Modifier.size(Metrics.iconSmall))
+                Text(overline, style = NoopType.subhead, color = Palette.textSecondary, maxLines = 1, modifier = Modifier.weight(1f))
                 // Only a Whoop / Oura provenance chip earns a place in the hero: the plain "On-device" case
                 // is the default and said nothing (the night's provenance still reads in the sleep-window
                 // footer). Twin of Apple SleepView.heroIsOnDevice.
                 if (source != "On-device") SourceBadge(text = source, tint = Palette.restColor)
             }
+            if (score != null) {
+                Column(verticalArrangement = Arrangement.spacedBy(Metrics.space4)) {
+                    CountUpText(
+                        value = score,
+                        format = { it.roundToInt().toString() },
+                        style = NoopType.number(48f, weight = FontWeight.Bold),
+                        color = Palette.textPrimary,
+                    )
+                    Row(horizontalArrangement = Arrangement.spacedBy(Metrics.space6), verticalAlignment = Alignment.CenterVertically) {
+                        Text(sleepScoreWord(score), style = NoopType.subhead.copy(fontWeight = FontWeight.SemiBold), color = Palette.recoveryColor(score))
+                        if (asleepMin != null && asleepMin > 0) {
+                            Text(
+                                uiString(R.string.l10n_body_clock_dial_card_s_asleep_e2c94f07, durationText(asleepMin)),
+                                style = NoopType.subhead, color = Palette.textSecondary, maxLines = 1,
+                            )
+                        }
+                    }
+                }
+            } else {
+                // No 0–100 score for the night — lead with hours slept, its minutes ticking up on appear.
+                Column(verticalArrangement = Arrangement.spacedBy(Metrics.space4)) {
+                    CountUpText(
+                        value = asleepMin ?: 0.0,
+                        format = { durationText(it) },
+                        style = NoopType.number(44f, weight = FontWeight.Bold),
+                        color = Palette.textPrimary,
+                    )
+                    Text(uiString(R.string.l10n_sleep_screen_asleep_last_night_b969b068), style = NoopType.subhead, color = Palette.textSecondary)
+                }
+            }
+            val steps = stages?.filter { it.second > 0f }
+            if (steps != null && steps.isNotEmpty()) {
+                Column(verticalArrangement = Arrangement.spacedBy(Metrics.space4)) {
+                    FlatStepHypnogram(steps, modifier = Modifier.fillMaxWidth().height(64.dp))
+                    if (onsetLabel != null && wakeLabel != null) {
+                        Row(Modifier.fillMaxWidth()) {
+                            Text(onsetLabel, style = NoopType.caption2, color = Palette.textTertiary)
+                            Spacer(Modifier.weight(1f))
+                            Text(wakeLabel, style = NoopType.caption2, color = Palette.textTertiary)
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+/**
+ * The night's stages drawn flat: one rounded bar per segment on its stage's level (awake at the top, deep
+ * at the bottom), in the stage colour, joined by hairline risers. [stages] are ordered (stage, minutes)
+ * weights. No gradient, glow or gridlines. One collapsed a11y node with the stage-share summary.
+ */
+@Composable
+private fun FlatStepHypnogram(stages: List<Pair<String, Float>>, modifier: Modifier = Modifier) {
+    val summary = hypnogramSummary(stages)
+    val riser = Palette.hairlineStrong
+    val colors = stages.map { stageColorFor(it.first) }
+    Canvas(modifier.clearAndSetSemantics { contentDescription = summary }) {
+        val total = stages.sumOf { it.second.toDouble() }.toFloat()
+        if (total <= 0f || size.width <= 0f) return@Canvas
+        fun level(name: String): Int = when (canonicalStage(name)) {
+            "awake" -> 0
+            "rem" -> 1
+            "deep" -> 3
+            else -> 2
+        }
+        val rowH = size.height / 4f
+        val barH = rowH * 0.62f
+        var x = 0f
+        var prevMid: Float? = null
+        stages.forEachIndexed { i, (name, minutes) ->
+            val w = size.width * (minutes / total)
+            val top = level(name) * rowH + (rowH - barH) / 2f
+            val mid = top + barH / 2f
+            prevMid?.let { pm ->
+                drawLine(riser, Offset(x, pm), Offset(x, mid), strokeWidth = 1.dp.toPx())
+            }
+            drawRoundRect(
+                color = colors[i],
+                topLeft = Offset(x, top),
+                size = Size(w.coerceAtLeast(1f), barH),
+                cornerRadius = CornerRadius(minOf(barH / 2f, w / 2f), minOf(barH / 2f, w / 2f)),
+            )
+            prevMid = mid
+            x += w
         }
     }
 }
@@ -2143,7 +2187,6 @@ private fun StageTimelineRow(
         modifier = Modifier
             .fillMaxWidth()
             .clip(shape)
-            .background(Palette.textPrimary.copy(alpha = 0.045f))
             .then(if (selected) Modifier.border(1.5.dp, Palette.hairlineStrong, shape) else Modifier)
             .clickable(onClickLabel = "Highlights this stage on the sleep chart", onClick = onTap)
             .padding(horizontal = Metrics.stageRowPadH, vertical = Metrics.stageRowPadV)
@@ -2153,8 +2196,8 @@ private fun StageTimelineRow(
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
-                label.uppercase(Locale.getDefault()),
-                style = NoopType.overline,
+                label,
+                style = NoopType.subhead,
                 color = Palette.textPrimary,
                 maxLines = 1,
             )

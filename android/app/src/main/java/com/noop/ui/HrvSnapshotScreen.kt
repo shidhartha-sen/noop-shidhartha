@@ -219,14 +219,10 @@ fun HrvSnapshotScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(260.dp)
-                        .clip(RoundedCornerShape(Metrics.cardRadius)),
+                        .clip(RoundedCornerShape(Metrics.cardRadius))
+                        .frostedCardSurface(cornerRadius = Metrics.cardRadius),
                     contentAlignment = Alignment.Center,
                 ) {
-                    ScenicHeroBackground(
-                        modifier = Modifier.matchParentSize(),
-                        domain = DomainTheme.Rest,
-                        starCount = 48,
-                    )
                     CaptureDial(
                         fraction = captureFraction(phase, secondsRemaining),
                         value = dialValue(phase, runningRmssd, result),
@@ -372,7 +368,7 @@ private fun CaptureDial(fraction: Float, value: String, unit: String, sub: Strin
             val arcSize = Size(size.width - stroke, size.height - stroke)
             // Track.
             drawArc(
-                color = Palette.restColor.copy(alpha = 0.20f),
+                color = Palette.surfaceInset,
                 startAngle = 0f,
                 sweepAngle = 360f,
                 useCenter = false,
@@ -382,7 +378,7 @@ private fun CaptureDial(fraction: Float, value: String, unit: String, sub: Strin
             )
             // Progress — Rest-world sweep, 12 o'clock origin.
             drawArc(
-                brush = Brush.sweepGradient(listOf(Palette.restDeep, Palette.restBright)),
+                color = Palette.restColor,
                 startAngle = -90f,
                 sweepAngle = 360f * animatedFraction,
                 useCenter = false,
@@ -395,7 +391,7 @@ private fun CaptureDial(fraction: Float, value: String, unit: String, sub: Strin
             Text(value, style = NoopType.number(48f), color = Palette.metricPurple)
             Text(
                 unit,
-                style = NoopType.footnote.copy(letterSpacing = 0.05.em),
+                style = NoopType.footnote,
                 color = Palette.textTertiary,
             )
             if (sub != null) {
@@ -473,8 +469,8 @@ private fun NotBondedHint() {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .background(Palette.statusWarning.copy(alpha = 0.08f), shape)
-            .border(1.dp, Palette.statusWarning.copy(alpha = 0.25f), shape)
+            .clip(shape)
+            .frostedCardSurface(cornerRadius = Metrics.cardRadius)
             .padding(Metrics.space14),
         horizontalArrangement = Arrangement.spacedBy(Metrics.space10),
     ) {
