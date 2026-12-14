@@ -45,8 +45,7 @@ struct UpdatesInboxView: View {
     private var header: some View {
         HStack(spacing: NoopMetrics.space3) {
             VStack(alignment: .leading, spacing: NoopMetrics.space1) {
-                Text("Inbox").font(StrandFont.overline)
-                    .tracking(StrandFont.overlineTracking)
+                Text("Inbox").font(StrandFont.subhead)
                     .foregroundStyle(StrandPalette.textTertiary)
                 Text("Updates")
                     .font(StrandFont.rounded(26, weight: .bold))
@@ -98,8 +97,7 @@ struct UpdatesInboxView: View {
 
     private func section(_ label: LocalizedStringKey, items: [UpdateItem]) -> some View {
         VStack(alignment: .leading, spacing: NoopMetrics.gap) {
-            Text(label).font(StrandFont.overline)
-                .tracking(StrandFont.overlineTracking)
+            Text(label).font(StrandFont.subhead)
                 .foregroundStyle(StrandPalette.textTertiary)
             ForEach(items) { item in
                 UpdateRow(item: item, onTap: { handleTap(item) }, onRestore: { restore(item) })
@@ -192,7 +190,7 @@ private struct UpdateRow: View {
     let onRestore: () -> Void
 
     var body: some View {
-        NoopCard(tint: item.read ? nil : tint) {
+        NoopCard() {
             VStack(alignment: .leading, spacing: NoopMetrics.space2_5) {
                 HStack(alignment: .top, spacing: NoopMetrics.space3) {
                     Image(systemName: symbol)

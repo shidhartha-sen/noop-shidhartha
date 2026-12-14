@@ -942,7 +942,7 @@ private fun BatteryTube(pct: Int) {
     ) {
         Text(uiString(R.string.l10n_devices_screen_battery_4a9be042), style = NoopType.subhead, color = Palette.textSecondary)
         Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(Metrics.space4)) {
-            Text("$clamped", style = NoopType.number(30f, FontWeight.Bold), color = Palette.textPrimary)
+            Text(clamped.toString(), style = NoopType.number(30f, FontWeight.Bold), color = Palette.textPrimary)
             Text("%", style = NoopType.subhead, color = Palette.textTertiary, modifier = Modifier.padding(bottom = Metrics.space6))
         }
         Box(

@@ -56,8 +56,7 @@ struct WhatsNewView: View {
     private var header: some View {
         HStack(spacing: NoopMetrics.space3) {
             VStack(alignment: .leading, spacing: NoopMetrics.space1) {
-                Text("What's new").font(StrandFont.overline)
-                    .tracking(StrandFont.overlineTracking)
+                Text("What's new").font(StrandFont.subhead)
                     .foregroundStyle(StrandPalette.textTertiary)
                 Text("NOOP \(AppChangelog.currentVersion)")
                     .font(StrandFont.rounded(26, weight: .bold))
@@ -78,10 +77,9 @@ struct WhatsNewView: View {
     }
 
     private var expectationsCard: some View {
-        NoopCard(tint: StrandPalette.accent) {
+        NoopCard() {
             VStack(alignment: .leading, spacing: NoopMetrics.space3_5) {
-                Text("What to expect").font(StrandFont.overline)
-                    .tracking(StrandFont.overlineTracking)
+                Text("What to expect").font(StrandFont.subhead)
                     .foregroundStyle(StrandPalette.textSecondary)
                 ForEach(AppChangelog.expectations) { e in
                     HStack(alignment: .top, spacing: NoopMetrics.space3) {
@@ -105,7 +103,7 @@ struct WhatsNewView: View {
     }
 
     private func releaseCard(_ release: AppChangelog.Release, isLatest: Bool = false) -> some View {
-        NoopCard(tint: isLatest ? StrandPalette.accent : nil) {
+        NoopCard() {
             VStack(alignment: .leading, spacing: NoopMetrics.space2_5) {
                 HStack(spacing: NoopMetrics.space2) {
                     SourceBadge("v\(release.version)")

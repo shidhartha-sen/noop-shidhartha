@@ -26,7 +26,7 @@ struct PowerSavingView: View {
             VStack(alignment: .leading, spacing: NoopMetrics.sectionSpacing) {
                 NoopCard {
                     VStack(alignment: .leading, spacing: NoopMetrics.space4) {
-                        Text("Power saving").strandOverline()
+                        Text("Power saving").settingsLabel()
                         Text("The strap keeps banking data on its own, so nothing is lost — NOOP just talks to it less often to help it last until you can charge it.")
                             .font(StrandFont.caption)
                             .foregroundStyle(StrandPalette.textTertiary)

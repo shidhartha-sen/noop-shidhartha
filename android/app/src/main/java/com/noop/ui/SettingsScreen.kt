@@ -974,10 +974,10 @@ fun SettingsScreen(
                         )
                     }
                 }
-                Text(
+                SettingsNoteRow(
+                    Icons.Outlined.AccountCircle,
+                    Palette.textTertiary,
                     "Optional. Add a photo for the avatar in the top-left. Stored only on this phone. NOOP is offline, so it's never uploaded.",
-                    style = NoopType.footnote,
-                    color = Palette.textTertiary,
                 )
                 Row(horizontalArrangement = Arrangement.spacedBy(Metrics.space12)) {
                     NoopButton(

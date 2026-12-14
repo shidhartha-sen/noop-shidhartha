@@ -261,7 +261,9 @@ struct SettingsView: View {
                        topBackground: liquidScaffoldSky()) {
             // Settings reads airier than the dashboards: cards further apart, rows at Apple Settings text
             // size (17 pt body) with roomier ~60 pt rows and hairline dividers.
-            VStack(alignment: .leading, spacing: NoopMetrics.sectionSpacing + NoopMetrics.space4) {
+            VStack(alignment: .leading, spacing: NoopMetrics.sectionSpacing) {
+                // Profile header (2026-12 revamp): the avatar and the day streak on one flat card first.
+                streakCard.staggeredAppear(index: 0)
                 // Everyday sections stay expanded (S3): the ones a first-run user actually needs.
                 profileCard.staggeredAppear(index: 0)
                 unitsCard.staggeredAppear(index: 1)
@@ -270,7 +272,6 @@ struct SettingsView: View {
                 #if os(iOS)
                 liveNotificationsCard.staggeredAppear(index: 3)
                 #endif
-                streakCard.staggeredAppear(index: 4)
                 featuresCard.staggeredAppear(index: 5)
                 #if os(iOS)
                 syncCard.staggeredAppear(index: 6)
@@ -1042,20 +1043,28 @@ struct SettingsView: View {
         let s = StreakCalculator.streaks(dayKeys: days.map { $0.day },
                                          qualified: days.map { $0.recovery != nil },
                                          today: today)
-        return NoopCard(tint: StrandPalette.accent) {
-            VStack(alignment: .leading, spacing: NoopMetrics.space3) {
-                Text("Streak").strandOverline()
-                HStack(alignment: .firstTextBaseline, spacing: NoopMetrics.space2) {
-                    Text(verbatim: "\(s.current)")
-                        .font(StrandFont.number(30))
-                        .foregroundStyle(StrandPalette.accent)
-                    Text(s.current == 1 ? "day in a row" : "days in a row")
+        return NoopCard() {
+            HStack(alignment: .center, spacing: NoopMetrics.space4) {
+                ProfileAvatarView(
+                    imageData: profile.avatarImageData,
+                    size: NoopMetrics.profileAvatarDiameter
+                )
+                .accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: NoopMetrics.spaceHalf) {
+                    Text("Streak").settingsLabel()
+                    HStack(alignment: .firstTextBaseline, spacing: NoopMetrics.space2) {
+                        Text(verbatim: "\(s.current)")
+                            .font(StrandFont.number(30, weight: .bold))
+                            .foregroundStyle(StrandPalette.textPrimary)
+                        Text(s.current == 1 ? "day in a row" : "days in a row")
+                            .font(StrandFont.subhead)
+                            .foregroundStyle(StrandPalette.textTertiary)
+                    }
+                    Text(s.longest == 1 ? "Longest: 1 day" : "Longest: \(s.longest) days")
                         .font(StrandFont.footnote)
-                        .foregroundStyle(StrandPalette.textTertiary)
+                        .foregroundStyle(StrandPalette.textSecondary)
                 }
-                Text(s.longest == 1 ? "Longest: 1 day" : "Longest: \(s.longest) days")
-                    .font(StrandFont.footnote)
-                    .foregroundStyle(StrandPalette.textSecondary)
+                Spacer(minLength: 0)
             }
         }
     }
@@ -1441,7 +1450,7 @@ struct SettingsView: View {
                 // MARK: Strap log — a Settings shortcut so people don't have to hunt for it on the Live
                 // screen (#507: couldn't find it on Mac; #509: same on iPhone). Same text as the Live card.
                 HStack(spacing: NoopMetrics.space3) {
-                    Text("Strap log").font(StrandFont.overline).tracking(StrandFont.overlineTracking)
+                    Text("Strap log").font(StrandFont.subhead)
                         .foregroundStyle(StrandPalette.textSecondary)
                     Spacer()
                     Button("Copy") { PlatformPasteboard.copy(live.exportableLogText()) }
@@ -1480,7 +1489,7 @@ struct SettingsView: View {
     /// strap reboots to apply, so the new name lands on the next connect. WHOOP 4.0 only (Harvard).
     @ViewBuilder private var strapNameControl: some View {
         VStack(alignment: .leading, spacing: NoopMetrics.space1_5) {
-            Text("Strap name").strandOverline()
+            Text("Strap name").settingsLabel()
             Text("Current: \(live.advertisingName ?? "—")")
                 .font(StrandFont.subhead)
                 .foregroundStyle(StrandPalette.textSecondary)
@@ -2634,7 +2643,7 @@ struct SettingsView: View {
                 rowDivider
 
                 VStack(alignment: .leading, spacing: NoopMetrics.space1_5) {
-                    Text("Built on").strandOverline()
+                    Text("Built on").settingsLabel()
                     attribution(repo: "johnmiddleton12/my-whoop", note: String(localized: "WHOOP 4.0 protocol"))
                     attribution(repo: "b-nnett/goose", note: String(localized: "WHOOP 5.0 protocol"))
                 }
@@ -2808,7 +2817,7 @@ private struct SettingsDisclosureGroup<Content: View>: View {
                 HStack(alignment: .center, spacing: NoopMetrics.space3) {
                     VStack(alignment: .leading, spacing: NoopMetrics.spaceHalf) {
                         Text(title)
-                            .font(StrandFont.title2)
+                            .font(StrandFont.headline)
                             .foregroundStyle(StrandPalette.textPrimary)
                         Text(subtitle)
                             .font(StrandFont.subhead)
@@ -2840,8 +2849,9 @@ private struct SettingsDisclosureGroup<Content: View>: View {
 
 // MARK: - Section card
 
-/// A grouped settings card: a "Settings" overline + icon + title header, an explanatory blurb,
-/// then content. The surface stays neutral; accent blue is reserved for the icon and controls.
+/// A grouped settings section: a sentence-case heading (a small tinted icon square + the title) sits on
+/// the page, and the blurb plus the section's rows sit inside one flat card below it. Colour lives in the
+/// icon only; the card itself carries no tint, wash or overline. Twin of Android `SettingsCard`.
 private struct SettingsSection<Content: View>: View {
     let icon: String
     let title: LocalizedStringKey
@@ -2849,25 +2859,22 @@ private struct SettingsSection<Content: View>: View {
     @ViewBuilder var content: () -> Content
 
     var body: some View {
-        StrandCard(padding: NoopMetrics.space6) {
-            VStack(alignment: .leading, spacing: NoopMetrics.space5) {
-                VStack(alignment: .leading, spacing: NoopMetrics.space1) {
-                    Text("Settings").strandOverline()
-                    HStack(spacing: NoopMetrics.space2 + 2) {
-                        Image(systemName: icon)
-                            .font(.title2)
-                            .foregroundStyle(StrandPalette.accent)
-                            .accessibilityHidden(true)
-                        Text(title)
-                            .font(StrandFont.title2)
-                            .foregroundStyle(StrandPalette.textPrimary)
-                    }
+        VStack(alignment: .leading, spacing: NoopMetrics.space2 + 2) {
+            HStack(spacing: NoopMetrics.space2 + 2) {
+                SettingsIconBadge(systemName: icon)
+                Text(title)
+                    .font(StrandFont.headline)
+                    .foregroundStyle(StrandPalette.textPrimary)
+            }
+            .padding(.horizontal, NoopMetrics.space1)
+            StrandCard(padding: NoopMetrics.cardPadding) {
+                VStack(alignment: .leading, spacing: NoopMetrics.space3) {
+                    Text(blurb)
+                        .font(StrandFont.subhead)
+                        .foregroundStyle(StrandPalette.textSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                    content()
                 }
-                Text(blurb)
-                    .font(StrandFont.subhead)
-                    .foregroundStyle(StrandPalette.textSecondary)
-                    .fixedSize(horizontal: false, vertical: true)
-                content()
             }
         }
     }
@@ -3061,8 +3068,7 @@ struct StepsCalibrationSheet: View {
     private var header: some View {
         HStack(spacing: NoopMetrics.space3) {
             VStack(alignment: .leading, spacing: NoopMetrics.space1) {
-                Text("Steps estimate").font(StrandFont.overline)
-                    .tracking(StrandFont.overlineTracking)
+                Text("Steps estimate").font(StrandFont.subhead)
                     .foregroundStyle(StrandPalette.textTertiary)
                 Text("Calibrate your steps").font(StrandFont.rounded(26, weight: .bold))
                     .foregroundStyle(StrandPalette.textPrimary)
@@ -3124,7 +3130,7 @@ struct StepsCalibrationSheet: View {
     /// motion once the experimental deep-data unlock is ON — so on a 5/MG the honest advice is "turn that on
     /// and reconnect", not "wait for a sync" (which never comes). Imports don't supply strap motion either.
     private var noMotionNote: some View {
-        NoopCard(tint: StrandPalette.metricAmber) {
+        NoopCard() {
             VStack(alignment: .leading, spacing: NoopMetrics.space2_5) {
                 Label("No motion synced yet", systemImage: "antenna.radiowaves.left.and.right.slash")
                     .font(StrandFont.headline)
@@ -3163,9 +3169,9 @@ struct StepsCalibrationSheet: View {
     /// The current calibration read-out: coefficient, sample days, and a Low/Medium/High confidence —
     /// or, if nothing's fit yet and no manual value is set, an honest "what we still need" prompt.
     private var currentFitCard: some View {
-        NoopCard(tint: StrandPalette.accent) {
+        NoopCard() {
             VStack(alignment: .leading, spacing: NoopMetrics.space3) {
-                Text("Current calibration").strandOverline()
+                Text("Current calibration").settingsLabel()
                 if profile.stepsCalibrationCoefficient > 0 || profile.stepsManualCoefficient > 0 {
                     let coeff = profile.stepsManualCoefficient > 0
                         ? profile.stepsManualCoefficient : profile.stepsCalibrationCoefficient
@@ -3230,7 +3236,7 @@ struct StepsCalibrationSheet: View {
     private var comparisonCard: some View {
         NoopCard {
             VStack(alignment: .leading, spacing: NoopMetrics.space3) {
-                Text("Estimated vs your phone").strandOverline()
+                Text("Estimated vs your phone").settingsLabel()
                 if comparison.isEmpty {
                     Text("No days yet where both NOOP and your phone counted steps. Once your phone logs a few days alongside the strap, they'll appear here so you can see how close the estimate is.")
                         .font(StrandFont.footnote)
@@ -3283,7 +3289,7 @@ struct StepsCalibrationSheet: View {
     private var manualAdjustCard: some View {
         NoopCard {
             VStack(alignment: .leading, spacing: NoopMetrics.space3) {
-                Text("Adjust manually").strandOverline()
+                Text("Adjust manually").settingsLabel()
                 Text("Override the automatic fit with your own steps-per-motion value. Useful if your phone has no step history to learn from, or the estimate runs consistently high or low. Set it back to auto by dragging to the far left.")
                     .font(StrandFont.footnote)
                     .foregroundStyle(StrandPalette.textTertiary)

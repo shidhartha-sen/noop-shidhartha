@@ -109,7 +109,7 @@ struct LabBookView: View {
     // MARK: - Header (count + scope + actions)
 
     private var headerCard: some View {
-        NoopCard(tint: StrandPalette.metricCyan) {
+        NoopCard() {
             VStack(alignment: .leading, spacing: NoopMetrics.space3) {
                 HStack(spacing: NoopMetrics.space2_5) {
                     Image(systemName: "books.vertical.fill")
@@ -168,7 +168,7 @@ struct LabBookView: View {
     // .fileImporter on macOS).
 
     private var importCard: some View {
-        NoopCard(padding: 18, tint: StrandPalette.metricAmber) {
+        NoopCard(padding: NoopMetrics.cardPadding) {
             VStack(alignment: .leading, spacing: NoopMetrics.space2_5) {
                 HStack(spacing: NoopMetrics.space2_5) {
                     Image(systemName: "tray.and.arrow.down.fill")
@@ -653,7 +653,7 @@ private struct MarkerDetailView: View {
     private var trendSection: some View {
         VStack(alignment: .leading, spacing: NoopMetrics.gap) {
             SectionHeader("Trend", overline: "your readings over time")
-            NoopCard(tint: StrandPalette.metricCyan) {
+            NoopCard() {
                 VStack(alignment: .leading, spacing: NoopMetrics.space2_5) {
                     let nums = numericReadings.compactMap { $0.value }
                     if nums.count > 1 {

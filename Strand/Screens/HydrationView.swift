@@ -185,7 +185,7 @@ struct HydrationView: View {
         if !entries.isEmpty || importedML > 0 {
             card(padding: 18) {
                 VStack(alignment: .leading, spacing: NoopMetrics.gap) {
-                    Text("Today's drinks").strandOverline()
+                    Text("Today's drinks").settingsLabel()
                     if importedML > 0 { importedRow }
                     // #842 — render rows in a plain VStack inside the page ScrollView. The previous nested,
                     // scroll-disabled List with a hardcoded `count * 44 + 8` height clipped every row past
@@ -283,7 +283,7 @@ struct HydrationView: View {
     private var historySection: some View {
         card(padding: 18) {
             VStack(alignment: .leading, spacing: NoopMetrics.gap) {
-                Text("Last 7 days").strandOverline()
+                Text("Last 7 days").settingsLabel()
                 historyBars
             }
         }
@@ -314,7 +314,7 @@ struct HydrationView: View {
                             }
                         }
                         Text(weekdayInitial(bar.day))
-                            .font(StrandFont.overline)
+                            .font(StrandFont.subhead)
                             .foregroundStyle(StrandPalette.textTertiary)
                     }
                     .frame(maxWidth: .infinity)
@@ -330,7 +330,7 @@ struct HydrationView: View {
     private var todayTotalSection: some View {
         card(padding: 18) {
             VStack(alignment: .leading, spacing: NoopMetrics.space2) {
-                Text("Today").strandOverline()
+                Text("Today").settingsLabel()
                 if totalML <= 0 {
                     Text("No drinks logged yet. Tap Sip, Cup or Bottle to start.")
                         .font(StrandFont.subhead)

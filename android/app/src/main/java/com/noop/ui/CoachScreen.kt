@@ -669,9 +669,8 @@ private fun ChatBubble(msg: ChatMsg, vm: CoachViewModel) {
                 ),
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(Metrics.space4)) {
-                Text(
+                SettingsLabel(
                     if (isUser) "You" else "Coach",
-                    style = NoopType.caption,
                     color = Palette.textTertiary,
                 )
                 if (isUser) {

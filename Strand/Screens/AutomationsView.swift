@@ -175,7 +175,7 @@ struct AutomationsView: View {
     private var momentsView: some View {
         VStack(alignment: .leading, spacing: NoopMetrics.space1_5) {
             HStack {
-                Text("Recent moments").strandOverline()
+                Text("Recent moments").settingsLabel()
                 Spacer()
                 Button("Clear") {
                     model.moments.removeAll()
@@ -545,14 +545,13 @@ private struct Section2<Content: View>: View {
     var active: Bool = false
     @ViewBuilder var content: () -> Content
     var body: some View {
-        StrandCard(padding: 20, tint: StrandPalette.accent) {
+        StrandCard(padding: NoopMetrics.cardPadding) {
             VStack(alignment: .leading, spacing: NoopMetrics.space4) {
                 VStack(alignment: .leading, spacing: NoopMetrics.spaceHalf) {
                     HStack(spacing: NoopMetrics.space2) {
-                        Text("Automation").strandOverline()
+                        Text("Automation").settingsLabel()
                         if active {
-                            Text("ON").font(StrandFont.overline)
-                                .tracking(StrandFont.overlineTracking)
+                            Text("On").font(StrandFont.subhead)
                                 .foregroundStyle(StrandPalette.accent)
                         }
                     }

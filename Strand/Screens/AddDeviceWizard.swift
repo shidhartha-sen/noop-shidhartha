@@ -340,7 +340,7 @@ struct AddDeviceWizard: View {
 
             // EXPERIMENTAL tier — clearly labelled, opt-in, best-effort. Each is honest about what it can
             // actually read; none fabricates data.
-            Text("Experimental").strandOverline().padding(.top, NoopMetrics.space2)
+            Text("Experimental").settingsLabel().padding(.top, NoopMetrics.space2)
             experimentalTierNote
             typeRow(.oura, icon: "circle.circle",
                     title: String(localized: "Oura ring"),
@@ -567,7 +567,7 @@ struct AddDeviceWizard: View {
         StrandCard(padding: 16) {
             VStack(alignment: .leading, spacing: NoopMetrics.space3_5) {
                 VStack(alignment: .leading, spacing: NoopMetrics.space1_5) {
-                    Text("What you get").strandOverline()
+                    Text("What you get").settingsLabel()
                     ouraBullet(String(localized: "Your ring talks to NOOP only, fully offline, no Oura account."))
                     ouraBullet(String(localized: "Live heart rate, and HRV when the ring can measure it."))
                     ouraBullet(String(localized: "Overnight sleep staging, resting heart rate, skin-temperature trend, motion and battery, read straight off the ring."))
@@ -575,7 +575,7 @@ struct AddDeviceWizard: View {
                 }
                 Divider().overlay(StrandPalette.hairline)
                 VStack(alignment: .leading, spacing: NoopMetrics.space1_5) {
-                    Text("What you lose").strandOverline()
+                    Text("What you lose").settingsLabel()
                     ouraBullet(String(localized: "The Oura app and your Oura account stop working with this ring. This is the point. You are replacing Oura."))
                     ouraBullet(String(localized: "Oura's own Readiness and Sleep scores. NOOP does not copy them. It computes its own."))
                     ouraBullet(String(localized: "Anything that needs Oura's cloud (web dashboard, Oura's coaching, shared circles)."))
@@ -724,7 +724,7 @@ struct AddDeviceWizard: View {
         .background(StrandPalette.statusWarning.opacity(0.10),
                     in: RoundedRectangle(cornerRadius: NoopMetrics.tileRadius, style: .continuous))
 
-        Text("Ring key (32 hex characters)").strandOverline()
+        Text("Ring key (32 hex characters)").settingsLabel()
         TextField("0123456789abcdef0123456789abcdef", text: $ouraKeyDraft)
             .textFieldStyle(.plain)
             .font(StrandFont.body.monospaced())
@@ -834,7 +834,7 @@ struct AddDeviceWizard: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .frostedCardSurface(cornerRadius: NoopMetrics.tileRadius)
 
-            Text("Name").strandOverline()
+            Text("Name").settingsLabel()
             TextField("Oura ring", text: $nameDraft)
                 .textFieldStyle(.plain)
                 .font(StrandFont.body)
@@ -1127,7 +1127,7 @@ struct AddDeviceWizard: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .frostedCardSurface(cornerRadius: NoopMetrics.tileRadius)
 
-            Text("Name").strandOverline()
+            Text("Name").settingsLabel()
             TextField("Device name", text: $nameDraft)
                 .textFieldStyle(.plain)
                 .font(StrandFont.body)

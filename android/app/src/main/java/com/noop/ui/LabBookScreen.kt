@@ -232,14 +232,11 @@ fun LabBookScreen(vm: AppViewModel) {
                     color = Palette.textSecondary,
                 )
                 // Secondary, so "Add a reading" stays the screen's one primary action.
-                NoopButton(
-                    text = if (csvImporting) "Importing…" else "Choose CSV…",
-                    leadingIcon = Icons.Filled.FileUpload,
-                    kind = NoopButtonKind.Secondary,
-                    fullWidth = true,
+                SecondaryActionButton(
+                    if (csvImporting) "Importing…" else "Choose CSV…",
+                    Icons.Filled.FileUpload,
                     enabled = !csvImporting,
-                    onClick = { csvImportLauncher.launch(arrayOf("*/*")) },
-                )
+                ) { csvImportLauncher.launch(arrayOf("*/*")) }
                 csvSummary?.let { s ->
                     Text(
                         s,
@@ -812,6 +809,24 @@ internal fun NoopBottomSheet(onDismiss: () -> Unit, content: @Composable () -> U
             content()
         }
     }
+}
+
+/** A full-width secondary action: the raised NoopButton, so a card's primary stays the only accent fill. */
+@Composable
+private fun SecondaryActionButton(
+    label: String,
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    enabled: Boolean = true,
+    onClick: () -> Unit,
+) {
+    NoopButton(
+        text = label,
+        leadingIcon = icon,
+        kind = NoopButtonKind.Secondary,
+        fullWidth = true,
+        enabled = enabled,
+        onClick = onClick,
+    )
 }
 
 /** The accent primary CTA, matching the .noopPrimary button style on Apple. */
