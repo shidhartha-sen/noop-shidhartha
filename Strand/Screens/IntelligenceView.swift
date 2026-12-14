@@ -152,7 +152,7 @@ struct IntelligenceView: View {
                     // 0–100 estimate counting up over it and the ± band + state word beneath (Sleep's
                     // restHero idiom). Live so the fill actually flows on the hero surface.
                     ZStack {
-                        LiquidVessel(value: frac, tint: StrandPalette.recoveryColor(f.charge), animated: true)
+                        FlatProgressRing(value: frac, tint: StrandPalette.recoveryColor(f.charge), lineWidth: 12)
                             .frame(width: 184, height: 184)
                         VStack(spacing: 0) {
                             CountUpText(
@@ -161,7 +161,6 @@ struct IntelligenceView: View {
                                 font: StrandFont.rounded(52),
                                 color: StrandPalette.textPrimary
                             )
-                            .shadow(color: .black.opacity(0.5), radius: 6, y: 1)
                             Text("± \(Int(f.band.rounded())) · \(StrandPalette.recoveryState(f.charge))")
                                 .font(StrandFont.captionNumber)
                                 .foregroundStyle(StrandPalette.textSecondary)
@@ -254,7 +253,7 @@ struct IntelligenceView: View {
                     // (posed) so each day row costs a single cached frame, not a live canvas. Only shown
                     // once the night has a Charge to fill it; a calibrating night leads with the date alone.
                     if let r = d.recovery {
-                        LiquidVessel(value: min(1, max(0, r / 100)), tint: StrandPalette.recoveryColor(r), animated: false)
+                        FlatProgressRing(value: min(1, max(0, r / 100)), tint: StrandPalette.recoveryColor(r), lineWidth: 3)
                             .frame(width: 24, height: 24)
                             .accessibilityHidden(true)
                     }

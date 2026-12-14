@@ -1514,18 +1514,16 @@ struct MetricDetailView: View {
                             ZStack {
                                 // The big hero vessel stays live (animated) — the one sloshing gauge on the
                                 // screen, exactly like the hero gauges on Today.
-                                LiquidVessel(value: heroAnimatedFraction, tint: domain.bright, animated: true)
+                                FlatProgressRing(value: heroAnimatedFraction, tint: domain.bright, lineWidth: 12)
                                     .frame(width: 188, height: 188)
                                     .accessibilityHidden(true)
                                 VStack(spacing: NoopMetrics.spaceHalf) {
                                     CountUpNumber(value: v, font: StrandFont.rounded(48))
-                                        .foregroundStyle(.white)
-                                        .shadow(color: .black.opacity(0.5), radius: 6, y: 1)
+                                        .foregroundStyle(StrandPalette.textPrimary)
                                     if !metric.unit.isEmpty {
                                         Text(metric.unit)
                                             .font(StrandFont.footnote)
-                                            .foregroundStyle(.white.opacity(0.85))
-                                            .shadow(color: .black.opacity(0.5), radius: 4, y: 1)
+                                            .foregroundStyle(StrandPalette.textSecondary)
                                     }
                                 }
                                 .allowsHitTesting(false)

@@ -40,12 +40,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -63,9 +62,9 @@ import kotlin.math.min
 // With no strap bonded it still works as a big glanceable visual timer (no haptics).
 
 private enum class IntervalPhase(val label: String) {
-    Work("WORK"),
-    Rest("REST"),
-    Done("DONE"),
+    Work("Work"),
+    Rest("Rest"),
+    Done("Done"),
 }
 
 /**
@@ -234,8 +233,7 @@ fun IntervalsScreen(vm: AppViewModel) {
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(Metrics.cardRadius)),
         ) {
-            ScenicHeroBackground(modifier = Modifier.matchParentSize(), domain = DomainTheme.Effort)
-            NoopCard(padding = 24.dp, tint = phaseColor) {
+            NoopCard(padding = Metrics.screenPadding) {
                 Column(verticalArrangement = Arrangement.spacedBy(Metrics.space18)) {
                     // Phase chip + round chip line — both frosted.
                     Row(
@@ -257,7 +255,7 @@ fun IntervalsScreen(vm: AppViewModel) {
                             stops = phaseStops,
                             tipColor = phaseColor,
                             numberText = if (isFinished) "✓" else remaining.toString(),
-                            captionText = if (isFinished) "SESSION DONE" else "SECONDS",
+                            captionText = if (isFinished) "Session done" else "Seconds",
                             diameter = 240.dp,
                             lineWidth = 18.dp,
                         )
@@ -371,9 +369,7 @@ fun IntervalsScreen(vm: AppViewModel) {
                                 .fillMaxWidth(animatedSession)
                                 .height(8.dp)
                                 .clip(RoundedCornerShape(50))
-                                .background(
-                                    Brush.horizontalGradient(*Palette.effortGradientStops.toTypedArray()),
-                                ),
+                                .background(Palette.effortColor),
                         )
                     }
                 }
@@ -395,7 +391,7 @@ fun IntervalsScreen(vm: AppViewModel) {
         item {
         NoopCard {
             Column(verticalArrangement = Arrangement.spacedBy(Metrics.space14)) {
-                Overline("Configure")
+                Overline("Configure", color = Palette.textPrimary)
                 ConfigStepper(
                     title = uiString(R.string.l10n_intervals_screen_work_00040bab), unit = "sec", value = workSeconds,
                     range = 5..600, step = 5, tint = Palette.effortColor, enabled = !running,
@@ -434,14 +430,17 @@ private fun PhaseChip(label: String, color: Color) {
     val shape = RoundedCornerShape(50)
     Text(
         label,
-        style = NoopType.number(15f, weight = androidx.compose.ui.text.font.FontWeight.Bold)
-            .copy(letterSpacing = 0.1.em),
-        color = color,
+        style = NoopType.subhead.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold),
+        color = Palette.textPrimary,
         modifier = Modifier
             .clip(shape)
-            .background(color.copy(alpha = 0.16f))
-            .border(1.dp, color.copy(alpha = 0.35f), shape)
-            .padding(horizontal = Metrics.space12, vertical = Metrics.space6),
+            .background(Palette.surfaceInset)
+            .padding(horizontal = Metrics.space12, vertical = Metrics.space6)
+            .drawBehind {
+                // The phase colour lives on a small leading dot, not on the pill.
+                drawCircle(color, radius = 3.dp.toPx(), center = androidx.compose.ui.geometry.Offset(Metrics.space4.toPx() * 1.5f, size.height / 2f))
+            }
+            .padding(start = Metrics.space6),
     )
 }
 
@@ -454,7 +453,6 @@ private fun RoundChip(currentRound: Int, rounds: Int) {
         modifier = Modifier
             .clip(shape)
             .background(Palette.surfaceInset)
-            .border(1.dp, Palette.hairline, shape)
             .padding(horizontal = Metrics.space12, vertical = Metrics.space8),
     ) {
         Overline("Round")
@@ -475,8 +473,8 @@ private fun OverviewStat(
     color: Color,
 ) {
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(Metrics.space4)) {
-        Text(label, style = NoopType.footnote, color = Palette.textTertiary)
-        Text(value, style = NoopType.number(18f), color = color, maxLines = 1)
+        Text(label, style = NoopType.footnote, color = Palette.textSecondary)
+        Text(value, style = NoopType.number(18f, weight = androidx.compose.ui.text.font.FontWeight.Bold), color = Palette.textPrimary, maxLines = 1)
     }
 }
 

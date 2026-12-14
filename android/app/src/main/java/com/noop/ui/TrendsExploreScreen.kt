@@ -6,6 +6,9 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.width
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
@@ -621,17 +624,18 @@ private fun HeroChartCard(
         "Trailing ${range.windowName}"
     }
     // Wash the hero card in the metric's domain world (Charge green / Effort amber / Rest indigo).
-    NoopCard(tint = domainTint(metric.category)) {
+    // Flat hero: the metric's colour lives on its dot and its line, not the card.
+    NoopCard {
         Column(verticalArrangement = Arrangement.spacedBy(Metrics.gap)) {
-            Row(verticalAlignment = Alignment.Top) {
-                Column(modifier = Modifier.weight(1f)) {
-                    Overline(metric.title)
-                    Text(subtitle, style = NoopType.footnote, color = Palette.textTertiary)
+            Column(verticalArrangement = Arrangement.spacedBy(Metrics.space4)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Box(Modifier.size(Metrics.space8).clip(CircleShape).background(metric.accent))
+                    Spacer(Modifier.width(Metrics.space8))
+                    Text(metric.title, style = NoopType.subhead, color = Palette.textSecondary, modifier = Modifier.weight(1f))
+                    Text(subtitle, style = NoopType.footnote, color = Palette.textTertiary, maxLines = 1)
                 }
-                Column(horizontalAlignment = Alignment.End) {
-                    Text(heroValue, style = NoopType.number(20f), color = metric.accent)
-                    Text(asOf, style = NoopType.footnote, color = Palette.textTertiary)
-                }
+                Text(heroValue, style = NoopType.number(34f, weight = FontWeight.Bold), color = Palette.textPrimary)
+                Text(asOf, style = NoopType.footnote, color = Palette.textSecondary)
             }
 
             if (windowed.size >= 2) {
@@ -763,8 +767,7 @@ private fun ExploreGlowEndCap(values: List<Double>, tipColor: Color) {
         val usableH = (size.height - topPad - bottomPad).coerceAtLeast(1f)
         val norm = ((clean.last() - minV) / span).toFloat().coerceIn(0f, 1f)
         val center = Offset(size.width, topPad + (1f - norm) * usableH)
-        drawCircle(color = tipColor.copy(alpha = 0.30f), radius = 9f, center = center)
-        drawCircle(color = tipColor.copy(alpha = 0.65f), radius = 5.5f, center = center)
+        drawCircle(color = tipColor, radius = 4f, center = center)
         drawCircle(color = Palette.tipCore, radius = 2.4f, center = center)
     }
 }
@@ -812,6 +815,7 @@ private fun StatRow(
             value = if (s.n > 0) metric.format(s.mean) else ",",
             caption = pluralStringResource(R.plurals.explore_n_days, s.n, s.n),
             accent = metric.accent,
+            sparkline = values.takeLast(120),
         )
         Row(horizontalArrangement = Arrangement.spacedBy(Metrics.gap)) {
             StatTile(

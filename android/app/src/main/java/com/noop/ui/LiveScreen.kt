@@ -21,6 +21,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Bluetooth
+import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.Bolt
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.GraphicEq
@@ -39,6 +40,8 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import kotlinx.coroutines.delay
@@ -84,15 +87,6 @@ import com.noop.ble.WhoopModel
  * controls. Ports LiveView.swift to Compose. Toggles the strap's real-time HR stream
  * on/off as the screen enters/leaves composition.
  */
-
-// MARK: - Liquid hero tokens (the liquid Live restyle)
-//
-// The hero card the live HR vessel floats on, mirroring the liquid Today hero. A translucent near-black
-// (mock rgba(13,14,20,.80)) so it floats over the day-of-sky; the vessel + the white count-up number read
-// crisp on it. Radius 26 + a white@0.11 hairline give the frosted-glass edge. (Twins of the liquid Today
-// LIQUID_HERO_FILL / LIQUID_HERO_RADIUS, redeclared here since those are file-private to TodayScreen.)
-private val LIVE_HERO_RADIUS: Dp = 26.dp
-
 @Composable
 fun LiveScreen(viewModel: AppViewModel, onManageDevices: () -> Unit = {}) {
     val live by viewModel.live.collectAsStateWithLifecycle()
@@ -284,16 +278,19 @@ fun LiveScreen(viewModel: AppViewModel, onManageDevices: () -> Unit = {}) {
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .background(Palette.surfaceRaised, RoundedCornerShape(Metrics.cornerSm))
-                    .border(1.dp, Palette.statusWarning.copy(alpha = 0.5f), RoundedCornerShape(Metrics.cornerSm))
-                    .padding(Metrics.space12),
+                    .clip(RoundedCornerShape(Metrics.cardRadius))
+                    .frostedCardSurface()
+                    .padding(Metrics.cardPadding),
                 verticalArrangement = Arrangement.spacedBy(Metrics.space4),
             ) {
-                Text(
-                    uiString(R.string.l10n_live_screen_can_t_connect_your_strap_s_cf78be83),
-                    style = NoopType.subhead,
-                    color = Palette.textPrimary,
-                )
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Metrics.space6)) {
+                    Icon(Icons.Filled.Bluetooth, contentDescription = null, tint = Palette.statusWarning, modifier = Modifier.size(Metrics.iconSmall))
+                    Text(
+                        uiString(R.string.l10n_live_screen_can_t_connect_your_strap_s_cf78be83),
+                        style = NoopType.subhead,
+                        color = Palette.textPrimary,
+                    )
+                }
                 Text(guide, style = NoopType.footnote, color = Palette.textSecondary)
             }
             }
@@ -397,31 +394,38 @@ fun LiveScreen(viewModel: AppViewModel, onManageDevices: () -> Unit = {}) {
                 startMs = w.startMs, pausedAtMs = w.pausedAtMs,
                 pausedDurationMs = w.pausedDurationMs, nowMs = nowMs,
             )
-            NoopCard(tint = Palette.effortColor) {
-                Column(verticalArrangement = Arrangement.spacedBy(Metrics.space10)) {
+            NoopCard {
+                Column(verticalArrangement = Arrangement.spacedBy(Metrics.space12)) {
                     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-                        Text(uiString(R.string.l10n_live_screen_w_sport_name_uppercase_e59bc678, w.sport.name.uppercase()), style = NoopType.overline, color = Palette.statusCritical)
+                        Text(uiString(R.string.l10n_live_screen_w_sport_name_uppercase_e59bc678, w.sport.name), style = NoopType.subhead, color = Palette.textPrimary)
                         // A frozen clock alone is ambiguous with a STALLED one, so say which it is. Reuses
                         // the string #1533 already localized rather than minting new copy for a tag.
                         if (w.pausedAtMs != null) {
                             Spacer(Modifier.width(Metrics.space8))
-                            Text(uiString(R.string.workout_action_paused), style = NoopType.overline, color = Palette.textSecondary)
+                            Text(uiString(R.string.workout_action_paused), style = NoopType.footnote, color = Palette.textSecondary)
                         }
                         Spacer(Modifier.weight(1f))
                         Text(
                             // Shared clock: M:SS up to an hour, H:MM:SS past it (so a long session reads
                             // "1:30:00", not "90:00"), the same format the Today indicator uses.
                             elapsedClock(elapsedS),
-                            style = NoopType.number(22f), color = Palette.textPrimary,
+                            style = NoopType.number(28f, weight = FontWeight.Bold), color = Palette.textPrimary,
                         )
                     }
+                    // Two-column grid of reference tiles (four across clipped the values on a phone).
                     Row(horizontalArrangement = Arrangement.spacedBy(Metrics.gap)) {
                         StatTile(modifier = Modifier.weight(1f), label = uiString(R.string.l10n_live_screen_hr_f187928f), value = bpm?.toString() ?: "—",
-                            accent = if (bpm == null) Palette.textPrimary else Palette.metricRose)
-                        StatTile(modifier = Modifier.weight(1f), label = uiString(R.string.l10n_live_screen_avg_cdc93143), value = if (w.avgHr > 0) "${w.avgHr}" else "—")
-                        StatTile(modifier = Modifier.weight(1f), label = uiString(R.string.l10n_live_screen_peak_c83dbbd3), value = if (w.peakHr > 0) "${w.peakHr}" else "—")
+                            unit = "bpm", icon = Icons.Filled.Favorite,
+                            accent = Palette.textPrimary,
+                            sparkline = w.samples.takeLast(LIVE_HR_WINDOW).map { it.bpm.toDouble() }.takeIf { it.size > 1 })
                         StatTile(modifier = Modifier.weight(1f), label = uiString(R.string.l10n_live_screen_effort_8c974bc6), value = UnitFormatter.effortDisplay(w.liveStrain, effortScale),
-                            accent = Palette.strainColor(w.liveStrain))
+                            icon = Icons.Filled.Bolt, accent = Palette.strainColor(w.liveStrain))
+                    }
+                    Row(horizontalArrangement = Arrangement.spacedBy(Metrics.gap)) {
+                        StatTile(modifier = Modifier.weight(1f), label = uiString(R.string.l10n_live_screen_avg_cdc93143), value = if (w.avgHr > 0) "${w.avgHr}" else "—",
+                            unit = "bpm", icon = Icons.Filled.MonitorHeart)
+                        StatTile(modifier = Modifier.weight(1f), label = uiString(R.string.l10n_live_screen_peak_c83dbbd3), value = if (w.peakHr > 0) "${w.peakHr}" else "—",
+                            unit = "bpm", icon = Icons.Filled.Favorite)
                     }
                     if (w.gpsEnabled) {
                         Row(horizontalArrangement = Arrangement.spacedBy(Metrics.gap)) {
@@ -774,7 +778,7 @@ private fun MaxHrZoneCard(hrMax: Int, zone5Bpm: Int, coachingOn: Boolean) {
  */
 @Composable
 private fun ActiveBandRow(name: String, onManageDevices: () -> Unit) {
-    NoopCard(padding = 14.dp) {
+    NoopCard {
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
             Icon(
                 Icons.Filled.Watch,
@@ -782,7 +786,7 @@ private fun ActiveBandRow(name: String, onManageDevices: () -> Unit) {
                 tint = Palette.accent,
                 modifier = Modifier.size(22.dp),
             )
-            Spacer(Modifier.size(10.dp))
+            Spacer(Modifier.size(Metrics.space10))
             Column(modifier = Modifier.weight(1f)) {
                 Overline("Active band")
                 Text(name, style = NoopType.headline, color = Palette.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -803,13 +807,7 @@ private fun ActiveBandRow(name: String, onManageDevices: () -> Unit) {
                     .semantics { contentDescription = uiString(R.string.l10n_live_screen_manage_devices_e5c277ff) }
                     .padding(horizontal = Metrics.space8, vertical = Metrics.space6),
             ) {
-                Text(uiString(R.string.l10n_live_screen_manage_devices_e5c277ff), style = NoopType.subhead, color = Palette.accent)
-                Icon(
-                    Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                    contentDescription = null,
-                    tint = Palette.accent,
-                    modifier = Modifier.size(18.dp),
-                )
+                Text(uiString(R.string.l10n_live_screen_manage_devices_e5c277ff), style = NoopType.subhead, color = Palette.textSecondary)
             }
         }
     }
@@ -826,7 +824,7 @@ private fun ConsoleHeader(
     activeIsWhoop: Boolean,
     ouraBatteryPct: Int?,
 ) {
-    NoopCard(padding = 14.dp) {
+    NoopCard {
         Column(verticalArrangement = Arrangement.spacedBy(Metrics.space12)) {
             // Badges row — pill + connection-mode badge + a live SYNCING badge during an offload.
             val (label, tone) = when {
@@ -851,7 +849,7 @@ private fun ConsoleHeader(
                     SourceBadge(connectionModeBadge(live, activeConnection), tint = connectionModeColor(live, activeConnection))
                 }
                 if (live.backfilling) {
-                    SourceBadge("SYNCING ${live.syncChunksThisSession}", tint = Palette.metricCyan)
+                    SourceBadge("Syncing… ${live.syncChunksThisSession}", tint = Palette.metricCyan)
                 }
             }
             // Stats row — battery / worn / last-sync. Worn is only trustworthy on a live link.
@@ -876,10 +874,10 @@ private fun ConsoleHeader(
 @Composable
 private fun HeaderStat(title: String, value: String, charging: Boolean = false) {
     Column(horizontalAlignment = Alignment.Start) {
-        Text(title, style = NoopType.footnote, color = Palette.textTertiary)
+        Text(title, style = NoopType.footnote, color = Palette.textSecondary)
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Metrics.space4)) {
             Text(
-                value, style = NoopType.captionNumber, color = Palette.textSecondary,
+                value, style = NoopType.number(17f, weight = FontWeight.SemiBold), color = Palette.textPrimary,
                 maxLines = 1, overflow = TextOverflow.Ellipsis,
             )
             if (charging) {
@@ -904,7 +902,7 @@ private fun HeaderStat(title: String, value: String, charging: Boolean = false) 
  */
 @Composable
 private fun OfflineConnectCallout(scanning: Boolean, onConnect: () -> Unit) {
-    NoopCard(tint = Palette.accent) {
+    NoopCard {
         Column(verticalArrangement = Arrangement.spacedBy(Metrics.space12)) {
             Row(
                 horizontalArrangement = Arrangement.spacedBy(Metrics.space10),
@@ -1001,7 +999,7 @@ private fun RingReconnectButton(onReconnect: () -> Unit) {
  *  ring reconnect in the app. Same slot and shape as [OfflineConnectCallout], which is WHOOP-only. */
 @Composable
 private fun RingConnectCallout(phase: com.noop.ble.OuraLiveSource.LinkPhase, onReconnect: () -> Unit) {
-    NoopCard(tint = Palette.accent) {
+    NoopCard {
         Column(verticalArrangement = Arrangement.spacedBy(Metrics.space12)) {
             Row(
                 horizontalArrangement = Arrangement.spacedBy(Metrics.space10),
@@ -1063,12 +1061,12 @@ private fun wornLabel(live: LiveState, activeConnection: Boolean, ouraWear: Oura
 }
 
 private fun connectionModeBadge(live: LiveState, activeConnection: Boolean): String = when {
-    activeConnection && live.encryptedBond -> "FULL BOND"
-    activeConnection -> "LIVE HR ONLY"
-    ringStreaming(live) -> "STREAMING"
-    live.connected -> "CONNECTING"
-    live.encryptedBond -> "PAIRED"
-    else -> "OFFLINE"
+    activeConnection && live.encryptedBond -> "Full bond"
+    activeConnection -> "Live HR only"
+    ringStreaming(live) -> "Streaming"
+    live.connected -> "Connecting"
+    live.encryptedBond -> "Paired"
+    else -> "Offline"
 }
 
 /** Whether to render the connection-mode badge. False exactly when the badge would read "OFFLINE" —
@@ -1088,22 +1086,13 @@ private fun lastSyncLabel(live: LiveState): String =
 // MARK: - Body console (focal HR ring + live physiology)
 
 @Composable
-private fun BodyConsole(
+internal fun BodyConsole(
     live: LiveState, bpm: Int?, activeConnection: Boolean, zone: Int, hrMax: Int,
     activeIsOura: Boolean, ringPhase: com.noop.ble.OuraLiveSource.LinkPhase,
 ) {
-    // The liquid hero CARD: a translucent near-black that floats over the day-of-sky so the HR vessel + the
-    // white count-up number stay crisp — the card does the contrast work, not a muted sky. A rounded 26
-    // corner + a faint white hairline give it the frosted-glass edge of the liquid Today heroCard
-    // (heroFill = rgba(13,14,20,.80), stroke white@0.11). Mirrors the pilot LiquidTodayView heroCard.
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(LIVE_HERO_RADIUS))
-            .background(Palette.heroFill.copy(alpha = Palette.heroFill.alpha * CardAppearance.opacity))
-            .border(1.dp, Palette.heroBorder.copy(alpha = Palette.heroBorder.alpha * CardAppearance.opacity), RoundedCornerShape(LIVE_HERO_RADIUS))
-            .padding(Metrics.space20),
-    ) {
+    // Reference hero: one flat card holding the big live number, a flat zone bar, the rolling HR area
+    // graph, then the live physiology stack under a hairline.
+    NoopCard {
         Column(verticalArrangement = Arrangement.spacedBy(Metrics.space18)) {
             HeartReadout(live = live, bpm = bpm, activeConnection = activeConnection, zone = zone, hrMax = hrMax,
                 activeIsOura = activeIsOura, ringPhase = ringPhase)
@@ -1118,68 +1107,81 @@ private fun BodyConsole(
     }
 }
 
+/** Samples kept for the rolling live-HR graph: one a second, so about two minutes on screen. */
+private const val LIVE_HR_WINDOW = 120
+
 @Composable
 private fun HeartReadout(
     live: LiveState, bpm: Int?, activeConnection: Boolean, zone: Int, hrMax: Int,
     activeIsOura: Boolean, ringPhase: com.noop.ble.OuraLiveSource.LinkPhase,
 ) {
-    // Tint by the live HR zone when streaming, the Effort world otherwise — the workouts/live colour world
-    // (UNCHANGED from the hand-drawn ring this replaced: same zone→colour math, same value-sampled tint).
+    // The zone colour tints the data (the zone bar and the graph); the number itself stays primary ink.
     val tint = when {
-        bpm == null -> Palette.textSecondary
+        bpm == null -> Palette.textTertiary
         zone >= 1 -> Palette.hrZoneColor(zone)
         else -> Palette.effortColor
     }
-    // The vessel fill: current bpm as a fraction of the age-based max HR (the same hrMax the zone model
-    // above uses). Null bpm → empty vessel. Clamped 0..1 by LiquidVessel at the draw call.
-    val fraction = bpm?.let { (it.toDouble() / hrMax.toDouble()) } ?: 0.0
+    // Rolling HR trace for the area graph: the live value sampled once a second while this card is on
+    // screen. Presentation-only memory; nothing is stored.
+    val latestBpm by rememberUpdatedState(bpm)
+    val history = remember { mutableStateListOf<Double>() }
+    LaunchedEffect(Unit) {
+        while (true) {
+            latestBpm?.let {
+                history.add(it.toDouble())
+                if (history.size > LIVE_HR_WINDOW) history.removeAt(0)
+            }
+            delay(1000)
+        }
+    }
 
     Column(
         modifier = Modifier.fillMaxWidth(),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(Metrics.space8),
+        verticalArrangement = Arrangement.spacedBy(Metrics.space12),
     ) {
-        Overline("Heart Rate")
-        Box(
-            modifier = Modifier
-                .fillMaxWidth(0.6f)
-                .aspectRatio(1f),
-            contentAlignment = Alignment.Center,
-        ) {
-            // The live HR GAUGE as a liquid VESSEL — fills to bpm/hrMax in the zone tint, sloshing live once
-            // a real HR is streaming (animated only when bpm != null, so an idle console poses static and
-            // doesn't churn an empty canvas). Mirrors the liquid Today HeroScoreVessel idiom.
-            LiquidVessel(
-                value = fraction,
-                tint = tint,
-                animated = bpm != null,
-                modifier = Modifier.fillMaxSize(),
-            )
-            // The bpm number rolled up over the vessel — white, tabular, a soft shadow for legibility, and
-            // hit-transparent (clearAndSetSemantics + no clickable) so the tap falls THROUGH to the vessel,
-            // which owns its own tap→splash+haptic. Mirrors HeroScoreVessel's count-up-over-vessel number.
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                if (bpm != null) {
-                    CountUpText(
-                        value = bpm.toDouble(),
-                        format = { it.roundToInt().toString() },
-                        style = NoopType.number(64f, weight = FontWeight.Bold)
-                            .copy(shadow = Shadow(color = Color.Black.copy(alpha = 0.5f), offset = Offset(0f, 1f), blurRadius = 6f)),
-                        color = Color.White,
-                        modifier = Modifier.clearAndSetSemantics {},
-                    )
-                } else {
-                    Text(
-                        text = "—",
-                        style = NoopType.number(64f, weight = FontWeight.Bold),
-                        color = Palette.textSecondary,
-                    )
-                }
-                Text("bpm", style = NoopType.subhead, color = Palette.textSecondary)
-                if (zone >= 1) {
-                    Text(uiString(R.string.l10n_live_screen_zone_zone_b8e9c0f9, zone), style = NoopType.overline, color = tint)
-                }
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Metrics.space6)) {
+            Icon(Icons.Filled.Favorite, contentDescription = null, tint = Palette.metricRose, modifier = Modifier.size(Metrics.iconSmall))
+            Overline("Heart rate", modifier = Modifier.weight(1f))
+            if (zone >= 1) {
+                Text(uiString(R.string.l10n_live_screen_zone_zone_b8e9c0f9, zone), style = NoopType.footnote, color = tint)
             }
+        }
+        Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(Metrics.space6)) {
+            if (bpm != null) {
+                CountUpText(
+                    value = bpm.toDouble(),
+                    format = { it.roundToInt().toString() },
+                    style = NoopType.number(72f, weight = FontWeight.Bold),
+                    color = Palette.textPrimary,
+                    modifier = Modifier.clearAndSetSemantics {},
+                )
+            } else {
+                Text(
+                    text = "—",
+                    style = NoopType.number(72f, weight = FontWeight.Bold),
+                    color = Palette.textTertiary,
+                )
+            }
+            Text("bpm", style = NoopType.body, color = Palette.textTertiary, modifier = Modifier.padding(bottom = Metrics.space12))
+        }
+        // Flat zone indicator: five equal segments, filled up to the live zone in each zone's colour.
+        Row(horizontalArrangement = Arrangement.spacedBy(Metrics.space4), modifier = Modifier.fillMaxWidth()) {
+            for (z in 1..5) {
+                Box(
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(Metrics.space6)
+                        .clip(RoundedCornerShape(Metrics.cornerXs))
+                        .background(if (bpm != null && z <= zone) Palette.hrZoneColor(z) else Palette.surfaceInset),
+                )
+            }
+        }
+        if (history.size > 1) {
+            AreaSparkline(
+                history.toList(),
+                modifier = Modifier.fillMaxWidth().height(Metrics.space40 + Metrics.space24),
+                color = if (zone >= 1) tint else Palette.metricRose,
+            )
         }
         Text(
             // A ring reads its OWN phase (#2305, #2304): `live.connected` is whichever source last wrote
@@ -1188,8 +1190,7 @@ private fun HeartReadout(
             if (activeIsOura) ringStatusCopy(ringPhase, streaming = live.connected && live.streamingLiveHR)
             else signalTrustSummary(live, activeConnection),
             style = NoopType.footnote,
-            color = Palette.textTertiary,
-            textAlign = TextAlign.Center,
+            color = Palette.textSecondary,
         )
     }
 }
@@ -1200,13 +1201,13 @@ private fun PhysiologyStack(live: LiveState, activeConnection: Boolean) {
     Column(verticalArrangement = Arrangement.spacedBy(Metrics.space16)) {
         Row(verticalAlignment = Alignment.Top, modifier = Modifier.fillMaxWidth()) {
             Column(modifier = Modifier.weight(1f)) {
-                Overline("Live Physiology")
+                Overline("R-R intervals")
                 Text(connectionModeDetail(live, activeConnection), style = NoopType.headline, color = Palette.textPrimary)
             }
             if (rmssd != null) {
                 Column(horizontalAlignment = Alignment.End) {
                     Text(uiString(R.string.l10n_live_screen_rmssd_e240fd3c), style = NoopType.footnote, color = Palette.textTertiary)
-                    Text(uiString(R.string.l10n_live_screen_rmssd_roundtoint_ms_9e6c0887, rmssd.roundToInt()), style = NoopType.number(24f), color = Palette.metricCyan)
+                    Text(uiString(R.string.l10n_live_screen_rmssd_roundtoint_ms_9e6c0887, rmssd.roundToInt()), style = NoopType.number(24f, weight = FontWeight.Bold), color = Palette.textPrimary)
                 }
             }
         }
@@ -1285,15 +1286,14 @@ private fun LiveProofMetric(modifier: Modifier, label: String, value: String, ti
         modifier = modifier
             .clip(shape)
             .background(Palette.surfaceInset)
-            .border(1.dp, Palette.hairline, shape)
-            .padding(Metrics.space10),
+            .padding(Metrics.space12),
         verticalArrangement = Arrangement.spacedBy(Metrics.space4),
     ) {
-        Text(label, style = NoopType.footnote, color = Palette.textTertiary)
+        Text(label, style = NoopType.footnote, color = Palette.textSecondary)
         Text(
             value,
-            style = NoopType.captionNumber,
-            color = if (offline) Palette.textTertiary else tint,
+            style = NoopType.number(17f, weight = FontWeight.SemiBold),
+            color = if (offline) Palette.textTertiary else Palette.textPrimary,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
@@ -1408,10 +1408,14 @@ private fun signalTiles(
 
 @Composable
 private fun SignalTrustTile(tile: SignalTile, modifier: Modifier = Modifier) {
-    NoopCard(modifier = modifier.heightIn(min = 112.dp), padding = 14.dp) {
-        Column(verticalArrangement = Arrangement.spacedBy(Metrics.space10)) {
-            Overline(tile.title)
-            Text(tile.value, style = NoopType.headline, color = tile.tint, maxLines = 1, overflow = TextOverflow.Ellipsis)
+    NoopCard(modifier = modifier.heightIn(min = 112.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(Metrics.space8)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Metrics.space6)) {
+                // The tile's state colour lives on a small dot, not on the card.
+                Box(Modifier.size(Metrics.space8).clip(androidx.compose.foundation.shape.CircleShape).background(tile.tint))
+                Text(tile.title, style = NoopType.subhead, color = Palette.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+            Text(tile.value, style = NoopType.number(20f, weight = FontWeight.Bold), color = Palette.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(tile.detail, style = NoopType.footnote, color = Palette.textTertiary, maxLines = 2, overflow = TextOverflow.Ellipsis)
         }
     }

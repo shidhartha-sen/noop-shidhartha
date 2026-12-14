@@ -196,7 +196,7 @@ private fun LiveSessionBody(
             horizontalArrangement = Arrangement.spacedBy(Metrics.space10),
         ) {
             Text(uiString(R.string.l10n_live_session_screen_live_session_73c925a5), style = NoopType.title1, color = Palette.textPrimary)
-            StatePill("BETA", tone = StrandTone.Accent, showsDot = false)
+            StatePill("Beta", tone = StrandTone.Accent, showsDot = false)
         }
 
         Spacer(Modifier.weight(1f))
@@ -417,7 +417,7 @@ private fun LiveSessionSummary(
                 Overline("Live Session", color = teal)
                 Text(uiString(R.string.l10n_live_session_screen_session_summary_f9418e16), style = NoopType.title1, color = Palette.textPrimary)
             }
-            StatePill("BETA", tone = StrandTone.Accent, showsDot = false)
+            StatePill("Beta", tone = StrandTone.Accent, showsDot = false)
         }
 
         // The stale auto-end declares itself — an unexplained early end would read as a bug.

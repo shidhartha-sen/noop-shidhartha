@@ -2623,7 +2623,7 @@
     <string name="scoring_guide_solid">Solid</string>
     <string name="scoring_guide_building">Building</string>
     <string name="scoring_guide_confidence_body">Each score shows its reliability. Calibrating means NOOP is learning your baseline or needs more data. Building means enough data exists for a score, but it is still limited. Solid means all inputs are present. If NOOP cannot calculate a score reliably, it shows no score instead of guessing.</string>
-    <string name="trends_training_load">Training Load</string>
+    <string name="trends_training_load">Training load</string>
     <string name="trends_tl_legend_ctl">CTL · Fitness</string>
     <string name="trends_tl_legend_atl">ATL · Fatigue</string>
     <string name="trends_tl_established">42-day fitness vs 7-day fatigue</string>

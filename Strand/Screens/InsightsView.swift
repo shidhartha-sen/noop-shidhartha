@@ -1118,7 +1118,7 @@ struct InsightsView: View {
                 // the sign-aware tint, the leading-gauge idiom Today uses, so the strength reads at a glance.
                 HStack(alignment: .center) {
                     HStack(spacing: NoopMetrics.space2_5) {
-                        LiquidVessel(value: min(1, abs(e.cohensD) / 0.8), tint: tintColor, animated: false)
+                        FlatProgressRing(value: min(1, abs(e.cohensD) / 0.8), tint: tintColor, lineWidth: 4)
                             .frame(width: 26, height: 26)
                             .accessibilityHidden(true)
                         Text(e.behavior)
@@ -1350,7 +1350,7 @@ struct InsightsView: View {
                 // Liquid magnitude accent: a small filling vessel showing |r| in the correlation's
                 // strength colour, the same leading-gauge idiom Today's card rows + vitals use. Static
                 // (a small gauge doesn't need live slosh); decorative, the exact r + a11y read below.
-                LiquidVessel(value: min(1, abs(r)), tint: strength, animated: false)
+                FlatProgressRing(value: min(1, abs(r)), tint: strength, lineWidth: 4)
                     .frame(width: 28, height: 28)
                     .accessibilityHidden(true)
                 Text(rel.title)

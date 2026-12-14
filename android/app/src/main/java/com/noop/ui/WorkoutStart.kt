@@ -215,12 +215,12 @@ fun WorkoutStartSection(vm: AppViewModel, onAdd: () -> Unit) {
                 // reads on top, the actions sit below with equal weight.
                 Column(verticalArrangement = Arrangement.spacedBy(Metrics.space10), modifier = Modifier.fillMaxWidth()) {
                     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-                        Text(uiString(R.string.l10n_workout_start_w_sport_name_uppercase_e59bc678, w.sport.name.uppercase()), style = NoopType.overline, color = Palette.statusCritical)
+                        Text(uiString(R.string.l10n_workout_start_w_sport_name_uppercase_e59bc678, w.sport.name), style = NoopType.subhead, color = Palette.textPrimary)
                         // A frozen clock alone is ambiguous with a STALLED one, so say which it is. Reuses
                         // the string #1533 already localized rather than minting new copy for a tag.
                         if (w.pausedAtMs != null) {
                             Spacer(Modifier.width(Metrics.space8))
-                            Text(uiString(R.string.workout_action_paused), style = NoopType.overline, color = Palette.textSecondary)
+                            Text(uiString(R.string.workout_action_paused), style = NoopType.footnote, color = Palette.textSecondary)
                         }
                         Spacer(Modifier.width(Metrics.space10))
                         // elapsedClock, not a local %d:%02d — that one had no hour roll-over at all, so a

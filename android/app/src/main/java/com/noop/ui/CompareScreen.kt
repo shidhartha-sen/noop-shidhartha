@@ -751,8 +751,7 @@ private fun MetricChip(
         modifier = modifier
             .clip(shape)
             .liquidPress(interaction)
-            .background(Palette.surfaceOverlay)
-            .border(1.dp, color.copy(alpha = 0.4f), shape)
+            .background(Palette.surfaceInset)
             .padding(horizontal = Metrics.space10, vertical = Metrics.space8),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Metrics.space8),
@@ -800,7 +799,7 @@ private fun OverlaySection(
         SectionHeader("Overlay", overline = range.phrase, trailing = "${series.size} series")
         // Anchor the overlay card to the brand-green chrome world; each line keeps its own categorical
         // series colour so the overlaid lines stay distinguishable against the wash.
-        NoopCard(tint = Palette.accent) {
+        NoopCard {
             Column(verticalArrangement = Arrangement.spacedBy(Metrics.space12)) {
                 Overline("Normalized overlay")
                 Text(
@@ -983,14 +982,13 @@ private fun OverlayChart(series: List<CompareSeries>, modifier: Modifier) {
                                 drawPath(
                                     path = b.path,
                                     color = b.color,
-                                    style = Stroke(width = 2.2f, cap = StrokeCap.Round, join = StrokeJoin.Round),
+                                    style = Stroke(width = 2.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round),
                                 )
                             }
                             // Bevel "now" end-cap on this series' latest point — soft halo + bright core + white centre.
                             b.last?.let { last ->
-                                drawCircle(color = b.color.copy(alpha = 0.30f), radius = 8f, center = last)
-                                drawCircle(color = b.color.copy(alpha = 0.65f), radius = 5f, center = last)
-                                drawCircle(color = tipCore, radius = 2.2f, center = last)
+                                drawCircle(color = b.color, radius = 4f, center = last)
+                                drawCircle(color = tipCore, radius = 1.8f, center = last)
                             }
                         }
                     }
@@ -1282,7 +1280,7 @@ private fun PairCard(p: PairResult) {
     val tint = correlationColor(p.r)
     // Frosted card washed by the relationship's own colour (green positive / rose negative), with a
     // TrendChip surfacing the signed direction at a glance — Today's delta idiom, applied to r.
-    NoopCard(tint = tint) {
+    NoopCard {
         Column(verticalArrangement = Arrangement.spacedBy(Metrics.space8)) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
@@ -1301,27 +1299,22 @@ private fun PairCard(p: PairResult) {
                     modifier = Modifier.weight(1f),
                 )
                 TrendChip(text = signedR(p.r), color = tint)
-                // Small liquid vessel accent for the headline single value: |r| fills the vessel in the
-                // relationship's own tint, with the signed r rolled up over it (white, tabular, hit-
-                // transparent so a tap falls through). Same r, same tint, same signedR formatting the plain
-                // "r = …" readout used — just visualised as a headline vessel. STATIC (animated = false):
-                // up to six of these render in a scrolling list, so they pose once (the pilot's small-gauge
-                // static-raster rule) rather than each running a live clock.
-                Box(modifier = Modifier.size(38.dp), contentAlignment = Alignment.Center) {
-                    LiquidVessel(
-                        value = abs(p.r).coerceIn(0.0, 1.0),
-                        tint = tint,
-                        animated = false,
-                        modifier = Modifier.size(38.dp),
-                    )
-                    CountUpText(
-                        value = p.r,
-                        format = { signedR(it) },
-                        style = NoopType.number(12f, weight = FontWeight.Bold),
-                        color = Color.White,
-                        modifier = Modifier.clearAndSetSemantics {},
-                    )
-                }
+            }
+            // The strength of the relationship as a flat bar: |r| of the full width, in its own colour.
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(Metrics.space6)
+                    .clip(RoundedCornerShape(Metrics.cornerXs))
+                    .background(Palette.surfaceInset),
+            ) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth(abs(p.r).coerceIn(0.0, 1.0).toFloat())
+                        .height(Metrics.space6)
+                        .clip(RoundedCornerShape(Metrics.cornerXs))
+                        .background(tint),
+                )
             }
 
             Text(insightSentence(p), style = NoopType.subhead, color = Palette.textSecondary)

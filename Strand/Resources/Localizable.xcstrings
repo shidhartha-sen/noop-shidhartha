@@ -187447,42 +187447,42 @@
         }
       }
     },
-    "ZONE %lld": {
+    "Zone %lld": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "ZONE %lld"
+            "value": "Zone %lld"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "ZONA %lld"
+            "value": "Zona %lld"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "ZONE %lld"
+            "value": "Zone %lld"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "ZONA %lld"
+            "value": "Zona %lld"
           }
         },
         "pt-PT": {
           "stringUnit": {
             "state": "translated",
-            "value": "ZONA %lld"
+            "value": "Zona %lld"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "ЗОНА %lld"
+            "value": "Зона %lld"
           }
         },
         "zh-Hans": {
@@ -187500,7 +187500,7 @@
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "STREFA %lld"
+            "value": "Strefa %lld"
           }
         }
       }
