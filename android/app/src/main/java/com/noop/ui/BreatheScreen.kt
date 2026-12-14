@@ -18,6 +18,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.Canvas
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -196,7 +198,6 @@ private const val REDUCED_STEADY_ORB = 0.5f
 // translucent near-black (mock rgba(13,14,20,.80)) so it floats over the day-of-sky and the vessel + white
 // count-up read crisp on it; radius 26 + a white@0.11 hairline give the frosted-glass edge. Declared here
 // (not shared from Today) because the Today copies are file-private — same values, kept in lockstep.
-private val LIQUID_HERO_RADIUS = 26.dp
 
 /** The three biofeedback layers as a mode switch (mirrors BreathingView.Mode). */
 private enum class BreatheMode {
@@ -549,9 +550,8 @@ fun BreatheScreen(viewModel: AppViewModel) {
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(LIQUID_HERO_RADIUS))
-                .background(Palette.heroFill.copy(alpha = Palette.heroFill.alpha * CardAppearance.opacity))
-                .border(1.dp, Palette.heroBorder.copy(alpha = Palette.heroBorder.alpha * CardAppearance.opacity), RoundedCornerShape(LIQUID_HERO_RADIUS))
+                .clip(RoundedCornerShape(Metrics.cardRadius))
+                .frostedCardSurface(cornerRadius = Metrics.cardRadius)
                 .padding(Metrics.space24),
         ) {
             Column(
@@ -596,23 +596,28 @@ fun BreatheScreen(viewModel: AppViewModel) {
                         .height(280.dp),
                     contentAlignment = Alignment.Center,
                 ) {
-                    LiquidVessel(
-                        value = orbProgress.toDouble(),
-                        tint = Palette.restBright,
-                        animated = running,
-                        modifier = Modifier.height(280.dp),
-                    )
+                    // A flat pacer: an inset ring, and a disc in the Rest colour that grows on the inhale and
+                    // shrinks on the exhale, driven by the same eased `orbProgress` (breath timing untouched).
+                    val pacerTrack = Palette.surfaceInset
+                    val pacerTint = Palette.restColor
+                    Canvas(Modifier.size(240.dp)) {
+                        val maxR = size.minDimension / 2f
+                        val ring = 2.dp.toPx()
+                        drawCircle(pacerTrack, radius = maxR - ring / 2f, style = Stroke(ring))
+                        val r = maxR * (0.42f + 0.52f * orbProgress.coerceIn(0f, 1f))
+                        drawCircle(pacerTint.copy(alpha = 0.22f), radius = r)
+                        drawCircle(pacerTint, radius = r, style = Stroke(ring))
+                    }
                     Column(
                         horizontalAlignment = Alignment.CenterHorizontally,
                         modifier = Modifier.clearAndSetSemantics {},
                     ) {
                         Text(
                             bpm?.toString() ?: "—",
-                            style = NoopType.number(40f, weight = FontWeight.Bold)
-                                .copy(shadow = Shadow(color = Color.Black.copy(alpha = 0.5f), offset = Offset(0f, 1f), blurRadius = 6f)),
-                            color = Color.White,
+                            style = NoopType.number(40f, weight = FontWeight.Bold),
+                            color = Palette.textPrimary,
                         )
-                        Text("BPM", style = NoopType.footnote.copy(letterSpacing = 0.05.em), color = Palette.textTertiary)
+                        Text("BPM", style = NoopType.footnote, color = Palette.textTertiary)
                     }
                 }
 
@@ -856,10 +861,9 @@ private fun CoherenceCard(rmssd: Double?) {
             // Normalized bar — RMSSD 0..120ms → 0..1 — as a liquid tube (a genuine single-value fill).
             // Static (animated = false): it settles to the level, no per-frame clock, matching the pilot's
             // tube usage on non-live contributor bars.
-            LiquidTube(
+            FlatBar(
                 frac = frac.toDouble(),
                 tint = Palette.restBright,
-                animated = false,
                 modifier = Modifier.fillMaxWidth(),
             )
             Text(
@@ -924,8 +928,8 @@ private fun HapticHint() {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .background(Palette.statusWarning.copy(alpha = 0.08f), shape)
-            .border(1.dp, Palette.statusWarning.copy(alpha = 0.25f), shape)
+            .clip(shape)
+            .frostedCardSurface(cornerRadius = Metrics.cardRadius)
             .padding(Metrics.space14),
         horizontalArrangement = Arrangement.spacedBy(Metrics.space10),
     ) {
@@ -1493,10 +1497,9 @@ private fun calmDidNotFall(
 private fun ProgressBar(frac: Float) {
     // The sweep progress as a liquid tube — a single-value fill. Static (animated = false): it settles to
     // the current sweep fraction with no per-frame clock, matching the pilot's tube usage.
-    LiquidTube(
+    FlatBar(
         frac = frac.toDouble(),
         tint = Palette.restBright,
-        animated = false,
         modifier = Modifier.fillMaxWidth(),
     )
 }

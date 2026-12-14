@@ -76,8 +76,8 @@ private fun StageBreakdownRow(stage: String, minutes: Double, total: Double, col
             },
     ) {
         Text(
-            stage.uppercase(Locale.getDefault()),
-            style = NoopType.overline,
+            stage,
+            style = NoopType.subhead,
             color = Palette.textPrimary,
             maxLines = 1,
             modifier = Modifier.width(56.dp),
@@ -89,16 +89,12 @@ private fun StageBreakdownRow(stage: String, minutes: Double, total: Double, col
             maxLines = 1,
             modifier = Modifier.width(38.dp),
         )
-        // The stage's share-of-night as a liquid TUBE tinted in the stage colour — a genuine single-value
-        // progress bar (minutes / total), so it liquid-ifies cleanly. Posed static (animated = false): a
-        // hero card carries many stage rows, so a per-frame slosh per row isn't worth the cost — the tube
-        // reads as a filled liquid level, matching the pilot's non-hero tubes. Same fraction the % + the
-        // duration carry, so all three agree.
-        LiquidTube(
+        // The stage's share-of-night as a flat bar in the stage colour (minutes / total). Same fraction
+        // the % and the duration carry, so all three agree.
+        FlatBar(
             frac = fraction,
             tint = color,
-            animated = false,
-            height = 16.dp,
+            height = Metrics.space8,
             modifier = Modifier.weight(1f),
         )
         Text(
@@ -545,7 +541,7 @@ internal fun ClockLabelRow(onsetTs: Long, wakeTs: Long) {
  *  rather than repeating the trim/lowercase/"wake"-fold, so a new alias added there is picked up
  *  here automatically instead of needing a matching edit. Unknown stages fall back to the Light
  *  tone, as they did before. */
-private fun stageColorFor(name: String): Color = when (canonicalStage(name)) {
+internal fun stageColorFor(name: String): Color = when (canonicalStage(name)) {
     "deep" -> Palette.sleepDeep
     "rem" -> Palette.sleepREM
     "light" -> Palette.sleepLight

@@ -133,8 +133,6 @@ struct HRVSnapshotView: View {
         StrandCard(padding: 24, tint: StrandPalette.restColor) {
             VStack(spacing: NoopMetrics.space4_5) {
                 ZStack {
-                    ScenicHeroBackground(domain: .rest, starCount: 48)
-                        .clipShape(RoundedRectangle(cornerRadius: NoopMetrics.cardRadius, style: .continuous))
                     captureDial
                         .padding(.vertical, NoopMetrics.space1_5)
                 }
@@ -157,16 +155,12 @@ struct HRVSnapshotView: View {
             let d = min(geo.size.width, geo.size.height)
             ZStack {
                 Circle()
-                    .strokeBorder(StrandPalette.restColor.opacity(0.20), lineWidth: 10)
+                    .strokeBorder(StrandPalette.surfaceInset, lineWidth: 10)
                     .frame(width: d, height: d)
 
                 Circle()
                     .trim(from: 0, to: captureFraction)
-                    .stroke(
-                        AngularGradient(colors: [StrandPalette.restDeep, StrandPalette.restBright],
-                                        center: .center),
-                        style: StrokeStyle(lineWidth: 10, lineCap: .round)
-                    )
+                    .stroke(StrandPalette.restColor, style: StrokeStyle(lineWidth: 10, lineCap: .round))
                     .rotationEffect(.degrees(-90))
                     .frame(width: d, height: d)
                     .animation(.easeInOut(duration: 0.4), value: captureFraction)

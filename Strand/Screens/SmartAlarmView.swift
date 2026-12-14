@@ -82,8 +82,7 @@ struct SmartAlarmView: View {
     // sleep, so it reads in the Rest world (indigo) rather than the brand-green chrome below.
     private var windowHero: some View {
         ZStack {
-            ScenicHeroBackground(domain: .rest)
-                .clipShape(RoundedRectangle(cornerRadius: NoopMetrics.cardRadius, style: .continuous))
+            NoopPanelSurface(cornerRadius: NoopMetrics.cardRadius)
             VStack(alignment: .leading, spacing: NoopMetrics.space3) {
                 Text("Tonight").strandOverline()
                 HStack(alignment: .firstTextBaseline, spacing: NoopMetrics.space3_5) {

@@ -98,7 +98,7 @@ private fun WhyChip(label: String, tint: Color) {
         color = tint,
         modifier = Modifier
             .clip(RoundedCornerShape(50))
-            .background(tint.copy(alpha = 0.14f))
+            .background(Palette.surfaceInset)
             .padding(horizontal = Metrics.space8, vertical = Metrics.space2),
     )
 }
@@ -296,8 +296,7 @@ fun HeadsUpCard(
                 Box(
                     modifier = Modifier
                         .size(30.dp)
-                        .clip(CircleShape)
-                        .background(hue.copy(alpha = 0.16f)),
+                        .clip(CircleShape),
                     contentAlignment = Alignment.Center,
                 ) {
                     Icon(headsUpGlyph(result.level), contentDescription = null, tint = hue, modifier = Modifier.size(15.dp))
