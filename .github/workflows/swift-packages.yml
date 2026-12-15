@@ -45,6 +45,9 @@ jobs:
     runs-on: macos-15
     strategy:
       fail-fast: false
+      # macOS hosted runners are scarce on this fork: queued matrix legs were cancelled after ~15 min
+      # without ever starting. Legs held back by max-parallel do not count as queued, so none time out.
+      max-parallel: 1
       matrix:
         package:
           - WhoopProtocol
@@ -82,6 +85,9 @@ jobs:
     runs-on: macos-15
     strategy:
       fail-fast: false
+      # macOS hosted runners are scarce on this fork: queued matrix legs were cancelled after ~15 min
+      # without ever starting. Legs held back by max-parallel do not count as queued, so none time out.
+      max-parallel: 1
       matrix:
         tool:
           - SleepBench
