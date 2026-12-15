@@ -42,12 +42,9 @@ concurrency:
 
 jobs:
   test:
-    runs-on: macos-15
+    runs-on: macos-15-intel
     strategy:
       fail-fast: false
-      # macOS hosted runners are scarce on this fork: queued matrix legs were cancelled after ~15 min
-      # without ever starting. Legs held back by max-parallel do not count as queued, so none time out.
-      max-parallel: 1
       matrix:
         package:
           - WhoopProtocol
@@ -82,12 +79,9 @@ jobs:
   # label-for-label. Without this job the port drifts the first time someone edits a coefficient, and the
   # tool keeps printing confident numbers about a recipe that no longer exists. The check needs no dataset.
   tools:
-    runs-on: macos-15
+    runs-on: macos-15-intel
     strategy:
       fail-fast: false
-      # macOS hosted runners are scarce on this fork: queued matrix legs were cancelled after ~15 min
-      # without ever starting. Legs held back by max-parallel do not count as queued, so none time out.
-      max-parallel: 1
       matrix:
         tool:
           - SleepBench
