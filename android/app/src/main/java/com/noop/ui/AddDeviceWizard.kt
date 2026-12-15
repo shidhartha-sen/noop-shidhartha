@@ -441,9 +441,9 @@ fun AddDeviceWizard(
                             modifier = Modifier.size(22.dp),
                         )
                     }
-                    Spacer(Modifier.width(6.dp))
+                    Spacer(Modifier.width(Metrics.space6))
                 }
-                Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Metrics.space2)) {
                     Text(hTitle, style = NoopType.title2, color = Palette.textPrimary)
                     hSub?.let {
                         Text(it, style = NoopType.caption, color = Palette.textTertiary)
@@ -698,7 +698,7 @@ private fun ouraHeaderSubtitle(step: OuraStep, advanced: Boolean): String? = whe
 
 @Composable
 private fun TypeStep(onPick: (DeviceType) -> Unit) {
-    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(Metrics.space10)) {
         TypeRow(Icons.Filled.Watch, DeviceType.Whoop5MG.title, "Newer WHOOP band with live data and history sync") {
             onPick(DeviceType.Whoop5MG)
         }
@@ -714,7 +714,7 @@ private fun TypeStep(onPick: (DeviceType) -> Unit) {
 
         // EXPERIMENTAL tier - clearly labelled, opt-in, best-effort. Each is honest about what it can
         // actually read; none fabricates data.
-        Overline("Experimental", modifier = Modifier.padding(top = 8.dp))
+        SettingsLabel(uiString(R.string.revamp_experimental), modifier = Modifier.padding(top = Metrics.space8))
         ExperimentalTierNote()
         TypeRow(Icons.Filled.Circle, DeviceType.Oura.title, "Take over your ring locally. Beta. This replaces the Oura app.") {
             onPick(DeviceType.Oura)
@@ -742,8 +742,8 @@ private fun ExperimentalTierNote() {
             .fillMaxWidth()
             .clip(RoundedCornerShape(Metrics.cornerSm))
             .background(Palette.statusWarning.copy(alpha = 0.10f))
-            .padding(12.dp),
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
+            .padding(Metrics.space12),
+        horizontalArrangement = Arrangement.spacedBy(Metrics.space10),
         verticalAlignment = Alignment.Top,
     ) {
         Icon(Icons.Filled.Science, contentDescription = null, tint = Palette.statusWarning, modifier = Modifier.size(18.dp))
@@ -764,12 +764,12 @@ private fun TypeRow(icon: ImageVector, title: String, subtitle: String, onClick:
             .frostedCardSurface(cornerRadius = 14.dp)
             .clickable(onClick = onClick)
             .semantics { contentDescription = uiString(R.string.l10n_add_device_wizard_title_subtitle_8d9004e8, title, subtitle) }
-            .padding(16.dp),
-        horizontalArrangement = Arrangement.spacedBy(14.dp),
+            .padding(Metrics.space16),
+        horizontalArrangement = Arrangement.spacedBy(Metrics.space14),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(icon, contentDescription = null, tint = Palette.accent, modifier = Modifier.size(28.dp))
-        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Metrics.space4)) {
             Text(title, style = NoopType.headline, color = Palette.textPrimary)
             Text(subtitle, style = NoopType.caption, color = Palette.textTertiary)
         }
@@ -785,8 +785,8 @@ private fun TypeRow(icon: ImageVector, title: String, subtitle: String, onClick:
 @Composable
 private fun WhoopFirstNote() {
     Row(
-        modifier = Modifier.padding(top = 8.dp),
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
+        modifier = Modifier.padding(top = Metrics.space8),
+        horizontalArrangement = Arrangement.spacedBy(Metrics.space10),
         verticalAlignment = Alignment.Top,
     ) {
         Icon(Icons.Filled.FavoriteBorder, contentDescription = null, tint = Palette.textTertiary, modifier = Modifier.size(16.dp))
@@ -811,8 +811,8 @@ private fun OnePhoneWarningCard() {
             .fillMaxWidth()
             .clip(RoundedCornerShape(Metrics.cornerSm))
             .background(Palette.statusWarning.copy(alpha = 0.10f))
-            .padding(12.dp),
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
+            .padding(Metrics.space12),
+        horizontalArrangement = Arrangement.spacedBy(Metrics.space10),
         verticalAlignment = Alignment.Top,
     ) {
         Icon(
@@ -821,7 +821,7 @@ private fun OnePhoneWarningCard() {
             tint = Palette.statusWarning,
             modifier = Modifier.size(18.dp),
         )
-        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(Metrics.space4)) {
             Text(
                 uiString(R.string.l10n_add_device_wizard_one_phone_at_a_time_cff4ff44),
                 style = NoopType.headline,
@@ -840,8 +840,8 @@ private fun OnePhoneWarningCard() {
 
 @Composable
 private fun PrepStep(type: DeviceType, onScan: () -> Unit) {
-    Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        Row(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
+    Column(verticalArrangement = Arrangement.spacedBy(Metrics.space16)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(Metrics.space14), verticalAlignment = Alignment.CenterVertically) {
             Icon(
                 when {
                     type.isWhoop || type == DeviceType.Garmin -> Icons.Filled.Watch
@@ -863,8 +863,8 @@ private fun PrepStep(type: DeviceType, onScan: () -> Unit) {
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(Metrics.cornerSm))
                     .background(Palette.statusWarning.copy(alpha = 0.10f))
-                    .padding(12.dp),
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    .padding(Metrics.space12),
+                horizontalArrangement = Arrangement.spacedBy(Metrics.space10),
                 verticalAlignment = Alignment.Top,
             ) {
                 Icon(Icons.Filled.Science, contentDescription = null, tint = Palette.statusWarning, modifier = Modifier.size(18.dp))
@@ -890,11 +890,11 @@ private fun PrepStep(type: DeviceType, onScan: () -> Unit) {
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(Metrics.cornerSm))
                 .frostedCardSurface(cornerRadius = 14.dp)
-                .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+                .padding(Metrics.space16),
+            verticalArrangement = Arrangement.spacedBy(Metrics.space12),
         ) {
             prepInstructions(type).forEach { line ->
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.Top) {
+                Row(horizontalArrangement = Arrangement.spacedBy(Metrics.space10), verticalAlignment = Alignment.Top) {
                     Text("•", style = NoopType.body, color = Palette.accent)
                     Text(line, style = NoopType.body, color = Palette.textSecondary)
                 }
@@ -1094,7 +1094,7 @@ private fun OuraGateStep(
     onUseFileImport: () -> Unit,
     onAdvanced: () -> Unit,
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(Metrics.space16)) {
         // Beta banner (amber heads-up pattern).
         OuraAmberPanel(
             "Beta. Read this first.",
@@ -1109,10 +1109,10 @@ private fun OuraGateStep(
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(Metrics.cornerSm))
                 .frostedCardSurface(cornerRadius = 14.dp)
-                .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp),
+                .padding(Metrics.space16),
+            verticalArrangement = Arrangement.spacedBy(Metrics.space14),
         ) {
-            Overline("What you get")
+            SettingsLabel(uiString(R.string.revamp_what_you_get))
             OuraBulletList(
                 listOf(
                     "Your ring talks to NOOP only, fully offline, no Oura account.",
@@ -1122,7 +1122,7 @@ private fun OuraGateStep(
                     "NOOP's own Recovery, Strain and Sleep, computed on your device from published methods.",
                 ),
             )
-            Overline("What you lose")
+            SettingsLabel(uiString(R.string.revamp_what_you_lose))
             OuraBulletList(
                 listOf(
                     "The Oura app and your Oura account stop working with this ring. This is the point. " +
@@ -1146,8 +1146,8 @@ private fun OuraGateStep(
                     contentDescription =
                         uiString(R.string.l10n_add_device_wizard_i_understand_this_disconnects_the_ring_ccbb3225)
                 }
-                .padding(12.dp),
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
+                .padding(Metrics.space12),
+            horizontalArrangement = Arrangement.spacedBy(Metrics.space10),
             verticalAlignment = Alignment.Top,
         ) {
             Icon(
@@ -1200,7 +1200,7 @@ private fun OuraAdvancedKeyStep(
 ) {
     val parsed = parseHexKey(keyDraft)
     val showError = keyDraft.isNotBlank() && parsed == null
-    Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(Metrics.space16)) {
         OuraAmberPanel(
             "For power users.",
             "If you extracted your ring's 16-byte key from a previous Oura setup, NOOP can talk to the " +
@@ -1208,7 +1208,7 @@ private fun OuraAdvancedKeyStep(
                 "extract keys for you and cannot help you find one. If you do not know what this means, go " +
                 "back and use the standard setup or file import.",
         )
-        Overline("Ring key (32 hex characters)")
+        SettingsLabel(uiString(R.string.revamp_ring_key_32_hex_characters))
         OutlinedTextField(
             value = keyDraft,
             onValueChange = { onKeyDraft(it) },
@@ -1252,17 +1252,17 @@ private fun OuraAdvancedKeyStep(
 
 @Composable
 private fun OuraPrepStep(advanced: Boolean, onScan: () -> Unit) {
-    Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(Metrics.space16)) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(Metrics.cornerSm))
                 .frostedCardSurface(cornerRadius = 14.dp)
-                .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+                .padding(Metrics.space16),
+            verticalArrangement = Arrangement.spacedBy(Metrics.space12),
         ) {
             ouraPrepInstructions.forEach { line ->
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.Top) {
+                Row(horizontalArrangement = Arrangement.spacedBy(Metrics.space10), verticalAlignment = Alignment.Top) {
                     Icon(Icons.Filled.Check, contentDescription = null, tint = Palette.accent, modifier = Modifier.size(18.dp))
                     Text(line, style = NoopType.body, color = Palette.textSecondary)
                 }
@@ -1318,8 +1318,8 @@ private fun OuraPickStep(
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(Metrics.cornerSm))
                     .frostedCardSurface(cornerRadius = 14.dp)
-                    .padding(20.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp),
+                    .padding(Metrics.space20),
+                verticalArrangement = Arrangement.spacedBy(Metrics.space10),
             ) {
                 CircularProgressIndicator(color = Palette.accent, modifier = Modifier.size(22.dp))
                 Text(uiString(R.string.l10n_add_device_wizard_searching_1a6a5ba8), style = NoopType.body, color = Palette.textPrimary)
@@ -1358,24 +1358,24 @@ private fun OuraConfirmStep(
     onName: (String) -> Unit,
     onAdopt: () -> Unit,
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(Metrics.space16)) {
         // The identified ring: gen name + per-gen capability checklist + a Beta pill.
         Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(Metrics.cornerSm))
                 .frostedCardSurface(cornerRadius = 14.dp)
-                .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+                .padding(Metrics.space16),
+            verticalArrangement = Arrangement.spacedBy(Metrics.space12),
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Metrics.space10)) {
                 Icon(Icons.Filled.Circle, contentDescription = null, tint = Palette.accent, modifier = Modifier.size(24.dp))
                 Text(gen.displayName, style = NoopType.headline, color = Palette.textPrimary, modifier = Modifier.weight(1f))
                 StatePill("Beta", tone = StrandTone.Warning, showsDot = false)
             }
             // Per-gen capability checklist: tick for supported, dash for not-available, * for an estimate.
             ouraCapabilityRows(gen).forEach { (mark, label) ->
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.Top) {
+                Row(horizontalArrangement = Arrangement.spacedBy(Metrics.space8), verticalAlignment = Alignment.Top) {
                     Text(mark, style = NoopType.caption, color = Palette.textTertiary, modifier = Modifier.width(14.dp))
                     Text(label, style = NoopType.caption, color = Palette.textSecondary)
                 }
@@ -1387,7 +1387,7 @@ private fun OuraConfirmStep(
             )
         }
 
-        Overline("Name")
+        SettingsLabel(uiString(R.string.l10n_devices_screen_name_709a2322))
         OutlinedTextField(
             value = name,
             onValueChange = onName,
@@ -1439,10 +1439,10 @@ private fun OuraAdoptingStep() {
             .fillMaxWidth()
             .clip(RoundedCornerShape(Metrics.cornerSm))
             .frostedCardSurface(cornerRadius = 14.dp)
-            .padding(20.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+            .padding(Metrics.space20),
+        verticalArrangement = Arrangement.spacedBy(Metrics.space12),
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Metrics.space12)) {
             CircularProgressIndicator(color = Palette.accent, modifier = Modifier.size(22.dp))
             Text(uiString(R.string.l10n_add_device_wizard_taking_over_your_ring_b64a3852), style = NoopType.headline, color = Palette.textPrimary)
         }
@@ -1463,8 +1463,8 @@ private fun OuraFailedStep(reason: String?, onTryAgain: () -> Unit, onUseFileImp
             .fillMaxWidth()
             .clip(RoundedCornerShape(Metrics.cornerSm))
             .frostedCardSurface(cornerRadius = 14.dp)
-            .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+            .padding(Metrics.space16),
+        verticalArrangement = Arrangement.spacedBy(Metrics.space12),
     ) {
         Text(uiString(R.string.l10n_add_device_wizard_we_could_not_take_over_this_fec1ce93), style = NoopType.headline, color = Palette.textPrimary)
         // Surface the live adopt-failure reason when the source reported one; otherwise the static help.
@@ -1482,7 +1482,7 @@ private fun OuraFailedStep(reason: String?, onTryAgain: () -> Unit, onUseFileImp
             style = NoopType.subhead,
             color = Palette.textSecondary,
         )
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(Metrics.space10)) {
             TextButton(
                 onClick = onTryAgain,
                 modifier = Modifier
@@ -1516,10 +1516,10 @@ private fun OuraAmberPanel(title: String, body: String) {
             .fillMaxWidth()
             .clip(RoundedCornerShape(Metrics.cornerSm))
             .background(Palette.statusWarning.copy(alpha = 0.10f))
-            .padding(12.dp),
-        verticalArrangement = Arrangement.spacedBy(4.dp),
+            .padding(Metrics.space12),
+        verticalArrangement = Arrangement.spacedBy(Metrics.space4),
     ) {
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(horizontalArrangement = Arrangement.spacedBy(Metrics.space8), verticalAlignment = Alignment.CenterVertically) {
             Icon(Icons.Filled.Warning, contentDescription = null, tint = Palette.statusWarning, modifier = Modifier.size(16.dp))
             Text(title, style = NoopType.subhead, color = Palette.statusWarning)
         }
@@ -1530,9 +1530,9 @@ private fun OuraAmberPanel(title: String, body: String) {
 /** A simple bulleted list used in the gate's "what you get / lose" sections. */
 @Composable
 private fun OuraBulletList(lines: List<String>) {
-    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(Metrics.space6)) {
         lines.forEach { line ->
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.Top) {
+            Row(horizontalArrangement = Arrangement.spacedBy(Metrics.space8), verticalAlignment = Alignment.Top) {
                 Text("•", style = NoopType.body, color = Palette.accent)
                 Text(line, style = NoopType.subhead, color = Palette.textSecondary)
             }
@@ -1603,8 +1603,8 @@ private fun PickList(
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(Metrics.cornerSm))
                     .frostedCardSurface(cornerRadius = 14.dp)
-                    .padding(20.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp),
+                    .padding(Metrics.space20),
+                verticalArrangement = Arrangement.spacedBy(Metrics.space10),
             ) {
                 CircularProgressIndicator(color = Palette.accent, modifier = Modifier.size(22.dp))
                 Text(uiString(R.string.l10n_add_device_wizard_searching_1a6a5ba8), style = NoopType.body, color = Palette.textPrimary)
@@ -1629,12 +1629,12 @@ private fun DiscoveredRow(name: String, subtitle: String, rssi: Int, onTap: () -
             .frostedCardSurface(cornerRadius = 12.dp)
             .clickable(onClick = onTap)
             .semantics { contentDescription = uiString(R.string.l10n_add_device_wizard_name_signal_signalbars_level_rssi_of_6aa514f6, name, SignalBars.level(rssi)) }
-            .padding(14.dp),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
+            .padding(Metrics.space14),
+        horizontalArrangement = Arrangement.spacedBy(Metrics.space12),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         SignalBars(rssi)
-        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Metrics.space2)) {
             Text(name, style = NoopType.body, color = Palette.textPrimary)
             Text(subtitle, style = NoopType.caption, color = Palette.textTertiary)
         }
@@ -1658,24 +1658,24 @@ private fun ConfirmStep(
     onName: (String) -> Unit,
     onAdd: () -> Unit,
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(Metrics.space16)) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(Metrics.cornerSm))
                 .frostedCardSurface(cornerRadius = 12.dp)
-                .padding(14.dp),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                .padding(Metrics.space14),
+            horizontalArrangement = Arrangement.spacedBy(Metrics.space12),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             SignalBars(rssi)
-            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(Metrics.space2)) {
                 Text(advertisedName, style = NoopType.headline, color = Palette.textPrimary)
                 Text(brand, style = NoopType.caption, color = Palette.textTertiary)
             }
         }
 
-        Overline("Name")
+        SettingsLabel(uiString(R.string.l10n_devices_screen_name_709a2322))
         OutlinedTextField(
             value = name,
             onValueChange = onName,

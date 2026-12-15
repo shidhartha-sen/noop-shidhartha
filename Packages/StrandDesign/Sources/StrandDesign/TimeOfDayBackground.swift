@@ -360,8 +360,8 @@ public extension View {
         ForEach(DayPart.allCases, id: \.self) { part in
             ZStack {
                 TimeOfDayBackground(dayPart: part)
-                VStack(spacing: 4) {
-                    Text(part.rawValue.uppercased())
+                VStack(spacing: NoopMetrics.space1) {
+                    Text(part.rawValue)
                         .font(StrandFont.overline)
                         .tracking(StrandFont.overlineTracking)
                         .foregroundStyle(StrandPalette.textPrimary)

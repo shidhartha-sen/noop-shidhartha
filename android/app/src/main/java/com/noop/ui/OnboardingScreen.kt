@@ -164,7 +164,7 @@ fun OnboardingScreen(viewModel: AppViewModel, onFinished: () -> Unit) {
                 .statusBarsPadding()
                 .navigationBarsPadding()
                 .padding(horizontal = Metrics.screenPadding)
-                .padding(top = 16.dp, bottom = 16.dp),
+                .padding(top = Metrics.space16, bottom = Metrics.space16),
         ) {
             OnboardingTopBar(
                 page = pageIndex + 1,
@@ -177,7 +177,7 @@ fun OnboardingScreen(viewModel: AppViewModel, onFinished: () -> Unit) {
                     .weight(1f)
                     .fillMaxWidth()
                     .verticalScroll(rememberScrollState())
-                    .padding(top = 44.dp, bottom = 18.dp),
+                    .padding(top = 44.dp, bottom = Metrics.space18),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 when (page) {
@@ -243,12 +243,12 @@ private fun OnboardingTopBar(page: Int, total: Int, progress: Float) {
         label = uiString(R.string.l10n_onboarding_screen_onboardingprogress_6e1e5c29),
     )
 
-    Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(Metrics.space14)) {
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Overline("NOOP", color = Palette.accent)
+            Text("NOOP", style = NoopType.headline, color = Palette.textPrimary)
             Spacer(Modifier.weight(1f))
             Text(uiString(R.string.l10n_onboarding_screen_page_total_50b38f9a, page, total), style = NoopType.captionNumber, color = Palette.textTertiary)
         }
@@ -284,27 +284,22 @@ private fun OnboardingFooter(
         horizontalArrangement = Arrangement.spacedBy(Metrics.gap),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        OutlinedButton(
-            onClick = onBack,
+        // Back is a quiet secondary; the CTA is the step's one primary action.
+        NoopButton(
+            text = uiString(R.string.l10n_onboarding_screen_back_b52b36b7),
+            kind = NoopButtonKind.Secondary,
+            fullWidth = true,
             enabled = canGoBack,
-            colors = ButtonDefaults.outlinedButtonColors(
-                contentColor = Palette.textPrimary,
-                disabledContentColor = Palette.textTertiary,
-            ),
             modifier = Modifier.weight(0.9f),
-        ) {
-            Text(uiString(R.string.l10n_onboarding_screen_back_b52b36b7), style = NoopType.subhead)
-        }
-        Button(
-            onClick = onNext,
-            colors = ButtonDefaults.buttonColors(
-                containerColor = Palette.accent,
-                contentColor = Palette.surfaceBase,
-            ),
+            onClick = onBack,
+        )
+        NoopButton(
+            text = cta,
+            kind = NoopButtonKind.Primary,
+            fullWidth = true,
             modifier = Modifier.weight(1.4f),
-        ) {
-            Text(cta, style = NoopType.headline)
-        }
+            onClick = onNext,
+        )
     }
 }
 
@@ -312,24 +307,26 @@ private fun OnboardingFooter(
 private fun StepShell(
     title: String? = null,
     subtitle: String? = null,
+    illustration: OnboardingMotif? = null,
     content: @Composable () -> Unit,
 ) {
     Column(
         modifier = Modifier.fillMaxWidth(),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(20.dp),
+        verticalArrangement = Arrangement.spacedBy(Metrics.space24),
     ) {
+        illustration?.let { OnboardingIllustration(it) }
         if (title != null || subtitle != null) {
             Column(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(Metrics.space8),
             ) {
                 title?.let {
-                    // Big SF-Rounded hero headline — the onboarding's first-impression voice.
+                    // A large sentence-case title, then one sentence of body.
                     Text(
                         it,
-                        style = NoopType.display(30f),
+                        style = NoopType.title1,
                         color = Palette.textPrimary,
                         textAlign = TextAlign.Center,
                     )
@@ -360,26 +357,25 @@ private fun WelcomeStep() {
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center,
         ) {
-            // The NOOP mark centred on a flat brushed-titanium hero tile (the metallic titanium ramp, a
-            // reset token — no gold). Clean and flat: a hairline rim, no bloom.
+            // The NOOP mark centred on a flat raised disc with a hairline rim: no gradient, no bloom.
             Box(contentAlignment = Alignment.Center, modifier = Modifier.size(150.dp)) {
                 Box(
                     modifier = Modifier
                         .size(150.dp)
                         .clip(CircleShape)
-                        .background(Brush.linearGradient(*Palette.titaniumGradient.toTypedArray()))
+                        .background(Palette.surfaceRaised)
                         .border(1.dp, Palette.hairline, CircleShape),
                 )
                 BrandMark(size = 104.dp)
             }
-            Spacer(Modifier.height(18.dp))
+            Spacer(Modifier.height(Metrics.space24))
             Text(
                 uiString(R.string.l10n_onboarding_screen_all_your_data_none_of_the_6fc6f26d),
-                style = NoopType.title2,
-                color = Palette.textSecondary,
+                style = NoopType.title1,
+                color = Palette.textPrimary,
                 textAlign = TextAlign.Center,
             )
-            Spacer(Modifier.height(12.dp))
+            Spacer(Modifier.height(Metrics.space12))
             Text(
                 uiString(R.string.l10n_onboarding_screen_a_private_window_into_your_recovery_b8dd2ff2),
                 style = NoopType.body,
@@ -395,6 +391,7 @@ private fun WhatItDoesStep() {
     StepShell(
         title = uiString(R.string.l10n_onboarding_screen_what_noop_does_b25b362d),
         subtitle = uiString(R.string.onboarding_three_promises),
+        illustration = OnboardingMotif.Heart,
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(Metrics.gap)) {
             FeatureRow(
@@ -424,6 +421,7 @@ private fun ExpectationsStep() {
     StepShell(
         title = uiString(R.string.l10n_onboarding_screen_what_to_expect_ed98f851),
         subtitle = uiString(R.string.onboarding_expectations_subtitle),
+        illustration = OnboardingMotif.Moon,
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(Metrics.gap)) {
             AppChangelog.expectations.forEach { e ->
@@ -438,13 +436,13 @@ private fun BluetoothStep() {
     StepShell(
         title = uiString(R.string.l10n_onboarding_screen_a_quick_word_before_you_connect_5a29015a),
         subtitle = uiString(R.string.onboarding_bluetooth_subtitle),
+        illustration = OnboardingMotif.Signal,
     ) {
         Column(
             modifier = Modifier.fillMaxWidth(),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(18.dp),
+            verticalArrangement = Arrangement.spacedBy(Metrics.space18),
         ) {
-            IconBadge(icon = Icons.Filled.Bluetooth, tint = Palette.accent, size = 86)
             InfoCard(
                 icon = Icons.Filled.Lock,
                 tint = Palette.statusPositive,
@@ -462,15 +460,15 @@ private fun WearStep() {
     StepShell(
         title = uiString(R.string.l10n_onboarding_screen_put_your_strap_on_031d4807),
         subtitle = uiString(R.string.onboarding_wear_subtitle),
+        illustration = OnboardingMotif.Strap,
     ) {
         Column(
             modifier = Modifier.fillMaxWidth(),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(18.dp),
+            verticalArrangement = Arrangement.spacedBy(Metrics.space18),
         ) {
-            IconBadge(icon = Icons.Filled.Sensors, tint = Palette.accent, size = 86)
-            NoopCard(padding = 18.dp) {
-                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            NoopCard() {
+                Column(verticalArrangement = Arrangement.spacedBy(Metrics.space12)) {
                     Checkline(uiString(R.string.onboarding_wear_snug))
                     Checkline(uiString(R.string.onboarding_wear_charge))
                     Checkline(uiString(R.string.onboarding_wear_nearby))
@@ -517,7 +515,7 @@ private fun ConnectStep(viewModel: AppViewModel) {
         Column(
             modifier = Modifier.fillMaxWidth(),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(16.dp),
+            verticalArrangement = Arrangement.spacedBy(Metrics.space16),
         ) {
             IconBadge(
                 icon = if (live.bonded) Icons.Filled.CheckCircle else Icons.Filled.Bluetooth,
@@ -545,10 +543,10 @@ private fun ConnectStep(viewModel: AppViewModel) {
 
             if (!live.bonded) {
                 NoopCard(padding = 16.dp) {
-                    Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                    Column(verticalArrangement = Arrangement.spacedBy(Metrics.space14)) {
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                            horizontalArrangement = Arrangement.spacedBy(Metrics.space12),
                         ) {
                             Text(uiString(R.string.l10n_onboarding_screen_strap_02b88eeb), style = NoopType.footnote, color = Palette.textSecondary)
                             SegmentedPillControl(
@@ -566,17 +564,17 @@ private fun ConnectStep(viewModel: AppViewModel) {
                             )
                         }
 
-                        Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
+                        Row(horizontalArrangement = Arrangement.spacedBy(Metrics.space10), modifier = Modifier.fillMaxWidth()) {
                             Button(
                                 onClick = { requestConnect() },
                                 colors = ButtonDefaults.buttonColors(
                                     containerColor = Palette.accent,
-                                    contentColor = Palette.surfaceBase,
+                                    contentColor = Palette.onAccent,
                                 ),
                                 modifier = Modifier.weight(1f),
                             ) {
                                 Icon(Icons.Filled.Bluetooth, contentDescription = null, modifier = Modifier.size(18.dp))
-                                Spacer(Modifier.width(6.dp))
+                                Spacer(Modifier.width(Metrics.space6))
                                 Text(uiString(R.string.onboarding_rescan), style = NoopType.body)
                             }
                             OutlinedButton(
@@ -636,14 +634,14 @@ private fun BondedStep(viewModel: AppViewModel) {
                     modifier = Modifier.size(54.dp),
                 )
             }
-            Spacer(Modifier.height(24.dp))
+            Spacer(Modifier.height(Metrics.space24))
             Text(
                 uiString(R.string.l10n_onboarding_screen_you_re_connected_7e06aee0),
                 style = NoopType.title1,
                 color = Palette.textPrimary,
                 textAlign = TextAlign.Center,
             )
-            Spacer(Modifier.height(10.dp))
+            Spacer(Modifier.height(Metrics.space10))
             Text(
                 live.batteryPct?.let { uiString(R.string.onboarding_strap_bonded_battery, it.toInt()) }
                     ?: uiString(R.string.onboarding_strap_bonded_ready),
@@ -687,8 +685,8 @@ private fun ProfileStep() {
         title = uiString(R.string.l10n_onboarding_screen_about_you_5c4698b6),
         subtitle = uiString(R.string.onboarding_profile_subtitle),
     ) {
-        NoopCard(padding = 18.dp) {
-            Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        NoopCard() {
+            Column(verticalArrangement = Arrangement.spacedBy(Metrics.space14)) {
                 ProfileFieldRow(label = uiString(R.string.l10n_onboarding_screen_age_ff9f1ff3)) {
                     WheelPickerField(
                         value = "${profile.age}",
@@ -702,8 +700,8 @@ private fun ProfileStep() {
                     )
                 }
                 ThinDivider()
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Overline(uiString(R.string.onboarding_sex), color = Palette.textTertiary)
+                Column(verticalArrangement = Arrangement.spacedBy(Metrics.space8)) {
+                    SettingsLabel(uiString(R.string.onboarding_sex), color = Palette.textTertiary)
                     SegmentedPillControl(
                         items = ONBOARDING_SEX_OPTIONS,
                         selection = ONBOARDING_SEX_OPTIONS.firstOrNull { it.tag == profile.sex }
@@ -716,8 +714,8 @@ private fun ProfileStep() {
                 ThinDivider()
                 // Keep the two choices explicit: "Metric/Imperial" alone cannot describe common mixed
                 // conventions such as Canadian pounds with kilometres.
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Overline(uiString(R.string.units_body_measurements), color = Palette.textTertiary)
+                Column(verticalArrangement = Arrangement.spacedBy(Metrics.space8)) {
+                    SettingsLabel(uiString(R.string.units_body_measurements), color = Palette.textTertiary)
                     SegmentedPillControl(
                         items = listOf(UnitSystem.METRIC, UnitSystem.IMPERIAL),
                         selection = unitSystem,
@@ -730,8 +728,8 @@ private fun ProfileStep() {
                     )
                 }
                 ThinDivider()
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Overline(uiString(R.string.units_exercise_distance_pace), color = Palette.textTertiary)
+                Column(verticalArrangement = Arrangement.spacedBy(Metrics.space8)) {
+                    SettingsLabel(uiString(R.string.units_exercise_distance_pace), color = Palette.textTertiary)
                     SegmentedPillControl(
                         items = listOf(UnitSystem.METRIC, UnitSystem.IMPERIAL),
                         selection = distanceUnitSystem,
@@ -775,7 +773,7 @@ private fun ProfileStep() {
         Row(
             modifier = Modifier.semantics { contentDescription = uiString(R.string.l10n_onboarding_screen_estimated_max_heart_rate_profile_hrmax_622da889, profile.hrMax) },
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            horizontalArrangement = Arrangement.spacedBy(Metrics.space8),
         ) {
             Icon(Icons.Filled.FavoriteBorder, contentDescription = null, tint = Palette.accent, modifier = Modifier.size(17.dp))
             Text(
@@ -875,7 +873,7 @@ private fun ImportStep(viewModel: AppViewModel) {
         Column(
             modifier = Modifier.fillMaxWidth(),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(14.dp),
+            verticalArrangement = Arrangement.spacedBy(Metrics.space14),
         ) {
             IconBadge(icon = Icons.Filled.Storage, tint = Palette.accent, size = 82)
             InfoCard(
@@ -886,7 +884,7 @@ private fun ImportStep(viewModel: AppViewModel) {
             )
 
             NoopCard(padding = 16.dp) {
-                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(Metrics.space10)) {
                     OnboardingActionButton(
                         label = uiString(R.string.l10n_onboarding_screen_import_whoop_export_zip_16f4176b),
                         icon = Icons.Filled.FileUpload,
@@ -943,7 +941,7 @@ private fun NotificationsStep() {
         Column(
             modifier = Modifier.fillMaxWidth(),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(18.dp),
+            verticalArrangement = Arrangement.spacedBy(Metrics.space18),
         ) {
             IconBadge(icon = Icons.Filled.Notifications, tint = Palette.accent, size = 86)
             InfoCard(
@@ -961,7 +959,7 @@ private fun NotificationsStep() {
 // A late step that tells new users NOOP's look is theirs to set — the same System / Light / Dark
 // choice that lives in Settings → Appearance, with a live preview. Writing the choice flips the whole
 // app immediately (AppearancePrefs.mode is snapshot state; Palette re-resolves live), so the picker
-// IS the preview — and two mini swatches show both the warm-paper Light and dark blue-grey looks.
+// IS the preview — and two mini swatches show both the grey Light and charcoal Dark looks.
 @Composable
 private fun AppearanceStep() {
     val context = LocalContext.current
@@ -974,9 +972,9 @@ private fun AppearanceStep() {
         Column(
             modifier = Modifier.fillMaxWidth(),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(18.dp),
+            verticalArrangement = Arrangement.spacedBy(Metrics.space18),
         ) {
-            // Two mini look-swatches so the choice is concrete: warm-paper Light and dark blue-grey.
+            // Two mini look-swatches so the choice is concrete: grey Light and charcoal Dark.
             // The one matching the live theme carries an accent (blue) rim; System shows whichever
             // the phone is currently on.
             Row(
@@ -997,8 +995,8 @@ private fun AppearanceStep() {
                 )
             }
 
-            NoopCard(padding = 18.dp) {
-                Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+            NoopCard() {
+                Column(verticalArrangement = Arrangement.spacedBy(Metrics.space14)) {
                     ProfileFieldRow(label = uiString(R.string.l10n_onboarding_screen_theme_a797e309)) {
                         SegmentedPillControl(
                             items = listOf(AppearanceMode.SYSTEM, AppearanceMode.LIGHT, AppearanceMode.DARK),
@@ -1020,7 +1018,7 @@ private fun AppearanceStep() {
                     }
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        horizontalArrangement = Arrangement.spacedBy(Metrics.space10),
                     ) {
                         Icon(
                             Icons.Filled.Palette,
@@ -1057,7 +1055,7 @@ private fun ThemeSwatch(
     Column(
         modifier = modifier,
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(6.dp),
+        verticalArrangement = Arrangement.spacedBy(Metrics.space6),
     ) {
         Box(
             modifier = Modifier
@@ -1070,12 +1068,12 @@ private fun ThemeSwatch(
                     color = if (selected) Palette.accent else tokens.hairline,
                     shape = RoundedCornerShape(Metrics.cornerSm),
                 )
-                .padding(12.dp),
+                .padding(Metrics.space12),
             contentAlignment = Alignment.CenterStart,
         ) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                horizontalArrangement = Arrangement.spacedBy(Metrics.space10),
             ) {
                 // A mini score bead in the live accent (reset blue — gold is killed), on the theme's
                 // raised card. Uses the live Palette.accent, not tokens.gold (whose LIGHT value is still
@@ -1086,7 +1084,7 @@ private fun ThemeSwatch(
                         .clip(CircleShape)
                         .background(Palette.accent),
                 )
-                Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(Metrics.space4)) {
                     Box(
                         modifier = Modifier
                             .width(46.dp)
@@ -1122,15 +1120,15 @@ private fun DoneStep() {
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center,
         ) {
-            IconBadge(icon = Icons.Filled.CheckCircle, tint = Palette.statusPositive, size = 100)
-            Spacer(Modifier.height(22.dp))
+            OnboardingIllustration(OnboardingMotif.Done)
+            Spacer(Modifier.height(Metrics.space24))
             Text(
                 uiString(R.string.l10n_onboarding_screen_your_thread_starts_here_acdccf92),
                 style = NoopType.title1,
                 color = Palette.textPrimary,
                 textAlign = TextAlign.Center,
             )
-            Spacer(Modifier.height(10.dp))
+            Spacer(Modifier.height(Metrics.space10))
             Text(
                 uiString(R.string.l10n_onboarding_screen_every_beat_every_night_every_day_ab536123),
                 style = NoopType.body,
@@ -1145,13 +1143,13 @@ private fun DoneStep() {
 
 @Composable
 private fun FeatureRow(icon: ImageVector, tint: Color, title: String, body: String) {
-    NoopCard(padding = 16.dp) {
+    NoopCard() {
         Row(
-            horizontalArrangement = Arrangement.spacedBy(14.dp),
+            horizontalArrangement = Arrangement.spacedBy(Metrics.space14),
             verticalAlignment = Alignment.Top,
         ) {
             IconSquare(icon = icon, tint = tint)
-            Column(verticalArrangement = Arrangement.spacedBy(5.dp), modifier = Modifier.weight(1f)) {
+            Column(verticalArrangement = Arrangement.spacedBy(Metrics.space4), modifier = Modifier.weight(1f)) {
                 Text(title, style = NoopType.headline, color = Palette.textPrimary)
                 Text(body, style = NoopType.subhead, color = Palette.textSecondary)
             }
@@ -1161,15 +1159,15 @@ private fun FeatureRow(icon: ImageVector, tint: Color, title: String, body: Stri
 
 @Composable
 private fun ExpectationCard(e: AppChangelog.Expectation) {
-    NoopCard(padding = 14.dp) {
+    NoopCard() {
         Row(
-            horizontalArrangement = Arrangement.spacedBy(14.dp),
+            horizontalArrangement = Arrangement.spacedBy(Metrics.space14),
             verticalAlignment = Alignment.Top,
         ) {
-            Icon(e.icon, contentDescription = null, tint = Palette.accent, modifier = Modifier.size(22.dp))
+            IconSquare(icon = e.icon, tint = Palette.accent)
             Column(
                 modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(4.dp),
+                verticalArrangement = Arrangement.spacedBy(Metrics.space4),
             ) {
                 Text(e.title, style = NoopType.headline, color = Palette.textPrimary)
                 Text(e.body, style = NoopType.subhead, color = Palette.textSecondary)
@@ -1182,11 +1180,11 @@ private fun ExpectationCard(e: AppChangelog.Expectation) {
 private fun InfoCard(icon: ImageVector, tint: Color, title: String, message: String) {
     NoopCard(padding = 16.dp) {
         Row(
-            horizontalArrangement = Arrangement.spacedBy(14.dp),
+            horizontalArrangement = Arrangement.spacedBy(Metrics.space14),
             verticalAlignment = Alignment.Top,
         ) {
             IconSquare(icon = icon, tint = tint)
-            Column(verticalArrangement = Arrangement.spacedBy(5.dp), modifier = Modifier.weight(1f)) {
+            Column(verticalArrangement = Arrangement.spacedBy(Metrics.space4), modifier = Modifier.weight(1f)) {
                 Text(title, style = NoopType.headline, color = Palette.textPrimary)
                 Text(message, style = NoopType.subhead, color = Palette.textSecondary)
             }
@@ -1207,13 +1205,13 @@ private fun OnboardingActionButton(
         modifier = Modifier.fillMaxWidth(),
         colors = ButtonDefaults.buttonColors(
             containerColor = Palette.accent,
-            contentColor = Palette.surfaceBase,
+            contentColor = Palette.onAccent,
             disabledContainerColor = Palette.surfaceInset,
             disabledContentColor = Palette.textTertiary,
         ),
     ) {
         Icon(icon, contentDescription = null, modifier = Modifier.size(18.dp))
-        Spacer(Modifier.width(8.dp))
+        Spacer(Modifier.width(Metrics.space8))
         Text(label, style = NoopType.body)
     }
 }
@@ -1222,7 +1220,7 @@ private fun OnboardingActionButton(
 private fun Checkline(text: String) {
     Row(
         modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
+        horizontalArrangement = Arrangement.spacedBy(Metrics.space10),
         verticalAlignment = Alignment.Top,
     ) {
         Icon(Icons.Filled.Check, contentDescription = null, tint = Palette.statusPositive, modifier = Modifier.size(17.dp))
@@ -1236,8 +1234,7 @@ private fun IconBadge(icon: ImageVector, tint: Color, size: Int) {
         modifier = Modifier
             .size(size.dp)
             .clip(CircleShape)
-            .background(tint.copy(alpha = 0.13f))
-            .border(1.dp, tint.copy(alpha = 0.28f), CircleShape),
+            .background(tint.copy(alpha = StrandAlpha.selectedFill)),
         contentAlignment = Alignment.Center,
     ) {
         Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size((size * 0.42f).dp))
@@ -1248,10 +1245,9 @@ private fun IconBadge(icon: ImageVector, tint: Color, size: Int) {
 private fun IconSquare(icon: ImageVector, tint: Color) {
     Box(
         modifier = Modifier
-            .size(42.dp)
+            .size(40.dp)
             .clip(RoundedCornerShape(Metrics.cornerSm))
-            .background(tint.copy(alpha = 0.13f))
-            .border(1.dp, tint.copy(alpha = 0.22f), RoundedCornerShape(Metrics.cornerSm)),
+            .background(tint.copy(alpha = StrandAlpha.selectedFill)),
         contentAlignment = Alignment.Center,
     ) {
         Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(20.dp))
@@ -1266,7 +1262,7 @@ private fun ProfileFieldRow(label: String, control: @Composable () -> Unit) {
             .fillMaxWidth()
             .heightIn(min = 44.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(16.dp),
+        horizontalArrangement = Arrangement.spacedBy(Metrics.space16),
     ) {
         Text(label, style = NoopType.body, color = Palette.textPrimary, modifier = Modifier.weight(1f))
         control()

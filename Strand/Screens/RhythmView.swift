@@ -69,7 +69,7 @@ public enum RhythmConsent {
 private struct RhythmDisclaimerNote: View {
     var body: some View {
         StrandCard(padding: 16) {
-            HStack(alignment: .top, spacing: 12) {
+            HStack(alignment: .top, spacing: NoopMetrics.space3) {
                 Image(systemName: "info.circle")
                     .font(StrandFont.subhead)
                     .foregroundStyle(StrandPalette.textTertiary)
@@ -103,7 +103,7 @@ struct RhythmConsentGate: View {
             StrandPalette.surfaceBase.ignoresSafeArea()
 
             VStack(spacing: 0) {
-                VStack(spacing: 6) {
+                VStack(spacing: NoopMetrics.space1_5) {
                     Text("Before you turn on Rhythm")
                         .font(StrandFont.title1)
                         .foregroundStyle(StrandPalette.textPrimary)
@@ -114,13 +114,13 @@ struct RhythmConsentGate: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 .padding(.top, 36)
-                .padding(.bottom, 22)
-                .padding(.horizontal, 24)
+                .padding(.bottom, NoopMetrics.space5)
+                .padding(.horizontal, NoopMetrics.space6)
 
                 ScrollView {
-                    VStack(alignment: .leading, spacing: 18) {
+                    VStack(alignment: .leading, spacing: NoopMetrics.space4_5) {
                         ForEach(RhythmConsent.points, id: \.0) { point in
-                            VStack(alignment: .leading, spacing: 4) {
+                            VStack(alignment: .leading, spacing: NoopMetrics.space1) {
                                 Text(point.0)
                                     .font(StrandFont.headline)
                                     .foregroundStyle(StrandPalette.textPrimary)
@@ -134,11 +134,11 @@ struct RhythmConsentGate: View {
                         Text("This is a wellness visualization, not a screening test. It does not tell you to see a clinician and it names no condition. This is not legal or medical advice.")
                             .font(StrandFont.footnote)
                             .foregroundStyle(StrandPalette.textTertiary)
-                            .padding(.top, 2)
+                            .padding(.top, NoopMetrics.spaceHalf)
                             .fixedSize(horizontal: false, vertical: true)
                     }
-                    .padding(.horizontal, 30)
-                    .padding(.bottom, 18)
+                    .padding(.horizontal, NoopMetrics.space8)
+                    .padding(.bottom, NoopMetrics.space4_5)
                 }
                 #if os(iOS)
                 // #697/#horizontal-swipe parity, see ScreenScaffold.
@@ -149,7 +149,7 @@ struct RhythmConsentGate: View {
                     .fill(StrandPalette.hairline)
                     .frame(height: 1)
 
-                VStack(spacing: 16) {
+                VStack(spacing: NoopMetrics.space4) {
                     Toggle(isOn: $checked) {
                         Text("I understand this is an experimental wellness feature, not a medical device or a diagnosis.")
                             .font(StrandFont.footnote)
@@ -172,7 +172,7 @@ struct RhythmConsentGate: View {
                             .tapButtonStyle(.noopGhost)
                     }
                 }
-                .padding(26)
+                .padding(NoopMetrics.space6)
             }
             .frame(maxWidth: 560, maxHeight: 680)
         }
@@ -381,14 +381,14 @@ struct RhythmView: View {
     /// the short `chipLabel` sits in the pill, the sentence `headlineDetail` reads below. Non-diagnostic.
     private var statusChip: some View {
         let label = night?.overall ?? headlineWindow?.label ?? .unreadable
-        return HStack(spacing: 6) {
+        return HStack(spacing: NoopMetrics.space1_5) {
             Image(systemName: Self.statusIcon(label))
             Text(chipLabel(label))
         }
         .font(StrandFont.subhead)
         .foregroundStyle(StrandPalette.restBright)
-        .padding(.horizontal, 12)
-        .padding(.vertical, 7)
+        .padding(.horizontal, NoopMetrics.space3)
+        .padding(.vertical, NoopMetrics.space2)
         .background(StrandPalette.restColor.opacity(0.16), in: Capsule(style: .continuous))
         .overlay(Capsule(style: .continuous).strokeBorder(StrandPalette.restColor.opacity(0.34), lineWidth: 1))
     }
@@ -416,9 +416,9 @@ struct RhythmView: View {
 
     private var summaryCard: some View {
         StrandCard(padding: 18, tint: StrandPalette.restColor) {
-            VStack(alignment: .leading, spacing: 10) {
+            VStack(alignment: .leading, spacing: NoopMetrics.space2_5) {
                 HStack(alignment: .firstTextBaseline) {
-                    Text("LAST NIGHT").strandOverline()
+                    Text("Last night").strandOverline()
                     Spacer()
                     ScoreStatePill(confidenceState, text: confidenceText)
                 }
@@ -433,13 +433,13 @@ struct RhythmView: View {
                 // liquid tube idiom, drawn in the same Rest-blue world so it never reads as alarm. The
                 // stats grid below still prints every exact number; these are a descriptive picture.
                 if let hw = headlineWindow {
-                    VStack(spacing: 8) {
+                    VStack(spacing: NoopMetrics.space2) {
                         liquidStatRow("Beat-to-beat variation", frac: hw.normRmssd,
                                       tint: StrandPalette.restBright)
                         liquidStatRow("Extra or skipped beats", frac: hw.ectopicFraction,
                                       tint: StrandPalette.restColor)
                     }
-                    .padding(.top, 2)
+                    .padding(.top, NoopMetrics.spaceHalf)
                 }
             }
         }
@@ -450,19 +450,17 @@ struct RhythmView: View {
     /// Static tube so a page of them costs one cached frame each. Decorative for VoiceOver (the numbers
     /// grid carries the meaning).
     private func liquidStatRow(_ label: LocalizedStringKey, frac: Double?, tint: Color) -> some View {
-        VStack(alignment: .leading, spacing: 5) {
+        VStack(alignment: .leading, spacing: NoopMetrics.space1) {
             HStack {
                 Text(label)
                     .font(StrandFont.overline)
-                    .tracking(StrandFont.overlineTracking)
-                    .textCase(.uppercase)
                     .foregroundStyle(StrandPalette.textTertiary)
                 Spacer()
                 Text(percent(frac))
                     .font(StrandFont.captionNumber)
                     .foregroundStyle(StrandPalette.textSecondary)
             }
-            LiquidTube(frac: max(0, min(1, frac ?? 0)), tint: tint, height: 8, animated: false)
+            FlatBar(frac: max(0, min(1, frac ?? 0)), tint: tint, height: NoopMetrics.space2)
         }
         .accessibilityHidden(true)
     }
@@ -471,13 +469,11 @@ struct RhythmView: View {
 
     private var plotCard: some View {
         StrandCard(padding: 18, tint: StrandPalette.restColor) {
-            VStack(alignment: .leading, spacing: 12) {
-                Text("BEAT-TO-BEAT SCATTER").strandOverline()
+            VStack(alignment: .leading, spacing: NoopMetrics.space3) {
+                Text("Beat-to-beat scatter").strandOverline()
                 ZStack {
-                    ScenicHeroBackground(domain: .rest, starCount: 36)
-                        .clipShape(RoundedRectangle(cornerRadius: NoopMetrics.tileRadius, style: .continuous))
                     PoincarePlot(points: allPoints)
-                        .padding(8)
+                        .padding(NoopMetrics.space2)
                 }
                 .frame(height: NoopMetrics.chartHeight + 24)
 
@@ -493,33 +489,33 @@ struct RhythmView: View {
 
     private var statsCard: some View {
         VStack(alignment: .leading, spacing: NoopMetrics.gap) {
-            SectionHeader("The numbers", overline: "DESCRIPTIVE STATS")
+            SectionHeader("The numbers", overline: "Descriptive stats")
             HStack(spacing: NoopMetrics.gap) {
-                StatTile(label: "SHORT AXIS",
+                StatTile(label: "Short axis",
                          value: fmt(headlineWindow?.sd1, "%.0f"),
                          caption: String(localized: "SD1 · ms"),
                          accent: StrandPalette.restBright)
-                StatTile(label: "LONG AXIS",
+                StatTile(label: "Long axis",
                          value: fmt(headlineWindow?.sd2, "%.0f"),
                          caption: String(localized: "SD2 · ms"),
                          accent: StrandPalette.restColor)
             }
             HStack(spacing: NoopMetrics.gap) {
-                StatTile(label: "CLOUD SHAPE",
+                StatTile(label: "Cloud shape",
                          value: fmt(headlineWindow?.sd1sd2, "%.2f"),
                          caption: String(localized: "SD1:SD2 ratio"),
                          accent: StrandPalette.metricCyan)
-                StatTile(label: "BEAT-TO-BEAT",
+                StatTile(label: "Beat-to-beat",
                          value: percent(headlineWindow?.normRmssd),
                          caption: String(localized: "variation index"),
                          accent: StrandPalette.metricPurple)
             }
             HStack(spacing: NoopMetrics.gap) {
-                StatTile(label: "EXTRA / SKIPPED",
+                StatTile(label: "Extra / skipped",
                          value: percent(headlineWindow?.ectopicFraction),
                          caption: String(localized: "of beats"),
                          accent: StrandPalette.restColor)
-                StatTile(label: "BEATS READ",
+                StatTile(label: "Beats read",
                          value: headlineWindow.map { "\($0.nBeats)" } ?? "—",
                          caption: String(localized: "clean intervals"),
                          accent: StrandPalette.textSecondary)
@@ -554,7 +550,7 @@ struct RhythmView: View {
 
     private var methodologyCard: some View {
         StrandCard {
-            VStack(alignment: .leading, spacing: 8) {
+            VStack(alignment: .leading, spacing: NoopMetrics.space2) {
                 Text("How this is measured").strandOverline()
                 Text("During quiet, still, resting windows, NOOP looks at the timing between your heartbeats (R-R intervals) and draws their Poincaré scatter. From the cloud it computes its short and long axes (SD1, SD2) and a few plain regularity numbers. Movement and noisy windows are skipped, not shown. These are transparent, published descriptive statistics: a picture of your timing, never a clinical measurement.")
                     .font(StrandFont.footnote)

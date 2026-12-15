@@ -181,12 +181,12 @@ struct CoupledView: View {
             showChargeBreakdown = true
         } label: {
             card {
-                VStack(spacing: 14) {
+                VStack(spacing: NoopMetrics.space3_5) {
                     SectionHeader("Recovery", overline: "Coupled read")
                         .frame(maxWidth: .infinity, alignment: .leading)
                     ZStack {
-                        LiquidVessel(value: recovery.map { max(0, min(1, $0 / 100)) },
-                                     tint: StrandPalette.chargeColor, animated: recovery != nil)
+                        FlatProgressRing(value: recovery.map { max(0, min(1, $0 / 100)) },
+                                     tint: StrandPalette.chargeColor, lineWidth: 12)
                             // A carried (not-yet-rescored) morning reads dimmed, the Today #802 idiom.
                             .opacity(isCarryingRecovery ? 0.85 : 1)
                             .frame(width: 200, height: 200)
@@ -215,31 +215,29 @@ struct CoupledView: View {
     @ViewBuilder
     private var heroCentre: some View {
         let sampled = recovery.map { StrandPalette.recoveryColor($0) } ?? StrandPalette.textTertiary
-        VStack(spacing: 4) {
+        VStack(spacing: NoopMetrics.space1) {
             if let r = recovery {
                 CountUpText(value: r,
                             format: { "\(Int($0.rounded()))%" },
                             font: StrandFont.number(48),
-                            color: .white)
-                    .shadow(color: .black.opacity(0.5), radius: 6, y: 1)
+                            color: StrandPalette.textPrimary)
                     .lineLimit(1)
                     .minimumScaleFactor(0.5)
             } else {
                 Text("—")
                     .font(StrandFont.number(48))
-                    .foregroundStyle(.white)
-                    .shadow(color: .black.opacity(0.5), radius: 6, y: 1)
+                    .foregroundStyle(StrandPalette.textPrimary)
             }
-            Text("RECOVERY")
+            Text("Recovery")
                 .font(StrandFont.overline)
                 .tracking(StrandFont.overlineTracking)
                 .foregroundStyle(sampled)
             if let word = TodayView.readinessWord(readinessLevel) {
                 readinessPill(word)
-                    .padding(.top, 2)
+                    .padding(.top, NoopMetrics.spaceHalf)
             }
         }
-        .padding(.horizontal, 24)
+        .padding(.horizontal, NoopMetrics.space6)
     }
 
     /// The honest state line under the ring: the "Last night · <date>" stamp when carrying a prior score
@@ -270,11 +268,11 @@ struct CoupledView: View {
     /// Today hero pill chrome. Reuses TodayView's word + level colour so the read stays consistent.
     private func readinessPill(_ word: String) -> some View {
         let tint = readinessTint(readinessLevel)
-        return Text(word.uppercased())
+        return Text(word)
             .font(StrandFont.overline)
             .tracking(StrandFont.overlineTracking)
             .foregroundStyle(tint)
-            .padding(.horizontal, 12).padding(.vertical, 5)
+            .padding(.horizontal, NoopMetrics.space3).padding(.vertical, NoopMetrics.space1)
             .background(Capsule(style: .continuous).fill(tint.opacity(0.12)))
             .overlay(Capsule(style: .continuous).stroke(tint.opacity(0.32), lineWidth: 1))
             .accessibilityLabel("Readiness: \(word)")
@@ -295,35 +293,34 @@ struct CoupledView: View {
 
     private var strainCard: some View {
         card {
-            VStack(alignment: .leading, spacing: 14) {
+            VStack(alignment: .leading, spacing: NoopMetrics.space3_5) {
                 SectionHeader("Day Strain", overline: "Effort", trailing: strainBandWord)
-                HStack(alignment: .center, spacing: 16) {
+                HStack(alignment: .center, spacing: NoopMetrics.space4) {
                     // Left: the liquid vessel filled to the 0–21 Day-Strain fraction (Effort world), with the
                     // strain value counting up over the fluid — the coupled read on the classic 0–21 axis.
                     ZStack {
-                        LiquidVessel(value: dayStrain21.map { max(0, min(1, $0 / 21)) },
-                                     tint: StrandPalette.effortColor, animated: dayStrain21 != nil)
+                        FlatProgressRing(value: dayStrain21.map { max(0, min(1, $0 / 21)) },
+                                     tint: StrandPalette.effortColor, lineWidth: 10)
                             .frame(width: 148, height: 148)
                         Group {
                             if let s = dayStrain21 {
                                 CountUpText(value: s,
                                             format: { String(format: "%.1f", $0) },
                                             font: StrandFont.number(34),
-                                            color: .white)
+                                            color: StrandPalette.textPrimary)
                             } else {
-                                Text("—").font(StrandFont.number(34)).foregroundStyle(.white)
+                                Text("—").font(StrandFont.number(34)).foregroundStyle(StrandPalette.textPrimary)
                             }
                         }
-                        .shadow(color: .black.opacity(0.5), radius: 6, y: 1)
                         .lineLimit(1).minimumScaleFactor(0.5)
                         .allowsHitTesting(false)
                     }
                     .frame(width: 148, height: 148)
 
                     // Right: the coupled stat stack, OPTIMAL range (with a liquid tube band), calories, workouts.
-                    VStack(alignment: .leading, spacing: 14) {
+                    VStack(alignment: .leading, spacing: NoopMetrics.space3_5) {
                         optimalStat
-                        // heroStat renders `Text(title.uppercased())`, so `title` is a plain String and
+                        // heroStat renders `Text(title)`, so `title` is a plain String and
                         // a bare literal would NOT localize — pass the resolved localized value (the
                         // catalog already carries Calories/Workouts) so German shows KALORIEN, not CALORIES.
                         heroStat(String(localized: "Calories"),
@@ -355,8 +352,8 @@ struct CoupledView: View {
     /// The OPTIMAL strain band stat, with a liquid tube visualising where the suggested band sits on the
     /// 0–21 axis (Charge world). A calibrating / unscored day shows a dash and an empty tube.
     private var optimalStat: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text("OPTIMAL")
+        VStack(alignment: .leading, spacing: NoopMetrics.space1) {
+            Text("Optimal")
                 .font(StrandFont.overline).tracking(StrandFont.overlineTracking)
                 .foregroundStyle(StrandPalette.textSecondary)
             Text(Self.optimalStrainRangeText(recovery: recovery))
@@ -378,8 +375,8 @@ struct CoupledView: View {
     /// The heroStat idiom (WorkoutsView.swift:500–509): an UPPERCASE tracked overline over a big tinted
     /// number. Reproduced here so the coupled stat stack reads identically to the Workouts hero stats.
     private func heroStat(_ title: String, _ value: String, tint: Color) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
-            Text(title.uppercased())
+        VStack(alignment: .leading, spacing: NoopMetrics.spaceHalf) {
+            Text(title)
                 .font(StrandFont.overline).tracking(StrandFont.overlineTracking)
                 .foregroundStyle(StrandPalette.textSecondary)
             Text(value).font(StrandFont.number(20))
@@ -402,31 +399,30 @@ struct CoupledView: View {
             SleepView()
         } label: {
             card {
-                VStack(alignment: .leading, spacing: 14) {
+                VStack(alignment: .leading, spacing: NoopMetrics.space3_5) {
                     SectionHeader("Sleep performance", overline: "Last night", trailing: String(localized: "Rest"))
-                    HStack(alignment: .center, spacing: 16) {
+                    HStack(alignment: .center, spacing: NoopMetrics.space4) {
                         // Left: the SLEEP PERFORMANCE % as the liquid vessel (Rest world), with the score
                         // counting up over the fluid. Empty vessel when there's no scored performance.
                         ZStack {
                             // heroCard opts its vessel out of hit testing so the Button owns the tap;
                             // this ring keeps its splash instead and lets the NavigationLink run alongside.
-                            LiquidVessel(value: sleepPerformance.map { max(0, min(1, $0 / 100)) },
-                                         tint: StrandPalette.restColor, animated: false,
-                                         tapPassesThrough: true)
+                            FlatProgressRing(value: sleepPerformance.map { max(0, min(1, $0 / 100)) },
+                                         tint: StrandPalette.restColor, lineWidth: 6)
+                                .allowsHitTesting(false)
                                 .frame(width: 88, height: 88)
                             if let p = sleepPerformance {
                                 CountUpText(value: p,
                                             format: { "\(Int($0.rounded()))" },
                                             font: StrandFont.number(24),
-                                            color: .white)
-                                    .shadow(color: .black.opacity(0.5), radius: 6, y: 1)
+                                            color: StrandPalette.textPrimary)
                                     .allowsHitTesting(false)
                             }
                         }
                         .frame(width: 88, height: 88)
 
                         // Right: the slept-vs-needed two-line read + last night's bed–wake span footnote.
-                        VStack(alignment: .leading, spacing: 4) {
+                        VStack(alignment: .leading, spacing: NoopMetrics.space1) {
                             if let asleep = day?.totalSleepMin, asleep > 0 {
                                 Text("\(Self.hoursMinutes(asleep)) slept")
                                     .font(StrandFont.headline)
@@ -510,7 +506,7 @@ struct CoupledView: View {
             .font(StrandFont.footnote)
             .foregroundStyle(StrandPalette.textTertiary)
             .fixedSize(horizontal: false, vertical: true)
-            .padding(.top, 4)
+            .padding(.top, NoopMetrics.space1)
     }
 
     // MARK: Charge breakdown sheet (the hero tap target)
@@ -577,22 +573,22 @@ struct CoupledView: View {
                     NavigationLink {
                         ScoringGuideView(initialSection: .charge, onClose: { showChargeBreakdown = false })
                     } label: {
-                        HStack(spacing: 10) {
+                        HStack(spacing: NoopMetrics.space2_5) {
                             Image(systemName: "function")
                                 .font(StrandFont.subhead)
                                 .foregroundStyle(StrandPalette.chargeColor)
-                            VStack(alignment: .leading, spacing: 1) {
+                            VStack(alignment: .leading, spacing: NoopMetrics.spaceHalf) {
                                 Text("How Charge is calculated")
                                     .font(StrandFont.subhead).foregroundStyle(StrandPalette.textPrimary)
                                 Text("The method behind the score, not today's values.")
                                     .font(StrandFont.caption).foregroundStyle(StrandPalette.textTertiary)
                             }
-                            Spacer(minLength: 8)
+                            Spacer(minLength: NoopMetrics.space2)
                             Image(systemName: "chevron.right")
                                 .font(.system(size: 12, weight: .semibold))
                                 .foregroundStyle(StrandPalette.textTertiary)
                         }
-                        .padding(14)
+                        .padding(NoopMetrics.space3_5)
                         .background(NoopPanelSurface(cornerRadius: NoopMetrics.tileRadius))
                         .contentShape(Rectangle())
                     }
@@ -635,13 +631,13 @@ struct CoupledView: View {
         let unlock = ChargeBreakdownFormat.calibrationUnlockCopy(scoreName: String(localized: "Charge"))
         let progress = ChargeBreakdownFormat.calibrationProgress(banked: banked, seed: Baselines.minNightsSeed)
         return NoopCard(padding: 14, tint: StrandPalette.chargeColor) {
-            HStack(alignment: .top, spacing: 12) {
+            HStack(alignment: .top, spacing: NoopMetrics.space3) {
                 Image(systemName: "gauge.with.dots.needle.bottom.50percent")
                     .font(.system(size: 16, weight: .semibold))
                     .foregroundStyle(StrandPalette.chargeColor)
                     .accessibilityHidden(true)
-                VStack(alignment: .leading, spacing: 3) {
-                    HStack(alignment: .firstTextBaseline, spacing: 8) {
+                VStack(alignment: .leading, spacing: NoopMetrics.space1) {
+                    HStack(alignment: .firstTextBaseline, spacing: NoopMetrics.space2) {
                         Text(countdown)
                             .font(StrandFont.headline)
                             .foregroundStyle(StrandPalette.textPrimary)
@@ -678,7 +674,7 @@ struct CoupledView: View {
     /// batch-1 liquid screens.
     private func card<V: View>(@ViewBuilder _ content: () -> V) -> some View {
         content()
-            .padding(16)
+            .padding(NoopMetrics.space4)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(NoopPanelSurface(cornerRadius: NoopMetrics.cardRadius, surfaceOpacity: cardOpacity))
     }

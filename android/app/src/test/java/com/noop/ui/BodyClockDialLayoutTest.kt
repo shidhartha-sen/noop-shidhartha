@@ -73,8 +73,16 @@ class BodyClockDialLayoutTest {
     /** The dial is drawn flat: no gradient brushes, no shadow or blur glow, no tinted card. */
     @Test fun theDialIsDrawnFlat() {
         val code = codeLines()
-        for (banned in listOf("Brush.", "Gradient", ".shadow(", ".blur(", "tint =")) {
+        for (banned in listOf("Brush.", "Gradient", ".shadow(", ".blur(")) {
             assertFalse("$banned adds a glow to a flat dial", code.any { it.contains(banned) })
+        }
+        // A tinted SURFACE is banned; the label's small glyph carries the metric colour by design
+        // (the reference card anatomy), so a `tint =` that belongs to an Icon call is allowed.
+        code.forEachIndexed { i, line ->
+            if (line.contains("tint =")) {
+                val call = code.subList(maxOf(0, i - 4), i).joinToString("\n")
+                assertTrue("tint = outside an Icon tints the card surface", call.contains("Icon("))
+            }
         }
     }
 

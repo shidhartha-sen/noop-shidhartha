@@ -161,7 +161,7 @@ fun CaffeineLogCard() {
             }
         }
         NoopCard {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(Metrics.space10)) {
                 Text(
                     uiString(R.string.l10n_caffeine_log_log_a_coffee_tea_or_energy_982bde5b),
                     style = NoopType.footnote,
@@ -237,7 +237,7 @@ fun CaffeineLogCard() {
                         shape = RoundedCornerShape(Metrics.cornerSm),
                         modifier = Modifier.weight(1f),
                     )
-                    Spacer(Modifier.width(8.dp))
+                    Spacer(Modifier.width(Metrics.space8))
                     Text("mg", style = NoopType.footnote, color = Palette.textTertiary)
                 }
 
@@ -252,7 +252,7 @@ fun CaffeineLogCard() {
                             mgDraft = ""
                             Toast.makeText(context, "Caffeine logged.", Toast.LENGTH_SHORT).show()
                         }
-                        Spacer(Modifier.width(6.dp))
+                        Spacer(Modifier.width(Metrics.space6))
                     }
                 }
 
@@ -290,7 +290,7 @@ fun CaffeineLogCard() {
 @Composable
 private fun CaffeineActiveHint(estimate: CaffeineActiveEstimate, hasAnyLog: Boolean) {
     if (estimate.hasActive) {
-        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(Metrics.space4)) {
             Text(
                 estimate.totalRemainingMg?.let { "About ${it.roundToInt()} mg may still be active" }
                     ?: "Caffeine may still be active",
@@ -348,7 +348,7 @@ private fun CaffeineDivider() {
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(vertical = 4.dp)
+            .padding(vertical = Metrics.space4)
             .height(1.dp)
             .background(Palette.hairline),
     )
@@ -366,7 +366,7 @@ private fun CaffeineChip(label: String, onClick: () -> Unit) {
             .background(Palette.surfaceInset)
             .border(1.dp, Palette.hairline, shape)
             .clickable(onClick = onClick)
-            .padding(horizontal = 14.dp, vertical = 8.dp),
+            .padding(horizontal = Metrics.space14, vertical = Metrics.space8),
     )
 }
 
@@ -382,7 +382,7 @@ private fun CaffeineRemoveButton(onClick: () -> Unit) {
             .background(Palette.surfaceInset)
             .border(1.dp, Palette.statusCritical.copy(alpha = 0.5f), shape)
             .clickable(onClick = onClick)
-            .padding(horizontal = 12.dp, vertical = 6.dp),
+            .padding(horizontal = Metrics.space12, vertical = Metrics.space6),
     )
 }
 

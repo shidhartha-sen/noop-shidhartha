@@ -130,7 +130,23 @@ fun BodyClockDialCard(
         Column(verticalArrangement = Arrangement.spacedBy(Metrics.gap)) {
             Row(verticalAlignment = Alignment.Top) {
                 Column(modifier = Modifier.weight(1f)) {
-                    Overline(uiString(R.string.l10n_body_clock_dial_card_body_clock_b0b9b988))
+                    // 2026-12 reference look: icon + plain sentence-case label, not an overline.
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(Metrics.space6),
+                    ) {
+                        Icon(
+                            Icons.Filled.Bedtime,
+                            contentDescription = null,
+                            tint = Palette.restColor,
+                            modifier = Modifier.size(16.dp),
+                        )
+                        Text(
+                            uiString(R.string.l10n_body_clock_dial_card_body_clock_b0b9b988),
+                            style = NoopType.subhead,
+                            color = Palette.textSecondary,
+                        )
+                    }
                     Text(
                         uiString(R.string.l10n_body_clock_dial_card_last_night_against_your_clock_9183a37c),
                         style = NoopType.footnote,
@@ -197,8 +213,8 @@ private fun TimeColumn(icon: ImageVector, label: String, time: String, modifier:
         }
         Spacer(Modifier.width(Metrics.space10))
         Column {
-            Overline(label)
-            Text(time, style = NoopType.number(22f), color = Palette.textPrimary, maxLines = 1)
+            Text(label, style = NoopType.footnote, color = Palette.textSecondary, maxLines = 1)
+            Text(time, style = NoopType.number(22f, FontWeight.Bold), color = Palette.textPrimary, maxLines = 1)
         }
     }
 }
@@ -375,7 +391,7 @@ private fun CentreReadout(offsetMinutes: Int, inSync: Boolean, asleepMinutes: In
                 uiString(
                     if (offsetMinutes > 0) R.string.l10n_body_clock_dial_card_late_4f8a2d10
                     else R.string.l10n_body_clock_dial_card_early_a93b7e55,
-                ).uppercase(),
+                ),
                 style = NoopType.overline.copy(fontSize = with(density) { 11.dp.toSp() }),
                 color = Palette.textTertiary,
                 maxLines = 1,
@@ -409,21 +425,21 @@ private fun DialLegend(nightColour: Color, windowColour: Color, showNaps: Boolea
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(Modifier.size(width = 18.dp, height = 6.dp).clip(RoundedCornerShape(Metrics.cornerXs)).background(nightColour))
-        Spacer(Modifier.width(6.dp))
+        Spacer(Modifier.width(Metrics.space6))
         Text(uiString(R.string.l10n_body_clock_dial_card_last_night_6eaba4dd), style = NoopType.footnote, color = Palette.textTertiary)
         if (showNaps) {
-            Spacer(Modifier.width(18.dp))
+            Spacer(Modifier.width(Metrics.space18))
             Box(Modifier.size(width = 18.dp, height = 4.dp).clip(RoundedCornerShape(Metrics.cornerXs)).background(nightColour.copy(alpha = NAP_ALPHA)))
-            Spacer(Modifier.width(6.dp))
+            Spacer(Modifier.width(Metrics.space6))
             Text(uiString(R.string.l10n_sleep_screen_naps_2f83e350), style = NoopType.footnote, color = Palette.textTertiary)
         }
-        Spacer(Modifier.width(18.dp))
+        Spacer(Modifier.width(Metrics.space18))
         Canvas(modifier = Modifier.size(width = 18.dp, height = 10.dp)) {
             drawRect(windowColour.copy(alpha = 0.28f))
             drawRect(windowColour, size = Size(2.dp.toPx(), size.height))
             drawRect(windowColour, topLeft = Offset(size.width - 2.dp.toPx(), 0f), size = Size(2.dp.toPx(), size.height))
         }
-        Spacer(Modifier.width(6.dp))
+        Spacer(Modifier.width(Metrics.space6))
         Text(uiString(R.string.l10n_body_clock_dial_card_your_clock_1b91f5ee), style = NoopType.footnote, color = Palette.textTertiary)
     }
 }

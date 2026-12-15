@@ -634,9 +634,9 @@ private fun AddMetricMenu(
             modifier = Modifier
                 .clip(RoundedCornerShape(50))
                 .clickableNoRippleLocal(enabled = !atMax) { expanded = true }
-                .padding(horizontal = 8.dp, vertical = 6.dp),
+                .padding(horizontal = Metrics.space8, vertical = Metrics.space6),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            horizontalArrangement = Arrangement.spacedBy(Metrics.space6),
         ) {
             Icon(
                 Icons.Filled.Add,
@@ -661,10 +661,10 @@ private fun AddMetricMenu(
                 val metrics = CompareCatalog.inCategory(category)
                 if (metrics.isNotEmpty()) {
                     Text(
-                        category.uppercase(),
+                        category,
                         style = NoopType.overline,
                         color = Palette.textTertiary,
-                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                        modifier = Modifier.padding(horizontal = Metrics.space12, vertical = Metrics.space6),
                     )
                     metrics.forEach { metric ->
                         val on = isSelected(metric)
@@ -718,9 +718,9 @@ private fun FlowChips(
     onRemove: (CompareMetric) -> Unit,
 ) {
     // Two-up rows keep the chips readable on phone widths (mirrors the adaptive grid).
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(Metrics.space8)) {
         metrics.chunked(2).forEach { rowChips ->
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(Metrics.space8)) {
                 rowChips.forEach { metric ->
                     MetricChip(
                         modifier = Modifier.weight(1f),
@@ -751,11 +751,10 @@ private fun MetricChip(
         modifier = modifier
             .clip(shape)
             .liquidPress(interaction)
-            .background(Palette.surfaceOverlay)
-            .border(1.dp, color.copy(alpha = 0.4f), shape)
-            .padding(horizontal = 11.dp, vertical = 8.dp),
+            .background(Palette.surfaceInset)
+            .padding(horizontal = Metrics.space10, vertical = Metrics.space8),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(7.dp),
+        horizontalArrangement = Arrangement.spacedBy(Metrics.space8),
     ) {
         Box(
             modifier = Modifier
@@ -783,7 +782,7 @@ private fun MetricChip(
                     indication = null,
                     onClick = onRemove,
                 )
-                .padding(3.dp),
+                .padding(Metrics.space4),
         )
     }
 }
@@ -800,8 +799,8 @@ private fun OverlaySection(
         SectionHeader("Overlay", overline = range.phrase, trailing = "${series.size} series")
         // Anchor the overlay card to the brand-green chrome world; each line keeps its own categorical
         // series colour so the overlaid lines stay distinguishable against the wash.
-        NoopCard(tint = Palette.accent) {
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        NoopCard {
+            Column(verticalArrangement = Arrangement.spacedBy(Metrics.space12)) {
                 Overline("Normalized overlay")
                 Text(
                     if (anyWidened) {
@@ -983,14 +982,13 @@ private fun OverlayChart(series: List<CompareSeries>, modifier: Modifier) {
                                 drawPath(
                                     path = b.path,
                                     color = b.color,
-                                    style = Stroke(width = 2.2f, cap = StrokeCap.Round, join = StrokeJoin.Round),
+                                    style = Stroke(width = 2.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round),
                                 )
                             }
                             // Bevel "now" end-cap on this series' latest point — soft halo + bright core + white centre.
                             b.last?.let { last ->
-                                drawCircle(color = b.color.copy(alpha = 0.30f), radius = 8f, center = last)
-                                drawCircle(color = b.color.copy(alpha = 0.65f), radius = 5f, center = last)
-                                drawCircle(color = tipCore, radius = 2.2f, center = last)
+                                drawCircle(color = b.color, radius = 4f, center = last)
+                                drawCircle(color = tipCore, radius = 1.8f, center = last)
                             }
                         }
                     }
@@ -1050,7 +1048,7 @@ private fun OverlayChart(series: List<CompareSeries>, modifier: Modifier) {
                 series = prepared.perSeries,
                 modifier = Modifier
                     .align(if (selectedFraction < 0.5f) Alignment.TopEnd else Alignment.TopStart)
-                    .padding(4.dp),
+                    .padding(Metrics.space4),
             )
         }
     }
@@ -1127,8 +1125,8 @@ private fun CompareChartTooltip(
             .clip(shape)
             .background(Palette.surfaceOverlay)
             .border(1.dp, Palette.hairline, shape)
-            .padding(10.dp),
-        verticalArrangement = Arrangement.spacedBy(5.dp),
+            .padding(Metrics.space10),
+        verticalArrangement = Arrangement.spacedBy(Metrics.space4),
     ) {
         Text(
             prettyCompareDay(day),
@@ -1140,7 +1138,7 @@ private fun CompareChartTooltip(
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(7.dp),
+                horizontalArrangement = Arrangement.spacedBy(Metrics.space8),
             ) {
                 Box(
                     modifier = Modifier
@@ -1189,9 +1187,9 @@ private fun Legend(series: List<CompareSeries>) {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(vertical = 7.dp),
+                    .padding(vertical = Metrics.space8),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                horizontalArrangement = Arrangement.spacedBy(Metrics.space10),
             ) {
                 Box(
                     modifier = Modifier
@@ -1282,13 +1280,13 @@ private fun PairCard(p: PairResult) {
     val tint = correlationColor(p.r)
     // Frosted card washed by the relationship's own colour (green positive / rose negative), with a
     // TrendChip surfacing the signed direction at a glance — Today's delta idiom, applied to r.
-    NoopCard(tint = tint) {
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    NoopCard {
+        Column(verticalArrangement = Arrangement.spacedBy(Metrics.space8)) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                horizontalArrangement = Arrangement.spacedBy(Metrics.space10),
             ) {
-                Row(horizontalArrangement = Arrangement.spacedBy(3.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(Metrics.space4)) {
                     Box(modifier = Modifier.size(8.dp).clip(CircleShape).background(p.a.color))
                     Box(modifier = Modifier.size(8.dp).clip(CircleShape).background(p.b.color))
                 }
@@ -1301,27 +1299,22 @@ private fun PairCard(p: PairResult) {
                     modifier = Modifier.weight(1f),
                 )
                 TrendChip(text = signedR(p.r), color = tint)
-                // Small liquid vessel accent for the headline single value: |r| fills the vessel in the
-                // relationship's own tint, with the signed r rolled up over it (white, tabular, hit-
-                // transparent so a tap falls through). Same r, same tint, same signedR formatting the plain
-                // "r = …" readout used — just visualised as a headline vessel. STATIC (animated = false):
-                // up to six of these render in a scrolling list, so they pose once (the pilot's small-gauge
-                // static-raster rule) rather than each running a live clock.
-                Box(modifier = Modifier.size(38.dp), contentAlignment = Alignment.Center) {
-                    LiquidVessel(
-                        value = abs(p.r).coerceIn(0.0, 1.0),
-                        tint = tint,
-                        animated = false,
-                        modifier = Modifier.size(38.dp),
-                    )
-                    CountUpText(
-                        value = p.r,
-                        format = { signedR(it) },
-                        style = NoopType.number(12f, weight = FontWeight.Bold),
-                        color = Color.White,
-                        modifier = Modifier.clearAndSetSemantics {},
-                    )
-                }
+            }
+            // The strength of the relationship as a flat bar: |r| of the full width, in its own colour.
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(Metrics.space6)
+                    .clip(RoundedCornerShape(Metrics.cornerXs))
+                    .background(Palette.surfaceInset),
+            ) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth(abs(p.r).coerceIn(0.0, 1.0).toFloat())
+                        .height(Metrics.space6)
+                        .clip(RoundedCornerShape(Metrics.cornerXs))
+                        .background(tint),
+                )
             }
 
             Text(insightSentence(p), style = NoopType.subhead, color = Palette.textSecondary)

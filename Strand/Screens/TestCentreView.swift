@@ -207,7 +207,7 @@ struct TestCentreView: View {
     @ViewBuilder private var domainModesCard: some View {
         NoopCard {
             VStack(alignment: .leading, spacing: NoopMetrics.space3) {
-                Text("TEST MODES")
+                Text("Test modes")
                     .font(StrandFont.overline).tracking(StrandFont.overlineTracking)
                     .foregroundStyle(StrandPalette.textSecondary)
                 Text("Each test logs extra detail for one part of the app while you wear the strap, then bundles it for a bug report.")
@@ -227,7 +227,7 @@ struct TestCentreView: View {
     @ViewBuilder private var rawDataCollectorCard: some View {
         NoopCard {
             VStack(alignment: .leading, spacing: NoopMetrics.space3) {
-                Text("5/MG RAW DATA COLLECTOR")
+                Text("5/MG raw data collector")
                     .font(StrandFont.overline).tracking(StrandFont.overlineTracking)
                     .foregroundStyle(StrandPalette.textSecondary)
                 Text("Record, review, export, and delete bounded 100 Hz motion sessions. Normal sync is unchanged.")
@@ -249,7 +249,7 @@ struct TestCentreView: View {
     @ViewBuilder private var fiveMGProtocolDiagnosticsCard: some View {
         NoopCard {
             VStack(alignment: .leading, spacing: NoopMetrics.space3) {
-                Text("5/MG PROTOCOL DIAGNOSTICS")
+                Text("5/MG protocol diagnostics")
                     .font(StrandFont.overline).tracking(StrandFont.overlineTracking)
                     .foregroundStyle(StrandPalette.textSecondary)
                 Text("Developer tools for unmapped protocol features. None of these are required for normal WHOOP 5/MG recording, history sync, or the bounded Raw Data Collector.")
@@ -321,13 +321,13 @@ struct TestCentreView: View {
     @ViewBuilder private var diagnosticToolsCard: some View {
         NoopCard {
             VStack(alignment: .leading, spacing: NoopMetrics.space3) {
-                Text("DIAGNOSTIC TOOLS")
+                Text("Diagnostic tools")
                     .font(StrandFont.overline).tracking(StrandFont.overlineTracking)
                     .foregroundStyle(StrandPalette.textSecondary)
 
                 // Strap log, the same exportableLogText the Settings + Live strap-log cards share.
-                HStack(spacing: 12) {
-                    Text("STRAP LOG").font(StrandFont.overline).tracking(StrandFont.overlineTracking)
+                HStack(spacing: NoopMetrics.space3) {
+                    Text("Strap log").font(StrandFont.overline).tracking(StrandFont.overlineTracking)
                         .foregroundStyle(StrandPalette.textSecondary)
                     Spacer()
                     Button("Copy") { PlatformPasteboard.copy(live.exportableLogText()) }
@@ -388,7 +388,7 @@ struct TestCentreView: View {
                 if let identity = polarIdentity {
                     Divider().overlay(StrandPalette.hairline)
                     Toggle(isOn: $polarDebugLogging) {
-                        VStack(alignment: .leading, spacing: 2) {
+                        VStack(alignment: .leading, spacing: NoopMetrics.spaceHalf) {
                             Text("Polar debug logging").font(StrandFont.body)
                             Text("\(identity). Logs this to the strap log on each connect, so a Polar bug report shows the model NOOP resolved your strap to.")
                                 .font(StrandFont.caption).foregroundStyle(StrandPalette.textTertiary)
@@ -406,13 +406,13 @@ struct TestCentreView: View {
     @ViewBuilder private var ouraCard: some View {
         NoopCard {
             VStack(alignment: .leading, spacing: NoopMetrics.space3) {
-                Text("OURA")
+                Text("Oura")
                     .font(StrandFont.overline).tracking(StrandFont.overlineTracking)
                     .foregroundStyle(StrandPalette.textSecondary)
 
                 // #1284 residual 3: experimental Oura onset keying.
                 Toggle(isOn: $ouraOnsetKeying) {
-                    VStack(alignment: .leading, spacing: 2) {
+                    VStack(alignment: .leading, spacing: NoopMetrics.spaceHalf) {
                         Text("Oura onset keying (experimental)").font(StrandFont.body)
                         Text("Keys each Oura sleep night on its stable 0x49 onset and suppresses duplicate re-serves at the source, instead of the shipped end-anchored persist (#1284). Off by default — a hardware-validation toggle. Watch the strap log for \u{201C}onset-key(#1284)\u{201D} lines.")
                             .font(StrandFont.caption).foregroundStyle(StrandPalette.textTertiary)
@@ -424,7 +424,7 @@ struct TestCentreView: View {
                 // Packed-notification A/B (OURA_PROTOCOL.md s2.3). Takes effect at the NEXT connect only;
                 // nothing is written until then and nothing persists on the ring.
                 Toggle(isOn: $ouraNotifyMaskFull) {
-                    VStack(alignment: .leading, spacing: 2) {
+                    VStack(alignment: .leading, spacing: NoopMetrics.spaceHalf) {
                         Text("Oura notification mask ff (experimental)").font(StrandFont.body)
                         Text("Sends the official app\u{2019}s SetNotification mask (1c 01 ff) instead of NOOP\u{2019}s 3f at the next connect. The ring packs ~10 packets per notification for the official app and one for NOOP (9\u{00D7} slower drains); this is the first candidate switch. Off by default; the next connect after turning it off is back on 3f. Watch the strap log for \u{201C}-> notify_all(ff)\u{201D} and compare notification sizes in the raw capture.")
                             .font(StrandFont.caption).foregroundStyle(StrandPalette.textTertiary)
@@ -451,7 +451,7 @@ struct TestCentreView: View {
     /// fragile path (#1635). Read the strap log for the WRITE line, the 0x20 ACK, and the next 0x5c.
     @ViewBuilder
     private var ouraUserInfoWriteBlock: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: NoopMetrics.space2) {
             Text("Oura user-info write (experimental)").font(StrandFont.body)
             Text("Writes one 0x20 user-info field to the ring and logs what comes back. The ring reports 0x5c as firmware defaults (40 y, 75 kg, sex unset, 176 cm) even though your Oura app profile is correct, and the Oura app never writes it. Whether 0x20 lands in 0x5c is UNKNOWN, and so is the value encoding: try 175 for cm, then 1750 for mm. Age has no setter, only date-of-birth, whose 9-byte layout is unknown, so it is raw hex only. Tested only on Gen 3 so far — Gen 5 validation is open.")
                 .font(StrandFont.caption).foregroundStyle(StrandPalette.textTertiary)
@@ -477,7 +477,7 @@ struct TestCentreView: View {
             Text("Frame: \(userInfoFramePreview)")
                 .font(StrandFont.caption).foregroundStyle(StrandPalette.textSecondary)
 
-            HStack(spacing: 12) {
+            HStack(spacing: NoopMetrics.space3) {
                 Button("Write to ring") { showUserInfoConfirm = true }
                     .disabled(userInfoValueBytes == nil)
                 Button("Write zeros") {
@@ -520,7 +520,7 @@ struct TestCentreView: View {
     /// a shared feature+mode picker pair.
     @ViewBuilder
     private var ouraEnableFeatureBlock: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: NoopMetrics.space2) {
             Text("Oura feature enable (experimental)").font(StrandFont.body)
             Text("Enables or disables SpO2, real-steps, exercise HR, or the CVA PPG sampler directly via SetFeatureMode, then re-reads the feature's status. Unvalidated on NOOP's own hardware (OURA_PROTOCOL.md \u{00A7}7.5) — a third-party report is what these buttons exist to test. Daytime HR and resting HR are deliberately not offered here: daytime HR has its own dedicated live-HR path, and resting HR has no app-level toggle at all.")
                 .font(StrandFont.caption).foregroundStyle(StrandPalette.textTertiary)
@@ -550,7 +550,7 @@ struct TestCentreView: View {
 
     @ViewBuilder
     private func ouraFeatureEnableRow(label: LocalizedStringKey, feature: UInt8) -> some View {
-        HStack(spacing: 12) {
+        HStack(spacing: NoopMetrics.space3) {
             Text(label).font(StrandFont.body)
             Spacer()
             Text(ouraFeatureStatusLabel(feature))
@@ -617,7 +617,7 @@ struct TestCentreView: View {
     @ViewBuilder private var exportCard: some View {
         NoopCard {
             VStack(alignment: .leading, spacing: NoopMetrics.space3) {
-                Text("EXPORT")
+                Text("Export")
                     .font(StrandFont.overline).tracking(StrandFont.overlineTracking)
                     .foregroundStyle(StrandPalette.textSecondary)
 
@@ -709,7 +709,7 @@ struct TestCentreView: View {
     @ViewBuilder private var experimentalAlgorithmsCard: some View {
         NoopCard {
             VStack(alignment: .leading, spacing: NoopMetrics.space3) {
-                Text("EXPERIMENTAL ALGORITHMS")
+                Text("Experimental algorithms")
                     .font(StrandFont.overline).tracking(StrandFont.overlineTracking)
                     .foregroundStyle(StrandPalette.textSecondary)
                 Text("Research-grade alternatives / precision tweaks. Opt-in, off by default, non-clinical.")
@@ -751,7 +751,7 @@ struct TestCentreView: View {
     /// Twin of the Android `HrvReadinessReadoutTC`.
     @ViewBuilder private var hrvReadinessReadout: some View {
         let result = HRVReadiness.evaluate(avgHrv: model.repo.days.map { $0.avgHrv })
-        VStack(alignment: .leading, spacing: 2) {
+        VStack(alignment: .leading, spacing: NoopMetrics.spaceHalf) {
             if let r = result {
                 let label = hrvTierLabel(r.tier)
                 Text("HRV readiness (experimental): \(label.word)")
@@ -913,11 +913,11 @@ private struct TestModeRow: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            HStack(spacing: 12) {
+        VStack(alignment: .leading, spacing: NoopMetrics.space1_5) {
+            HStack(spacing: NoopMetrics.space3) {
                 Image(systemName: mode.icon)
                     .foregroundStyle(StrandPalette.accent).frame(width: 24)
-                VStack(alignment: .leading, spacing: 2) {
+                VStack(alignment: .leading, spacing: NoopMetrics.spaceHalf) {
                     Text(mode.title).font(StrandFont.body).foregroundStyle(StrandPalette.textPrimary)
                     Text(TestCentreLayout.statusText(for: mode, active: on, elapsedSeconds: elapsed,
                                                      capturedUnits: capturedUnits))
@@ -1021,14 +1021,14 @@ private struct SleepReadoutPanel: View {
         let hrDensity = SleepReadout.hrDensityPerMinute(hr: live.recentHrSamples)
         let gravCoverage = SleepReadout.gravityCoverageFraction(gravity: live.recentGravitySamples, hr: live.recentHrSamples)
         let lastGate = SleepReadout.lastGateFired(taggedTail: live.taggedTail(domain: .sleep))
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: .leading, spacing: NoopMetrics.space1) {
             ReadoutRow(label: String(localized: "HR density (per min)"),
                        value: live.recentHrSamples.isEmpty ? String(localized: "no live HR yet") : String(format: "%.1f", hrDensity))
             ReadoutRow(label: String(localized: "Gravity coverage"),
                        value: live.recentGravitySamples.isEmpty ? String(localized: "no live gravity yet") : String(format: "%.0f%%", gravCoverage * 100))
             ReadoutRow(label: String(localized: "Last gate fired"), value: lastGate ?? String(localized: "no night yet"))
         }
-        .padding(.top, 2)
+        .padding(.top, NoopMetrics.spaceHalf)
     }
 }
 
@@ -1041,12 +1041,12 @@ private struct BatteryReadoutPanel: View {
     @ObservedObject var live: LiveState
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: .leading, spacing: NoopMetrics.space1) {
             ReadoutRow(label: String(localized: "Current charge"), value: live.batteryReadout("currentSoc"))
             ReadoutRow(label: String(localized: "Estimated runtime left"), value: live.batteryReadout("estimateDaysLeft"))
             ReadoutRow(label: String(localized: "Slope source"), value: live.batteryReadout("slopeSource"))
         }
-        .padding(.top, 2)
+        .padding(.top, NoopMetrics.spaceHalf)
     }
 }
 
@@ -1081,7 +1081,7 @@ private struct ConnectionReadoutPanel: View {
         let rtcWarning = ConnectionReadout.rtcWarning(deviceClockUnix: deviceClock,
                                                       strapNewestUnix: live.strapRange?.newestUnix,
                                                       batteryPct: live.batterySamples.last?.soc)
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: .leading, spacing: NoopMetrics.space1) {
             ReadoutRow(label: String(localized: "Connection uptime"), value: uptime)
             ReadoutRow(label: String(localized: "Reconnects this run"), value: String(reconnects))
             ReadoutRow(label: String(localized: "Last offload result"), value: lastOffload ?? String(localized: "no offload yet"))
@@ -1103,7 +1103,7 @@ private struct ConnectionReadoutPanel: View {
                     .accessibilityLabel(rtcWarning)
             }
         }
-        .padding(.top, 2)
+        .padding(.top, NoopMetrics.spaceHalf)
     }
 }
 
@@ -1117,10 +1117,10 @@ private struct RecoveryReadoutPanel: View {
 
     var body: some View {
         let last = TestReadout.lastChargeBreakdown(taggedTail: live.taggedTail(domain: .recovery))
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: .leading, spacing: NoopMetrics.space1) {
             ReadoutRow(label: String(localized: "Last Charge breakdown"), value: last ?? String(localized: "no night scored yet"))
         }
-        .padding(.top, 2)
+        .padding(.top, NoopMetrics.spaceHalf)
     }
 }
 
@@ -1133,10 +1133,10 @@ private struct HrvReadoutPanel: View {
 
     var body: some View {
         let last = TestReadout.lastHrvComputation(taggedTail: live.taggedTail(domain: .hrv))
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: .leading, spacing: NoopMetrics.space1) {
             ReadoutRow(label: String(localized: "Last HRV reading"), value: last ?? String(localized: "no reading yet"))
         }
-        .padding(.top, 2)
+        .padding(.top, NoopMetrics.spaceHalf)
     }
 }
 
@@ -1152,11 +1152,11 @@ private struct StepsReadoutPanel: View {
         let tail = live.taggedTail(domain: .steps)
         let steps = StepsReadout.stepsToday(taggedTail: tail)
         let calState = StepsReadout.calibrationState(taggedTail: tail)
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: .leading, spacing: NoopMetrics.space1) {
             ReadoutRow(label: String(localized: "Steps today"), value: steps.map(String.init) ?? String(localized: "no estimate yet"))
             ReadoutRow(label: String(localized: "Calibration"), value: calState ?? String(localized: "no calibration yet"))
         }
-        .padding(.top, 2)
+        .padding(.top, NoopMetrics.spaceHalf)
     }
 }
 
@@ -1169,10 +1169,10 @@ private struct WorkoutsReadoutPanel: View {
 
     var body: some View {
         let summary = WorkoutsReadout.lastSessionSummary(taggedTail: live.taggedTail(domain: .workouts))
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: .leading, spacing: NoopMetrics.space1) {
             ReadoutRow(label: String(localized: "Last session"), value: summary ?? String(localized: "no session yet"))
         }
-        .padding(.top, 2)
+        .padding(.top, NoopMetrics.spaceHalf)
     }
 }
 
@@ -1186,10 +1186,10 @@ private struct ImportReadoutPanel: View {
 
     var body: some View {
         let summary = ImportReadout.lastImportSummary(taggedTail: live.taggedTail(domain: .dataImport))
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: .leading, spacing: NoopMetrics.space1) {
             ReadoutRow(label: String(localized: "Last import"), value: summary ?? String(localized: "no import yet"))
         }
-        .padding(.top, 2)
+        .padding(.top, NoopMetrics.spaceHalf)
     }
 }
 
@@ -1205,11 +1205,11 @@ private struct DisplayReadoutPanel: View {
         let tail = live.taggedTail(domain: .display)
         let metrics = DisplayReadout.deviceMetricsNow(taggedTail: tail)
         let frames = DisplayReadout.frameSummaryNow(taggedTail: tail)
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: .leading, spacing: NoopMetrics.space1) {
             ReadoutRow(label: String(localized: "Device metrics"), value: metrics ?? String(localized: "reading…"))
             ReadoutRow(label: String(localized: "Frame summary"), value: frames ?? String(localized: "no window yet"))
         }
-        .padding(.top, 2)
+        .padding(.top, NoopMetrics.spaceHalf)
     }
 }
 

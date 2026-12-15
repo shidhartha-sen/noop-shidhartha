@@ -17,7 +17,7 @@ struct TermsGateView: View {
             StrandPalette.surfaceBase.ignoresSafeArea()
 
             VStack(spacing: 0) {
-                VStack(spacing: 6) {
+                VStack(spacing: NoopMetrics.space1_5) {
                     Text("Before you use NOOP")
                         .font(StrandFont.title1)
                         .foregroundStyle(StrandPalette.textPrimary)
@@ -27,12 +27,12 @@ struct TermsGateView: View {
                         .multilineTextAlignment(.center)
                 }
                 .padding(.top, 36)
-                .padding(.bottom, 22)
+                .padding(.bottom, NoopMetrics.space5)
 
                 ScrollView {
-                    VStack(alignment: .leading, spacing: 18) {
+                    VStack(alignment: .leading, spacing: NoopMetrics.space4_5) {
                         ForEach(Terms.points, id: \.0) { point in
-                            VStack(alignment: .leading, spacing: 4) {
+                            VStack(alignment: .leading, spacing: NoopMetrics.space1) {
                                 Text(point.0)
                                     .font(StrandFont.headline)
                                     .foregroundStyle(StrandPalette.textPrimary)
@@ -40,6 +40,7 @@ struct TermsGateView: View {
                                     .font(StrandFont.footnote)
                                     .foregroundStyle(StrandPalette.textSecondary)
                                     .fixedSize(horizontal: false, vertical: true)
+                                    .strandLongform()
                             }
                             .frame(maxWidth: .infinity, alignment: .leading)
                         }
@@ -47,7 +48,7 @@ struct TermsGateView: View {
                         Rectangle()
                             .fill(StrandPalette.hairline)
                             .frame(height: 1)
-                            .padding(.vertical, 2)
+                            .padding(.vertical, NoopMetrics.spaceHalf)
 
                         Text("Please confirm each of these:")
                             .font(StrandFont.subhead)
@@ -59,6 +60,7 @@ struct TermsGateView: View {
                                     .font(StrandFont.footnote)
                                     .foregroundStyle(StrandPalette.textPrimary)
                                     .fixedSize(horizontal: false, vertical: true)
+                                    .strandLongform()
                             }
                             #if os(macOS)
                             .toggleStyle(.checkbox)   // iOS falls back to the default switch toggle
@@ -68,10 +70,10 @@ struct TermsGateView: View {
                         Text("The full terms are in TERMS.md, shipped with NOOP. This is not legal advice.")
                             .font(StrandFont.footnote)
                             .foregroundStyle(StrandPalette.textTertiary)
-                            .padding(.top, 2)
+                            .padding(.top, NoopMetrics.spaceHalf)
                     }
-                    .padding(.horizontal, 30)
-                    .padding(.bottom, 18)
+                    .padding(.horizontal, NoopMetrics.space8)
+                    .padding(.bottom, NoopMetrics.space4_5)
                 }
                 #if os(iOS)
                 // #697/#horizontal-swipe parity, see ScreenScaffold. Shown before onboarding/pairing,
@@ -87,13 +89,13 @@ struct TermsGateView: View {
                     Text("Accept & Continue")
                         .font(StrandFont.headline)
                         .frame(maxWidth: .infinity)
-                        .padding(.vertical, 9)
+                        .padding(.vertical, NoopMetrics.space2)
                 }
                 .tapButtonStyle(.borderedProminent)
                 .tint(StrandPalette.accent)
                 .disabled(!allChecked)
                 .keyboardShortcut(.defaultAction)
-                .padding(26)
+                .padding(NoopMetrics.space6)
             }
             .frame(maxWidth: 560, maxHeight: 720)
         }

@@ -93,16 +93,16 @@ enum AvatarImage {
 
 #if DEBUG
 #Preview("ProfileAvatar") {
-    VStack(spacing: 24) {
+    VStack(spacing: NoopMetrics.space6) {
         // Fallback (no photo) at header + Settings sizes.
-        HStack(spacing: 24) {
+        HStack(spacing: NoopMetrics.space6) {
             ProfileAvatarView(imageData: nil, size: 26)
             ProfileAvatarView(imageData: nil, size: 64)
         }
         Text("No photo → person.crop.circle fallback")
             .font(StrandFont.footnote).foregroundStyle(StrandPalette.textTertiary)
     }
-    .padding(40)
+    .padding(NoopMetrics.space10)
     .frame(width: 360, height: 240)
     .background(StrandPalette.surfaceBase)
     .preferredColorScheme(.dark)

@@ -1,5 +1,7 @@
 package com.noop.widget
 
+import com.noop.ui.Metrics
+
 import android.content.Context
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
@@ -129,7 +131,7 @@ private fun HrWidgetContent(snap: WidgetSnapshot, dark: Boolean) {
             .fillMaxSize()
             .background(hrSurface(dark))
             .cornerRadius(16.dp)
-            .padding(14.dp)
+            .padding(Metrics.space14)
             .clickable(actionStartActivity<MainActivity>()),
     ) {
         Row(verticalAlignment = Alignment.Vertical.CenterVertically) {
@@ -196,7 +198,7 @@ private fun HrWidgetContent(snap: WidgetSnapshot, dark: Boolean) {
                     modifier = GlanceModifier
                         .background(ColorProvider(hrAccent(dark).copy(alpha = 0.18f)))
                         .cornerRadius(10.dp)
-                        .padding(horizontal = 8.dp, vertical = 3.dp),
+                        .padding(horizontal = Metrics.space8, vertical = Metrics.space4),
                 )
             }
         }
@@ -223,7 +225,7 @@ private fun HrWidgetContent(snap: WidgetSnapshot, dark: Boolean) {
             ) {
                 Text(
                     text = uiString(R.string.l10n_hr_glance_widget_updated_time_1b5feedb, time),
-                    style = TextStyle(color = hrTextSecondary(dark), fontSize = 10.sp),
+                    style = TextStyle(color = hrTextSecondary(dark), fontSize = 11.sp),
                 )
             }
         }
@@ -332,7 +334,7 @@ private fun HrTraceImage(
                 ticks.forEachIndexed { i, tick ->
                     Text(
                         text = tick.toString(),
-                        style = TextStyle(color = hrTextSecondary(dark), fontSize = 10.sp),
+                        style = TextStyle(color = hrTextSecondary(dark), fontSize = 11.sp),
                         modifier = GlanceModifier.semantics { contentDescription = spoken[i] },
                     )
                     if (i < ticks.size - 1) Spacer(GlanceModifier.defaultWeight())
@@ -365,7 +367,7 @@ private fun HrTimeAxis(snap: WidgetSnapshot, dark: Boolean, hasScale: Boolean) {
         ticks.forEachIndexed { i, ts ->
             Text(
                 text = fmt.format(Date(ts * 1000)),
-                style = TextStyle(color = hrTextSecondary(dark), fontSize = 9.sp),
+                style = TextStyle(color = hrTextSecondary(dark), fontSize = 11.sp),
             )
             if (i < ticks.size - 1) Spacer(GlanceModifier.defaultWeight())
         }

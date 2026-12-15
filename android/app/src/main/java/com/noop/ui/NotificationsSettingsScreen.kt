@@ -292,7 +292,7 @@ fun NotificationsSettingsScreen(vm: AppViewModel) {
 
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                horizontalArrangement = Arrangement.spacedBy(Metrics.space10),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 StatePill(strapPillTitle(live), tone = strapPillTone(live), pulsing = live.connected)
@@ -449,7 +449,7 @@ fun NotificationsSettingsScreen(vm: AppViewModel) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    horizontalArrangement = Arrangement.spacedBy(Metrics.space12),
                 ) {
                     Text(uiString(R.string.l10n_notifications_settings_screen_from_3f66052a), style = NoopType.body, color = Palette.textPrimary)
                     TimeChip(
@@ -563,9 +563,9 @@ private fun CallsCard(
                     .fillMaxWidth()
                     .height(48.dp),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                horizontalArrangement = Arrangement.spacedBy(Metrics.space12),
             ) {
-                Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Metrics.space2)) {
                     Text(uiString(R.string.l10n_notifications_settings_screen_buzz_on_incoming_calls_625804a1), style = NoopType.body, color = Palette.textPrimary)
                     Text(
                         uiString(R.string.l10n_notifications_settings_screen_uses_the_same_quiet_hours_and_03badcac),
@@ -598,7 +598,7 @@ private fun CallsCard(
                         uiString(R.string.l10n_notifications_settings_screen_phone_permission_was_denied_so_phone_db0ebdd8),
                         style = NoopType.footnote,
                         color = Palette.statusCritical,
-                        modifier = Modifier.padding(top = 2.dp, bottom = 8.dp),
+                        modifier = Modifier.padding(top = Metrics.space2, bottom = Metrics.space8),
                     )
                 }
                 RowDivider()
@@ -626,10 +626,10 @@ private fun DeliveryNote() {
             .clip(shape)
             .background(Palette.surfaceInset)
             .border(1.dp, Palette.accent.copy(alpha = 0.22f), shape)
-            .padding(12.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp),
+            .padding(Metrics.space12),
+        verticalArrangement = Arrangement.spacedBy(Metrics.space10),
     ) {
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(Metrics.space10)) {
             Icon(
                 Icons.Filled.Info,
                 contentDescription = null,
@@ -653,10 +653,10 @@ private fun DeliveryNote() {
                         )
                     }
                 }
-                .padding(horizontal = 2.dp, vertical = 2.dp)
+                .padding(horizontal = Metrics.space2, vertical = Metrics.space2)
                 .semantics { contentDescription = uiString(R.string.l10n_notifications_settings_screen_open_notification_access_settings_93fcd1bf) },
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            horizontalArrangement = Arrangement.spacedBy(Metrics.space6),
         ) {
             Icon(
                 Icons.AutoMirrored.Filled.OpenInNew,
@@ -721,9 +721,9 @@ private fun AppRow(
             // An enabled app reads as a selected row: a soft accentMuted wash behind it.
             .clip(RoundedCornerShape(Metrics.cornerSm))
             .then(if (enabled) Modifier.background(Palette.accentMuted) else Modifier)
-            .padding(horizontal = 8.dp),
+            .padding(horizontal = Metrics.space8),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        horizontalArrangement = Arrangement.spacedBy(Metrics.space12),
     ) {
         // App glyph in a rounded inset tile (stand-in for the real macOS app icon).
         Box(
@@ -736,7 +736,7 @@ private fun AppRow(
             Icon(app.glyph, contentDescription = null, tint = Palette.textSecondary, modifier = Modifier.size(18.dp))
         }
 
-        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Metrics.space2)) {
             Text(app.name, style = NoopType.body, color = Palette.textPrimary)
             Text(
                 if (enabled) "Buzzes your wrist" else "Off",
@@ -782,10 +782,10 @@ private fun PatternMenu(
                 .background(Palette.surfaceInset)
                 .border(1.dp, Palette.hairline, shape)
                 .clickable(enabled = enabled) { expanded = true }
-                .padding(horizontal = 10.dp, vertical = 5.dp)
+                .padding(horizontal = Metrics.space10, vertical = Metrics.space4)
                 .semantics { contentDescription = uiString(R.string.l10n_notifications_settings_screen_buzz_pattern_for_appname_905a31bd, appName) },
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(5.dp),
+            horizontalArrangement = Arrangement.spacedBy(Metrics.space4),
         ) {
             Icon(
                 Icons.Filled.GraphicEq,
@@ -849,9 +849,9 @@ private fun PillButton(label: String, icon: ImageVector, enabled: Boolean, onCli
             .background(Palette.accent.copy(alpha = if (enabled) 0.12f else 0.04f))
             .border(1.dp, tint.copy(alpha = 0.30f), shape)
             .clickable(enabled = enabled, onClick = onClick)
-            .padding(horizontal = 12.dp, vertical = 6.dp),
+            .padding(horizontal = Metrics.space12, vertical = Metrics.space6),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        horizontalArrangement = Arrangement.spacedBy(Metrics.space6),
     ) {
         Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(14.dp))
         Text(label, style = NoopType.caption, color = tint)
@@ -880,7 +880,7 @@ internal fun TimeChip(
             .background(Palette.surfaceInset)
             .border(1.dp, Palette.hairline, shape)
             .clickable { showPicker = true }
-            .padding(horizontal = 12.dp, vertical = 6.dp)
+            .padding(horizontal = Metrics.space12, vertical = Metrics.space6)
             .semantics { contentDescription = accessibilityLabel },
     )
 
@@ -898,9 +898,9 @@ internal fun TimeChip(
                     .clip(RoundedCornerShape(Metrics.cardRadius))
                     .background(Palette.surfaceOverlay)
                     .border(1.dp, Palette.hairline, RoundedCornerShape(Metrics.cardRadius))
-                    .padding(20.dp),
+                    .padding(Metrics.space20),
                 horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(16.dp),
+                verticalArrangement = Arrangement.spacedBy(Metrics.space16),
             ) {
                 Text(accessibilityLabel, style = NoopType.headline, color = Palette.textPrimary)
                 TimePicker(
@@ -919,7 +919,7 @@ internal fun TimeChip(
                 )
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
+                    horizontalArrangement = Arrangement.spacedBy(Metrics.space8, Alignment.End),
                 ) {
                     Text(
                         uiString(R.string.l10n_notifications_settings_screen_cancel_77dfd213),
@@ -928,7 +928,7 @@ internal fun TimeChip(
                         modifier = Modifier
                             .clip(RoundedCornerShape(50))
                             .clickable { showPicker = false }
-                            .padding(horizontal = 16.dp, vertical = 8.dp),
+                            .padding(horizontal = Metrics.space16, vertical = Metrics.space8),
                     )
                     Text(
                         uiString(R.string.l10n_notifications_settings_screen_set_448ab73b),
@@ -940,7 +940,7 @@ internal fun TimeChip(
                                 onPicked(state.hour * 60 + state.minute)
                                 showPicker = false
                             }
-                            .padding(horizontal = 16.dp, vertical = 8.dp),
+                            .padding(horizontal = Metrics.space16, vertical = Metrics.space8),
                     )
                 }
             }
@@ -958,11 +958,11 @@ private fun AlertSection(
     overline: String = "Alerts",
     content: @Composable () -> Unit,
 ) {
-    NoopCard(padding = 20.dp, tint = Palette.accent) {
-        Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Overline(overline)
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+    NoopCard() {
+        Column(verticalArrangement = Arrangement.spacedBy(Metrics.space16)) {
+            Column(verticalArrangement = Arrangement.spacedBy(Metrics.space2)) {
+                SettingsLabel(overline)
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Metrics.space10)) {
                     Icon(icon, contentDescription = null, tint = Palette.accent, modifier = Modifier.size(18.dp))
                     Text(title, style = NoopType.title2, color = Palette.textPrimary)
                 }
@@ -991,11 +991,11 @@ private fun FormToggleRow(
             .height(48.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Metrics.space2)) {
             Text(label, style = NoopType.body, color = Palette.textPrimary)
             Text(help, style = NoopType.footnote, color = Palette.textTertiary)
         }
-        Spacer(Modifier.width(16.dp))
+        Spacer(Modifier.width(Metrics.space16))
         NoopSwitch(checked = checked, onChange = onChange, enabled = enabled, label = label)
     }
 }
@@ -1030,7 +1030,7 @@ private fun RowDivider() {
         modifier = Modifier
             .fillMaxWidth()
             .height(1.dp)
-            .padding(vertical = 4.dp)
+            .padding(vertical = Metrics.space4)
             .background(Palette.hairline),
     )
 }

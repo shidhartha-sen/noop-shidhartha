@@ -205,8 +205,8 @@ private func sampleHR() -> [Double] {
 }
 
 #Preview("Sparkline") {
-    VStack(alignment: .leading, spacing: 20) {
-        HStack(alignment: .firstTextBaseline, spacing: 8) {
+    VStack(alignment: .leading, spacing: NoopMetrics.space5) {
+        HStack(alignment: .firstTextBaseline, spacing: NoopMetrics.space2) {
             Text("64").font(StrandFont.number(34)).foregroundStyle(StrandPalette.textPrimary)
             Text("bpm").font(StrandFont.caption).foregroundStyle(StrandPalette.textTertiary)
             Spacer()
@@ -222,7 +222,7 @@ private func sampleHR() -> [Double] {
         Text("Hover any sparkline to read the exact sample under the cursor.")
             .font(StrandFont.footnote).foregroundStyle(StrandPalette.textTertiary)
     }
-    .padding(24)
+    .padding(NoopMetrics.space6)
     .frame(width: 380, height: 240)
     .background(NoopChromeSurface())
     .preferredColorScheme(.dark)

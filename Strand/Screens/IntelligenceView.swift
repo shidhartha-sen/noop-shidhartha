@@ -60,14 +60,14 @@ struct IntelligenceView: View {
                 IntelSyncingNote()
                 DataPendingNote(
                     title: "Building from your strap",
-                    message: "This builds from the strap as it syncs. Effort and rest appear after you have worn it and slept a night. Charge needs about four nights of sleep to learn your baseline (you'll see \"Calibrating\" until then), and keeps sharpening over your first couple of weeks. On a WHOOP 5 or MG the strap banks little history, so the night count can climb slowly or sit at 0 of 4 until you have worn it across a few nights. That's its sync limit, not a fault. Import your WHOOP export to skip the wait.",
+                    message: "This builds from the strap as it syncs. Effort and rest appear after you have worn it and slept a night. Charge needs about four nights of sleep to learn your baseline (you'll see “Calibrating” until then), and keeps sharpening over your first couple of weeks. On a WHOOP 5 or MG the strap banks little history, so the night count can climb slowly or sit at 0 of 4 until you have worn it across a few nights. That's its sync limit, not a fault. Import your WHOOP export to skip the wait.",
                     symbol: "brain.head.profile"
                 )
             } else {
                 // Header row: section label left, range control right. Narrows the per-day
                 // list to a recent window (lexicographic yyyy-MM-dd compare == chronological).
                 HStack(alignment: .center) {
-                    VStack(alignment: .leading, spacing: 2) {
+                    VStack(alignment: .leading, spacing: NoopMetrics.spaceHalf) {
                         Text("Recent").strandOverline()
                         Text("By Day").font(StrandFont.title2).foregroundStyle(StrandPalette.textPrimary)
                     }
@@ -147,12 +147,12 @@ struct IntelligenceView: View {
         return VStack(alignment: .leading, spacing: NoopMetrics.gap) {
             SectionHeader("Tomorrow's Charge", overline: "Evening forecast", trailing: String(localized: "Estimate"))
             NoopCard(padding: 20, tint: StrandPalette.chargeColor) {
-                VStack(spacing: 14) {
+                VStack(spacing: NoopMetrics.space3_5) {
                     // The signature liquid gauge: a filling vessel tinted to the forecast Charge, with the
                     // 0–100 estimate counting up over it and the ± band + state word beneath (Sleep's
                     // restHero idiom). Live so the fill actually flows on the hero surface.
                     ZStack {
-                        LiquidVessel(value: frac, tint: StrandPalette.recoveryColor(f.charge), animated: true)
+                        FlatProgressRing(value: frac, tint: StrandPalette.recoveryColor(f.charge), lineWidth: 12)
                             .frame(width: 184, height: 184)
                         VStack(spacing: 0) {
                             CountUpText(
@@ -161,18 +161,17 @@ struct IntelligenceView: View {
                                 font: StrandFont.rounded(52),
                                 color: StrandPalette.textPrimary
                             )
-                            .shadow(color: .black.opacity(0.5), radius: 6, y: 1)
                             Text("± \(Int(f.band.rounded())) · \(StrandPalette.recoveryState(f.charge))")
                                 .font(StrandFont.captionNumber)
                                 .foregroundStyle(StrandPalette.textSecondary)
                         }
                         .allowsHitTesting(false)   // taps fall through to the vessel → splash
                     }
-                    .padding(.top, 4)
-                    .padding(.bottom, 6)
+                    .padding(.top, NoopMetrics.space1)
+                    .padding(.bottom, NoopMetrics.space1_5)
                     .accessibilityElement(children: .ignore)
                     .accessibilityLabel("Tomorrow's Charge estimate \(Int(f.charge.rounded())) plus or minus \(Int(f.band.rounded()))")
-                    VStack(alignment: .leading, spacing: 10) {
+                    VStack(alignment: .leading, spacing: NoopMetrics.space2_5) {
                         Text("You'll likely wake around \(Int(f.charge.rounded())) ± \(Int(f.band.rounded())) Charge if you sleep about \(sleepHoursLabel(f.plannedSleepHours)) tonight.")
                             .font(StrandFont.subhead).foregroundStyle(StrandPalette.textSecondary)
                             .fixedSize(horizontal: false, vertical: true)
@@ -220,9 +219,9 @@ struct IntelligenceView: View {
                         Text("0-\(UnitFormatter.effortScaleMax(effortScale)) scale")
                             .font(StrandFont.captionNumber).foregroundStyle(StrandPalette.effortColor)
                     }
-                    .padding(.top, 2)
+                    .padding(.top, NoopMetrics.spaceHalf)
                 }
-                .padding(.top, 2)
+                .padding(.top, NoopMetrics.spaceHalf)
             }
         }
     }
@@ -254,7 +253,7 @@ struct IntelligenceView: View {
                     // (posed) so each day row costs a single cached frame, not a live canvas. Only shown
                     // once the night has a Charge to fill it; a calibrating night leads with the date alone.
                     if let r = d.recovery {
-                        LiquidVessel(value: min(1, max(0, r / 100)), tint: StrandPalette.recoveryColor(r), animated: false)
+                        FlatProgressRing(value: min(1, max(0, r / 100)), tint: StrandPalette.recoveryColor(r), lineWidth: 3)
                             .frame(width: 24, height: 24)
                             .accessibilityHidden(true)
                     }
@@ -308,11 +307,11 @@ struct IntelligenceView: View {
     }
 
     private func stat(_ label: String, _ value: String, _ color: Color) -> some View {
-        VStack(alignment: .leading, spacing: 3) {
+        VStack(alignment: .leading, spacing: NoopMetrics.space1) {
             // `lineLimit` + `minimumScaleFactor` so a long label shrinks instead of running into its
             // neighbour. The five stats share the width as equal columns with NO gap between them
             // (`HStack(spacing: 0)` above), so a label wide enough to fill its column touches the next
-            // one: "CHARGE" and "EFFORT" are the two longest and collide first, while REST / HRV / RHR
+            // one: "CHARGE" and "Effort" are the two longest and collide first, while REST / HRV / RHR
             // still look spaced. Reported from a device screenshot reading "CHARGEEFFORT".
             //
             // The VALUE below has carried this protection all along; only the label went without. The
@@ -322,7 +321,7 @@ struct IntelligenceView: View {
             // Scaled rather than truncated, matching how the value directly beneath is treated: "CHARG…"
             // reads worse than a slightly smaller "CHARGE". Larger Dynamic Type is where this bites, so
             // the floor has to leave room for the longest label at the widest text size.
-            Text(label.uppercased())
+            Text(label)
                 .font(StrandFont.footnote)
                 .foregroundStyle(StrandPalette.textTertiary)
                 .lineLimit(1)

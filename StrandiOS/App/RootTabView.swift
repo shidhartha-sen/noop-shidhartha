@@ -349,7 +349,7 @@ struct RootTabView: View {
         .safeAreaInset(edge: .bottom, spacing: 0) {
             if liftSession.isActive {
                 LiftSessionBar()
-                    .padding(.horizontal, 14)
+                    .padding(.horizontal, NoopMetrics.space3_5)
                     // Clear the floating tab bar with the same constant every screen uses, or the
                     // session bar sits on top of the tab labels.
                     .padding(.bottom, NoopMetrics.tabBarClearance)
@@ -669,7 +669,7 @@ struct RootTabView: View {
     private func moreSection<Rows: View>(_ title: String,
                                          @ViewBuilder rows: @escaping () -> Rows) -> some View {
         let isOpen = expandedMoreSections.contains(title)
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: NoopMetrics.space2_5) {
             // Tappable overline header: the same ALL-CAPS tracked label as before, now with a trailing
             // chevron that rotates open. A plain Button (not a SwiftUI DisclosureGroup) so the header keeps
             // the exact strandOverline styling and the card layout below stays identical to before.
@@ -682,9 +682,9 @@ struct RootTabView: View {
                     expandedMoreSectionsCSV = MoreSectionPrefs.encode(open)
                 }
             } label: {
-                HStack(spacing: 6) {
+                HStack(spacing: NoopMetrics.space1_5) {
                     Text(title).strandOverline()
-                    Spacer(minLength: 8)
+                    Spacer(minLength: NoopMetrics.space2)
                     Image(systemName: "chevron.down")
                         .font(.system(size: 11, weight: .semibold))
                         .foregroundStyle(StrandPalette.textTertiary)
@@ -775,7 +775,7 @@ private struct MoreRow: View {
 
     var body: some View {
         NavigationLink(value: route) {
-            HStack(spacing: 14) {
+            HStack(spacing: NoopMetrics.space3_5) {
                 // Pin the icon to the accent explicitly. A plain inherited tint gets re-resolved by iOS to
                 // its default blue a beat after first render — so the icons flashed green→blue (#184). The
                 // explicit foregroundStyle on the image overrides that; the title keeps the primary colour.
@@ -786,7 +786,7 @@ private struct MoreRow: View {
                 Text(title)
                     .font(StrandFont.subhead)
                     .foregroundStyle(StrandPalette.textPrimary)
-                Spacer(minLength: 8)
+                Spacer(minLength: NoopMetrics.space2)
                 Image(systemName: "chevron.right")
                     .font(.system(size: 13, weight: .semibold))
                     .foregroundStyle(StrandPalette.textTertiary)
@@ -832,24 +832,23 @@ private struct QuickActionSheet: View {
             Capsule()
                 .fill(StrandPalette.hairlineStrong)
                 .frame(width: 36, height: 4)
-                .padding(.top, 10)
-                .padding(.bottom, 14)
+                .padding(.top, NoopMetrics.space2_5)
+                .padding(.bottom, NoopMetrics.space3_5)
 
-            Text("QUICK ACTIONS")
+            Text("Quick actions")
                 .font(StrandFont.overline)
-                .tracking(1.6)
                 .foregroundStyle(StrandPalette.textTertiary)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.horizontal, 16)
-                .padding(.bottom, 10)
+                .padding(.horizontal, NoopMetrics.space4)
+                .padding(.bottom, NoopMetrics.space2_5)
 
-            VStack(spacing: 8) {
+            VStack(spacing: NoopMetrics.space2) {
                 row("Live HR", icon: "waveform.path.ecg", tint: StrandPalette.metricRose) { onPick(.live) }
                 row("Start workout", icon: "figure.run", tint: StrandPalette.effortColor) { onPick(.workout) }
                 row("Log journal", icon: "square.and.pencil", tint: StrandPalette.accent) { onPick(.journal) }
                 row("Breathe", icon: "wind", tint: StrandPalette.restColor) { onPick(.breathe) }
             }
-            .padding(.horizontal, 16)
+            .padding(.horizontal, NoopMetrics.space4)
 
             Spacer(minLength: 0)
         }
@@ -869,7 +868,7 @@ private struct QuickActionSheet: View {
     /// One flat action row: hued line-icon tile + title, inset surface, hairline border.
     private func row(_ title: LocalizedStringKey, icon: String, tint: Color, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            HStack(spacing: 13) {
+            HStack(spacing: NoopMetrics.space3) {
                 Image(systemName: icon)
                     .font(.system(size: 17, weight: .semibold))
                     .foregroundStyle(tint)
@@ -883,8 +882,8 @@ private struct QuickActionSheet: View {
                     .font(.system(size: 13, weight: .semibold))
                     .foregroundStyle(StrandPalette.textTertiary)
             }
-            .padding(.vertical, 10)
-            .padding(.horizontal, 12)
+            .padding(.vertical, NoopMetrics.space2_5)
+            .padding(.horizontal, NoopMetrics.space3)
             .background(NoopPanelSurface(cornerRadius: NoopMetrics.tileRadius))
             .contentShape(Rectangle())
         }

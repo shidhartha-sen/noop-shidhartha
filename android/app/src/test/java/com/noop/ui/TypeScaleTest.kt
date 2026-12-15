@@ -15,7 +15,7 @@ class TypeScaleTest {
     }
 
     @Test fun tileHoldsTheLargerValue() {
-        assertEquals(140f, Metrics.tileHeight.value, 0.01f)
+        assertEquals(156f, Metrics.tileHeight.value, 0.01f)
     }
 
     @Test fun titlesStepUpOneNotch() {
@@ -25,7 +25,8 @@ class TypeScaleTest {
     }
 
     @Test fun labelsStaySmall() {
-        assertEquals(11f, NoopType.overline.fontSize.value, 0.01f)
+        // The overline is a sentence-case label now, at footnote size, not an 11sp tracked cap.
+        assertEquals(13f, NoopType.overline.fontSize.value, 0.01f)
         assertEquals(12f, NoopType.caption.fontSize.value, 0.01f)
     }
 }

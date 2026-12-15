@@ -76,22 +76,22 @@ fun TermsGateScreen(onAccept: () -> Unit) {
     val checks = remember { mutableStateListOf(*Array(Terms.attestations.size) { false }) }
     val allChecked = checks.all { it }
     Surface(modifier = Modifier.fillMaxSize(), color = Palette.surfaceBase) {
-        Column(modifier = Modifier.fillMaxSize().padding(horizontal = 24.dp)) {
-            Spacer(Modifier.height(40.dp))
+        Column(modifier = Modifier.fillMaxSize().padding(horizontal = Metrics.screenPadding)) {
+            Spacer(Modifier.height(Metrics.space40))
             Text(stringResource(R.string.terms_title), style = NoopType.title1, color = Palette.textPrimary)
-            Spacer(Modifier.height(4.dp))
+            Spacer(Modifier.height(Metrics.space4))
             Text(
                 stringResource(R.string.terms_subtitle),
-                style = NoopType.subhead, color = Palette.textSecondary,
+                style = NoopType.subheadLong, color = Palette.textSecondary,
             )
-            Spacer(Modifier.height(20.dp))
+            Spacer(Modifier.height(Metrics.space20))
 
             Column(
                 modifier = Modifier.weight(1f).verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(16.dp),
+                verticalArrangement = Arrangement.spacedBy(Metrics.space16),
             ) {
                 Terms.points.forEach { (head, body) ->
-                    Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                    Column(verticalArrangement = Arrangement.spacedBy(Metrics.space4)) {
                         Text(stringResource(head), style = NoopType.headline, color = Palette.textPrimary)
                         Text(stringResource(body), style = NoopType.footnote, color = Palette.textSecondary)
                     }
@@ -99,7 +99,7 @@ fun TermsGateScreen(onAccept: () -> Unit) {
 
                 Text(
                     stringResource(R.string.terms_attest_head),
-                    style = NoopType.subhead, color = Palette.textSecondary,
+                    style = NoopType.subheadLong, color = Palette.textSecondary,
                 )
                 Terms.attestations.forEachIndexed { idx, resId ->
                     Row(verticalAlignment = Alignment.Top) {
@@ -108,11 +108,11 @@ fun TermsGateScreen(onAccept: () -> Unit) {
                             onCheckedChange = { checks[idx] = it },
                             colors = CheckboxDefaults.colors(checkedColor = Palette.accent),
                         )
-                        Spacer(Modifier.width(8.dp))
+                        Spacer(Modifier.width(Metrics.space8))
                         Text(
                             stringResource(resId),
                             style = NoopType.footnote, color = Palette.textPrimary,
-                            modifier = Modifier.padding(top = 12.dp),
+                            modifier = Modifier.padding(top = Metrics.space12),
                         )
                     }
                 }
@@ -123,11 +123,11 @@ fun TermsGateScreen(onAccept: () -> Unit) {
                 )
             }
 
-            Spacer(Modifier.height(12.dp))
+            Spacer(Modifier.height(Metrics.space12))
             Button(
                 onClick = onAccept,
                 enabled = allChecked,
-                modifier = Modifier.fillMaxWidth().padding(bottom = 24.dp),
+                modifier = Modifier.fillMaxWidth().padding(bottom = Metrics.space24),
                 colors = ButtonDefaults.buttonColors(containerColor = Palette.accent),
             ) {
                 Text(stringResource(R.string.terms_accept), style = NoopType.headline)

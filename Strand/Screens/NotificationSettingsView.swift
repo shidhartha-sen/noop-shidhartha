@@ -50,7 +50,7 @@ struct NotificationSettingsView: View {
                 .toggleStyle(.switch)
                 .tint(StrandPalette.accent)
 
-                HStack(spacing: 10) {
+                HStack(spacing: NoopMetrics.space2_5) {
                     StatePill("\(strapPillTitle)", tone: strapPillTone, pulsing: live.connected)
                     StatePill(store.enabledCount == 1 ? "1 app on" : "\(store.enabledCount) apps on",
                               tone: store.enabledCount > 0 ? .positive : .neutral,
@@ -73,7 +73,7 @@ struct NotificationSettingsView: View {
     }
 
     private var deliveryNote: some View {
-        HStack(alignment: .top, spacing: 10) {
+        HStack(alignment: .top, spacing: NoopMetrics.space2_5) {
             Image(systemName: "info.circle.fill")
                 .foregroundStyle(StrandPalette.accent)
                 .font(.system(size: 13))
@@ -128,10 +128,10 @@ struct NotificationSettingsView: View {
 
     private func appRow(_ app: NotifApp) -> some View {
         let enabled = store.isEnabled(app.id)
-        return HStack(spacing: 12) {
+        return HStack(spacing: NoopMetrics.space3) {
             appIcon(app)
 
-            VStack(alignment: .leading, spacing: 2) {
+            VStack(alignment: .leading, spacing: NoopMetrics.spaceHalf) {
                 Text(app.name)
                     .font(StrandFont.body)
                     .foregroundStyle(StrandPalette.textPrimary)
@@ -140,7 +140,7 @@ struct NotificationSettingsView: View {
                     .foregroundStyle(enabled ? StrandPalette.accent : StrandPalette.textTertiary)
             }
 
-            Spacer(minLength: 8)
+            Spacer(minLength: NoopMetrics.space2)
 
             if enabled {
                 patternMenu(app)
@@ -156,8 +156,8 @@ struct NotificationSettingsView: View {
                 .accessibilityLabel("\(app.name) wrist alerts")
         }
         .frame(minHeight: 42)
-        .padding(.vertical, 4)
-        .padding(.horizontal, 8)
+        .padding(.vertical, NoopMetrics.space1)
+        .padding(.horizontal, NoopMetrics.space2)
         // An enabled app reads as a selected row: a soft accentMuted wash behind it.
         .background(enabled ? StrandPalette.accentMuted : .clear,
                     in: RoundedRectangle(cornerRadius: NoopMetrics.tileRadius, style: .continuous))
@@ -194,12 +194,12 @@ struct NotificationSettingsView: View {
                 }
             }
         } label: {
-            HStack(spacing: 5) {
+            HStack(spacing: NoopMetrics.space1) {
                 Image(systemName: "waveform.path").font(.system(size: 11))
                 Text(store.pattern(app.id).label).font(StrandFont.caption)
             }
-            .padding(.horizontal, 10)
-            .padding(.vertical, 5)
+            .padding(.horizontal, NoopMetrics.space2_5)
+            .padding(.vertical, NoopMetrics.space1)
             .background(StrandPalette.surfaceInset, in: Capsule())
             .overlay(Capsule().strokeBorder(StrandPalette.hairline, lineWidth: 1))
             .foregroundStyle(StrandPalette.textSecondary)
@@ -240,7 +240,7 @@ struct NotificationSettingsView: View {
                               isOn: $store.quietHoursEnabled)
                 if store.quietHoursEnabled {
                     rowDivider
-                    HStack(spacing: 12) {
+                    HStack(spacing: NoopMetrics.space3) {
                         Text("From")
                             .font(StrandFont.body)
                             .foregroundStyle(StrandPalette.textPrimary)
@@ -258,7 +258,7 @@ struct NotificationSettingsView: View {
                         Spacer(minLength: 0)
                     }
                     .frame(minHeight: 42)
-                    .padding(.vertical, 4)
+                    .padding(.vertical, NoopMetrics.space1)
                 }
             }
         }
@@ -288,7 +288,7 @@ struct NotificationSettingsView: View {
         Rectangle()
             .fill(StrandPalette.hairline)
             .frame(height: 1)
-            .padding(.vertical, 4)
+            .padding(.vertical, NoopMetrics.space1)
     }
 }
 
@@ -303,10 +303,10 @@ private struct AlertSection<Content: View>: View {
     @ViewBuilder var content: () -> Content
 
     var body: some View {
-        StrandCard(padding: 20, tint: StrandPalette.accent) {
+        StrandCard(padding: NoopMetrics.cardPadding) {
             VStack(alignment: .leading, spacing: NoopMetrics.space4) {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("\(overline)").strandOverline()
+                VStack(alignment: .leading, spacing: NoopMetrics.spaceHalf) {
+                    Text("\(overline)").settingsLabel()
                     HStack(spacing: NoopMetrics.space2 + 2) {
                         Image(systemName: icon)
                             .foregroundStyle(StrandPalette.accent)
@@ -336,8 +336,8 @@ private struct FormToggleRow: View {
     @Binding var isOn: Bool
 
     var body: some View {
-        HStack(alignment: .center, spacing: 16) {
-            VStack(alignment: .leading, spacing: 2) {
+        HStack(alignment: .center, spacing: NoopMetrics.space4) {
+            VStack(alignment: .leading, spacing: NoopMetrics.spaceHalf) {
                 Text(label)
                     .font(StrandFont.body)
                     .foregroundStyle(StrandPalette.textPrimary)
@@ -353,7 +353,7 @@ private struct FormToggleRow: View {
                 .accessibilityLabel(label)
         }
         .frame(minHeight: 42)
-        .padding(.vertical, 4)
+        .padding(.vertical, NoopMetrics.space1)
     }
 }
 

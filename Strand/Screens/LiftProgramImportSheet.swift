@@ -81,7 +81,7 @@ struct LiftProgramImportSheet: View {
     private var intro: some View {
         VStack(alignment: .leading, spacing: NoopMetrics.gap) {
             NoopCard {
-                VStack(alignment: .leading, spacing: 8) {
+                VStack(alignment: .leading, spacing: NoopMetrics.space2) {
                     Text("Fill it in on a computer")
                         .font(StrandFont.headline)
                         .foregroundStyle(StrandPalette.textPrimary)
@@ -110,7 +110,7 @@ struct LiftProgramImportSheet: View {
         VStack(alignment: .leading, spacing: NoopMetrics.gap) {
             ForEach(Array(result.programs.enumerated()), id: \.offset) { _, program in
                 NoopCard {
-                    VStack(alignment: .leading, spacing: 6) {
+                    VStack(alignment: .leading, spacing: NoopMetrics.space1_5) {
                         Text(program.name)
                             .font(StrandFont.headline)
                             .foregroundStyle(StrandPalette.textPrimary)
@@ -118,11 +118,11 @@ struct LiftProgramImportSheet: View {
                             .font(StrandFont.caption)
                             .foregroundStyle(StrandPalette.textTertiary)
                         ForEach(Array(program.lines.enumerated()), id: \.offset) { _, line in
-                            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                            HStack(alignment: .firstTextBaseline, spacing: NoopMetrics.space2) {
                                 Text(line.exercise)
                                     .font(StrandFont.footnote)
                                     .foregroundStyle(StrandPalette.textSecondary)
-                                Spacer(minLength: 8)
+                                Spacer(minLength: NoopMetrics.space2)
                                 Text(summary(line))
                                     .font(StrandFont.captionNumber)
                                     .foregroundStyle(StrandPalette.textTertiary)
@@ -134,7 +134,7 @@ struct LiftProgramImportSheet: View {
 
             if !result.warnings.isEmpty {
                 NoopCard {
-                    VStack(alignment: .leading, spacing: 6) {
+                    VStack(alignment: .leading, spacing: NoopMetrics.space1_5) {
                         // No count in the heading: the warnings are listed directly beneath it, so
                         // the number adds nothing — and it dodges plural agreement in ten languages.
                         Text("Worth checking")

@@ -122,7 +122,7 @@ fun InsightsHubScreen(vm: AppViewModel) {
         // --- Method / honesty note --------------------------------------------
         item {
         NoopCard {
-            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(Metrics.space6)) {
                 Overline("How to read this", color = Palette.textTertiary)
                 Text(
                     uiString(R.string.l10n_insights_hub_screen_everything_here_is_a_pattern_in_ed2162a6),
@@ -191,14 +191,14 @@ private fun MoverCard(r: RankedEffect, outcome: InsightsOutcome) {
     val deltaText = e.pctChange?.let { "$arrow ${abs(it).roundToInt()}%" }
         ?: "$arrow ${String.format(Locale.US, "%.1f", abs(e.delta))}"
 
-    NoopCard(tint = outcome.domain.color) {
+    NoopCard {
         Column(verticalArrangement = Arrangement.spacedBy(Metrics.gap)) {
             // Header: behaviour name + lead/lag chip + confidence pill.
             Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Row(
                     modifier = Modifier.weight(1f),
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(Metrics.space8),
                 ) {
                     Box(
                         modifier = Modifier
@@ -215,7 +215,7 @@ private fun MoverCard(r: RankedEffect, outcome: InsightsOutcome) {
                     )
                 }
                 StatePill(r.leadLagText, tone = StrandTone.Accent, showsDot = false)
-                Spacer(Modifier.width(6.dp))
+                Spacer(Modifier.width(Metrics.space6))
                 ConfidencePill(r.confidence)
             }
 
@@ -250,7 +250,7 @@ private fun MoverCard(r: RankedEffect, outcome: InsightsOutcome) {
                     style = NoopType.captionNumber,
                     color = tintColor,
                 )
-                Spacer(Modifier.width(6.dp))
+                Spacer(Modifier.width(Metrics.space6))
                 Text(effectMagnitudeWord(e.cohensD), style = NoopType.caption, color = Palette.textTertiary)
             }
         }
@@ -287,12 +287,12 @@ private fun DoseResponseCard(card: DoseCardData) {
     // The evening preview dose, defaulting to a 2nd drink so the headline reads as a 2nd-drink forecast.
     var previewDose by remember(card.id) { mutableStateOf(2) }
 
-    NoopCard(tint = domain.color) {
+    NoopCard {
         Column(verticalArrangement = Arrangement.spacedBy(Metrics.gap)) {
             // Header.
             Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Icon(card.icon, contentDescription = null, tint = domain.color, modifier = Modifier.size(18.dp))
-                Spacer(Modifier.width(8.dp))
+                Spacer(Modifier.width(Metrics.space8))
                 Text(card.title, style = NoopType.headline, color = Palette.textPrimary, modifier = Modifier.weight(1f))
                 ConfidencePill(r.confidence)
             }
@@ -393,8 +393,8 @@ private fun HonestyBanner(text: String, accent: Color) {
             .fillMaxWidth()
             .clip(RoundedCornerShape(Metrics.cornerChip))
             .background(Palette.surfaceInset)
-            .padding(10.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+            .padding(Metrics.space10),
+        horizontalArrangement = Arrangement.spacedBy(Metrics.space8),
         verticalAlignment = Alignment.Top,
     ) {
         Box(modifier = Modifier.size(8.dp).clip(CircleShape).drawBehind { drawCircle(accent) })
@@ -464,7 +464,7 @@ private fun DoseCurveChart(points: List<DoseCurvePoint>, accent: Color, modifier
                 if (i == 0) moveTo(x, y) else lineTo(x, y)
             }
         }
-        drawPath(line, color = accent, style = Stroke(width = 2.5.dp.toPx(), cap = StrokeCap.Round))
+        drawPath(line, color = accent, style = Stroke(width = 2.dp.toPx(), cap = StrokeCap.Round))
 
         // Dose markers.
         points.forEachIndexed { i, pt ->

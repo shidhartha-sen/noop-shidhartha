@@ -36,77 +36,70 @@ struct NightDetailCard: View {
     // MARK: - Summary layout (Sleep screen opening block)
 
     private var summaryBody: some View {
+        let s     = model.night.stages
         let eff   = model.efficiency
         let cons  = model.consistency
         let need  = model.hoursVsNeeded
         let rest  = model.restorative
-        let asleep = model.night.stages.asleep
+        let resp  = model.respiratory
+        let debt  = model.sleepDebt
 
-        // Every metric of the night in ONE list card under the score hero, its pointer tying it to the
-        // gauge: icon, label (with its comparison to the typical night underneath), value.
-        return VStack(spacing: 0) {
-            ContributorPointer()
-                .fill(StrandPalette.surfaceRaised)
-                .frame(width: 22, height: 10)
-            NoopCard(padding: 0) {
-                VStack(spacing: 0) {
-                    contributorRow(icon: "moon.zzz", label: "Hours of sleep",
-                                   value: asleep > 0 ? durationText(asleep) : "—",
-                                   caption: model.typicalTotalMin.map { String(localized: "Typical \(durationText($0))") })
-                    rowDivider
-                    contributorRow(icon: "hourglass", label: "Hours vs Needed", value: pctValue(need.latest),
-                                   caption: tileCaption(latestDay: need.latestDay, latest: need.latest,
-                                                        typical: need.typical, suffix: "%"))
-                    rowDivider
-                    contributorRow(icon: "calendar", label: "Consistency", value: pctValue(cons.latest),
-                                   caption: tileCaption(latestDay: cons.latestDay, latest: cons.latest,
-                                                        typical: cons.typical, suffix: "%"))
-                    rowDivider
-                    contributorRow(icon: "bed.double", label: "Efficiency", value: pctValue(eff.latest),
-                                   caption: tileCaption(latestDay: eff.latestDay, latest: eff.latest,
-                                                        typical: eff.typical, suffix: "%"))
-                    rowDivider
-                    contributorRow(icon: "sparkles", label: "Restorative", value: pctValue(rest.latest),
-                                   caption: tileCaption(latestDay: rest.latestDay, latest: rest.latest,
-                                                        typical: rest.typical, suffix: "%"))
-                }
+        // Every metric of the night as a two-column grid of reference tiles under the night hero: glyph and
+        // label, the value, its comparison with the typical night, and the recent nights as an area graph.
+        // Sleep debt, the actionable figure, leads at full width. Twin of Android SleepSummaryHostCard.
+        return VStack(spacing: NoopMetrics.gap) {
+            AreaMetricTile(label: String(localized: "Sleep Debt"),
+                           value: debt.latest.map { durationText($0) } ?? "—",
+                           icon: "clock.arrow.circlepath", tint: StrandPalette.metricRose,
+                           valueColor: nightDetailDebtColor(debt.latest),
+                           caption: nightDetailDebtCaption(debt.latest),
+                           spark: Array(debt.series.suffix(30)))
+            LazyVGrid(columns: areaMetricTileColumns, alignment: .leading, spacing: NoopMetrics.gap) {
+                AreaMetricTile(label: String(localized: "Hours of sleep"),
+                               value: s.asleep > 0 ? durationText(s.asleep) : "—",
+                               icon: "moon.zzz", tint: StrandPalette.restColor,
+                               caption: model.typicalTotalMin.map { String(localized: "Typical \(durationText($0))") },
+                               spark: model.trendPoints.suffix(30).map(\.value))
+                AreaMetricTile(label: String(localized: "Hours vs Needed"), value: pctNumber(need.latest),
+                               icon: "hourglass", tint: StrandPalette.restColor, unit: pctUnit(need.latest),
+                               caption: tileCaption(latestDay: need.latestDay, latest: need.latest,
+                                                    typical: need.typical, suffix: "%"),
+                               spark: Array(need.series.suffix(30)))
+                AreaMetricTile(label: String(localized: "Efficiency"), value: pctNumber(eff.latest),
+                               icon: "bed.double", tint: StrandPalette.statusPositive, unit: pctUnit(eff.latest),
+                               caption: tileCaption(latestDay: eff.latestDay, latest: eff.latest,
+                                                    typical: eff.typical, suffix: "%"),
+                               spark: Array(eff.series.suffix(30)))
+                AreaMetricTile(label: String(localized: "Consistency"), value: pctNumber(cons.latest),
+                               icon: "calendar", tint: StrandPalette.metricCyan, unit: pctUnit(cons.latest),
+                               caption: tileCaption(latestDay: cons.latestDay, latest: cons.latest,
+                                                    typical: cons.typical, suffix: "%"),
+                               spark: Array(cons.series.suffix(30)))
+                AreaMetricTile(label: String(localized: "Deep"),
+                               value: s.deep > 0 ? durationText(s.deep) : "—",
+                               icon: "moon.fill", tint: StrandPalette.sleepDeep,
+                               caption: model.typicalDeepMin.map { String(localized: "Typical \(durationText($0))") })
+                AreaMetricTile(label: "REM",
+                               value: s.rem > 0 ? durationText(s.rem) : "—",
+                               icon: "brain.head.profile", tint: StrandPalette.sleepREM,
+                               caption: model.typicalRemMin.map { String(localized: "Typical \(durationText($0))") })
+                AreaMetricTile(label: String(localized: "Restorative"), value: pctNumber(rest.latest),
+                               icon: "sparkles", tint: StrandPalette.sleepREM, unit: pctUnit(rest.latest),
+                               caption: tileCaption(latestDay: rest.latestDay, latest: rest.latest,
+                                                    typical: rest.typical, suffix: "%"),
+                               spark: Array(rest.series.suffix(30)))
+                AreaMetricTile(label: String(localized: "Respiratory"), value: rrValue(resp.latest),
+                               icon: "lungs", tint: StrandPalette.metricPurple,
+                               unit: resp.latest == nil ? nil : "rpm",
+                               caption: tileCaption(latestDay: resp.latestDay, latest: resp.latest,
+                                                    typical: resp.typical, suffix: " rpm", decimals: 1),
+                               spark: Array(resp.series.suffix(30)))
             }
         }
     }
 
-    private var rowDivider: some View {
-        Divider().overlay(StrandPalette.hairline).padding(.horizontal, NoopMetrics.cardPadding)
-    }
-
-    /// One metric line: icon, uppercase label with its comparison underneath, value on the right.
-    private func contributorRow(icon: String, label: LocalizedStringKey, value: String,
-                                caption: String?) -> some View {
-        HStack(spacing: 12) {
-            Image(systemName: icon)
-                .font(.system(size: 15, weight: .medium))
-                .foregroundStyle(StrandPalette.textSecondary)
-                .frame(width: 22)
-                .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 3) {
-                Text(label).strandOverline()
-                if let caption {
-                    Text(caption)
-                        .font(StrandFont.footnote)
-                        .foregroundStyle(StrandPalette.textTertiary)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.8)
-                }
-            }
-            Spacer(minLength: 8)
-            Text(value)
-                .font(StrandFont.number(17))
-                .foregroundStyle(StrandPalette.textPrimary)
-                .lineLimit(1)
-        }
-        .padding(.horizontal, NoopMetrics.cardPadding)
-        .padding(.vertical, 14)
-        .accessibilityElement(children: .combine)
-    }
+    private func pctNumber(_ v: Double?) -> String { v.map { "\(Int($0.rounded()))" } ?? "—" }
+    private func pctUnit(_ v: Double?) -> String? { v == nil ? nil : "%" }
 
     // MARK: - Grid layout (Today host)
 
@@ -252,18 +245,6 @@ struct NightDetailCard: View {
         let m = Swift.max(0, Int(minutes.rounded()))
         if m < 60 { return String(localized: "\(m)m") }
         return String(localized: "\(m / 60)h \(m % 60)m")
-    }
-}
-
-/// The small upward pointer that ties the contributors card to the score gauge above it.
-private struct ContributorPointer: Shape {
-    func path(in rect: CGRect) -> Path {
-        var p = Path()
-        p.move(to: CGPoint(x: rect.midX, y: rect.minY))
-        p.addLine(to: CGPoint(x: rect.maxX, y: rect.maxY))
-        p.addLine(to: CGPoint(x: rect.minX, y: rect.maxY))
-        p.closeSubpath()
-        return p
     }
 }
 

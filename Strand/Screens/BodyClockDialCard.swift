@@ -95,13 +95,13 @@ struct BodyClockDialCard: View {
 
     private var header: some View {
         HStack(alignment: .top) {
-            VStack(alignment: .leading, spacing: 2) {
+            VStack(alignment: .leading, spacing: NoopMetrics.spaceHalf) {
                 Text("Body clock").strandOverline()
                 Text("Last night against your clock")
                     .font(StrandFont.footnote)
                     .foregroundStyle(StrandPalette.textTertiary)
             }
-            Spacer(minLength: 8)
+            Spacer(minLength: NoopMetrics.space2)
             if let headerAction { headerAction }
         }
     }
@@ -113,9 +113,9 @@ struct BodyClockDialCard: View {
     private var times: some View {
         HStack(spacing: 0) {
             timeColumn(icon: "moon.zzz.fill", label: String(localized: "Asleep"), hour: actualBedHour)
-            Spacer(minLength: 12)
+            Spacer(minLength: NoopMetrics.space3)
             Rectangle().fill(StrandPalette.hairline).frame(width: 1, height: 30)
-            Spacer(minLength: 12)
+            Spacer(minLength: NoopMetrics.space3)
             timeColumn(icon: "sun.max.fill", label: String(localized: "Woke"), hour: actualWakeHour)
             Spacer(minLength: 0)
         }
@@ -123,12 +123,12 @@ struct BodyClockDialCard: View {
     }
 
     private func timeColumn(icon: String, label: String, hour: Double) -> some View {
-        HStack(spacing: 10) {
+        HStack(spacing: NoopMetrics.space2_5) {
             Image(systemName: icon)
                 .font(StrandFont.headline)
                 .foregroundStyle(StrandPalette.restColor)
                 .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 1) {
+            VStack(alignment: .leading, spacing: NoopMetrics.spaceHalf) {
                 Text(label).strandOverline()
                 Text(Self.clockLabel(hour: hour))
                     .font(StrandFont.number(22))
@@ -330,7 +330,7 @@ struct BodyClockDialCard: View {
     /// Late / early by how much, and the night's length. Fixed point sizes for the reason the numerals
     /// give: the disc does not grow with Dynamic Type.
     private var centreReadout: some View {
-        VStack(spacing: 2) {
+        VStack(spacing: NoopMetrics.spaceHalf) {
             if inSync {
                 Text("On time")
                     .font(.system(size: 26, weight: .bold, design: .rounded))
@@ -339,7 +339,6 @@ struct BodyClockDialCard: View {
                 Text(roundedOffsetMinutes > 0 ? String(localized: "Late") : String(localized: "Early"))
                     .font(.system(size: 11, weight: .semibold))
                     .tracking(StrandFont.overlineTracking)
-                    .textCase(.uppercase)
                     .foregroundStyle(StrandPalette.textTertiary)
                 Text((roundedOffsetMinutes > 0 ? "+" : "−") + Self.durationText(minutes: abs(roundedOffsetMinutes)))
                     .font(.system(size: 26, weight: .bold, design: .rounded))
@@ -374,18 +373,18 @@ struct BodyClockDialCard: View {
     /// Which mark is which. Swatches drawn in the same treatment as the dial (solid night, flat band with
     /// end hairlines) so the mapping cannot drift from the drawing.
     private var legend: some View {
-        HStack(spacing: 18) {
-            HStack(spacing: 6) {
+        HStack(spacing: NoopMetrics.space4_5) {
+            HStack(spacing: NoopMetrics.space1_5) {
                 Capsule().fill(nightColour).frame(width: 18, height: 6)
                 Text("Last night").font(StrandFont.footnote).foregroundStyle(StrandPalette.textTertiary)
             }
             if !naps.isEmpty {
-                HStack(spacing: 6) {
+                HStack(spacing: NoopMetrics.space1_5) {
                     Capsule().fill(napColour).frame(width: 18, height: 4)
                     Text("Naps").font(StrandFont.footnote).foregroundStyle(StrandPalette.textTertiary)
                 }
             }
-            HStack(spacing: 6) {
+            HStack(spacing: NoopMetrics.space1_5) {
                 Rectangle().fill(windowColour.opacity(0.28)).frame(width: 18, height: 10)
                     .overlay(alignment: .leading) { Rectangle().fill(windowColour).frame(width: 2) }
                     .overlay(alignment: .trailing) { Rectangle().fill(windowColour).frame(width: 2) }

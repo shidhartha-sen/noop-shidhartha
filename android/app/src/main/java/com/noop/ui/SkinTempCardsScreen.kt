@@ -76,7 +76,7 @@ import kotlin.math.roundToInt
 private fun PrivacyNote(text: String = uiString(com.noop.R.string.cycle_tracker_privacy)) {
     Row(
         verticalAlignment = Alignment.Top,
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        horizontalArrangement = Arrangement.spacedBy(Metrics.space6),
         modifier = Modifier.semantics { contentDescription = text },
     ) {
         Icon(
@@ -98,8 +98,8 @@ private fun WhyChip(label: String, tint: Color) {
         color = tint,
         modifier = Modifier
             .clip(RoundedCornerShape(50))
-            .background(tint.copy(alpha = 0.14f))
-            .padding(horizontal = 7.dp, vertical = 2.dp),
+            .background(Palette.surfaceInset)
+            .padding(horizontal = Metrics.space8, vertical = Metrics.space2),
     )
 }
 
@@ -136,7 +136,7 @@ fun CycleAwarenessCard(
             }
 
             // Headline phase + cycle-day RANGE.
-            Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(Metrics.space8)) {
                 Text(
                     cyclePhaseTitle(result.phase),
                     style = NoopType.title2,
@@ -153,7 +153,7 @@ fun CycleAwarenessCard(
 
             // Probabilistic next-period WINDOW, never a single date.
             result.nextPeriodWindow?.let { w ->
-                Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(Metrics.space8)) {
                     Icon(Icons.Filled.CalendarMonth, contentDescription = null, tint = hue, modifier = Modifier.size(16.dp))
                     Text(
                         uiString(R.string.l10n_skin_temp_cards_screen_a_period_is_likely_between_prettyday_bc501b32, prettyDay(w.earliestDay), prettyDay(w.latestDay)),
@@ -199,7 +199,7 @@ fun CycleAwarenessCard(
 fun CycleAwarenessOptInCard(onEnable: () -> Unit) {
     NoopCard(tint = Palette.restColor) {
         Column(verticalArrangement = Arrangement.spacedBy(Metrics.gap)) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Metrics.space8)) {
                 Icon(Icons.Filled.Thermostat, contentDescription = null, tint = Palette.restColor, modifier = Modifier.size(18.dp))
                 Text(uiString(R.string.l10n_skin_temp_cards_screen_cycle_awareness_ffb94783), style = NoopType.headline, color = Palette.textPrimary)
             }
@@ -241,7 +241,7 @@ fun BodyClockCard(
 
             Text(estimate.note, style = NoopType.subhead, color = Palette.textSecondary)
 
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Metrics.space6)) {
                 Icon(Icons.Filled.NightsStay, contentDescription = null, tint = hue, modifier = Modifier.size(14.dp))
                 Text(
                     uiString(R.string.l10n_skin_temp_cards_screen_estimated_body_clock_low_around_clockstring_fb0f0790, clockString(estimate.tempMinHour)),
@@ -253,7 +253,7 @@ fun BodyClockCard(
             val firstDay = plan?.days?.firstOrNull()
             if (plan != null && plan.direction != CircadianEngine.ShiftDirection.NONE && firstDay != null) {
                 HorizontalDivider(color = Palette.hairline)
-                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(Metrics.space6)) {
                     Overline("Plan · ${plan.estimatedDays}-day shift")
                     Text(
                         uiString(R.string.l10n_skin_temp_cards_screen_day_1_bright_light_clockstring_firstday_43b5fe87, clockString(firstDay.brightLightStartHour), clockString(firstDay.brightLightEndHour), clockString(firstDay.targetSleepHour)),
@@ -292,17 +292,16 @@ fun HeadsUpCard(
     val hue = headsUpHue(result.level)
     NoopCard(padding = 14.dp, tint = hue) {
         Column(verticalArrangement = Arrangement.spacedBy(Metrics.gap)) {
-            Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(Metrics.space12)) {
                 Box(
                     modifier = Modifier
                         .size(30.dp)
-                        .clip(CircleShape)
-                        .background(hue.copy(alpha = 0.16f)),
+                        .clip(CircleShape),
                     contentAlignment = Alignment.Center,
                 ) {
                     Icon(headsUpGlyph(result.level), contentDescription = null, tint = hue, modifier = Modifier.size(15.dp))
                 }
-                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(Metrics.space4)) {
                     Text(headsUpTitle(result.level), style = NoopType.headline, color = Palette.textPrimary)
                     Text(result.copy, style = NoopType.subhead, color = Palette.textSecondary)
                 }
@@ -361,7 +360,7 @@ private fun illnessConfidenceFormatted(distance: Double): String =
 private fun WhyRow(label: String, values: List<String>, tint: Color) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        horizontalArrangement = Arrangement.spacedBy(Metrics.space8),
         modifier = Modifier.semantics {
             contentDescription = uiString(R.string.skin_temp_reason_summary, label, values.joinToString(", "))
         },
@@ -369,8 +368,8 @@ private fun WhyRow(label: String, values: List<String>, tint: Color) {
         Overline(label)
         // Chips wrap to the next line rather than overflowing the card on a long confounder list.
         FlowRow(
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
-            verticalArrangement = Arrangement.spacedBy(6.dp),
+            horizontalArrangement = Arrangement.spacedBy(Metrics.space6),
+            verticalArrangement = Arrangement.spacedBy(Metrics.space6),
         ) {
             values.forEach { WhyChip(it, tint) }
         }

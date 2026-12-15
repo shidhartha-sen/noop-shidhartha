@@ -338,10 +338,10 @@ public struct TrendChart: View {
             colors: [StrandPalette.sample(stops: stops, at: unit(averageValue)).opacity(0.28), .clear],
             startPoint: .top, endPoint: .bottom)
         let lineStroke = valueGradient
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: NoopMetrics.space2) {
         if largeSelection {
             let point = currentSelection ?? points.last
-            VStack(alignment: .leading, spacing: 3) {
+            VStack(alignment: .leading, spacing: NoopMetrics.space1) {
                 Text(point.map { dateFormat($0.date) } ?? "—").font(.headline)
                 Text(point.map { valueFormat($0.value) } ?? "—").font(.title2.bold()).monospacedDigit()
             }
@@ -375,10 +375,10 @@ public struct TrendChart: View {
                                                        height: height),
                                   style: .continuous)
                     .opacity(holdingBar && currentSelection != nil && currentSelection?.date != p.date ? 0.3 : 1)
-                    .annotation(position: .top, spacing: 3) {
+                    .annotation(position: .top, spacing: NoopMetrics.space1) {
                         if showsBarValues {
                             Text(p.value.formatted(.number.precision(.fractionLength(0))))
-                                .font(.system(size: 9, weight: .medium)).monospacedDigit()
+                                .font(StrandFont.rounded(11, weight: .medium))
                                 .foregroundStyle(StrandPalette.textSecondary)
                         }
                     }
@@ -441,7 +441,7 @@ public struct TrendChart: View {
         // rose fill bled down the page behind the cards below the chart. Clipping the plot area bounds
         // every mark (line, area, points, overshoot) to the chart rectangle.
         .chartPlotStyle { plotArea in
-            if showsBarValues { plotArea.padding(.top, 18) } else { plotArea.clipped() }
+            if showsBarValues { plotArea.padding(.top, NoopMetrics.space4_5) } else { plotArea.clipped() }
         }
         // Marks are pinned to WHOLE DAYS, not asked for by count (#2431-style label smear on Trends).
         //
@@ -697,20 +697,20 @@ private func sampleTrend(days: Int, base: Double, swing: Double) -> [TrendPoint]
 }
 
 #Preview("TrendChart — recovery") {
-    VStack(alignment: .leading, spacing: 12) {
+    VStack(alignment: .leading, spacing: NoopMetrics.space3) {
         Text("Recovery — 30 days").strandOverline()
         Text("Hover the line: crosshair + dot + date/value tooltip.")
             .font(StrandFont.footnote).foregroundStyle(StrandPalette.textTertiary)
         TrendChart(points: sampleTrend(days: 30, base: 62, swing: 22))
     }
-    .padding(28)
+    .padding(NoopMetrics.sectionSpacing)
     .frame(width: 720, height: 340)
     .background(StrandPalette.surfaceBase)
     .preferredColorScheme(.dark)
 }
 
 #Preview("TrendChart — HRV") {
-    VStack(alignment: .leading, spacing: 12) {
+    VStack(alignment: .leading, spacing: NoopMetrics.space3) {
         Text("HRV (ms) — 30 days").strandOverline()
         Text("Hover to read each day's HRV in ms.")
             .font(StrandFont.footnote).foregroundStyle(StrandPalette.textTertiary)
@@ -722,7 +722,7 @@ private func sampleTrend(days: Int, base: Double, swing: Double) -> [TrendPoint]
             valueFormat: { "\(Int($0.rounded())) ms" }
         )
     }
-    .padding(28)
+    .padding(NoopMetrics.sectionSpacing)
     .frame(width: 720, height: 340)
     .background(StrandPalette.surfaceBase)
     .preferredColorScheme(.dark)

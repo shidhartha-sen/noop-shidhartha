@@ -40,9 +40,12 @@ class PaletteBlueChargeTest {
         assertEquals(Color(0xFF248A3D), LightTokens.statusPositive)
     }
 
-    @Test fun mintAccentWorldIsBlue() {
-        assertEquals(Color(0xFF4090E0), DarkTokens.accent)
-        assertEquals(Color(0xFF2A78C8), LightTokens.accent)
+    /** The accent is the brand-blue ramp step that carries text at >= 4.5:1 on its mode's cards. */
+    @Test fun mintAccentWorldIsBrandBlue() {
+        assertEquals(Color(0xFF4897E7), DarkTokens.accent)
+        assertEquals(Color(0xFF166EBC), LightTokens.accent)
+        assertEquals(Color(0xFF1A2D42), DarkTokens.accentMuted)
+        assertEquals(Color(0xFFE6EFFA), LightTokens.accentMuted)
     }
 
     @Test fun cardFlatAndEdge() {
@@ -51,7 +54,20 @@ class PaletteBlueChargeTest {
         // A faint edge in both themes: the charcoal card must stay distinct from the dark canvas
         // (review finding: #232323 on the Apple canvas is ~1.07:1) and white must read on paper.
         assertEquals(Color(0x14FFFFFF), DarkTokens.cardEdge)
-        assertEquals(Color(0x1A000000), LightTokens.cardEdge)
+        assertEquals(Color(0x0F000000), LightTokens.cardEdge)
+    }
+
+    /** Neutrals match NoopVisualStyle on iOS: cool grey light canvas, one hue for the dark greys. */
+    @Test fun neutralsMatchApple() {
+        assertEquals(Color(0xFFF3F4F6), LightTokens.surfaceBase)
+        assertEquals(Color(0xFFE8E9ED), LightTokens.surfaceInset)
+        assertEquals(Color(0xFFE4E5E9), LightTokens.hairline)
+        assertEquals(Color(0xFFD8DAE0), LightTokens.hairlineStrong)
+        assertEquals(Color(0xFF2A2C34), DarkTokens.surfaceRaised)
+        assertEquals(Color(0xFF383A43), DarkTokens.hairline)
+        assertEquals(Color(0xFF4B4E59), DarkTokens.hairlineStrong)
+        assertEquals(Color(0x00000000), DarkTokens.cardShadow)
+        assertEquals(Color(0x14000000), LightTokens.cardShadow)
     }
 
     /** The reference look (2026-11-28): a charcoal canvas the lit glass cards sit on, not pure black. */

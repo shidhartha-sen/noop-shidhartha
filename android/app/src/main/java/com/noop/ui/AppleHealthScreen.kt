@@ -210,7 +210,7 @@ private fun RangeControl(data: AppleData, range: AppleRange, onSelect: (AppleRan
     val base = "$n $unit · ${range.windowName}"
     val caption = if (anyWidened) "$base · some sparse series widened" else base
 
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(Metrics.space8)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             SegmentedPillControl(
                 items = AppleRange.entries.toList(),
@@ -219,7 +219,7 @@ private fun RangeControl(data: AppleData, range: AppleRange, onSelect: (AppleRan
                 onSelect = onSelect,
             )
             Spacer(Modifier.weight(1f))
-            Overline(range.caption, color = Palette.textTertiary)
+            SettingsLabel(range.caption, color = Palette.textTertiary)
         }
         Text(
             caption,
@@ -233,8 +233,8 @@ private fun RangeControl(data: AppleData, range: AppleRange, onSelect: (AppleRan
 
 @Composable
 private fun LoadingCard() {
-    NoopCard(tint = Palette.metricCyan) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+    NoopCard() {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Metrics.space10)) {
             ConnectionDot(tone = StrandTone.Accent, pulsing = true)
             Text(
                 uiString(R.string.l10n_apple_health_screen_reading_your_apple_health_history_1a3bf76d),
@@ -449,11 +449,11 @@ private fun MetricChartCard(
         else "$n $unit · ${range.windowName}"
     }
 
-    NoopCard(tint = accent) {
+    NoopCard() {
         Column(verticalArrangement = Arrangement.spacedBy(Metrics.gap)) {
             Row(verticalAlignment = Alignment.Top) {
                 Column(modifier = Modifier.weight(1f)) {
-                    Overline(title)
+                    SettingsLabel(title)
                     Text(
                         subtitle,
                         style = NoopType.footnote,
@@ -497,8 +497,8 @@ private fun SinglePoint(value: Double, accent: Color, fmt: (Double) -> String) {
         modifier = Modifier.fillMaxWidth().height(Metrics.chartHeight),
         contentAlignment = Alignment.CenterStart,
     ) {
-        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Overline("Latest reading")
+        Column(verticalArrangement = Arrangement.spacedBy(Metrics.space6)) {
+            SettingsLabel(uiString(R.string.revamp_latest_reading))
             Text(fmt(value), style = NoopType.number(34f), color = accent)
         }
     }
@@ -519,7 +519,7 @@ private fun ChartFooterRow(items: List<Pair<String, String>>) {
     Row(horizontalArrangement = Arrangement.spacedBy(Metrics.sectionGap)) {
         items.forEach { (label, value) ->
             Column {
-                Overline(label, color = Palette.textTertiary)
+                SettingsLabel(label, color = Palette.textTertiary)
                 Text(value, style = NoopType.captionNumber, color = Palette.textSecondary)
             }
         }

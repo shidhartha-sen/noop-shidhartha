@@ -100,6 +100,9 @@ data class PaletteTokens(
     // tint wash, no edge) and white on paper in light, where a faint edge keeps it off the canvas.
     val cardFlat: Color,
     val cardEdge: Color,
+    // Resting card shadow: light only. A black shadow on the dark canvas cannot be seen, so dark cards
+    // rely on cardEdge alone.
+    val cardShadow: Color,
     // The range pill's capsule: a translucent lift over whatever card it sits on (surfaceInset is
     // near-identical to cardFlat in dark, so the capsule vanished).
     val pillFill: Color,
@@ -114,13 +117,13 @@ data class PaletteTokens(
 // Titanium column byte-for-byte: charcoal canvas, blue recovery ramp and blue Charge (2026-11-28),
 // blue Effort, slate Rest, amber Stress. NO gold anywhere — accent/gold tokens point to WHOOP blue.
 val DarkTokens = PaletteTokens(
-    surfaceBase = Color(0xFF1F2023), surfaceRaised = Color(0xFF25292C), surfaceOverlay = Color(0xFF1C1F26),
-    surfaceInset = Color(0xFF2E3037), hairline = Color(0xFF21304A), hairlineStrong = Color(0xFF2E3C57),
+    surfaceBase = Color(0xFF1F2023), surfaceRaised = Color(0xFF2A2C34), surfaceOverlay = Color(0xFF1C1F26),
+    surfaceInset = Color(0xFF2E3037), hairline = Color(0xFF383A43), hairlineStrong = Color(0xFF4B4E59),
     textPrimary = Color(0xFFF4F6F8), textSecondary = Color(0xFFC8CFD8), textTertiary = Color(0xFF8A94A4),
     glowAmbient = Color(0xFF3A2D0A),
     // Brand accent: the "mint" accent world now resolves to the Effort blue (2026-11-28 UI refresh — teal
     // retired), parity with iOS NoopVisualStyle.mint. Charge and the recovery ramp take the same blue.
-    accent = Color(0xFF4090E0), accentHover = Color(0xFF74B6F0), accentMuted = Color(0xFF16233A), focusRing = Color(0xFF4090E0),
+    accent = Color(0xFF4897E7), accentHover = Color(0xFF9BBEE5), accentMuted = Color(0xFF1A2D42), focusRing = Color(0xFF4897E7),
     recovery000 = Color(0xFF2A6FB0), recovery030 = Color(0xFF3580C8), recovery055 = Color(0xFF4090E0),
     recovery078 = Color(0xFF5AA3E8), recovery100 = Color(0xFF74B6F0),
     strain000 = Color(0xFF9C5A14), strain033 = Color(0xFFC2762A), strain066 = Color(0xFFD98A3D), strain100 = Color(0xFFF0A85A),
@@ -139,18 +142,18 @@ val DarkTokens = PaletteTokens(
     titaniumTop = Color(0xFFF1F3F5), titaniumMid = Color(0xFFC9CFD4), titaniumLow = Color(0xFF969DA4), titaniumDeep = Color(0xFF6B737B),
     tipCore = Color(0xFFFFFFFF),
     heroFill = Color(0xCC0D0E14), heroBorder = Color(0x1CFFFFFF),
-    cardFlat = Color(0xFF33353C), cardEdge = Color(0x14FFFFFF), pillFill = Color(0x1AFFFFFF),
+    cardFlat = Color(0xFF33353C), cardEdge = Color(0x14FFFFFF), cardShadow = Color(0x00000000), pillFill = Color(0x1AFFFFFF),
     cardTop = Color(0xFF373940), cardBottom = Color(0xFF303238), cardHighlight = Color(0x17FFFFFF),
 )
 
 val LightTokens = PaletteTokens(
-    surfaceBase = Color(0xFFEAE3D4), surfaceRaised = Color(0xFFFFFFFF), surfaceOverlay = Color(0xFFFFFFFF),
-    surfaceInset = Color(0xFFDFD8C8), hairline = Color(0xFFD8D0BD), hairlineStrong = Color(0xFFC7BCA4),
+    surfaceBase = Color(0xFFF3F4F6), surfaceRaised = Color(0xFFFFFFFF), surfaceOverlay = Color(0xFFFFFFFF),
+    surfaceInset = Color(0xFFE8E9ED), hairline = Color(0xFFE4E5E9), hairlineStrong = Color(0xFFD8DAE0),
     textPrimary = Color(0xFF1A2230), textSecondary = Color(0xFF4C5564), textTertiary = Color(0xFF7C8696),
     glowAmbient = Color(0xFFF0E4C0),
     // Light chrome accent: the "mint" accent world now resolves to the Effort blue (2026-11-28 UI refresh),
     // parity with iOS NoopVisualStyle.mint light side. Charge and the recovery ramp take the same blue.
-    accent = Color(0xFF2A78C8), accentHover = Color(0xFF5AA0E0), accentMuted = Color(0xFFE4ECF6), focusRing = Color(0xFF2A78C8),
+    accent = Color(0xFF166EBC), accentHover = Color(0xFF6DA9E9), accentMuted = Color(0xFFE6EFFA), focusRing = Color(0xFF166EBC),
     recovery000 = Color(0xFF1E5B96), recovery030 = Color(0xFF2469AF), recovery055 = Color(0xFF2A78C8),
     recovery078 = Color(0xFF428CD4), recovery100 = Color(0xFF5AA0E0),
     strain000 = Color(0xFF7E460E), strain033 = Color(0xFFA4621B), strain066 = Color(0xFFC2792E), strain100 = Color(0xFFD89240),
@@ -160,7 +163,7 @@ val LightTokens = PaletteTokens(
     metricCyan = Color(0xFF2E92B4), metricPurple = Color(0xFF3A80D6), metricAmber = Color(0xFFC2792E), metricRose = Color(0xFFC84E1E),
     chargeColor = Color(0xFF2A78C8), chargeDeep = Color(0xFF1E5B96), chargeBright = Color(0xFF5AA0E0), chargeGlow = Color(0xFF2A78C8),
     effortColor = Color(0xFFB26A1C), effortDeep = Color(0xFF7E460E), effortBright = Color(0xFFD89240), effortGlow = Color(0xFFB26A1C),
-    restColor = Color(0xFF3A80D6), restDeep = Color(0xFF234F9E), restBright = Color(0xFF5790DA), restGlow = Color(0xFF3A80D6),
+    restColor = Color(0xFF5E7896), restDeep = Color(0xFF234F9E), restBright = Color(0xFF5790DA), restGlow = Color(0xFF3A80D6),
     stressColor = Color(0xFFB88421), stressDeep = Color(0xFF3A80D6), stressBright = Color(0xFFC84E1E), stressGlow = Color(0xFFB88421),
     scenicCenter = Color(0xFFFBF6EA), scenicEdge = Color(0xFFEDE6D6), scenicStar = Color(0xFFD8CDB6),
     cardFillTop = Color(0xFFFFFFFF), cardFillBottom = Color(0xFFFAF7F0),
@@ -171,7 +174,7 @@ val LightTokens = PaletteTokens(
     // Frosted WHITE hero in light mode (#1160), subtle dark edge. (Hero text uses the flip-able text*
     // tokens now, so no separate label token is needed.)
     heroFill = Color(0xD9FFFFFF), heroBorder = Color(0x1A000000),
-    cardFlat = Color(0xFFFFFFFF), cardEdge = Color(0x1A000000), pillFill = Color(0x0F000000),
+    cardFlat = Color(0xFFFFFFFF), cardEdge = Color(0x0F000000), cardShadow = Color(0x14000000), pillFill = Color(0x0F000000),
     cardTop = Color(0xFFFFFFFF), cardBottom = Color(0xFFFFFFFF), cardHighlight = Color(0x00FFFFFF),
 )
 
@@ -250,7 +253,7 @@ val ClassicDark = ClassicRamp(
     metricCyan = Color(0xFF3FA9C9), metricPurple = Color(0xFF8E6FD6), metricAmber = Color(0xFFF2C53D), metricRose = Color(0xFFE5483B),
     chargeColor = Color(0xFF4090E0), chargeDeep = Color(0xFF2A6FB0), chargeBright = Color(0xFF74B6F0),
     effortColor = Color(0xFF4A90E2), effortDeep = Color(0xFF2F6FCB), effortBright = Color(0xFF7FB2E8),
-    restColor = Color(0xFF6FA8E8), restDeep = Color(0xFF2A4C8F), restBright = Color(0xFF8E6FD6),
+    restColor = Color(0xFF919EEA), restDeep = Color(0xFF2A4C8F), restBright = Color(0xFF8E6FD6),
     stressColor = Color(0xFFF2C53D), stressDeep = Color(0xFF46B45A), stressBright = Color(0xFFE5483B),
 )
 
@@ -264,7 +267,7 @@ val ClassicLight = ClassicRamp(
     metricCyan = Color(0xFF2E92B4), metricPurple = Color(0xFF6A4FC0), metricAmber = Color(0xFFCFA528), metricRose = Color(0xFFCB3A2F),
     chargeColor = Color(0xFF2A78C8), chargeDeep = Color(0xFF1E5B96), chargeBright = Color(0xFF5AA0E0),
     effortColor = Color(0xFF3A74C4), effortDeep = Color(0xFF284F9C), effortBright = Color(0xFF5E92D6),
-    restColor = Color(0xFF3A80D6), restDeep = Color(0xFF203E73), restBright = Color(0xFF6A4FC0),
+    restColor = Color(0xFF6974D7), restDeep = Color(0xFF203E73), restBright = Color(0xFF6A4FC0),
     stressColor = Color(0xFFCFA528), stressDeep = Color(0xFF2E9E4F), stressBright = Color(0xFFCB3A2F),
 )
 
@@ -349,7 +352,7 @@ enum class AccentColor(val storageValue: String, val label: String) {
 
     companion object {
         /** Seeds the custom picker (mint) so a fresh Custom selection is not black. */
-        const val DEFAULT_CUSTOM_HEX = "#2A78C8"
+        const val DEFAULT_CUSTOM_HEX = "#166EBC"
 
         fun fromStorage(raw: String?): AccentColor =
             entries.firstOrNull { it.storageValue == raw } ?: MINT

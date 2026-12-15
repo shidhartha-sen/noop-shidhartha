@@ -39,7 +39,7 @@ private let skinTempPrivacyLine =
 private struct PrivacyNote: View {
     var text: String = skinTempPrivacyLine
     var body: some View {
-        HStack(alignment: .top, spacing: 6) {
+        HStack(alignment: .top, spacing: NoopMetrics.space1_5) {
             Image(systemName: "lock.fill")
                 .font(.system(size: 9, weight: .regular))
                 .foregroundStyle(StrandPalette.textTertiary)
@@ -131,7 +131,7 @@ struct CycleAwarenessCard: View {
 
     private var header: some View {
         HStack(alignment: .firstTextBaseline) {
-            VStack(alignment: .leading, spacing: 2) {
+            VStack(alignment: .leading, spacing: NoopMetrics.spaceHalf) {
                 Text("Cycle awareness").strandOverline()
                 Text("From your nightly temperature")
                     .font(StrandFont.footnote)
@@ -143,7 +143,7 @@ struct CycleAwarenessCard: View {
     }
 
     private var phaseHeadline: some View {
-        HStack(alignment: .firstTextBaseline, spacing: 8) {
+        HStack(alignment: .firstTextBaseline, spacing: NoopMetrics.space2) {
             Text(phaseTitle)
                 .font(StrandFont.title2)
                 .foregroundStyle(StrandPalette.textPrimary)
@@ -160,7 +160,7 @@ struct CycleAwarenessCard: View {
 
     private func nextPeriodRow(_ window: CyclePhaseEngine.NextPeriodWindow) -> some View {
         // A probabilistic WINDOW, never a single confident date — the copy reflects that.
-        HStack(alignment: .top, spacing: 8) {
+        HStack(alignment: .top, spacing: NoopMetrics.space2) {
             Image(systemName: "calendar")
                 .font(.system(size: 12, weight: .regular))
                 .foregroundStyle(hue)
@@ -170,7 +170,7 @@ struct CycleAwarenessCard: View {
                 .foregroundStyle(StrandPalette.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
         }
-        .padding(.top, 2)
+        .padding(.top, NoopMetrics.spaceHalf)
         .accessibilityElement(children: .combine)
     }
 
@@ -247,7 +247,7 @@ struct CycleAwarenessOptInCard: View {
     var body: some View {
         NoopCard(tint: StrandPalette.restColor) {
             VStack(alignment: .leading, spacing: NoopMetrics.gap) {
-                HStack(spacing: 8) {
+                HStack(spacing: NoopMetrics.space2) {
                     Image(systemName: "drop.degreesign")
                         .font(.system(size: 16, weight: .semibold))
                         .foregroundStyle(StrandPalette.restColor)
@@ -264,7 +264,7 @@ struct CycleAwarenessOptInCard: View {
                 PrivacyNote()
                 Button("Turn on cycle awareness", action: onEnable)
                     .tapButtonStyle(.noopSecondary)
-                    .padding(.top, 2)
+                    .padding(.top, NoopMetrics.spaceHalf)
             }
         }
         .accessibilityElement(children: .contain)
@@ -303,7 +303,7 @@ struct MenstrualCycleHomeCard: View {
                                 .font(.system(size: 16, weight: .semibold))
                                 .foregroundStyle(StrandPalette.restColor)
                                 .accessibilityHidden(true)
-                            VStack(alignment: .leading, spacing: 2) {
+                            VStack(alignment: .leading, spacing: NoopMetrics.spaceHalf) {
                                 Text("Menstrual Cycle")
                                     .font(StrandFont.headline)
                                     .foregroundStyle(StrandPalette.textPrimary)
@@ -644,7 +644,7 @@ struct BodyClockCard: View {
                     .fixedSize(horizontal: false, vertical: true)
 
                 // The estimated temperature-minimum clock time — the canonical phase marker.
-                HStack(spacing: 6) {
+                HStack(spacing: NoopMetrics.space1_5) {
                     Image(systemName: "moon.stars")
                         .font(StrandFont.footnote)
                         .foregroundStyle(hue)
@@ -665,7 +665,7 @@ struct BodyClockCard: View {
                            ? String(localized: "Plan a trip or shift")
                            : String(localized: "View the full plan"), action: onOpenPlanner)
                         .tapButtonStyle(.noopGhost)
-                        .padding(.top, 2)
+                        .padding(.top, NoopMetrics.spaceHalf)
                 }
             }
         }
@@ -676,7 +676,7 @@ struct BodyClockCard: View {
 
     private var header: some View {
         HStack(alignment: .firstTextBaseline) {
-            VStack(alignment: .leading, spacing: 2) {
+            VStack(alignment: .leading, spacing: NoopMetrics.spaceHalf) {
                 Text("Body clock").strandOverline()
                 Text("Light + sleep timing only")
                     .font(StrandFont.footnote)
@@ -696,7 +696,7 @@ struct BodyClockCard: View {
     }
 
     private func planSummary(_ plan: CircadianEngine.JetLagPlan, firstDay: CircadianEngine.DayPlan) -> some View {
-        VStack(alignment: .leading, spacing: 6) {
+        VStack(alignment: .leading, spacing: NoopMetrics.space1_5) {
             Text("Plan · \(plan.estimatedDays)-day shift")
                 .strandOverline()
             // Day 1's concrete light + lights-out cue — light + sleep timing only.
@@ -779,14 +779,14 @@ struct HeadsUpCard: View {
     var body: some View {
         NoopCard(padding: 14, tint: hue) {
             VStack(alignment: .leading, spacing: NoopMetrics.gap) {
-                HStack(alignment: .top, spacing: 12) {
+                HStack(alignment: .top, spacing: NoopMetrics.space3) {
                     Image(systemName: glyph)
                         .font(.system(size: 15, weight: .semibold))
                         .foregroundStyle(hue)
                         .frame(width: 30, height: 30)
                         .background(hue.opacity(0.16), in: Circle())
                         .accessibilityHidden(true)
-                    VStack(alignment: .leading, spacing: 4) {
+                    VStack(alignment: .leading, spacing: NoopMetrics.space1) {
                         Text(title)
                             .font(StrandFont.headline)
                             .foregroundStyle(StrandPalette.textPrimary)
@@ -825,7 +825,7 @@ struct HeadsUpCard: View {
     }
 
     private func whyRow(label: LocalizedStringKey, values: [String], tint: Color) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: 8) {
+        HStack(alignment: .firstTextBaseline, spacing: NoopMetrics.space2) {
             Text(label).strandOverline()
             // Each fired signal / confounder as a quiet chip.
             FlowChips(values: values, tint: tint)
@@ -905,8 +905,8 @@ private struct FlowChips: View {
         // A simple wrapping HStack via a flexible layout; for the small counts here a plain
         // HStack with wrapping fallback is enough and avoids a custom Layout dependency.
         ViewThatFits(in: .horizontal) {
-            HStack(spacing: 6) { chips }
-            VStack(alignment: .leading, spacing: 6) { chips }
+            HStack(spacing: NoopMetrics.space1_5) { chips }
+            VStack(alignment: .leading, spacing: NoopMetrics.space1_5) { chips }
         }
     }
     @ViewBuilder private var chips: some View {
@@ -914,7 +914,7 @@ private struct FlowChips: View {
             Text(v)
                 .font(StrandFont.captionNumber)
                 .foregroundStyle(tint)
-                .padding(.horizontal, 7).padding(.vertical, 2)
+                .padding(.horizontal, NoopMetrics.space2).padding(.vertical, NoopMetrics.spaceHalf)
                 .background(tint.opacity(0.14), in: Capsule(style: .continuous))
         }
     }

@@ -193,7 +193,7 @@ struct AddDeviceWizard: View {
                         }
                     }
                 }
-                .padding(20)
+                .padding(NoopMetrics.space5)
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
             #if os(iOS)
@@ -245,7 +245,7 @@ struct AddDeviceWizard: View {
     // MARK: Header
 
     private var header: some View {
-        HStack(spacing: 12) {
+        HStack(spacing: NoopMetrics.space3) {
             // Back is offered on every step except the very first (the type list), AND, on the Oura adopt
             // flow, except the Adopting progress (no meaningful back while a key install is in flight). This
             // re-enables back/cancel everywhere else so the user is never trapped on the Failed state.
@@ -258,7 +258,7 @@ struct AddDeviceWizard: View {
                 .tapButtonStyle(.plain)
                 .accessibilityLabel("Back")
             }
-            VStack(alignment: .leading, spacing: 2) {
+            VStack(alignment: .leading, spacing: NoopMetrics.spaceHalf) {
                 Text(headerTitle).font(StrandFont.title2)
                     .foregroundStyle(StrandPalette.textPrimary)
                 if let sub = headerSubtitle {
@@ -275,7 +275,7 @@ struct AddDeviceWizard: View {
             .tapButtonStyle(.plain)
             .accessibilityLabel("Close")
         }
-        .padding(20)
+        .padding(NoopMetrics.space5)
     }
 
     /// Back is shown on every step except the very first (the type list) and, on the Oura adopt flow, the
@@ -324,7 +324,7 @@ struct AddDeviceWizard: View {
     // MARK: Step 1 — type picker
 
     @ViewBuilder private var typeStep: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: NoopMetrics.space2_5) {
             typeRow(.whoop5mg, icon: "applewatch.side.right",
                     title: "WHOOP 5.0 / MG",
                     subtitle: String(localized: "Newer WHOOP band with live data and history sync"))
@@ -340,7 +340,7 @@ struct AddDeviceWizard: View {
 
             // EXPERIMENTAL tier — clearly labelled, opt-in, best-effort. Each is honest about what it can
             // actually read; none fabricates data.
-            Text("Experimental").strandOverline().padding(.top, 8)
+            Text("Experimental").settingsLabel().padding(.top, NoopMetrics.space2)
             experimentalTierNote
             typeRow(.oura, icon: "circle.circle",
                     title: String(localized: "Oura ring"),
@@ -377,13 +377,13 @@ struct AddDeviceWizard: View {
                 step = .prep
             }
         } label: {
-            HStack(spacing: 14) {
+            HStack(spacing: NoopMetrics.space3_5) {
                 Image(systemName: icon)
                     .font(StrandFont.title2)
                     .foregroundStyle(StrandPalette.accent)
                     .frame(width: 30)
                     .accessibilityHidden(true)
-                VStack(alignment: .leading, spacing: 3) {
+                VStack(alignment: .leading, spacing: NoopMetrics.space1) {
                     Text(title).font(StrandFont.headline)
                         .foregroundStyle(StrandPalette.textPrimary)
                     Text(subtitle).font(StrandFont.caption)
@@ -395,7 +395,7 @@ struct AddDeviceWizard: View {
                     .font(StrandFont.subhead)
                     .foregroundStyle(StrandPalette.textTertiary)
             }
-            .padding(16)
+            .padding(NoopMetrics.space4)
             .frame(maxWidth: .infinity, alignment: .leading)
             .frostedCardSurface(cornerRadius: NoopMetrics.tileRadius)
         }
@@ -407,8 +407,8 @@ struct AddDeviceWizard: View {
 
     @ViewBuilder private var prepStep: some View {
         if let type, type != .oura {
-            VStack(alignment: .leading, spacing: 16) {
-                HStack(spacing: 14) {
+            VStack(alignment: .leading, spacing: NoopMetrics.space4) {
+                HStack(spacing: NoopMetrics.space3_5) {
                     Image(systemName: typeIcon(type))
                         .font(.system(size: 30))
                         .foregroundStyle(StrandPalette.accent)
@@ -432,9 +432,9 @@ struct AddDeviceWizard: View {
                     singleConnectionWarning
                 }
 
-                VStack(alignment: .leading, spacing: 12) {
+                VStack(alignment: .leading, spacing: NoopMetrics.space3) {
                     ForEach(Array(prepInstructions(type).enumerated()), id: \.offset) { _, line in
-                        HStack(alignment: .top, spacing: 10) {
+                        HStack(alignment: .top, spacing: NoopMetrics.space2_5) {
                             Image(systemName: "checkmark.circle.fill")
                                 .font(StrandFont.subhead)
                                 .foregroundStyle(StrandPalette.accent)
@@ -446,7 +446,7 @@ struct AddDeviceWizard: View {
                         }
                     }
                 }
-                .padding(16)
+                .padding(NoopMetrics.space4)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .frostedCardSurface(cornerRadius: NoopMetrics.tileRadius)
 
@@ -457,7 +457,7 @@ struct AddDeviceWizard: View {
                     Label("Scan", systemImage: "dot.radiowaves.left.and.right")
                         .font(StrandFont.headline)
                         .frame(maxWidth: .infinity)
-                        .padding(.vertical, 6)
+                        .padding(.vertical, NoopMetrics.space1_5)
                 }
                 .tapButtonStyle(.borderedProminent)
                 .tint(StrandPalette.accent)
@@ -512,7 +512,7 @@ struct AddDeviceWizard: View {
             // installs its own key on a reset ring and becomes its sole owner (clean-room facts, see
             // docs/OURA_PROTOCOL.md s3 on the install-key + reset-clears-owner model).
             return [
-                String(localized: "Open the official Oura app and remove this ring (Oura calls it \"factory reset\" or \"unpair and reset\"). This wipes the ring's owner so NOOP can take it over."),
+                String(localized: "Open the official Oura app and remove this ring (Oura calls it “factory reset” or “unpair and reset”). This wipes the ring's owner so NOOP can take it over."),
                 String(localized: "Keep the ring on the charger or on your finger so it stays awake."),
                 String(localized: "Make sure the Oura app is fully closed. A ring answers one owner at a time."),
                 String(localized: "When the ring is reset and waking, tap Scan below."),
@@ -531,11 +531,11 @@ struct AddDeviceWizard: View {
     ///   - failed   honest dead-end with Try again + Use file import.
     /// All copy is honest, US-neutral, no em-dashes (spec docs/superpowers/specs/2026-06-29-oura-onboarding-ux.md).
     @ViewBuilder private var ouraFlow: some View {
-        VStack(alignment: .leading, spacing: 16) {
+        VStack(alignment: .leading, spacing: NoopMetrics.space4) {
             // The header icon + Beta pill ride above the gate / prep faces only; the later faces carry their
             // own card chrome (matching the Android per-step composition).
             if ouraStep == .gate || ouraStep == .prep {
-                HStack(spacing: 14) {
+                HStack(spacing: NoopMetrics.space3_5) {
                     Image(systemName: "circle.circle")
                         .font(.system(size: 30))
                         .foregroundStyle(StrandPalette.accent)
@@ -565,17 +565,17 @@ struct AddDeviceWizard: View {
         ouraBetaBanner
 
         StrandCard(padding: 16) {
-            VStack(alignment: .leading, spacing: 14) {
-                VStack(alignment: .leading, spacing: 6) {
-                    Text("What you get").strandOverline()
+            VStack(alignment: .leading, spacing: NoopMetrics.space3_5) {
+                VStack(alignment: .leading, spacing: NoopMetrics.space1_5) {
+                    Text("What you get").settingsLabel()
                     ouraBullet(String(localized: "Your ring talks to NOOP only, fully offline, no Oura account."))
                     ouraBullet(String(localized: "Live heart rate, and HRV when the ring can measure it."))
                     ouraBullet(String(localized: "Overnight sleep staging, resting heart rate, skin-temperature trend, motion and battery, read straight off the ring."))
                     ouraBullet(String(localized: "NOOP's own Charge, Effort and Rest, computed on your device from published methods."))
                 }
                 Divider().overlay(StrandPalette.hairline)
-                VStack(alignment: .leading, spacing: 6) {
-                    Text("What you lose").strandOverline()
+                VStack(alignment: .leading, spacing: NoopMetrics.space1_5) {
+                    Text("What you lose").settingsLabel()
                     ouraBullet(String(localized: "The Oura app and your Oura account stop working with this ring. This is the point. You are replacing Oura."))
                     ouraBullet(String(localized: "Oura's own Readiness and Sleep scores. NOOP does not copy them. It computes its own."))
                     ouraBullet(String(localized: "Anything that needs Oura's cloud (web dashboard, Oura's coaching, shared circles)."))
@@ -588,7 +588,7 @@ struct AddDeviceWizard: View {
         Button {
             ouraConsented.toggle()
         } label: {
-            HStack(alignment: .top, spacing: 10) {
+            HStack(alignment: .top, spacing: NoopMetrics.space2_5) {
                 Image(systemName: ouraConsented ? "checkmark.square.fill" : "square")
                     .font(StrandFont.headline)
                     .foregroundStyle(StrandPalette.statusCritical)
@@ -599,7 +599,7 @@ struct AddDeviceWizard: View {
                     .multilineTextAlignment(.leading)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            .padding(12)
+            .padding(NoopMetrics.space3)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(StrandPalette.statusCritical.opacity(0.10),
                         in: RoundedRectangle(cornerRadius: NoopMetrics.tileRadius, style: .continuous))
@@ -615,7 +615,7 @@ struct AddDeviceWizard: View {
             Label("Continue", systemImage: "arrow.right")
                 .font(StrandFont.headline)
                 .frame(maxWidth: .infinity)
-                .padding(.vertical, 6)
+                .padding(.vertical, NoopMetrics.space1_5)
         }
         .tapButtonStyle(.borderedProminent)
         .tint(StrandPalette.accent)
@@ -650,11 +650,11 @@ struct AddDeviceWizard: View {
             .foregroundStyle(StrandPalette.textSecondary)
 
         // One-owner heads-up, amber (mirrors the WHOOP single-connection warning).
-        HStack(alignment: .top, spacing: 10) {
+        HStack(alignment: .top, spacing: NoopMetrics.space2_5) {
             Image(systemName: "exclamationmark.triangle.fill")
                 .foregroundStyle(StrandPalette.statusWarning)
                 .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 4) {
+            VStack(alignment: .leading, spacing: NoopMetrics.space1) {
                 Text("A ring talks to one owner at a time.")
                     .font(StrandFont.subhead)
                     .foregroundStyle(StrandPalette.statusWarning)
@@ -666,14 +666,14 @@ struct AddDeviceWizard: View {
             }
             Spacer(minLength: 0)
         }
-        .padding(12)
+        .padding(NoopMetrics.space3)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(StrandPalette.statusWarning.opacity(0.10),
                     in: RoundedRectangle(cornerRadius: NoopMetrics.tileRadius, style: .continuous))
 
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: NoopMetrics.space3) {
             ForEach(Array(prepInstructions(.oura).enumerated()), id: \.offset) { _, line in
-                HStack(alignment: .top, spacing: 10) {
+                HStack(alignment: .top, spacing: NoopMetrics.space2_5) {
                     Image(systemName: "checkmark.circle.fill")
                         .font(StrandFont.subhead)
                         .foregroundStyle(StrandPalette.accent)
@@ -685,7 +685,7 @@ struct AddDeviceWizard: View {
                 }
             }
         }
-        .padding(16)
+        .padding(NoopMetrics.space4)
         .frame(maxWidth: .infinity, alignment: .leading)
         .frostedCardSurface(cornerRadius: NoopMetrics.tileRadius)
 
@@ -696,7 +696,7 @@ struct AddDeviceWizard: View {
             Label("Scan for your ring", systemImage: "dot.radiowaves.left.and.right")
                 .font(StrandFont.headline)
                 .frame(maxWidth: .infinity)
-                .padding(.vertical, 6)
+                .padding(.vertical, NoopMetrics.space1_5)
         }
         .tapButtonStyle(.borderedProminent)
         .tint(StrandPalette.accent)
@@ -710,7 +710,7 @@ struct AddDeviceWizard: View {
             .font(StrandFont.subhead)
             .foregroundStyle(StrandPalette.textSecondary)
 
-        HStack(alignment: .top, spacing: 10) {
+        HStack(alignment: .top, spacing: NoopMetrics.space2_5) {
             Image(systemName: "key.horizontal")
                 .foregroundStyle(StrandPalette.statusWarning)
                 .accessibilityHidden(true)
@@ -719,12 +719,12 @@ struct AddDeviceWizard: View {
                 .foregroundStyle(StrandPalette.statusWarning)
                 .fixedSize(horizontal: false, vertical: true)
         }
-        .padding(12)
+        .padding(NoopMetrics.space3)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(StrandPalette.statusWarning.opacity(0.10),
                     in: RoundedRectangle(cornerRadius: NoopMetrics.tileRadius, style: .continuous))
 
-        Text("Ring key (32 hex characters)").strandOverline()
+        Text("Ring key (32 hex characters)").settingsLabel()
         TextField("0123456789abcdef0123456789abcdef", text: $ouraKeyDraft)
             .textFieldStyle(.plain)
             .font(StrandFont.body.monospaced())
@@ -733,7 +733,7 @@ struct AddDeviceWizard: View {
             #if os(iOS)
             .textInputAutocapitalization(.never)
             #endif
-            .padding(12)
+            .padding(NoopMetrics.space3)
             .background(StrandPalette.surfaceInset,
                         in: RoundedRectangle(cornerRadius: NoopMetrics.tileRadius, style: .continuous))
             .accessibilityLabel("Ring key, 32 hexadecimal characters")
@@ -754,7 +754,7 @@ struct AddDeviceWizard: View {
             Label("Scan for your ring", systemImage: "dot.radiowaves.left.and.right")
                 .font(StrandFont.headline)
                 .frame(maxWidth: .infinity)
-                .padding(.vertical, 6)
+                .padding(.vertical, NoopMetrics.space1_5)
         }
         .tapButtonStyle(.borderedProminent)
         .tint(StrandPalette.accent)
@@ -801,9 +801,9 @@ struct AddDeviceWizard: View {
     /// install. Mirrors the Android `OuraConfirmStep`.
     @ViewBuilder private var ouraConfirmFace: some View {
         let gen = pickedOura?.gen ?? .gen3
-        VStack(alignment: .leading, spacing: 16) {
-            VStack(alignment: .leading, spacing: 12) {
-                HStack(spacing: 10) {
+        VStack(alignment: .leading, spacing: NoopMetrics.space4) {
+            VStack(alignment: .leading, spacing: NoopMetrics.space3) {
+                HStack(spacing: NoopMetrics.space2_5) {
                     Image(systemName: "circle.circle")
                         .font(.system(size: 22))
                         .foregroundStyle(StrandPalette.accent)
@@ -814,7 +814,7 @@ struct AddDeviceWizard: View {
                     StatePill("Beta", tone: .warning, showsDot: false)
                 }
                 ForEach(Array(ouraCapabilityRows(for: gen).enumerated()), id: \.offset) { _, row in
-                    HStack(alignment: .top, spacing: 8) {
+                    HStack(alignment: .top, spacing: NoopMetrics.space2) {
                         Text(row.mark)
                             .font(StrandFont.caption)
                             .foregroundStyle(StrandPalette.textTertiary)
@@ -830,16 +830,16 @@ struct AddDeviceWizard: View {
                     .foregroundStyle(StrandPalette.textTertiary)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            .padding(16)
+            .padding(NoopMetrics.space4)
             .frame(maxWidth: .infinity, alignment: .leading)
             .frostedCardSurface(cornerRadius: NoopMetrics.tileRadius)
 
-            Text("Name").strandOverline()
+            Text("Name").settingsLabel()
             TextField("Oura ring", text: $nameDraft)
                 .textFieldStyle(.plain)
                 .font(StrandFont.body)
                 .foregroundStyle(StrandPalette.textPrimary)
-                .padding(12)
+                .padding(NoopMetrics.space3)
                 .background(StrandPalette.surfaceInset,
                             in: RoundedRectangle(cornerRadius: NoopMetrics.tileRadius, style: .continuous))
                 .accessibilityLabel("Device name")
@@ -853,7 +853,7 @@ struct AddDeviceWizard: View {
                     Text("Connect to this ring")
                         .font(StrandFont.headline)
                         .frame(maxWidth: .infinity)
-                        .padding(.vertical, 6)
+                        .padding(.vertical, NoopMetrics.space1_5)
                 }
                 .tapButtonStyle(.borderedProminent)
                 .tint(StrandPalette.accent)
@@ -871,7 +871,7 @@ struct AddDeviceWizard: View {
                         .font(StrandFont.headline)
                         .foregroundStyle(StrandPalette.statusCritical)
                         .frame(maxWidth: .infinity)
-                        .padding(.vertical, 10)
+                        .padding(.vertical, NoopMetrics.space2_5)
                         .background(StrandPalette.statusCritical.opacity(0.16),
                                     in: RoundedRectangle(cornerRadius: NoopMetrics.tileRadius, style: .continuous))
                 }
@@ -887,8 +887,8 @@ struct AddDeviceWizard: View {
     /// is in flight (the standard adopt path; the Advanced path never lands here). Driven to success/Failed by
     /// the live source's `adoptPhase` (see the body `.onChange`). Mirrors the Android `OuraAdoptingStep`.
     @ViewBuilder private var ouraAdoptingFace: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            HStack(spacing: 12) {
+        VStack(alignment: .leading, spacing: NoopMetrics.space3) {
+            HStack(spacing: NoopMetrics.space3) {
                 ProgressView().tint(StrandPalette.accent)
                 Text("Taking over your ring")
                     .font(StrandFont.headline)
@@ -899,7 +899,7 @@ struct AddDeviceWizard: View {
                 .foregroundStyle(StrandPalette.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
         }
-        .padding(20)
+        .padding(NoopMetrics.space5)
         .frame(maxWidth: .infinity, alignment: .leading)
         .frostedCardSurface(cornerRadius: NoopMetrics.tileRadius)
     }
@@ -910,7 +910,7 @@ struct AddDeviceWizard: View {
     /// two reachable fallbacks (Try again -> back to pick; Use file import -> close to Data Sources). Re-enables
     /// the user's exits so they are never trapped. Mirrors the Android `OuraFailedStep`.
     @ViewBuilder private var ouraFailedFace: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: NoopMetrics.space3) {
             Text("We could not take over this ring.")
                 .font(StrandFont.headline)
                 .foregroundStyle(StrandPalette.textPrimary)
@@ -918,7 +918,7 @@ struct AddDeviceWizard: View {
                 .font(StrandFont.subhead)
                 .foregroundStyle(StrandPalette.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
-            HStack(spacing: 10) {
+            HStack(spacing: NoopMetrics.space2_5) {
                 Button {
                     pickedOura = nil
                     ouraScanner.scan()
@@ -927,7 +927,7 @@ struct AddDeviceWizard: View {
                     Text("Try again")
                         .font(StrandFont.headline)
                         .frame(maxWidth: .infinity)
-                        .padding(.vertical, 6)
+                        .padding(.vertical, NoopMetrics.space1_5)
                 }
                 .tapButtonStyle(.borderedProminent)
                 .tint(StrandPalette.accent)
@@ -941,7 +941,7 @@ struct AddDeviceWizard: View {
                         .font(StrandFont.headline)
                         .foregroundStyle(StrandPalette.accent)
                         .frame(maxWidth: .infinity)
-                        .padding(.vertical, 6)
+                        .padding(.vertical, NoopMetrics.space1_5)
                         .background(StrandPalette.surfaceInset,
                                     in: RoundedRectangle(cornerRadius: NoopMetrics.tileRadius, style: .continuous))
                 }
@@ -949,7 +949,7 @@ struct AddDeviceWizard: View {
                 .accessibilityLabel("Use file import")
             }
         }
-        .padding(16)
+        .padding(NoopMetrics.space4)
         .frame(maxWidth: .infinity, alignment: .leading)
         .frostedCardSurface(cornerRadius: NoopMetrics.tileRadius)
     }
@@ -977,11 +977,11 @@ struct AddDeviceWizard: View {
 
     /// The shared Oura Beta heads-up banner (amber), reused at the top of the consent gate.
     private var ouraBetaBanner: some View {
-        HStack(alignment: .top, spacing: 10) {
+        HStack(alignment: .top, spacing: NoopMetrics.space2_5) {
             Image(systemName: "flask")
                 .foregroundStyle(StrandPalette.statusWarning)
                 .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 4) {
+            VStack(alignment: .leading, spacing: NoopMetrics.space1) {
                 Text("Beta. Read this first.")
                     .font(StrandFont.subhead)
                     .foregroundStyle(StrandPalette.statusWarning)
@@ -991,7 +991,7 @@ struct AddDeviceWizard: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
-        .padding(12)
+        .padding(NoopMetrics.space3)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(StrandPalette.statusWarning.opacity(0.10),
                     in: RoundedRectangle(cornerRadius: NoopMetrics.tileRadius, style: .continuous))
@@ -999,11 +999,11 @@ struct AddDeviceWizard: View {
 
     /// One "·"-free bullet line for the get/lose columns.
     private func ouraBullet(_ text: String) -> some View {
-        HStack(alignment: .top, spacing: 8) {
+        HStack(alignment: .top, spacing: NoopMetrics.space2) {
             Image(systemName: "circle.fill")
                 .font(.system(size: 5))
                 .foregroundStyle(StrandPalette.textTertiary)
-                .padding(.top, 6)
+                .padding(.top, NoopMetrics.space1_5)
                 .accessibilityHidden(true)
             Text(text)
                 .font(StrandFont.subhead)
@@ -1112,10 +1112,10 @@ struct AddDeviceWizard: View {
     // MARK: Step 4 — name + confirm
 
     @ViewBuilder private var confirmStep: some View {
-        VStack(alignment: .leading, spacing: 16) {
-            HStack(spacing: 12) {
+        VStack(alignment: .leading, spacing: NoopMetrics.space4) {
+            HStack(spacing: NoopMetrics.space3) {
                 SignalBars(rssi: confirmRSSI)
-                VStack(alignment: .leading, spacing: 2) {
+                VStack(alignment: .leading, spacing: NoopMetrics.spaceHalf) {
                     Text(confirmAdvertisedName).font(StrandFont.headline)
                         .foregroundStyle(StrandPalette.textPrimary)
                     Text(confirmBrand).font(StrandFont.caption)
@@ -1123,16 +1123,16 @@ struct AddDeviceWizard: View {
                 }
                 Spacer()
             }
-            .padding(14)
+            .padding(NoopMetrics.space3_5)
             .frame(maxWidth: .infinity, alignment: .leading)
             .frostedCardSurface(cornerRadius: NoopMetrics.tileRadius)
 
-            Text("Name").strandOverline()
+            Text("Name").settingsLabel()
             TextField("Device name", text: $nameDraft)
                 .textFieldStyle(.plain)
                 .font(StrandFont.body)
                 .foregroundStyle(StrandPalette.textPrimary)
-                .padding(12)
+                .padding(NoopMetrics.space3)
                 .background(StrandPalette.surfaceInset,
                             in: RoundedRectangle(cornerRadius: NoopMetrics.tileRadius, style: .continuous))
                 .accessibilityLabel("Device name")
@@ -1142,7 +1142,7 @@ struct AddDeviceWizard: View {
                 .tint(StrandPalette.accent)
                 .frame(maxWidth: .infinity)
                 .disabled(nameDraft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
-                .padding(.top, 4)
+                .padding(.top, NoopMetrics.space1)
         }
     }
 
@@ -1410,7 +1410,7 @@ struct AddDeviceWizard: View {
     /// A shared "this tier is experimental" note shown on the type list heading and every experimental
     /// prep step. Honest, US-neutral, no em-dashes.
     private var experimentalTierNote: some View {
-        HStack(alignment: .top, spacing: 10) {
+        HStack(alignment: .top, spacing: NoopMetrics.space2_5) {
             Image(systemName: "flask")
                 .foregroundStyle(StrandPalette.statusWarning)
                 .accessibilityHidden(true)
@@ -1419,14 +1419,14 @@ struct AddDeviceWizard: View {
                 .foregroundStyle(StrandPalette.statusWarning)
                 .fixedSize(horizontal: false, vertical: true)
         }
-        .padding(12)
+        .padding(NoopMetrics.space3)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(StrandPalette.statusWarning.opacity(0.10),
                     in: RoundedRectangle(cornerRadius: NoopMetrics.tileRadius, style: .continuous))
     }
 
     private var experimentalNote: some View {
-        HStack(alignment: .top, spacing: 10) {
+        HStack(alignment: .top, spacing: NoopMetrics.space2_5) {
             Image(systemName: "flask")
                 .foregroundStyle(StrandPalette.statusWarning)
                 .accessibilityHidden(true)
@@ -1435,7 +1435,7 @@ struct AddDeviceWizard: View {
                 .foregroundStyle(StrandPalette.statusWarning)
                 .fixedSize(horizontal: false, vertical: true)
         }
-        .padding(12)
+        .padding(NoopMetrics.space3)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(StrandPalette.statusWarning.opacity(0.10),
                     in: RoundedRectangle(cornerRadius: NoopMetrics.tileRadius, style: .continuous))
@@ -1446,11 +1446,11 @@ struct AddDeviceWizard: View {
     /// concrete fix) is the honest, frustration-saving move. Amber `statusWarning` matches the existing
     /// experimental-note treatment so it reads as "heads-up", not "error".
     private var singleConnectionWarning: some View {
-        HStack(alignment: .top, spacing: 10) {
+        HStack(alignment: .top, spacing: NoopMetrics.space2_5) {
             Image(systemName: "exclamationmark.triangle.fill")
                 .foregroundStyle(StrandPalette.statusWarning)
                 .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 4) {
+            VStack(alignment: .leading, spacing: NoopMetrics.space1) {
                 Text("Your WHOOP only talks to one phone at a time.")
                     .font(StrandFont.subhead)
                     .foregroundStyle(StrandPalette.statusWarning)
@@ -1462,7 +1462,7 @@ struct AddDeviceWizard: View {
             }
             Spacer(minLength: 0)
         }
-        .padding(12)
+        .padding(NoopMetrics.space3)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(StrandPalette.statusWarning.opacity(0.10),
                     in: RoundedRectangle(cornerRadius: NoopMetrics.tileRadius, style: .continuous))
@@ -1471,7 +1471,7 @@ struct AddDeviceWizard: View {
     }
 
     private var whoopFirstNote: some View {
-        HStack(alignment: .top, spacing: 10) {
+        HStack(alignment: .top, spacing: NoopMetrics.space2_5) {
             Image(systemName: "info.circle")
                 .foregroundStyle(StrandPalette.textTertiary)
                 .accessibilityHidden(true)
@@ -1480,7 +1480,7 @@ struct AddDeviceWizard: View {
                 .foregroundStyle(StrandPalette.textTertiary)
                 .fixedSize(horizontal: false, vertical: true)
         }
-        .padding(.top, 10)
+        .padding(.top, NoopMetrics.space2_5)
     }
 
     /// Best-effort brand from the advertised name; neutral fallback for unknown straps. Delegates to the
@@ -1615,8 +1615,8 @@ private struct OuraPickList: View {
             if let msg = scanner.needsPairing {
                 // Honest needs-pairing state: the ring won't answer (still Oura-owned / not reset). Never a
                 // fabricated reading: point at the file-import lane instead.
-                VStack(alignment: .leading, spacing: 12) {
-                    HStack(alignment: .top, spacing: 10) {
+                VStack(alignment: .leading, spacing: NoopMetrics.space3) {
+                    HStack(alignment: .top, spacing: NoopMetrics.space2_5) {
                         Image(systemName: "info.circle")
                             .foregroundStyle(StrandPalette.statusWarning)
                             .accessibilityHidden(true)
@@ -1630,11 +1630,11 @@ private struct OuraPickList: View {
                         .tint(StrandPalette.accent)
                         .accessibilityLabel("Use file import for Oura")
                 }
-                .padding(16)
+                .padding(NoopMetrics.space4)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .frostedCardSurface(cornerRadius: NoopMetrics.tileRadius)
             } else if scanner.discovered.isEmpty {
-                VStack(alignment: .leading, spacing: 10) {
+                VStack(alignment: .leading, spacing: NoopMetrics.space2_5) {
                     SearchingCard()
                     Text("Not showing up? Make sure you reset the ring in the Oura app and force-quit it, then tap Rescan. A ring still owned by Oura will not list here.")
                         .font(StrandFont.footnote)
@@ -1660,7 +1660,7 @@ private struct ScanStatusBar: View {
     let searching: Bool
     let onRescan: () -> Void
     var body: some View {
-        HStack(spacing: 8) {
+        HStack(spacing: NoopMetrics.space2) {
             StatePill(searching ? "Searching…" : "Idle",
                       tone: searching ? .accent : .neutral,
                       pulsing: searching)
@@ -1679,7 +1679,7 @@ private struct SearchingCard: View {
     /// FTMS / Huami / Oura pick lists keep their existing copy unchanged.
     var whoopHint: Bool = false
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: NoopMetrics.space2_5) {
             ProgressView().tint(StrandPalette.accent)
             Text("Searching…")
                 .font(StrandFont.body)
@@ -1696,7 +1696,7 @@ private struct SearchingCard: View {
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(20)
+        .padding(NoopMetrics.space5)
         .frostedCardSurface(cornerRadius: NoopMetrics.tileRadius)
     }
 }
@@ -1708,9 +1708,9 @@ private struct DiscoveredRow: View {
     let onTap: () -> Void
     var body: some View {
         Button(action: onTap) {
-            HStack(spacing: 12) {
+            HStack(spacing: NoopMetrics.space3) {
                 SignalBars(rssi: rssi)
-                VStack(alignment: .leading, spacing: 2) {
+                VStack(alignment: .leading, spacing: NoopMetrics.spaceHalf) {
                     Text(name)
                         .font(StrandFont.body)
                         .foregroundStyle(StrandPalette.textPrimary)
@@ -1723,7 +1723,7 @@ private struct DiscoveredRow: View {
                     .font(StrandFont.caption)
                     .foregroundStyle(StrandPalette.textTertiary)
             }
-            .padding(14)
+            .padding(NoopMetrics.space3_5)
             .frame(maxWidth: .infinity, alignment: .leading)
             .frostedCardSurface(cornerRadius: NoopMetrics.tileRadius)
         }

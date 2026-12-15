@@ -44,7 +44,7 @@ fun CoachMarkdown(text: String, color: Color = Palette.textPrimary) {
             // before the single-line block cases below and advance i past the whole table.
             val parsedTable = parseTable(lines, i)
             if (parsedTable != null) {
-                if (!firstBlock) Spacer(Modifier.height(8.dp))
+                if (!firstBlock) Spacer(Modifier.height(Metrics.space8))
                 MarkdownTable(parsedTable.first, color)
                 firstBlock = false
                 i = parsedTable.second
@@ -53,17 +53,17 @@ fun CoachMarkdown(text: String, color: Color = Palette.textPrimary) {
             val raw = lines[i]
             val line = raw.trimEnd()
             when {
-                line.isBlank() -> Spacer(Modifier.height(6.dp))
+                line.isBlank() -> Spacer(Modifier.height(Metrics.space6))
                 line.startsWith("### ") -> {
-                    if (!firstBlock) Spacer(Modifier.height(8.dp))
+                    if (!firstBlock) Spacer(Modifier.height(Metrics.space8))
                     HeadingText(line.removePrefix("### "), 16.sp, color)
                 }
                 line.startsWith("## ") -> {
-                    if (!firstBlock) Spacer(Modifier.height(10.dp))
+                    if (!firstBlock) Spacer(Modifier.height(Metrics.space10))
                     HeadingText(line.removePrefix("## "), 18.sp, color)
                 }
                 line.startsWith("# ") -> {
-                    if (!firstBlock) Spacer(Modifier.height(10.dp))
+                    if (!firstBlock) Spacer(Modifier.height(Metrics.space10))
                     HeadingText(line.removePrefix("# "), 20.sp, color)
                 }
                 line.startsWith("- ") || line.startsWith("* ") || line.startsWith("+ ") ->
@@ -73,7 +73,7 @@ fun CoachMarkdown(text: String, color: Color = Palette.textPrimary) {
                     BulletItem(m.groupValues[1] + ".", parseInline(m.groupValues[2], color), color)
                 }
                 else -> androidx.compose.material3.Text(
-                    parseInline(line, color), style = NoopType.body, color = color,
+                    parseInline(line, color), style = NoopType.bodyLong, color = color,
                 )
             }
             firstBlock = firstBlock && line.isBlank()
@@ -100,13 +100,13 @@ private fun HeadingText(text: String, size: androidx.compose.ui.unit.TextUnit, c
 
 @Composable
 private fun BulletItem(marker: String, content: AnnotatedString, color: Color) {
-    Row(modifier = Modifier.padding(start = 2.dp)) {
+    Row(modifier = Modifier.padding(start = Metrics.space2)) {
         androidx.compose.material3.Text(
             marker, style = NoopType.body, color = Palette.textTertiary,
             modifier = Modifier.width(if (marker.length > 2) 22.dp else 14.dp),
         )
-        Spacer(Modifier.width(2.dp))
-        androidx.compose.material3.Text(content, style = NoopType.body, color = color)
+        Spacer(Modifier.width(Metrics.space2))
+        androidx.compose.material3.Text(content, style = NoopType.bodyLong, color = color)
     }
 }
 
@@ -194,7 +194,7 @@ private fun MarkdownTable(table: MdTable, color: Color) {
     val columns = maxOf(table.header.size, table.rows.maxOfOrNull { it.size } ?: 0)
     Column(
         modifier = Modifier
-            .padding(vertical = 2.dp)
+            .padding(vertical = Metrics.space2)
             .border(1.dp, Palette.hairline, RoundedCornerShape(Metrics.cornerChip)),
     ) {
         MarkdownTableRow(table.header, columns, color, header = true)
@@ -217,7 +217,7 @@ private fun MarkdownTableRow(cells: List<String>, columns: Int, color: Color, he
                 parseInline(cells.getOrElse(c) { "" }, color),
                 style = if (header) NoopType.body.copy(fontWeight = FontWeight.SemiBold) else NoopType.body,
                 color = color,
-                modifier = Modifier.weight(1f).padding(horizontal = 8.dp, vertical = 6.dp),
+                modifier = Modifier.weight(1f).padding(horizontal = Metrics.space8, vertical = Metrics.space6),
             )
         }
     }

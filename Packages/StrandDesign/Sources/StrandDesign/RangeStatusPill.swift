@@ -25,7 +25,7 @@ public struct RangeStatusPill: View {
     public var body: some View {
         // The app-wide pill style: solid green inside the range, solid amber outside it, with a white
         // icon and white text; no border.
-        HStack(spacing: 5) {
+        HStack(spacing: NoopMetrics.space1) {
             Image(systemName: status.symbol)
                 .font(.system(size: 10, weight: .bold))
                 .foregroundStyle(StrandPalette.onDarkPrimary)
@@ -34,7 +34,7 @@ public struct RangeStatusPill: View {
                 .foregroundStyle(StrandPalette.onDarkPrimary)
                 .lineLimit(1)
         }
-        .padding(.horizontal, 9).padding(.vertical, 4)
+        .padding(.horizontal, NoopMetrics.space2).padding(.vertical, NoopMetrics.space1)
         .background(Capsule(style: .continuous).fill(status.iconTint))
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(text)

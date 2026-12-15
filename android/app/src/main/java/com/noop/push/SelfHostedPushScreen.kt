@@ -88,7 +88,7 @@ fun SelfHostedPushScreen() {
             title = stringResource(R.string.push_destination_title),
             blurb = stringResource(R.string.push_disclosure),
         ) {
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(Metrics.space12)) {
                 Text(
                     stringResource(R.string.push_one_way_warning),
                     style = NoopType.footnote,

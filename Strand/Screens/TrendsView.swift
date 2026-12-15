@@ -222,7 +222,6 @@ struct TrendsView: View {
                 // Match the neighbouring ChartFooter columns so the delta is self-describing instead
                 // of appearing as an unlabeled pill at the edge of the statistics row.
                 Text("Trend")
-                    .textCase(.uppercase)
                     .font(StrandFont.footnote)
                     .foregroundStyle(StrandPalette.textTertiary)
                 TrendChip(text: deltaText, color: color)
@@ -399,7 +398,7 @@ struct TrendsView: View {
             Button {
                 let page = WeeklyDigestContent(digest: digest, compact: true, showsHeader: true)
                     .frame(width: 380)
-                    .padding(24)
+                    .padding(NoopMetrics.space6)
                     .background(StrandPalette.surfaceBase)
                     .environment(\.colorScheme, colorScheme)
                 TrendsReportRenderer.exportPNG(page: page, suggestedName: "noop-recap-\(weekAnchorDay).png")
@@ -431,7 +430,7 @@ struct TrendsView: View {
             .accessibilityLabel("Previous week")
 
             Spacer()
-            VStack(spacing: 2) {
+            VStack(spacing: NoopMetrics.spaceHalf) {
                 Text(weekOffset == 0 ? String(localized: "This week") : weekOffsetLabel)
                     .font(StrandFont.headline)
                     .foregroundStyle(StrandPalette.textPrimary)

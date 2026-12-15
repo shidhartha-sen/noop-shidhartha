@@ -138,7 +138,6 @@ struct LiveWorkoutView: View {
                     if model.activeWorkout?.isPaused == true { Text("Paused") }
                     else { Text("Recording workout") }
                 }
-                .textCase(.uppercase)
                 .font(StrandFont.overline).tracking(StrandFont.overlineTracking)
                 .foregroundStyle(StrandPalette.metricRose)
             }
@@ -158,7 +157,7 @@ struct LiveWorkoutView: View {
         Group {
             if let workout = model.activeWorkout {
                 VStack(spacing: NoopMetrics.space1) {
-                    Text("TIME")
+                    Text("Time")
                         .font(StrandFont.overline).tracking(StrandFont.overlineTracking)
                         .foregroundStyle(StrandPalette.textSecondary)
                     TimelineView(.periodic(from: .now, by: 1)) { _ in
@@ -177,7 +176,7 @@ struct LiveWorkoutView: View {
     private var heartRateBlock: some View {
         let tint = zone >= 1 ? StrandPalette.hrZoneColor(zone) : StrandPalette.effortColor
         return VStack(spacing: NoopMetrics.space1) {
-            Text("HEART RATE")
+            Text("Heart rate")
                 .font(StrandFont.overline).tracking(StrandFont.overlineTracking)
                 .foregroundStyle(StrandPalette.textSecondary)
             if let bpm = model.bpm {
@@ -225,7 +224,7 @@ struct LiveWorkoutView: View {
             .accessibilityLabel(effortAccessibilityLabel)
             .accessibilityValue(Text(StrainGauge.stateLabel(forFraction: fraction)))
 
-            Text("EFFORT BUILDING")
+            Text("Effort building")
                 .font(StrandFont.overline).tracking(StrandFont.overlineTracking)
                 .foregroundStyle(StrandPalette.effortColor)
             Text(StrainGauge.stateLabel(forFraction: fraction))
@@ -239,9 +238,9 @@ struct LiveWorkoutView: View {
     /// HR ZONE header row instead of beside the heart-rate value.
     private var zoneSection: some View {
         let tint = zone >= 1 ? StrandPalette.hrZoneColor(zone) : StrandPalette.effortColor
-        return VStack(alignment: .leading, spacing: 8) {
+        return VStack(alignment: .leading, spacing: NoopMetrics.space2) {
             HStack {
-                Text("HR ZONE")
+                Text("HR zone")
                     .font(StrandFont.overline).tracking(StrandFont.overlineTracking)
                     .foregroundStyle(StrandPalette.textSecondary)
                 Spacer()
@@ -253,7 +252,7 @@ struct LiveWorkoutView: View {
                     .padding(.vertical, NoopMetrics.space1)
                     .background(tint.opacity(0.12), in: Capsule())
             }
-            HStack(spacing: 6) {
+            HStack(spacing: NoopMetrics.space1_5) {
                 ForEach(1...5, id: \.self) { z in
                     let active = z == zone
                     let color = StrandPalette.hrZoneColor(z)
@@ -288,10 +287,10 @@ struct LiveWorkoutView: View {
                 stat(String(localized: "AVG"), (w?.avgHr ?? 0) > 0 ? "\(w!.avgHr)" : "—",
                      tint: (w?.avgHr ?? 0) > 0 ? StrandPalette.metricRose : StrandPalette.textPrimary)
                 statDivider
-                stat(String(localized: "PEAK"), (w?.peakHr ?? 0) > 0 ? "\(w!.peakHr)" : "—",
+                stat(String(localized: "Peak"), (w?.peakHr ?? 0) > 0 ? "\(w!.peakHr)" : "—",
                      tint: (w?.peakHr ?? 0) > 0 ? StrandPalette.metricRose : StrandPalette.textPrimary)
                 statDivider
-                stat(String(localized: "EFFORT"), UnitFormatter.effortDisplay(w?.liveStrain ?? 0, scale: effortScale),
+                stat(String(localized: "Effort"), UnitFormatter.effortDisplay(w?.liveStrain ?? 0, scale: effortScale),
                      tint: StrandPalette.strainColor(w?.liveStrain ?? 0))
             }
         }
@@ -510,13 +509,13 @@ private struct SensorRowIfPresent: View {
             let power = LiveState.formatPowerWatts(live.sensorPowerWatts)
             NoopCard(padding: NoopMetrics.cardInnerPadding, tint: StrandPalette.effortColor) {
                 VStack(alignment: .leading, spacing: NoopMetrics.space3) {
-                    Text("SENSOR")
+                    Text("Sensor")
                         .font(StrandFont.overline).tracking(StrandFont.overlineTracking)
                         .foregroundStyle(StrandPalette.textSecondary)
                     HStack(spacing: NoopMetrics.gap) {
-                        if let speed { stat(String(localized: "SPEED"), speed, tint: StrandPalette.effortColor) }
-                        if let cadence { stat(String(localized: "CADENCE"), "\(cadence)/min", tint: StrandPalette.effortColor) }
-                        if let power { stat(String(localized: "POWER"), "\(power) W", tint: StrandPalette.effortColor) }
+                        if let speed { stat(String(localized: "Speed"), speed, tint: StrandPalette.effortColor) }
+                        if let cadence { stat(String(localized: "Cadence"), "\(cadence)/min", tint: StrandPalette.effortColor) }
+                        if let power { stat(String(localized: "Power"), "\(power) W", tint: StrandPalette.effortColor) }
                     }
                 }
             }
@@ -570,10 +569,10 @@ private struct DistancePaceRowIfPresent: View {
                 HStack(spacing: 0) {
                     // "Distance"/"Pace" are already localized (reused from the detail view); uppercased for
                     // the caps stat grid, exactly as the detail route stats do.
-                    stat(String(localized: "Distance").uppercased(),
+                    stat(String(localized: "Distance"),
                          UnitFormatter.distanceFromMeters(recorder.distanceM, system: distanceUnitSystem))
                     statDivider
-                    stat(String(localized: "Pace").uppercased(),
+                    stat(String(localized: "Pace"),
                          UnitFormatter.paceFromSecPerKm(recorder.paceSecPerKm, system: distanceUnitSystem))
                 }
             }

@@ -166,8 +166,8 @@ fun BackupSyncScreen() {
     ) {
         // 1 · Destination folder
         item {
-            NoopCard(padding = 20.dp) {
-                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            NoopCard() {
+                Column(verticalArrangement = Arrangement.spacedBy(Metrics.space10)) {
                     Text(uiString(R.string.l10n_backup_sync_screen_backup_folder_2a33df93), style = NoopType.headline, color = Palette.textPrimary)
                     Text(
                         treeUri?.let { "Saving to: ${folderLabel(it)}" }
@@ -181,7 +181,7 @@ fun BackupSyncScreen() {
                     // #644: these .noopbak snapshots are a plain, unencrypted ZIP — pointing this folder
                     // at a cloud sync app (per the tip above) also uploads that readable file there.
                     // Say so plainly next to the folder picker, before anyone turns auto-backup on.
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(Metrics.space8)) {
                         Icon(
                             Icons.Filled.Warning,
                             contentDescription = null,
@@ -206,12 +206,12 @@ fun BackupSyncScreen() {
 
         // 2 · Auto-backup + back up now
         item {
-            NoopCard(padding = 20.dp, tint = if (auto && treeUri != null) Palette.accent else null) {
-                Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+            NoopCard() {
+                Column(verticalArrangement = Arrangement.spacedBy(Metrics.space14)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Column(
                             modifier = Modifier.weight(1f),
-                            verticalArrangement = Arrangement.spacedBy(2.dp),
+                            verticalArrangement = Arrangement.spacedBy(Metrics.space2),
                         ) {
                             Text(uiString(R.string.l10n_backup_sync_screen_daily_auto_backup_e5627357), style = NoopType.body, color = Palette.textPrimary)
                             Text(
@@ -219,7 +219,7 @@ fun BackupSyncScreen() {
                                 style = NoopType.footnote, color = Palette.textTertiary,
                             )
                         }
-                        Spacer(Modifier.width(16.dp))
+                        Spacer(Modifier.width(Metrics.space16))
                         HapticSwitch(
                             checked = auto,
                             enabled = treeUri != null && !busy,
@@ -242,7 +242,7 @@ fun BackupSyncScreen() {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Column(
                             modifier = Modifier.weight(1f),
-                            verticalArrangement = Arrangement.spacedBy(2.dp),
+                            verticalArrangement = Arrangement.spacedBy(Metrics.space2),
                         ) {
                             Text(uiString(R.string.l10n_backup_sync_screen_keep_last_snapshots_cd5c9ea9), style = NoopType.body, color = Palette.textPrimary)
                             Text(
@@ -250,7 +250,7 @@ fun BackupSyncScreen() {
                                 style = NoopType.footnote, color = Palette.textTertiary,
                             )
                         }
-                        Spacer(Modifier.width(16.dp))
+                        Spacer(Modifier.width(Metrics.space16))
                         Box {
                             TextButton(
                                 enabled = treeUri != null && !busy,
@@ -286,7 +286,7 @@ fun BackupSyncScreen() {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Column(
                             modifier = Modifier.weight(1f),
-                            verticalArrangement = Arrangement.spacedBy(2.dp),
+                            verticalArrangement = Arrangement.spacedBy(Metrics.space2),
                         ) {
                             Text(uiString(R.string.l10n_backup_sync_screen_backup_time_81557aaa), style = NoopType.body, color = Palette.textPrimary)
                             Text(
@@ -294,7 +294,7 @@ fun BackupSyncScreen() {
                                 style = NoopType.footnote, color = Palette.textTertiary,
                             )
                         }
-                        Spacer(Modifier.width(16.dp))
+                        Spacer(Modifier.width(Metrics.space16))
                         TimeChip(
                             minutes = backupMinute,
                             accessibilityLabel = "Daily backup time",
@@ -320,7 +320,7 @@ fun BackupSyncScreen() {
                     if (auto && treeUri != null && lastMs > 0L &&
                         BackupSync.isBackupStale(lastMs, System.currentTimeMillis())
                     ) {
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Row(horizontalArrangement = Arrangement.spacedBy(Metrics.space8)) {
                             Icon(
                                 Icons.Filled.Warning,
                                 contentDescription = null,
@@ -371,8 +371,8 @@ fun BackupSyncScreen() {
 
         // 3 · Restore (must-fix #1: from the chosen folder, newest-first)
         item {
-            NoopCard(padding = 20.dp) {
-                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            NoopCard() {
+                Column(verticalArrangement = Arrangement.spacedBy(Metrics.space10)) {
                     Text(uiString(R.string.l10n_backup_sync_screen_restore_3cbe6d6b), style = NoopType.headline, color = Palette.textPrimary)
                     Text(
                         uiString(R.string.l10n_backup_sync_screen_replace_this_device_s_data_with_b8679c51),
@@ -419,7 +419,7 @@ fun BackupSyncScreen() {
                 Text(uiString(R.string.l10n_backup_sync_screen_choose_a_backup_2fbfb0d6), style = NoopType.title2, color = Palette.textPrimary)
             },
             text = {
-                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(Metrics.space4)) {
                     Text(
                         uiString(R.string.l10n_backup_sync_screen_newest_first_restoring_replaces_this_device_97dbcd8b),
                         style = NoopType.footnote, color = Palette.textSecondary,
@@ -448,7 +448,7 @@ fun BackupSyncScreen() {
                                         snap.name
                                     } to snap.uri
                                 }
-                                .padding(vertical = 10.dp),
+                                .padding(vertical = Metrics.space10),
                         )
                     }
                 }

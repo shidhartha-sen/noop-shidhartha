@@ -10,15 +10,13 @@ struct HealthAlertBanner: View {
     var body: some View {
         if let alert = model.healthAlert {
             let copy = localizedHealthAlertCopy(alert)
-            // A frosted, warning-tinted alert card (not a flat coloured bar) — prominent but on-brand.
-            // The amber wash + a glyph in a soft amber chip read as an early-warning without a hard rule.
-            NoopCard(padding: 14, tint: StrandPalette.statusWarning) {
-                HStack(alignment: .top, spacing: 12) {
+            // 2026-12 reference look: a flat card; the warning colour lives in the glyph, not the surface.
+            // Twin of the Android IllnessBanner.
+            NoopCard(padding: NoopMetrics.space4) {
+                HStack(alignment: .top, spacing: NoopMetrics.space3) {
                     Image(systemName: "exclamationmark.triangle.fill")
                         .font(StrandFont.subhead)
                         .foregroundStyle(StrandPalette.statusWarning)
-                        .frame(width: 30, height: 30)
-                        .background(StrandPalette.statusWarning.opacity(0.16), in: Circle())
                         .accessibilityHidden(true)
                     Text(copy)
                         .font(StrandFont.subhead)

@@ -93,7 +93,7 @@ fun JournalReminderCard(
         // wins even in the edge case where a nested-click delivers both taps.
         modifier = Modifier.clickable(onClickLabel = openLabel) { onOpenJournal() },
     ) {
-        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(Metrics.space10)) {
             Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Icon(
                     Icons.AutoMirrored.Filled.MenuBook,
@@ -101,7 +101,7 @@ fun JournalReminderCard(
                     tint = Palette.accent,
                     modifier = Modifier.size(18.dp),
                 )
-                Spacer(Modifier.width(8.dp))
+                Spacer(Modifier.width(Metrics.space8))
                 Text(
                     uiString(R.string.l10n_journal_reminder_journal_57d7f743),
                     style = NoopType.headline,
@@ -121,7 +121,7 @@ fun JournalReminderCard(
             // today. The bar sits in a taller invisible Box so the tap target isn't a 10dp sliver.
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                horizontalArrangement = Arrangement.spacedBy(Metrics.space6),
             ) {
                 val shape = RoundedCornerShape(Metrics.cornerXs)
                 dayKeys.forEachIndexed { i, key ->

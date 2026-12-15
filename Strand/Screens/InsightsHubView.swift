@@ -109,14 +109,14 @@ struct InsightsHubView: View {
             VStack(alignment: .leading, spacing: NoopMetrics.gap) {
                 // Header: behaviour name + lead/lag chip + confidence pill.
                 HStack(alignment: .firstTextBaseline) {
-                    HStack(spacing: 8) {
+                    HStack(spacing: NoopMetrics.space2) {
                         Circle().fill(tintColor).frame(width: 8, height: 8)
                         Text(r.behavior)
                             .font(StrandFont.headline)
                             .foregroundStyle(StrandPalette.textPrimary)
                             .lineLimit(1)
                     }
-                    Spacer(minLength: 8)
+                    Spacer(minLength: NoopMetrics.space2)
                     StatePill(LocalizedStringKey(r.leadLagText), tone: .accent, showsDot: false)
                     ScoreStatePill(Self.scoreState(r.confidence))
                 }
@@ -148,7 +148,7 @@ struct InsightsHubView: View {
                 HStack {
                     Text("Effect size").strandOverline()
                     Spacer()
-                    HStack(spacing: 6) {
+                    HStack(spacing: NoopMetrics.space1_5) {
                         Text(String(format: "d = %.2f", e.cohensD))
                             .font(StrandFont.captionNumber)
                             .foregroundStyle(tintColor)
@@ -190,7 +190,7 @@ struct InsightsHubView: View {
 
     private var methodNote: some View {
         NoopCard {
-            VStack(alignment: .leading, spacing: 6) {
+            VStack(alignment: .leading, spacing: NoopMetrics.space1_5) {
                 Text("How to read this").strandOverline()
                 Text(String(localized: "Everything here is a pattern in your own logged days: an association with an effect size and confidence, never a cause or a diagnosis. Population patterns are shown as \u{201C}typical\u{201D} and are always overridden by your own data once you have enough of it. Approximations, not WHOOP\u{2019}s scores; not a medical device."))
                     .font(StrandFont.footnote)
@@ -304,7 +304,7 @@ private struct DoseResponseCardView: View {
 
     private func header(_ r: DoseResponse) -> some View {
         HStack(alignment: .firstTextBaseline) {
-            HStack(spacing: 8) {
+            HStack(spacing: NoopMetrics.space2) {
                 Image(systemName: card.symbol)
                     .font(.system(size: 14, weight: .semibold))
                     .foregroundStyle(domain.color)
@@ -314,7 +314,7 @@ private struct DoseResponseCardView: View {
                     .font(StrandFont.headline)
                     .foregroundStyle(StrandPalette.textPrimary)
             }
-            Spacer(minLength: 8)
+            Spacer(minLength: NoopMetrics.space2)
             ScoreStatePill(InsightsHubView.scoreState(r.confidence))
         }
     }

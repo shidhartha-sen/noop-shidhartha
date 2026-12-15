@@ -54,15 +54,14 @@ struct StagesVsTypicalCard: View {
             let sign = diff >= 0 ? "+" : "−"
             return String(localized: "\(sign)\(durationText(abs(diff))) vs typ")
         }()
-        VStack(alignment: .leading, spacing: 6) {
-            HStack(alignment: .firstTextBaseline, spacing: 8) {
+        VStack(alignment: .leading, spacing: NoopMetrics.space1_5) {
+            HStack(alignment: .firstTextBaseline, spacing: NoopMetrics.space2) {
                 RoundedRectangle(cornerRadius: NoopMetrics.hairlineRadius, style: .continuous)
                     .fill(color)
                     .frame(width: 12, height: 12)
                     .accessibilityHidden(true)
-                Text(label.uppercased())
+                Text(label)
                     .font(StrandFont.overline)
-                    .tracking(StrandFont.overlineTracking)
                     .foregroundStyle(StrandPalette.textPrimary)
                 Text("\(sharePct)%")
                     .font(StrandFont.captionNumber)
@@ -82,11 +81,11 @@ struct StagesVsTypicalCard: View {
                     // capsule tinted in the stage colour (static/posed, like Today's grid tubes). It renders
                     // its own dark capsule track, so it replaces the flat solid fill + track. The fraction
                     // is unchanged (last / shared per-row max).
-                    LiquidTube(frac: min(1, last / max), tint: color, height: 22, animated: false)
+                    FlatBar(frac: min(1, last / max), tint: color, height: NoopMetrics.space2)
                     // Typical-range CONTEXT overlaid on top: a diagonal-hatch track spanning the personal
                     // mean for this stage. "Hatch = the context" — the liquid value sits under it.
                     if let typical, typical > 0 {
-                        DiagonalHatch(spacing: 5, lineWidth: 1)
+                        DiagonalHatch(spacing: NoopMetrics.space1, lineWidth: 1)
                             .stroke(color.opacity(0.6), lineWidth: 1)
                             .frame(width: w * CGFloat(min(1, typical / max)))
                             .clipShape(Capsule(style: .continuous))

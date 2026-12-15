@@ -40,7 +40,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -62,9 +62,9 @@ import kotlin.math.min
 // With no strap bonded it still works as a big glanceable visual timer (no haptics).
 
 private enum class IntervalPhase(val label: String) {
-    Work("WORK"),
-    Rest("REST"),
-    Done("DONE"),
+    Work("Work"),
+    Rest("Rest"),
+    Done("Done"),
 }
 
 /**
@@ -233,9 +233,8 @@ fun IntervalsScreen(vm: AppViewModel) {
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(Metrics.cardRadius)),
         ) {
-            ScenicHeroBackground(modifier = Modifier.matchParentSize(), domain = DomainTheme.Effort)
-            NoopCard(padding = 24.dp, tint = phaseColor) {
-                Column(verticalArrangement = Arrangement.spacedBy(18.dp)) {
+            NoopCard(padding = Metrics.screenPadding) {
+                Column(verticalArrangement = Arrangement.spacedBy(Metrics.space18)) {
                     // Phase chip + round chip line — both frosted.
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -256,7 +255,7 @@ fun IntervalsScreen(vm: AppViewModel) {
                             stops = phaseStops,
                             tipColor = phaseColor,
                             numberText = if (isFinished) "✓" else remaining.toString(),
-                            captionText = if (isFinished) "SESSION DONE" else "SECONDS",
+                            captionText = if (isFinished) "Session done" else "Seconds",
                             diameter = 240.dp,
                             lineWidth = 18.dp,
                         )
@@ -265,7 +264,7 @@ fun IntervalsScreen(vm: AppViewModel) {
                     // Controls.
                     Row(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        horizontalArrangement = Arrangement.spacedBy(Metrics.space12),
                     ) {
                         Button(
                             onClick = {
@@ -275,13 +274,13 @@ fun IntervalsScreen(vm: AppViewModel) {
                             modifier = Modifier.weight(1f),
                             colors = ButtonDefaults.buttonColors(
                                 containerColor = Palette.accent,
-                                contentColor = Palette.surfaceBase,
+                                contentColor = Palette.onAccent,
                             ),
                         ) {
                             Icon(
                                 if (running) Icons.Filled.Pause else Icons.Filled.PlayArrow,
                                 contentDescription = null,
-                                modifier = Modifier.padding(end = 6.dp),
+                                modifier = Modifier.padding(end = Metrics.space6),
                             )
                             Text(
                                 if (running) "Pause" else if (isFinished) "Restart" else "Start",
@@ -302,7 +301,7 @@ fun IntervalsScreen(vm: AppViewModel) {
                             Icon(
                                 Icons.Filled.Refresh,
                                 contentDescription = null,
-                                modifier = Modifier.padding(end = 6.dp),
+                                modifier = Modifier.padding(end = Metrics.space6),
                             )
                             Text(uiString(R.string.l10n_intervals_screen_reset_44c57abd), style = NoopType.headline)
                         }
@@ -320,7 +319,7 @@ fun IntervalsScreen(vm: AppViewModel) {
                                 tint = Palette.textTertiary,
                                 modifier = Modifier.size(14.dp),
                             )
-                            Spacer(Modifier.width(6.dp))
+                            Spacer(Modifier.width(Metrics.space6))
                             Text(
                                 uiString(R.string.l10n_intervals_screen_bond_your_strap_on_the_live_d799cbc2),
                                 style = NoopType.footnote,
@@ -337,7 +336,7 @@ fun IntervalsScreen(vm: AppViewModel) {
         // --- Overview card: elapsed / planned ---
         item {
         NoopCard {
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(Metrics.space12)) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.Bottom,
@@ -370,9 +369,7 @@ fun IntervalsScreen(vm: AppViewModel) {
                                 .fillMaxWidth(animatedSession)
                                 .height(8.dp)
                                 .clip(RoundedCornerShape(50))
-                                .background(
-                                    Brush.horizontalGradient(*Palette.effortGradientStops.toTypedArray()),
-                                ),
+                                .background(Palette.effortColor),
                         )
                     }
                 }
@@ -393,8 +390,8 @@ fun IntervalsScreen(vm: AppViewModel) {
         // --- Config card ---
         item {
         NoopCard {
-            Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                Overline("Configure")
+            Column(verticalArrangement = Arrangement.spacedBy(Metrics.space14)) {
+                Overline("Configure", color = Palette.textPrimary)
                 ConfigStepper(
                     title = uiString(R.string.l10n_intervals_screen_work_00040bab), unit = "sec", value = workSeconds,
                     range = 5..600, step = 5, tint = Palette.effortColor, enabled = !running,
@@ -433,14 +430,17 @@ private fun PhaseChip(label: String, color: Color) {
     val shape = RoundedCornerShape(50)
     Text(
         label,
-        style = NoopType.number(15f, weight = androidx.compose.ui.text.font.FontWeight.Bold)
-            .copy(letterSpacing = 2.sp),
-        color = color,
+        style = NoopType.subhead.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold),
+        color = Palette.textPrimary,
         modifier = Modifier
             .clip(shape)
-            .background(color.copy(alpha = 0.16f))
-            .border(1.dp, color.copy(alpha = 0.35f), shape)
-            .padding(horizontal = 12.dp, vertical = 6.dp),
+            .background(Palette.surfaceInset)
+            .padding(horizontal = Metrics.space12, vertical = Metrics.space6)
+            .drawBehind {
+                // The phase colour lives on a small leading dot, not on the pill.
+                drawCircle(color, radius = 3.dp.toPx(), center = androidx.compose.ui.geometry.Offset(Metrics.space4.toPx() * 1.5f, size.height / 2f))
+            }
+            .padding(start = Metrics.space6),
     )
 }
 
@@ -453,13 +453,12 @@ private fun RoundChip(currentRound: Int, rounds: Int) {
         modifier = Modifier
             .clip(shape)
             .background(Palette.surfaceInset)
-            .border(1.dp, Palette.hairline, shape)
-            .padding(horizontal = 12.dp, vertical = 7.dp),
+            .padding(horizontal = Metrics.space12, vertical = Metrics.space8),
     ) {
         Overline("Round")
-        Spacer(Modifier.width(6.dp))
+        Spacer(Modifier.width(Metrics.space6))
         Text(currentRound.toString(), style = NoopType.number(18f), color = Palette.textPrimary)
-        Spacer(Modifier.width(2.dp))
+        Spacer(Modifier.width(Metrics.space2))
         Text(uiString(R.string.l10n_intervals_screen_rounds_1c13358c, rounds), style = NoopType.number(18f), color = Palette.textTertiary)
     }
 }
@@ -473,9 +472,9 @@ private fun OverviewStat(
     value: String,
     color: Color,
 ) {
-    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(3.dp)) {
-        Text(label.uppercase(), style = NoopType.footnote, color = Palette.textTertiary)
-        Text(value, style = NoopType.number(18f), color = color, maxLines = 1)
+    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(Metrics.space4)) {
+        Text(label, style = NoopType.footnote, color = Palette.textSecondary)
+        Text(value, style = NoopType.number(18f, weight = androidx.compose.ui.text.font.FontWeight.Bold), color = Palette.textPrimary, maxLines = 1)
     }
 }
 
@@ -500,7 +499,7 @@ private fun ConfigStepper(
         modifier = Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Metrics.space2)) {
             Text(title, style = NoopType.headline, color = Palette.textPrimary.copy(alpha = dim))
             Text(
                 uiString(
@@ -523,7 +522,7 @@ private fun ConfigStepper(
                 modifier = Modifier.width(44.dp),
             )
             if (unit != null) {
-                Spacer(Modifier.width(4.dp))
+                Spacer(Modifier.width(Metrics.space4))
                 Text(
                     unit,
                     style = NoopType.caption,
@@ -531,14 +530,14 @@ private fun ConfigStepper(
                 )
             }
         }
-        Spacer(Modifier.width(12.dp))
+        Spacer(Modifier.width(Metrics.space12))
         StepperButton(
             icon = Icons.Filled.Remove,
             description = "Decrease $title",
             enabled = enabled && value > range.first,
             tint = tint,
         ) { onChange((value - step).coerceIn(range.first, range.last)) }
-        Spacer(Modifier.width(8.dp))
+        Spacer(Modifier.width(Metrics.space8))
         StepperButton(
             icon = Icons.Filled.Add,
             description = "Increase $title",

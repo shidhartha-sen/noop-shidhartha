@@ -53,6 +53,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -200,12 +201,12 @@ fun HydrationScreen(viewModel: AppViewModel) {
                     .clip(RoundedCornerShape(LIQUID_HERO_RADIUS))
                     .background(Palette.heroFill.copy(alpha = Palette.heroFill.alpha * CardAppearance.opacity))
                     .border(1.dp, Palette.heroBorder.copy(alpha = Palette.heroBorder.alpha * CardAppearance.opacity), RoundedCornerShape(LIQUID_HERO_RADIUS))
-                    .padding(20.dp),
+                    .padding(Metrics.space20),
             ) {
                 Column(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(14.dp),
+                    verticalArrangement = Arrangement.spacedBy(Metrics.space14),
                 ) {
                     Box(contentAlignment = Alignment.Center) {
                         // The vessel fills to the goal fraction in the hydration accent. It runs LIVE (per-frame
@@ -270,7 +271,7 @@ fun HydrationScreen(viewModel: AppViewModel) {
         // interactionSource wired to BOTH its clickable and liquidPress, so the whole tile settles inward on
         // press (the iOS LiquidPressStyle feel), routing the SAME `log(...)` amounts as before.
         item {
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
+            Row(horizontalArrangement = Arrangement.spacedBy(Metrics.space10), modifier = Modifier.fillMaxWidth()) {
                 LiquidLogTile(
                     label = uiString(R.string.l10n_hydration_screen_sip_78cca3e8),
                     icon = Icons.Filled.WaterDrop,
@@ -314,7 +315,7 @@ fun HydrationScreen(viewModel: AppViewModel) {
         // (one bar per day), not a single-value progress bar, so a tube would flatten it — leave it as-is.
         item {
             NoopCard(padding = 18.dp) {
-                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(Metrics.space12)) {
                     Overline("Last 7 days")
                     HydrationHistoryBars(history = history, goalMl = goalMl, accent = accent)
                 }
@@ -325,8 +326,8 @@ fun HydrationScreen(viewModel: AppViewModel) {
         // sum the store banks; per-tap rows aren't separately persisted, so we show the honest day figure).
         item {
             NoopCard(padding = 18.dp) {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Overline("Today")
+                Column(verticalArrangement = Arrangement.spacedBy(Metrics.space8)) {
+                    Text(uiString(R.string.nav_today), style = NoopType.subhead, color = Palette.textSecondary)
                     if (totalMl <= 0.0) {
                         Text(
                             uiString(R.string.l10n_hydration_screen_no_drinks_logged_yet_tap_sip_cc0d2f72),
@@ -344,7 +345,7 @@ fun HydrationScreen(viewModel: AppViewModel) {
                                 tint = accent,
                                 modifier = Modifier.size(18.dp),
                             )
-                            Spacer(Modifier.width(10.dp))
+                            Spacer(Modifier.width(Metrics.space10))
                             Text(
                                 uiString(R.string.l10n_hydration_screen_logged_today_0071a46c),
                                 style = NoopType.subhead,
@@ -365,7 +366,7 @@ fun HydrationScreen(viewModel: AppViewModel) {
                                 modifier = Modifier.fillMaxWidth(),
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
-                                Spacer(Modifier.width(28.dp))
+                                Spacer(Modifier.width(Metrics.sectionGap))
                                 Text(
                                     uiString(R.string.l10n_hydration_screen_from_health_connect_4ad037a3),
                                     style = NoopType.footnote,
@@ -383,7 +384,7 @@ fun HydrationScreen(viewModel: AppViewModel) {
                         // this session and removes exactly that container from the day total. "Clear today" zeroes
                         // the day's total outright (the delete-everything correction). Both route through the
                         // store's clamped remove/set, so the total never goes negative.
-                        Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
+                        Row(horizontalArrangement = Arrangement.spacedBy(Metrics.space10), modifier = Modifier.fillMaxWidth()) {
                             lastLoggedMl?.let { last ->
                                 NoopButton(
                                     text = uiString(R.string.l10n_hydration_screen_undo_last_last_ml_330befc5, last),
@@ -449,19 +450,11 @@ private fun LiquidLogTile(
                 onClickLabel = "Log $label",
                 onClick = onLog,
             )
-            .padding(vertical = 14.dp),
+            .padding(vertical = Metrics.space14),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(Metrics.space8),
     ) {
-        Box(
-            modifier = Modifier
-                .size(34.dp)
-                .clip(RoundedCornerShape(Metrics.cornerChip))
-                .background(accent.copy(alpha = 0.14f)),
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(icon, contentDescription = null, tint = accent, modifier = Modifier.size(17.dp))
-        }
+        Icon(icon, contentDescription = null, tint = accent, modifier = Modifier.size(22.dp))
         Text(
             label,
             style = NoopType.headline.copy(fontWeight = FontWeight.SemiBold),
@@ -493,7 +486,7 @@ private fun HydrationHistoryBars(
     // Scale the bars to the LARGER of the goal and the biggest day, so an over-goal day doesn't clip.
     val ceiling = kotlin.math.max(goal, maxMl).coerceAtLeast(1.0)
 
-    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(Metrics.space6)) {
         Canvas(modifier = Modifier.fillMaxWidth().height(96.dp)) {
             val n = history.size
             val gap = 10.dp.toPx()
@@ -511,11 +504,11 @@ private fun HydrationHistoryBars(
                 }
             }
         }
-        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Metrics.space10)) {
             history.forEach { (dayKey, _) ->
                 Text(
                     weekdayInitial(dayKey),
-                    style = NoopType.overline.copy(letterSpacing = 0.2.sp),
+                    style = NoopType.overline,
                     color = Palette.textTertiary,
                     textAlign = TextAlign.Center,
                     modifier = Modifier.weight(1f),
@@ -573,12 +566,12 @@ private fun CustomAmountDialog(
                     tint = accent,
                     modifier = Modifier.size(20.dp),
                 )
-                Spacer(Modifier.width(10.dp))
+                Spacer(Modifier.width(Metrics.space10))
                 Text(uiString(R.string.l10n_hydration_screen_custom_amount_f7219236), style = NoopType.title2, color = Palette.textPrimary)
             }
         },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(Metrics.space8)) {
                 OutlinedTextField(
                     value = text,
                     onValueChange = { new -> text = new.filter { it.isDigit() }.take(5) },

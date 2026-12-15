@@ -248,7 +248,7 @@ fun CoupledScreen(
             "A classic one-glance read of NOOP's own scores. Same data, different lens.",
             style = NoopType.footnote,
             color = Palette.textTertiary,
-            modifier = Modifier.padding(top = 4.dp),
+            modifier = Modifier.padding(top = Metrics.space4),
         )
     }
 
@@ -323,9 +323,8 @@ private fun HeroCard(
         modifier = Modifier
             .fillMaxWidth()
             .liquidPress(interaction)
-            .clip(RoundedCornerShape(LIQUID_HERO_RADIUS))
-            .background(Palette.heroFill.copy(alpha = Palette.heroFill.alpha * CardAppearance.opacity))
-            .border(1.dp, Palette.heroBorder.copy(alpha = Palette.heroBorder.alpha * CardAppearance.opacity), RoundedCornerShape(LIQUID_HERO_RADIUS))
+            .clip(RoundedCornerShape(Metrics.cardRadius))
+            .frostedCardSurface()
             .clickable(
                 interactionSource = interaction,
                 indication = null,
@@ -334,26 +333,25 @@ private fun HeroCard(
             )
             .semantics { contentDescription = a11y },
     ) {
-        Box(modifier = Modifier.fillMaxWidth().padding(20.dp)) {
+        Box(modifier = Modifier.fillMaxWidth().padding(Metrics.space20)) {
             Column(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(12.dp),
+                verticalArrangement = Arrangement.spacedBy(Metrics.space12),
             ) {
                 Box(modifier = Modifier.size(232.dp), contentAlignment = Alignment.Center) {
                     // The recovery ring becomes a liquid VESSEL filled to the recovery fraction in the sampled
                     // recovery colour, with the number counting up over it (the Today HeroScoreVessel idiom).
                     // A carried (not-yet-rescored) morning reads dimmed, the Today #802 idiom. Empty (no score)
                     // draws an empty vessel and the centre stack shows the "No Data" token instead of a number.
-                    LiquidVessel(
-                        value = ((recovery ?: 0.0) / 100.0).coerceIn(0.0, 1.0),
-                        tint = if (recovery != null) Palette.recoveryColor(recovery) else Palette.chargeColor,
-                        animated = animated,
+                    // A flat ring (track + arc), no fill or glow. The whole card is the tap target.
+                    CoupledFlatRing(
+                        fraction = ((recovery ?: 0.0) / 100.0).coerceIn(0.0, 1.0),
+                        color = if (recovery != null) Palette.recoveryColor(recovery) else Palette.chargeColor,
                         modifier = Modifier
                             .size(232.dp)
                             .alpha(if (isCarrying) 0.8f else 1f),
-                        // Without this the whole 232dp ring, which is most of the card, is a dead zone.
-                        onTap = onTap,
+                        stroke = Metrics.space12,
                     )
                     HeroCentre(recovery = recovery, readinessLevel = readinessLevel)
                 }
@@ -387,7 +385,7 @@ private fun HeroCentre(recovery: Double?, readinessLevel: ReadinessEngine.Level)
     val sampled = recovery?.let { Palette.recoveryColor(it) } ?: Palette.textTertiary
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(4.dp),
+        verticalArrangement = Arrangement.spacedBy(Metrics.space4),
     ) {
         if (recovery != null) {
             // Count-up number over the vessel — white, tabular, a soft shadow for legibility, hit-transparent
@@ -396,9 +394,8 @@ private fun HeroCentre(recovery: Double?, readinessLevel: ReadinessEngine.Level)
             CountUpText(
                 value = recovery,
                 format = { "${it.roundToInt()}%" },
-                style = NoopType.number(56f, weight = FontWeight.Bold)
-                    .copy(shadow = Shadow(color = Color.Black.copy(alpha = 0.5f), offset = Offset(0f, 1f), blurRadius = 6f)),
-                color = Color.White,
+                style = NoopType.number(56f, weight = FontWeight.Bold),
+                color = Palette.textPrimary,
                 modifier = Modifier.clearAndSetSemantics {},
             )
         } else {
@@ -406,7 +403,7 @@ private fun HeroCentre(recovery: Double?, readinessLevel: ReadinessEngine.Level)
             // overflow the ring interior), matching the Today hero rings' RingNoData idiom.
             Text(COUPLED_NO_DATA, style = NoopType.headline, color = Palette.textSecondary)
         }
-        Text(uiString(R.string.l10n_coupled_screen_recovery_b668d988), style = NoopType.overline, color = sampled)
+        Text(uiString(R.string.l10n_coupled_screen_recovery_b668d988), style = NoopType.subhead, color = Palette.textSecondary)
         val wordRes = readinessWord(readinessLevel)
         if (wordRes != null) ReadinessPill(word = uiString(wordRes), level = readinessLevel)
     }
@@ -416,15 +413,14 @@ private fun HeroCentre(recovery: Double?, readinessLevel: ReadinessEngine.Level)
 private fun ReadinessPill(word: String, level: ReadinessEngine.Level) {
     val tint = readinessTint(level)
     Text(
-        word.uppercase(),
-        style = NoopType.overline,
+        word,
+        style = NoopType.footnote,
         color = tint,
         modifier = Modifier
-            .padding(top = 2.dp)
+            .padding(top = Metrics.space2)
             .clip(RoundedCornerShape(Metrics.cornerPill))
-            .background(tint.copy(alpha = 0.12f))
-            .border(1.dp, tint.copy(alpha = 0.32f), RoundedCornerShape(Metrics.cornerPill))
-            .padding(horizontal = 12.dp, vertical = 5.dp),
+            .background(Palette.surfaceInset)
+            .padding(horizontal = Metrics.space12, vertical = Metrics.space4),
     )
 }
 
@@ -441,10 +437,10 @@ private fun readinessTint(level: ReadinessEngine.Level): Color = when (level) {
 
 @Composable
 private fun StrainCard(dayStrain21: Double?, recovery: Double?, calories: Double?, workouts: Int) {
-    NoopCard(padding = 20.dp, tint = Palette.effortColor) {
+    NoopCard {
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(16.dp),
+            horizontalArrangement = Arrangement.spacedBy(Metrics.space16),
         ) {
             // Left: the effort gauge on the 0-21 axis as a liquid VESSEL (the Today HeroScoreVessel idiom),
             // with the band word as an overline above it (the Swift StrainGauge's LIGHT/MODERATE/STRENUOUS/
@@ -456,41 +452,30 @@ private fun StrainCard(dayStrain21: Double?, recovery: Double?, calories: Double
             ) {
                 if (dayStrain21 != null) {
                     val strainFrac = (dayStrain21 / COUPLED_STRAIN_OUT_OF).coerceIn(0.0, 1.0)
-                    Text(strainBandWord(dayStrain21 / COUPLED_STRAIN_OUT_OF), style = NoopType.overline, color = Palette.effortColor)
+                    Text(strainBandWord(dayStrain21 / COUPLED_STRAIN_OUT_OF), style = NoopType.footnote, color = Palette.textSecondary)
                     Spacer(Modifier.size(4.dp))
                     Box(modifier = Modifier.size(148.dp), contentAlignment = Alignment.Center) {
-                        LiquidVessel(
-                            value = strainFrac,
-                            tint = Palette.effortTint(strainFrac),
-                            animated = true,
-                            modifier = Modifier.size(148.dp),
-                        )
+                        CoupledFlatRing(strainFrac, Palette.effortTint(strainFrac), Modifier.size(148.dp))
                         CountUpText(
                             value = dayStrain21,
                             format = { String.format(Locale.US, "%.1f", it) },
-                            style = NoopType.number(30f, weight = FontWeight.Bold)
-                                .copy(shadow = Shadow(color = Color.Black.copy(alpha = 0.5f), offset = Offset(0f, 1f), blurRadius = 6f)),
-                            color = Color.White,
+                            style = NoopType.number(30f, weight = FontWeight.Bold),
+                            color = Palette.textPrimary,
                             modifier = Modifier.clearAndSetSemantics {},
                         )
                     }
                 } else {
                     // No scored effort yet: an empty (posed) vessel so the card never reads as broken, with
                     // the honest caption below it, mirroring the empty-hero treatment on Today.
-                    LiquidVessel(
-                        value = 0.0,
-                        tint = Palette.effortColor,
-                        animated = false,
-                        modifier = Modifier.size(148.dp),
-                    )
-                    Text(uiString(R.string.l10n_coupled_screen_no_effort_yet_f622f99d), style = NoopType.footnote, color = Palette.textTertiary, modifier = Modifier.padding(top = 6.dp))
+                    CoupledFlatRing(0.0, Palette.effortColor, Modifier.size(148.dp))
+                    Text(uiString(R.string.l10n_coupled_screen_no_effort_yet_f622f99d), style = NoopType.footnote, color = Palette.textTertiary, modifier = Modifier.padding(top = Metrics.space6))
                 }
             }
 
             // Right: the coupled stat stack.
             Column(
                 modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(14.dp),
+                verticalArrangement = Arrangement.spacedBy(Metrics.space14),
             ) {
                 HeroStat("Day Strain", dayStrain21?.let { String.format(Locale.US, "%.1f", it) } ?: COUPLED_NO_DATA, Palette.effortColor)
                 OptimalStat("Optimal", recovery)
@@ -516,7 +501,7 @@ private fun StrainCard(dayStrain21: Double?, recovery: Double?, calories: Double
 private fun OptimalStat(title: String, recovery: Double?) {
     Column(
         modifier = Modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(4.dp),
+        verticalArrangement = Arrangement.spacedBy(Metrics.space4),
     ) {
         // Takes the title as a parameter and uppercases it here, exactly as [HeroStat] does, rather than
         // inlining "OPTIMAL". Not cosmetic: the four stat titles on this screen are unlocalized literals
@@ -524,7 +509,7 @@ private fun OptimalStat(title: String, recovery: Double?) {
         // ONE of the four visible and fails the gate. Localising a single stat title while its three
         // siblings stay hardcoded would be the wrong fix for a parity PR; the four of them are one
         // pre-existing gap and belong to one change.
-        Text(title.uppercase(), style = NoopType.overline, color = Palette.textSecondary)
+        Text(title, style = NoopType.subhead, color = Palette.textSecondary)
         // Deliberately the same bare Text as [HeroStat]'s value, with no maxLines. Swift shrinks this
         // (lineLimit(1).minimumScaleFactor(0.6)) but so does its heroStat, and Android's HeroStat does
         // neither - so that divergence belongs to all four coupled stats, not to this one. Adding a
@@ -547,9 +532,9 @@ private fun OptimalStat(title: String, recovery: Double?) {
 private fun HeroStat(title: String, value: String, tint: Color) {
     Column(
         modifier = Modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(2.dp),
+        verticalArrangement = Arrangement.spacedBy(Metrics.space2),
     ) {
-        Text(title.uppercase(), style = NoopType.overline, color = Palette.textSecondary)
+        Text(title, style = NoopType.subhead, color = Palette.textSecondary)
         Text(value, style = NoopType.number(20f), color = tint)
     }
 }
@@ -581,26 +566,19 @@ private fun SleepCard(
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(16.dp),
+            horizontalArrangement = Arrangement.spacedBy(Metrics.space16),
         ) {
             Box(modifier = Modifier.size(96.dp), contentAlignment = Alignment.Center) {
                 // The sleep-performance ring becomes a liquid VESSEL filled to the performance fraction in the
                 // rest tint, with the number counting up over it (the Today HeroScoreVessel idiom). Empty draws
                 // a posed empty vessel, no number.
-                LiquidVessel(
-                    value = ((sleepPerformance ?: 0.0) / 100.0).coerceIn(0.0, 1.0),
-                    tint = Palette.restColor,
-                    animated = sleepPerformance != null,
-                    modifier = Modifier.size(96.dp),
-                    onTap = onOpenSleep,
-                )
+                CoupledFlatRing(((sleepPerformance ?: 0.0) / 100.0).coerceIn(0.0, 1.0), Palette.restColor, Modifier.size(96.dp), stroke = Metrics.space8)
                 if (sleepPerformance != null) {
                     CountUpText(
                         value = sleepPerformance,
                         format = { it.roundToInt().toString() },
-                        style = NoopType.number(26f, weight = FontWeight.Bold)
-                            .copy(shadow = Shadow(color = Color.Black.copy(alpha = 0.5f), offset = Offset(0f, 1f), blurRadius = 6f)),
-                        color = Color.White,
+                        style = NoopType.number(26f, weight = FontWeight.Bold),
+                        color = Palette.textPrimary,
                         modifier = Modifier.clearAndSetSemantics {},
                     )
                 }
@@ -608,9 +586,9 @@ private fun SleepCard(
 
             Column(
                 modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(4.dp),
+                verticalArrangement = Arrangement.spacedBy(Metrics.space4),
             ) {
-                Text(uiString(R.string.l10n_coupled_screen_sleep_performance_4611539f), style = NoopType.overline, color = Palette.textSecondary)
+                Text(uiString(R.string.l10n_coupled_screen_sleep_performance_4611539f), style = NoopType.subhead, color = Palette.textSecondary)
                 if (asleepMin != null && asleepMin > 0) {
                     Text(uiString(R.string.l10n_coupled_screen_hoursminutes_asleepmin_slept_732a5b21, hoursMinutes(asleepMin)), style = NoopType.headline, color = Palette.textPrimary)
                     Text(uiString(R.string.l10n_coupled_screen_hoursminutes_needmin_needed_7fc1eb15, hoursMinutes(needMin)), style = NoopType.subhead, color = Palette.textSecondary)
@@ -646,15 +624,15 @@ internal fun hoursMinutes(minutes: Double): String {
 
 /**
  * The strain band word for a 0..1 fill fraction, byte-identical to the Swift StrandDesign StrainGauge bands
- * (LIGHT/MODERATE/STRENUOUS/HIGH/ALL-OUT at 6/10/14/18 of 21). The Android StrainGauge has no internal state
+ * (light/moderate/strenuous/high/all-out at 6/10/14/18 of 21). The Android StrainGauge has no internal state
  * word, so the coupled strain card computes it for the overline.
  */
 internal fun strainBandWord(fraction: Double): String = when {
-    fraction < 6.0 / 21 -> "LIGHT"
-    fraction < 10.0 / 21 -> "MODERATE"
-    fraction < 14.0 / 21 -> "STRENUOUS"
-    fraction < 18.0 / 21 -> "HIGH"
-    else -> "ALL-OUT"
+    fraction < 6.0 / 21 -> "Light"
+    fraction < 10.0 / 21 -> "Moderate"
+    fraction < 14.0 / 21 -> "Strenuous"
+    fraction < 18.0 / 21 -> "High"
+    else -> "All-out"
 }
 
 /**
@@ -737,4 +715,20 @@ internal fun optimalFractionRange(recovery: Double?): ClosedFloatingPointRange<F
 internal fun optimalStrainRangeText(recovery: Double?): String {
     val band = optimalStrainRange(recovery) ?: return COUPLED_NO_DATA
     return "${band.low} to ${band.high}"
+}
+
+/** A flat progress ring for the coupled cards: an inset track and the value's arc, round caps, no glow. */
+@Composable
+private fun CoupledFlatRing(fraction: Double, color: Color, modifier: Modifier = Modifier, stroke: Dp = Metrics.space10) {
+    val track = Palette.surfaceInset
+    androidx.compose.foundation.Canvas(modifier = modifier) {
+        val w = stroke.toPx()
+        val inset = w / 2f
+        val arcSize = androidx.compose.ui.geometry.Size(size.width - w, size.height - w)
+        val topLeft = Offset(inset, inset)
+        val style = androidx.compose.ui.graphics.drawscope.Stroke(width = w, cap = androidx.compose.ui.graphics.StrokeCap.Round)
+        drawArc(track, startAngle = -90f, sweepAngle = 360f, useCenter = false, topLeft = topLeft, size = arcSize, style = style)
+        val sweep = (fraction.coerceIn(0.0, 1.0) * 360.0).toFloat()
+        if (sweep > 0f) drawArc(color, startAngle = -90f, sweepAngle = sweep, useCenter = false, topLeft = topLeft, size = arcSize, style = style)
+    }
 }

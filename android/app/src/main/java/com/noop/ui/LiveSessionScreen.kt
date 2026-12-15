@@ -186,17 +186,17 @@ private fun LiveSessionBody(
         modifier = Modifier
             .fillMaxSize()
             .navigationBarsPadding()
-            .padding(28.dp),
+            .padding(Metrics.sectionGap),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         // Header — title + BETA pill (the contract labels the feature BETA at every surface).
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            horizontalArrangement = Arrangement.spacedBy(Metrics.space10),
         ) {
             Text(uiString(R.string.l10n_live_session_screen_live_session_73c925a5), style = NoopType.title1, color = Palette.textPrimary)
-            StatePill("BETA", tone = StrandTone.Accent, showsDot = false)
+            StatePill("Beta", tone = StrandTone.Accent, showsDot = false)
         }
 
         Spacer(Modifier.weight(1f))
@@ -210,7 +210,7 @@ private fun LiveSessionBody(
             onLongPress = { revealTick = System.currentTimeMillis() },
         )
 
-        Spacer(Modifier.height(24.dp))
+        Spacer(Modifier.height(Metrics.space24))
 
         // The one line of copy. STALE says so honestly (coaching paused, nothing accrues); otherwise the
         // guarding promise — the whole design is that this screen has nothing to watch.
@@ -234,7 +234,7 @@ private fun LiveSessionBody(
                     style = NoopType.footnote,
                     color = Palette.textTertiary,
                     textAlign = TextAlign.Center,
-                    modifier = Modifier.fillMaxWidth().padding(top = 10.dp),
+                    modifier = Modifier.fillMaxWidth().padding(top = Metrics.space10),
                 )
             }
         }
@@ -244,7 +244,7 @@ private fun LiveSessionBody(
         Button(
             onClick = onEnd,
             modifier = Modifier.fillMaxWidth(),
-            contentPadding = PaddingValues(vertical = 14.dp),
+            contentPadding = PaddingValues(vertical = Metrics.space14),
             colors = ButtonDefaults.buttonColors(
                 containerColor = Palette.statusCritical, contentColor = Palette.surfaceBase,
             ),
@@ -405,19 +405,19 @@ private fun LiveSessionSummary(
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
             .navigationBarsPadding()
-            .padding(28.dp),
-        verticalArrangement = Arrangement.spacedBy(20.dp),
+            .padding(Metrics.sectionGap),
+        verticalArrangement = Arrangement.spacedBy(Metrics.space20),
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            horizontalArrangement = Arrangement.spacedBy(Metrics.space10),
         ) {
-            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Metrics.space2)) {
                 Overline("Live Session", color = teal)
                 Text(uiString(R.string.l10n_live_session_screen_session_summary_f9418e16), style = NoopType.title1, color = Palette.textPrimary)
             }
-            StatePill("BETA", tone = StrandTone.Accent, showsDot = false)
+            StatePill("Beta", tone = StrandTone.Accent, showsDot = false)
         }
 
         // The stale auto-end declares itself — an unexplained early end would read as a bug.
@@ -471,14 +471,14 @@ private fun LiveSessionSummary(
             Text(sessions + run, style = NoopType.subhead, color = teal)
         }
 
-        Spacer(Modifier.height(12.dp))
+        Spacer(Modifier.height(Metrics.space12))
 
         Button(
             onClick = onDone,
             modifier = Modifier.fillMaxWidth(),
-            contentPadding = PaddingValues(vertical = 14.dp),
+            contentPadding = PaddingValues(vertical = Metrics.space14),
             colors = ButtonDefaults.buttonColors(
-                containerColor = Palette.accent, contentColor = Palette.surfaceBase,
+                containerColor = Palette.accent, contentColor = Palette.onAccent,
             ),
         ) { Text(uiString(R.string.l10n_live_session_screen_done_e9b450d1), style = NoopType.headline) }
     }

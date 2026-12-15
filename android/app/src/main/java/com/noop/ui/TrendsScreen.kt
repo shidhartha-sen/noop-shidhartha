@@ -5,6 +5,7 @@ import androidx.compose.foundation.background
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.border
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -88,13 +89,6 @@ import kotlin.math.roundToInt
 // fake it, the "Recovery history" card renders the real per-day recovery series as a
 // bar strip over the same window, with a short note pointing at the macOS calendar view.
 
-// MARK: - Liquid hero tokens (the liquid Trends restyle)
-//
-// The Charge hero card floats over the day-of-sky, so it carries the liquid translucent near-black fill
-// (rgba(13,14,20,.80)) rather than the classic frosted surface — the card does the contrast work so the
-// crisp line chart + the count-up vessel accent read clean over the sky. Radius 26 + a white@0.11 hairline
-// give it the frosted-glass edge. Mirrors the liquid Today heroCard (LiquidTodayView / TodayScreen).
-private val LIQUID_HERO_RADIUS: Dp = 26.dp
 
 @Composable
 fun TrendsScreen(vm: AppViewModel) {
@@ -380,7 +374,7 @@ private fun WeeklyDigestNav(
     val hostView = LocalView.current
     var cardBounds by remember { mutableStateOf<Rect?>(null) }
 
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(Metrics.space12)) {
         WeekNavBar(weekOffset = weekOffset, minWeekOffset = minWeekOffset, onStep = onStep)
         if (digest.isEmpty) {
             DataPendingNote(
@@ -472,7 +466,7 @@ private fun WeekNavBar(weekOffset: Int, minWeekOffset: Int, onStep: (Int) -> Uni
         Spacer(Modifier.weight(1f))
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(2.dp),
+            verticalArrangement = Arrangement.spacedBy(Metrics.space2),
         ) {
             Text(label, style = NoopType.headline, color = Palette.textPrimary)
             Overline(stringResource(R.string.trends_week_in_review), color = Palette.textSecondary)
@@ -596,7 +590,7 @@ private fun caption(count: Int, eff: TrendsRange, selected: TrendsRange): String
 // ChartCard used across Trends so every card is Metrics.chartHeight-class and identical.
 
 @Composable
-private fun ChartCard(
+internal fun ChartCard(
     title: String,
     subtitle: String?,
     trailing: String?,
@@ -627,23 +621,26 @@ private fun ChartCard(
     // header / chart / footer layout is byte-identical between them; only the surface + the header readout
     // treatment differ.
     val body: @Composable () -> Unit = {
-        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(Metrics.space12)) {
             // Header.
-            Row(verticalAlignment = Alignment.Top) {
-                Column(modifier = Modifier.weight(1f)) {
-                    Overline(title)
+            // Reference header: the sentence-case label (and the window, small and grey), then the
+            // window's value as the card's big number. The hero reads larger than the small multiples.
+            Column(verticalArrangement = Arrangement.spacedBy(Metrics.space4)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Box(Modifier.size(Metrics.space8).clip(CircleShape).background(color))
+                    Spacer(Modifier.width(Metrics.space8))
+                    Text(title, style = NoopType.subhead, color = Palette.textSecondary, modifier = Modifier.weight(1f))
                     if (subtitle != null) {
-                        Text(subtitle, style = NoopType.footnote, color = Palette.textTertiary)
+                        Text(subtitle, style = NoopType.footnote, color = Palette.textTertiary, maxLines = 1)
                     }
                 }
-                if (liquidHero && headlineValue != null) {
-                    // The one liquid accent on this screen: a small Charge vessel filled to the window
-                    // average, the value counting up over it (white, tabular, soft shadow, hit-transparent).
-                    // Same value + charge tint as the plain readout it replaces — the chart stays crisp.
-                    HeadlineVessel(value = headlineValue, tint = Palette.recoveryColor(headlineValue))
-                } else if (trailing != null) {
-                    // Neutral 15pt readout (matches iOS TrendsView) , not the 22sp tinted figure.
-                    Text(trailing, style = NoopType.bodyNumber, color = Palette.textPrimary)
+                val big = if (liquidHero) headlineValue?.let { "${it.roundToInt()}" } ?: trailing else trailing
+                if (big != null) {
+                    Text(
+                        big,
+                        style = NoopType.number(if (liquidHero) 34f else 26f, weight = FontWeight.Bold),
+                        color = Palette.textPrimary,
+                    )
                 }
             }
 
@@ -671,51 +668,8 @@ private fun ChartCard(
         }
     }
 
-    if (liquidHero) {
-        // The liquid hero surface: a translucent near-black that floats over the day-of-sky so the crisp
-        // chart + the vessel accent read clean — the card does the contrast work, not a muted sky. Radius 26
-        // + a faint white hairline give the frosted-glass edge of the iOS liquid heroCard. Mirrors Today.
-        Box(
-            modifier = modifier
-                .fillMaxWidth()
-                .clip(RoundedCornerShape(LIQUID_HERO_RADIUS))
-                .background(Palette.heroFill.copy(alpha = Palette.heroFill.alpha * CardAppearance.opacity))
-                .border(1.dp, Palette.heroBorder.copy(alpha = Palette.heroBorder.alpha * CardAppearance.opacity), RoundedCornerShape(LIQUID_HERO_RADIUS))
-                .padding(Metrics.cardPadding),
-        ) {
-            body()
-        }
-    } else {
-        NoopCard(modifier = modifier, padding = Metrics.cardPadding, tint = tint) { body() }
-    }
-}
-
-/**
- * The screen's single liquid accent: a small [LiquidVessel] filled to [value] (0..100 → 0..1) in the
- * charge [tint], the number rolling up over it via [CountUpText] (white, tabular, a soft shadow so it reads
- * on the vessel, hit-transparent so a tap falls through to the vessel's own splash). The Trends echo of the
- * liquid Today `HeroScoreVessel`, sized down to a header readout so it accents the headline value without
- * competing with the crisp chart below.
- */
-@Composable
-private fun HeadlineVessel(value: Double, tint: Color) {
-    val diameter = 44.dp
-    Box(modifier = Modifier.size(diameter), contentAlignment = Alignment.Center) {
-        LiquidVessel(
-            value = (value / 100.0).coerceIn(0.0, 1.0),
-            tint = tint,
-            animated = true,
-            modifier = Modifier.size(diameter),
-        )
-        CountUpText(
-            value = value,
-            format = { "${it.roundToInt()}" },
-            style = NoopType.number(17f, weight = FontWeight.Bold)
-                .copy(shadow = Shadow(color = Color.Black.copy(alpha = 0.5f), offset = Offset(0f, 1f), blurRadius = 6f)),
-            color = Color.White,
-            modifier = Modifier.clearAndSetSemantics {},
-        )
-    }
+    // One flat card for the hero and the small multiples alike: colour lives in the line, not the box.
+    NoopCard(modifier = modifier, padding = Metrics.cardPadding) { body() }
 }
 
 /** A TrendChip for a window's period change , green/rose by whether the move is good for THIS metric. */
@@ -770,7 +724,7 @@ private fun ChartWithAxes(
     // through ChartWithAxes); SharedPreferences isn't reactive, but returning from Settings recomposes the
     // Trends screen, which re-reads it — the same read-on-recompose the Effort scale toggle relies on.
     val chartStyle = UnitPrefs.trendChartStyle(LocalContext.current)
-    Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+    Row(horizontalArrangement = Arrangement.spacedBy(Metrics.space4)) {
         Column(
             modifier = Modifier.height(Metrics.chartHeight),
             verticalArrangement = Arrangement.SpaceBetween,
@@ -781,7 +735,7 @@ private fun ChartWithAxes(
         }
         Column(
             modifier = Modifier.weight(1f),
-            verticalArrangement = Arrangement.spacedBy(4.dp),
+            verticalArrangement = Arrangement.spacedBy(Metrics.space4),
         ) {
             // The shared LineChart with a glowing "now" end-cap drawn on top , the Bevel idiom from
             // Today's OverviewHRChart. The cap reproduces LineChart's own point geometry (same
@@ -979,8 +933,8 @@ private fun ChartFooter(items: List<Pair<String, String>>) {
         Row(modifier = Modifier.fillMaxWidth()) {
             items.forEach { (label, value) ->
                 Column(modifier = Modifier.weight(1f)) {
-                    Overline(label, color = Palette.textTertiary)
-                    Text(value, style = NoopType.bodyNumber, color = Palette.textPrimary)
+                    Text(label, style = NoopType.footnote, color = Palette.textSecondary)
+                    Text(value, style = NoopType.number(17f, weight = FontWeight.SemiBold), color = Palette.textPrimary)
                 }
             }
         }
@@ -1015,7 +969,7 @@ private fun RecoveryHistoryCard(days: List<DailyMetric>, range: TrendsRange) {
     }
 
     NoopCard {
-        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(Metrics.space12)) {
             SectionHeader(title, overline = stringResource(R.string.trends_calendar), trailing = "${recovery.size} days")
             if (recovery.size >= 2) {
                 BarChart(
@@ -1060,9 +1014,9 @@ private fun GlowEndCap(values: List<Double>, tipColor: Color) {
         val norm = ((clean.last() - minV) / span).toFloat().coerceIn(0f, 1f)
         val y = topPad + (1f - norm) * usableH
         val center = Offset(x, y)
-        drawCircle(color = tipColor.copy(alpha = 0.30f), radius = 9f, center = center)
-        drawCircle(color = tipColor.copy(alpha = 0.65f), radius = 5.5f, center = center)
-        drawCircle(color = Palette.tipCore, radius = 2.4f, center = center)
+        // A flat "now" dot: the line colour with a surface-coloured core, no halo.
+        drawCircle(color = tipColor, radius = 4f, center = center)
+        drawCircle(color = Palette.tipCore, radius = 1.8f, center = center)
     }
 }
 

@@ -303,9 +303,9 @@ struct WeeklyDigestContent: View {
         let hasFocal = !digest.focalPoints.isEmpty
         if hasFocal || !signals.isEmpty || !compact {
             NoopCard {
-                VStack(alignment: .leading, spacing: 14) {
+                VStack(alignment: .leading, spacing: NoopMetrics.space3_5) {
                     if hasFocal {
-                        VStack(alignment: .leading, spacing: 8) {
+                        VStack(alignment: .leading, spacing: NoopMetrics.space2) {
                             ForEach(Array(digest.focalPoints.enumerated()), id: \.offset) { _, line in
                                 focalRow(line)
                             }
@@ -315,7 +315,7 @@ struct WeeklyDigestContent: View {
                     // Secondary nightly signals (HRV / RHR) as compact rows — full screen only.
                     if !signals.isEmpty {
                         if hasFocal { Divider().overlay(StrandPalette.hairline) }
-                        VStack(spacing: 10) {
+                        VStack(spacing: NoopMetrics.space2_5) {
                             ForEach(signals, id: \.metric.rawValue) { row in
                                 metricRow(row)
                             }
@@ -338,7 +338,7 @@ struct WeeklyDigestContent: View {
     // MARK: Focal row
 
     private func focalRow(_ line: String) -> some View {
-        HStack(alignment: .top, spacing: 8) {
+        HStack(alignment: .top, spacing: NoopMetrics.space2) {
             Image(systemName: "sparkles")
                 .font(StrandFont.footnote)
                 .foregroundStyle(StrandPalette.accent)
@@ -355,7 +355,7 @@ struct WeeklyDigestContent: View {
     // MARK: Metric row (secondary signals)
 
     private func metricRow(_ s: WeeklyMetricSummary) -> some View {
-        HStack(spacing: 12) {
+        HStack(spacing: NoopMetrics.space3) {
             // Domain dot + label so each signal reads as part of its colour world.
             Circle().fill(domain(for: s.metric).color)
                 .frame(width: 7, height: 7)
@@ -371,7 +371,7 @@ struct WeeklyDigestContent: View {
                 .foregroundStyle(StrandPalette.textPrimary)
                 .frame(minWidth: 56, alignment: .leading)
 
-            Spacer(minLength: 8)
+            Spacer(minLength: NoopMetrics.space2)
 
             // Week-over-week delta chip (color-coded by good/bad, not just up/down).
             deltaChip(s)
@@ -383,7 +383,7 @@ struct WeeklyDigestContent: View {
     private func deltaChip(_ s: WeeklyMetricSummary) -> some View {
         let tone = chipTone(s)
         let arrow = s.wowDelta > 0 ? "arrow.up" : (s.wowDelta < 0 ? "arrow.down" : "minus")
-        return HStack(spacing: 3) {
+        return HStack(spacing: NoopMetrics.space1) {
             Image(systemName: arrow)
                 .font(.system(size: 9, weight: .bold))
                 .accessibilityHidden(true)
@@ -391,15 +391,15 @@ struct WeeklyDigestContent: View {
                 .font(StrandFont.captionNumber)
         }
         .foregroundStyle(tone)
-        .padding(.horizontal, 8)
-        .padding(.vertical, 3)
+        .padding(.horizontal, NoopMetrics.space2)
+        .padding(.vertical, NoopMetrics.space1)
         .background(tone.opacity(0.12), in: Capsule())
     }
 
     // MARK: Footer (full screen only)
 
     private var footer: some View {
-        VStack(alignment: .leading, spacing: 6) {
+        VStack(alignment: .leading, spacing: NoopMetrics.space1_5) {
             Divider().overlay(StrandPalette.hairline)
             if let sd = digest.sleepConsistencySD {
                 Text("Sleep steadiness: Rest varied ±\(fmt1(sd)) pts night to night.")
@@ -578,7 +578,6 @@ private struct DigestScoreCard: View {
                 Text(summary.metric.localizedName)
                     .font(StrandFont.overline)
                     .tracking(StrandFont.overlineTracking)
-                    .textCase(.uppercase)
                     .foregroundStyle(domain.color)
                     .lineLimit(dynamicTypeSize.isAccessibilitySize ? 2 : 1)
                     .multilineTextAlignment(.center)
@@ -636,7 +635,6 @@ private struct DigestScoreCard: View {
         Text(summary.metric.localizedName)
             .font(StrandFont.overline)
             .tracking(StrandFont.overlineTracking)
-            .textCase(.uppercase)
             .foregroundStyle(domain.color)
     }
 
@@ -691,7 +689,7 @@ private func previewDigest() -> WeeklyDigest {
 
 #Preview("Weekly digest – card") {
     WeeklyDigestContent(digest: previewDigest(), compact: true)
-        .padding(24)
+        .padding(NoopMetrics.space6)
         .frame(width: 420)
         .background(StrandPalette.surfaceBase)
         .preferredColorScheme(.dark)
@@ -700,7 +698,7 @@ private func previewDigest() -> WeeklyDigest {
 #if os(iOS)
 #Preview("Weekly digest – card · accessibility text") {
     WeeklyDigestContent(digest: previewDigest(), compact: true)
-        .padding(24)
+        .padding(NoopMetrics.space6)
         .frame(width: 390)
         .background(StrandPalette.surfaceBase)
         .preferredColorScheme(.dark)
@@ -711,7 +709,7 @@ private func previewDigest() -> WeeklyDigest {
 #Preview("Weekly digest – full") {
     ScrollView {
         WeeklyDigestContent(digest: previewDigest(), compact: false)
-            .padding(24)
+            .padding(NoopMetrics.space6)
     }
     .frame(width: 520, height: 680)
     .background(StrandPalette.surfaceBase)

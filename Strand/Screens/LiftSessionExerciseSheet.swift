@@ -83,7 +83,7 @@ struct LiftSessionExerciseSheet: View {
                         .foregroundStyle(StrandPalette.textPrimary)
                         .focused($focused, equals: .exercise)
                     if !suggestions.isEmpty {
-                        VStack(alignment: .leading, spacing: 8) {
+                        VStack(alignment: .leading, spacing: NoopMetrics.space2) {
                             Text("Used before").strandOverline()
                             ForEach(suggestions, id: \.id) { row in
                                 Button { adopt(row) } label: { LiftExerciseSuggestionLabel(row: row) }

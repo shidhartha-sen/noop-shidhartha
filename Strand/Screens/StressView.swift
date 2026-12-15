@@ -221,21 +221,6 @@ struct StressView: View {
             heroCard(model)
                 .staggeredAppear(index: 0)
 
-            // 1b. ADVANCED HRV readouts (additive, on-demand). A separate, clearly-labelled card
-            //     that appears only when at least one engine returned a value. It sits BELOW the
-            //     hero and never alters the hero, the markers or the timeline.
-            if hasAdvancedReadouts {
-                advancedReadoutsCard()
-                    .staggeredAppear(index: 1)
-            }
-
-            // 2. Today's numbers — uniform tiles in one grid.
-            VStack(alignment: .leading, spacing: NoopMetrics.gap) {
-                SectionHeader("Today", overline: "Markers", trailing: String(localized: "vs 30-day baseline"))
-                tileGrid(model)
-            }
-            .staggeredAppear(index: 1)
-
             // 3. Today's intraday timeline — when in the day stress ran high, + a
             //    passive Breathe suggestion when the recent hours stay elevated.
             // #2535: THREE states, not two. `daytime` is nil only while the read is still running, and this
@@ -247,6 +232,21 @@ struct StressView: View {
             } else if let daytime, !daytime.scored.isEmpty {
                 daytimeSection(daytime)
                     .staggeredAppear(index: 2)
+            }
+
+            // 2. Today's numbers — uniform tiles in one grid.
+            VStack(alignment: .leading, spacing: NoopMetrics.gap) {
+                SectionHeader("Today", overline: "Markers", trailing: String(localized: "vs 30-day baseline"))
+                tileGrid(model)
+            }
+            .staggeredAppear(index: 1)
+
+            // 1b. ADVANCED HRV readouts (additive, on-demand). A separate, clearly-labelled card
+            //     that appears only when at least one engine returned a value. It sits BELOW the
+            //     hero and never alters the hero, the markers or the timeline.
+            if hasAdvancedReadouts {
+                advancedReadoutsCard()
+                    .staggeredAppear(index: 1)
             }
 
             // 4. Trend over the chosen window.
@@ -379,8 +379,8 @@ struct StressView: View {
     /// `Text(_:)` would resolve to the verbatim, non-localized `String` overload).
     private var daytimeTimelineCaption: LocalizedStringKey {
         daytimeUsesPersonalBaseline
-            ? "The line is each waking hour's 0-3 proxy, scored against your personal daytime baseline (how your own days usually run). The bar below splits your day into calm, moderate and high stress time."
-            : "The line is each waking hour's 0-3 proxy, scored against your own calm hours today. The bar below splits your day into calm, moderate and high stress time."
+            ? "The line is each waking hour's 0–3 proxy, scored against your personal daytime baseline (how your own days usually run). The bar below splits your day into calm, moderate and high stress time."
+            : "The line is each waking hour's 0–3 proxy, scored against your own calm hours today. The bar below splits your day into calm, moderate and high stress time."
     }
 
     /// A passive, in-app nudge to run a Breathe session after a sustained high-stress run.
@@ -416,40 +416,53 @@ struct StressView: View {
         return date.formatted(.dateTime.hour())
     }
 
-    // MARK: 1 · Hero — the liquid stress-level vessel.
+    // MARK: 1 · Hero — the day's stress level (reference card).
     //
-    // The 0–3 stress score reads as the signature liquid gauge: a LiquidVessel that fills to score/3
-    // and is tinted by the live band (calm blue → steady green → tense amber), with the count-up value +
-    // "of 3" over it (the Today HeroScoreCell / Live BPM-gauge idiom). The band pill sits top-trailing and
-    // one plain-English line explains the number below. Frosted card, liquid finish.
+    // A flat card: a glyph and the "Stress monitor" label with the band pill, today's 0–3 score as one
+    // large number with "of 3" beside it and the band word, a flat gauge bar filled to score/3 in the band
+    // colour over a 0–3 scale, then the one plain-English line. Twin of Android StressHeroCard.
 
     private func heroCard(_ model: StressModel) -> some View {
-        NoopCard(tint: StressRamp.calm) {
-            VStack(alignment: .leading, spacing: NoopMetrics.cardInnerSpacing) {
-                HStack {
-                    Text("Stress monitor").strandOverline()
+        let bandColor = StressRamp.color(model.score)
+        return NoopCard {
+            VStack(alignment: .leading, spacing: NoopMetrics.space3) {
+                HStack(spacing: NoopMetrics.space1_5) {
+                    Image(systemName: "bolt.fill")
+                        .font(StrandFont.subhead)
+                        .foregroundStyle(bandColor)
+                        .accessibilityHidden(true)
+                    Text("Stress monitor")
+                        .font(StrandFont.subhead)
+                        .foregroundStyle(StrandPalette.textSecondary)
                     Spacer()
                     StatePill("\(model.band.title)", tone: model.band.tone, showsDot: true)
                 }
-
-                HStack(alignment: .center, spacing: NoopMetrics.space5) {
-                    // The stress-level vessel: fills to score/3, tinted to the live band, the value
-                    // counting up over it. Taps splash the gauge (the numeral is hit-transparent).
-                    StressHeroGauge(score: model.score, tint: StressRamp.color(model.score))
-
-                    VStack(alignment: .leading, spacing: NoopMetrics.space1) {
-                        Text(model.band.title)
-                            .font(StrandFont.overline)
-                            .tracking(StrandFont.overlineTracking)
-                            .foregroundStyle(StressRamp.color(model.score))
-                        // One plain-English line beside the gauge.
-                        Text(model.explanation)
-                            .font(StrandFont.subhead)
-                            .foregroundStyle(StrandPalette.textSecondary)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
+                HStack(alignment: .lastTextBaseline, spacing: NoopMetrics.space1_5) {
+                    CountUpText(value: model.score, format: { StressTrace.formatLevel($0) },
+                                font: StrandFont.number(48, weight: .bold), color: StrandPalette.textPrimary)
+                    Text("of 3")
+                        .font(StrandFont.subhead)
+                        .foregroundStyle(StrandPalette.textTertiary)
                     Spacer(minLength: 0)
+                    Text(model.band.title)
+                        .font(StrandFont.headline)
+                        .foregroundStyle(bandColor)
                 }
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(String(localized: "Stress \(StressTrace.formatLevel(model.score)) of 3"))
+                VStack(spacing: NoopMetrics.space1) {
+                    FlatBar(frac: model.score / 3.0, tint: bandColor, height: NoopMetrics.space2_5)
+                    HStack {
+                        Text(verbatim: "0"); Spacer(); Text(verbatim: "1"); Spacer(); Text(verbatim: "2"); Spacer(); Text(verbatim: "3")
+                    }
+                    .font(StrandFont.caption2)
+                    .foregroundStyle(StrandPalette.textTertiary)
+                    .accessibilityHidden(true)
+                }
+                Text(model.explanation)
+                    .font(StrandFont.subhead)
+                    .foregroundStyle(StrandPalette.textSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
             }
         }
     }
@@ -528,76 +541,47 @@ struct StressView: View {
     // MARK: 2 · Today's tiles (uniform grid)
 
     private func tileGrid(_ model: StressModel) -> some View {
-        LazyVGrid(
-            columns: [GridItem(.adaptive(minimum: 168), spacing: NoopMetrics.gap)],
-            alignment: .leading,
-            spacing: NoopMetrics.gap
-        ) {
-            // Today's stress value, with its band as the caption.
-            StatTile(
-                label: "Stress",
-                value: StressTrace.formatLevel(model.score),
-                caption: String(localized: "of 3 · \(model.band.title)"),
-                accent: StressRamp.color(model.score),
-                sparkline: model.sparkValues.count > 1 ? model.sparkValues : nil,
-                sparkColor: StressRamp.color(model.score)
-            )
+        LazyVGrid(columns: areaMetricTileColumns, alignment: .leading, spacing: NoopMetrics.gap) {
+            // Today's stress value, with its band as the caption and the daily history as the graph.
+            AreaMetricTile(label: String(localized: "Stress"),
+                           value: StressTrace.formatLevel(model.score),
+                           icon: "bolt.fill", tint: StressRamp.color(model.score),
+                           caption: String(localized: "of 3 · \(model.band.title)"),
+                           spark: model.sparkValues)
             // Resting HR — an INCREASE is the stressful direction.
-            markerTile(
-                label: "Resting HR",
-                value: model.rhrToday.map { String(localized: "\($0) bpm") } ?? "—",
-                delta: model.rhrDelta,
-                accent: StrandPalette.metricRose,
-                higherIsStress: true
-            )
+            markerTile(label: String(localized: "Resting HR"),
+                       value: model.rhrToday.map { "\($0)" } ?? "—",
+                       unit: model.rhrToday == nil ? nil : "bpm",
+                       icon: "heart.fill", delta: model.rhrDelta,
+                       accent: StrandPalette.metricRose, higherIsStress: true)
             // HRV — a DECREASE is the stressful direction.
-            markerTile(
-                label: "HRV",
-                value: model.hrvToday.map { String(localized: "\(Int($0.rounded())) ms") } ?? "—",
-                delta: model.hrvDelta,
-                accent: StrandPalette.metricPurple,
-                higherIsStress: false
-            )
+            markerTile(label: "HRV",
+                       value: model.hrvToday.map { "\(Int($0.rounded()))" } ?? "—",
+                       unit: model.hrvToday == nil ? nil : "ms",
+                       icon: "waveform.path.ecg", delta: model.hrvDelta,
+                       accent: StrandPalette.metricPurple, higherIsStress: false)
             // Estimated calm time — share of recent days spent in the LOW band.
-            StatTile(
-                label: "Calm time",
-                value: model.calmTimeValue,
-                caption: model.calmTimeCaption,
-                accent: StressRamp.calm
-            )
+            AreaMetricTile(label: String(localized: "Calm time"), value: model.calmTimeValue,
+                           icon: "leaf.fill", tint: StressRamp.calm,
+                           caption: model.calmTimeCaption)
         }
     }
 
-    /// A vs-baseline marker as a fixed-height StatTile. The delta is tinted by
-    /// whether the move is toward stress (warning) or recovery (positive).
-    private func markerTile(label: LocalizedStringKey, value: String, delta: Double?, accent: Color, higherIsStress: Bool) -> some View {
-        let deltaText: String?
-        let deltaColor: Color
-        // NO CHIP for a missing delta, rather than a claim we cannot make (#2145). It is nil when
-        // today has no reading or there is no 30-day baseline to stand one against, and both fell
-        // through to the at-baseline chip: a tile with no reading read "— at baseline", and a
-        // first-week tile put a reading exactly on a baseline that did not exist yet. StatTile draws
-        // the pill only for a non-nil delta, so nil is already the way to say nothing here.
-        if delta == nil {
-            deltaText = nil
-            deltaColor = StrandPalette.textTertiary
-        } else if let delta, abs(delta) >= 0.5 {
+    /// A vs-baseline marker tile. The delta reads green or amber by whether the move is toward recovery
+    /// or stress; with no reading or no baseline it shows nothing rather than a claim it cannot make
+    /// (#2145). The section header already says "vs 30-day baseline", so the delta is the magnitude alone.
+    private func markerTile(label: String, value: String, unit: String?, icon: String, delta: Double?,
+                            accent: Color, higherIsStress: Bool) -> some View {
+        var tileDelta: TileDelta? = nil
+        if let delta, abs(delta) >= 0.5 {
             let up = delta > 0
-            let isStressful = (up == higherIsStress)
-            deltaText = String(localized: "\(up ? "+" : "−")\(Int(abs(delta).rounded())) vs base")
-            deltaColor = isStressful ? StrandPalette.statusWarning : StrandPalette.statusPositive
-        } else {
-            deltaText = String(localized: "at baseline")
-            deltaColor = StrandPalette.textTertiary
+            let mag = Double(Int(abs(delta).rounded()))
+            tileDelta = TileDelta(value: up ? mag : -mag, text: "\(Int(mag))",
+                                  color: up == higherIsStress ? StrandPalette.statusWarning : StrandPalette.statusPositive)
+        } else if delta != nil {
+            tileDelta = TileDelta(value: 0, text: "±0", color: StrandPalette.textTertiary)
         }
-        return StatTile(
-            label: label,
-            value: value,
-            caption: nil,
-            accent: accent,
-            delta: deltaText,
-            deltaColor: deltaColor
-        )
+        return AreaMetricTile(label: label, value: value, icon: icon, tint: accent, unit: unit, delta: tileDelta)
     }
 
     // MARK: 3 · Trend (range-controlled)
@@ -676,24 +660,24 @@ struct StressView: View {
                      : "Stress is derived from two autonomic signals.")
                     .font(StrandFont.body)
                     .foregroundStyle(StrandPalette.textPrimary)
-                Text("We compare today's resting heart rate and HRV to your own 30-day baseline. A higher-than-usual resting HR and a lower-than-usual HRV both push the score up, classic signs the body is activated. The combined shift is mapped onto a 0-3 scale: 0 is calm, 1.5 sits at your baseline, 3 is highly activated.")
+                Text("We compare today's resting heart rate and HRV to your own 30-day baseline. A higher-than-usual resting HR and a lower-than-usual HRV both push the score up, classic signs the body is activated. The combined shift is mapped onto a 0–3 scale: 0 is calm, 1.5 sits at your baseline, 3 is highly activated.")
                     .font(StrandFont.subhead)
                     .foregroundStyle(StrandPalette.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
                 Divider().overlay(StrandPalette.hairline)
                 HStack(spacing: 0) {
-                    bandLegend("0-1", String(localized: "LOW"), StressRamp.calm)
-                    bandLegend("1-2", String(localized: "MEDIUM"), StressRamp.steady)
-                    bandLegend("2-3", String(localized: "HIGH"), StressRamp.tense)
+                    bandLegend("0-1", String(localized: "Low"), StressRamp.calm)
+                    bandLegend("1-2", String(localized: "Medium"), StressRamp.steady)
+                    bandLegend("2-3", String(localized: "High"), StressRamp.tense)
                 }
             }
         }
     }
 
     private func bandLegend(_ range: String, _ label: String, _ color: Color) -> some View {
-        HStack(spacing: 7) {
+        HStack(spacing: NoopMetrics.space2) {
             Circle().fill(color).frame(width: 8, height: 8)
-            VStack(alignment: .leading, spacing: 1) {
+            VStack(alignment: .leading, spacing: NoopMetrics.spaceHalf) {
                 Text(label).font(StrandFont.captionNumber).foregroundStyle(StrandPalette.textPrimary)
                 Text(range).font(StrandFont.footnote).foregroundStyle(StrandPalette.textTertiary)
             }
@@ -705,43 +689,6 @@ struct StressView: View {
 
     private var emptyState: some View {
         ComingSoon(what: "No stress history yet. Import your WHOOP export in Data Sources to see it.")
-    }
-}
-
-// MARK: - Stress hero gauge (liquid vessel + count-up score)
-
-/// The stress-level vessel: a LiquidVessel filled to `score`/3 and tinted to the live band, with the
-/// 0–3 value counting up over it and "of 3" beneath (the Today HeroScoreCell / Live BPM-gauge idiom).
-/// CountUpText self-animates the number roll; the numeral is hit-transparent so a tap reaches the
-/// vessel and splashes it.
-private struct StressHeroGauge: View {
-    let score: Double        // 0–3
-    let tint: Color
-
-    private var frac: Double { max(0, min(1, score / 3.0)) }
-
-    var body: some View {
-        ZStack {
-            LiquidVessel(value: frac, tint: tint, animated: true)
-                .frame(width: 104, height: 104)
-            VStack(spacing: 0) {
-                // CountUpText self-animates (counts up from 0 on appear, re-rolls on value change),
-                // so the score is passed straight through — no external roll state needed.
-                CountUpText(
-                    value: score,
-                    format: { StressTrace.formatLevel($0) },
-                    font: StrandFont.rounded(34, weight: .bold),
-                    color: .white
-                )
-                .shadow(color: .black.opacity(0.5), radius: 6, y: 1)
-                Text("of 3")
-                    .font(StrandFont.caption)
-                    .foregroundStyle(StrandPalette.textSecondary)
-            }
-            .allowsHitTesting(false)   // taps fall through to the vessel → splash
-        }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(String(localized: "Stress \(StressTrace.formatLevel(score)) of 3"))
     }
 }
 
@@ -760,9 +707,9 @@ enum StressBand {
 
     var title: String {
         switch self {
-        case .low:    return String(localized: "LOW")
-        case .medium: return String(localized: "MEDIUM")
-        case .high:   return String(localized: "HIGH")
+        case .low:    return String(localized: "Low")
+        case .medium: return String(localized: "Medium")
+        case .high:   return String(localized: "High")
         }
     }
 
@@ -1254,7 +1201,7 @@ struct StressTotalsBar: View {
                     }
                     // The signature liquid tube: fills to the band's share of the scored day, tinted to the
                     // band colour. Static (posed) — a row of small bars shouldn't each run a live Canvas.
-                    LiquidTube(frac: totals.fraction(b.band), tint: b.color, height: 10, animated: false)
+                    FlatBar(frac: totals.fraction(b.band), tint: b.color, height: NoopMetrics.space2)
                 }
             }
         }
@@ -1315,10 +1262,11 @@ private struct StressPreviewHarness: View {
                             StatePill("\(band.title)", tone: band.tone)
                         }
                         HStack(alignment: .center, spacing: NoopMetrics.space5) {
-                            StressHeroGauge(score: score, tint: StressRamp.color(score))
+                            Text(verbatim: StressTrace.formatLevel(score))
+                                .font(StrandFont.number(48, weight: .bold))
+                                .foregroundStyle(StrandPalette.textPrimary)
                             VStack(alignment: .leading, spacing: NoopMetrics.space1) {
-                                Text(band.title).font(StrandFont.overline)
-                                    .tracking(StrandFont.overlineTracking)
+                                Text(band.title).font(StrandFont.headline)
                                     .foregroundStyle(StressRamp.color(score))
                                 Text(StressMath.explanation(band: band, rhrDelta: 3, hrvDelta: -8, usingStored: false))
                                     .font(StrandFont.subhead)
@@ -1332,7 +1280,7 @@ private struct StressPreviewHarness: View {
 
                 // Screen-9 day autonomic-load line + Calm/Moderate/High totals bar.
                 NoopCard(tint: StressRamp.calm) {
-                    VStack(alignment: .leading, spacing: 14) {
+                    VStack(alignment: .leading, spacing: NoopMetrics.space3_5) {
                         Text("Autonomic load through the day").strandOverline()
                         DaytimeLoadLine(hours: hours)
                         Divider().overlay(StrandPalette.hairline)
@@ -1422,7 +1370,7 @@ struct HomeStressCard: View {
 
     var body: some View {
         NoopCard(tint: StressRamp.calm) {
-            VStack(alignment: .leading, spacing: 12) {
+            VStack(alignment: .leading, spacing: NoopMetrics.space3) {
                 header
                 let pts = points
                 if let latest = pts.last, let bounds {
@@ -1450,10 +1398,10 @@ struct HomeStressCard: View {
     private var header: some View {
         HStack {
             Text("Stress through the day").strandOverline()
-            Spacer(minLength: 8)
+            Spacer(minLength: NoopMetrics.space2)
             if let detailRoute {
                 NavigationLink(value: detailRoute) {
-                    HStack(spacing: 3) {
+                    HStack(spacing: NoopMetrics.space1) {
                         Text("Details")
                         Image(systemName: "chevron.right").font(.system(size: 11, weight: .semibold))
                     }
@@ -1469,7 +1417,7 @@ struct HomeStressCard: View {
     private func summary(latest: TrendPoint, points: [TrendPoint]) -> some View {
         let avg = points.map(\.value).reduce(0, +) / Double(points.count)
         let peak = points.max(by: { $0.value < $1.value }) ?? latest
-        return HStack(alignment: .firstTextBaseline, spacing: 6) {
+        return HStack(alignment: .firstTextBaseline, spacing: NoopMetrics.space1_5) {
             Text(verbatim: StressTrace.formatLevel(latest.value))
                 .font(StrandFont.number(26))
                 .foregroundStyle(StressRamp.color(latest.value))
@@ -1477,8 +1425,8 @@ struct HomeStressCard: View {
             Text("now")
                 .font(StrandFont.footnote)
                 .foregroundStyle(StrandPalette.textTertiary)
-            Spacer(minLength: 8)
-            VStack(alignment: .trailing, spacing: 2) {
+            Spacer(minLength: NoopMetrics.space2)
+            VStack(alignment: .trailing, spacing: NoopMetrics.spaceHalf) {
                 Text("avg \(StressTrace.formatLevel(avg))")
                 Text("peak \(StressTrace.formatLevel(peak.value)) · \(Self.timeFormat.string(from: peak.date))")
             }

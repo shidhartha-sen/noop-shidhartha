@@ -48,6 +48,7 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -442,20 +443,19 @@ fun InsightsScreen(vm: AppViewModel, onOpenInsightsHub: () -> Unit = {}, onOpenJ
 private fun JournalLink(onOpen: () -> Unit) {
     val interaction = remember { MutableInteractionSource() }
     NoopCard(
-        tint = Palette.restColor,
         modifier = Modifier
             .clickable(interactionSource = interaction, indication = null, onClick = onOpen)
             .liquidPress(interaction),
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            horizontalArrangement = Arrangement.spacedBy(Metrics.space12),
         ) {
             Box(
                 modifier = Modifier
                     .size(30.dp)
                     .clip(RoundedCornerShape(Metrics.cornerChip))
-                    .background(Palette.accent.copy(alpha = 0.14f)),
+                    .background(Palette.surfaceInset),
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(
@@ -465,18 +465,18 @@ private fun JournalLink(onOpen: () -> Unit) {
                     modifier = Modifier.size(16.dp),
                 )
             }
-            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Overline(uiString(R.string.journal_link_title), color = Palette.textPrimary)
+            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Metrics.space4)) {
+                Text(uiString(R.string.journal_link_title), style = NoopType.body.copy(fontWeight = FontWeight.SemiBold), color = Palette.textPrimary)
                 Text(
                     uiString(R.string.journal_link_body),
                     style = NoopType.footnote,
-                    color = Palette.textTertiary,
+                    color = Palette.textSecondary,
                 )
             }
             Icon(
                 Icons.Filled.ChevronRight,
                 contentDescription = null,
-                tint = Palette.accent,
+                tint = Palette.textTertiary,
                 modifier = Modifier.size(16.dp),
             )
         }
@@ -490,7 +490,6 @@ private fun WhatMovesYouLink(onOpen: () -> Unit) {
     // settle reads (no ripple). Same onOpen nav + same combined accessibility label.
     val interaction = remember { MutableInteractionSource() }
     NoopCard(
-        tint = Palette.chargeColor,
         modifier = Modifier
             .clickable(interactionSource = interaction, indication = null, onClick = onOpen)
             .liquidPress(interaction)
@@ -501,13 +500,13 @@ private fun WhatMovesYouLink(onOpen: () -> Unit) {
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            horizontalArrangement = Arrangement.spacedBy(Metrics.space12),
         ) {
             Box(
                 modifier = Modifier
                     .size(30.dp)
                     .clip(RoundedCornerShape(Metrics.cornerChip))
-                    .background(Palette.accent.copy(alpha = 0.14f)),
+                    .background(Palette.surfaceInset),
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(
@@ -517,7 +516,7 @@ private fun WhatMovesYouLink(onOpen: () -> Unit) {
                     modifier = Modifier.size(16.dp),
                 )
             }
-            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Metrics.space4)) {
                 // WHOOP tappable-card title: UPPERCASE tracked WHITE label + a trailing "›" chevron
                 // glyph (mirrors the iOS "WHAT MOVES YOU ›" overline). The descriptive line sits beneath.
                 Overline("What moves you ›", color = Palette.textPrimary)
@@ -530,7 +529,7 @@ private fun WhatMovesYouLink(onOpen: () -> Unit) {
             Icon(
                 Icons.Filled.ChevronRight,
                 contentDescription = null,
-                tint = Palette.accent,
+                tint = Palette.textTertiary,
                 modifier = Modifier.size(14.dp),
             )
         }
@@ -614,7 +613,7 @@ private fun ActivityCostCard(cost: com.noop.analytics.ActivityCost) {
     val solid = cost.confidence == com.noop.analytics.ScoreConfidence.SOLID
     val pointsLabel = (if (cost.delta >= 0) "−" else "+") + abs(cost.delta).roundToInt()
 
-    NoopCard(tint = accent) {
+    NoopCard {
         Column(verticalArrangement = Arrangement.spacedBy(Metrics.gap)) {
             Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Icon(
@@ -623,7 +622,7 @@ private fun ActivityCostCard(cost: com.noop.analytics.ActivityCost) {
                     tint = accent,
                     modifier = Modifier.size(18.dp),
                 )
-                Spacer(Modifier.width(8.dp))
+                Spacer(Modifier.width(Metrics.space8))
                 Text(
                     cost.sport,
                     style = NoopType.headline,
@@ -633,7 +632,7 @@ private fun ActivityCostCard(cost: com.noop.analytics.ActivityCost) {
                     modifier = Modifier.weight(1f),
                 )
                 StatePill(
-                    if (solid) "SOLID" else "BUILDING",
+                    if (solid) "Solid" else "Building",
                     tone = if (solid) StrandTone.Positive else StrandTone.Accent,
                     showsDot = false,
                 )
@@ -740,7 +739,7 @@ private fun EffectCard(e: BehaviorEffect, outcome: Outcome) {
 
     // The card wash reads as the OUTCOME's colour world (so the whole Behaviour Effects
     // section sits in one world), while the dot / StatTile accents stay sign-aware.
-    NoopCard(tint = outcome.domain.color) {
+    NoopCard {
         Column(verticalArrangement = Arrangement.spacedBy(Metrics.gap)) {
 
             // Header: behaviour name (tinted dot) + significance pill.
@@ -751,7 +750,7 @@ private fun EffectCard(e: BehaviorEffect, outcome: Outcome) {
                 Row(
                     modifier = Modifier.weight(1f),
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(Metrics.space8),
                 ) {
                     Box(
                         modifier = Modifier
@@ -768,7 +767,7 @@ private fun EffectCard(e: BehaviorEffect, outcome: Outcome) {
                     )
                 }
                 StatePill(
-                    if (e.significant) "SIGNIFICANT" else "EXPLORATORY",
+                    if (e.significant) "Significant" else "Exploratory",
                     tone = if (e.significant) StrandTone.Positive else StrandTone.Neutral,
                     showsDot = false,
                 )
@@ -810,7 +809,7 @@ private fun EffectCard(e: BehaviorEffect, outcome: Outcome) {
                     style = NoopType.captionNumber,
                     color = tintColor,
                 )
-                Spacer(Modifier.width(6.dp))
+                Spacer(Modifier.width(Metrics.space6))
                 Text(
                     effectMagnitudeWord(e.cohensD),
                     style = NoopType.caption,
@@ -861,7 +860,7 @@ private data class ExperimentSnapshot(
 ) {
     val progress: Float get() = (daysElapsed.toFloat() / durationDays.coerceAtLeast(1)).coerceIn(0f, 1f)
     val phaseLabel: String get() =
-        if (daysElapsed >= durationDays) "COMPLETE" else "DAY $daysElapsed/$durationDays"
+        if (daysElapsed >= durationDays) "Complete" else "Day $daysElapsed/$durationDays"
     val phaseTone: StrandTone get() =
         if (daysElapsed >= durationDays) StrandTone.Positive else StrandTone.Accent
     val delta: Double? get() {
@@ -932,14 +931,14 @@ private fun ExperimentSetupCard(
         ) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(uiString(R.string.l10n_insights_screen_run_a_clean_personal_test_4da69781), style = NoopType.headline, color = Palette.textPrimary)
-                Spacer(Modifier.height(4.dp))
+                Spacer(Modifier.height(Metrics.space4))
                 Text(
                     uiString(R.string.l10n_insights_screen_pick_one_behaviour_you_log_one_bd34090e),
                     style = NoopType.subhead,
                     color = Palette.textSecondary,
                 )
             }
-            Spacer(Modifier.width(12.dp))
+            Spacer(Modifier.width(Metrics.space12))
         }
 
         if (candidates.isEmpty()) {
@@ -1006,14 +1005,14 @@ private fun ActiveExperimentCard(
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )
-                Spacer(Modifier.height(4.dp))
+                Spacer(Modifier.height(Metrics.space4))
                 Text(
                     uiString(R.string.l10n_insights_screen_started_snapshot_startday_testing_snapshot_outcome_1839ef40, snapshot.startDay, snapshot.outcome.outcomeName.lowercase(Locale.US)),
                     style = NoopType.footnote,
                     color = Palette.textTertiary,
                 )
             }
-            Spacer(Modifier.width(12.dp))
+            Spacer(Modifier.width(Metrics.space12))
             StatePill(
                 snapshot.phaseLabel,
                 tone = snapshot.phaseTone,
@@ -1062,7 +1061,7 @@ private fun ActiveExperimentCard(
         }
 
         // Progress bar + day count + confidence pill.
-        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(Metrics.space6)) {
             // LiquidTube: a genuine SINGLE-value goal bar (day N of the window), so it liquid-fills to
             // `snapshot.progress` in the accent tint. Static (animated = false) — a scrolling explorer must
             // not carry a live Canvas clock. Same fraction, same tint, same accessibility label as the
@@ -1097,7 +1096,7 @@ private fun ActiveExperimentCard(
         // NoopButtonStyle(.primary / .secondary / .destructive) with leading icons).
         Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            horizontalArrangement = Arrangement.spacedBy(Metrics.space10),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             NoopButton(
@@ -1139,8 +1138,8 @@ private fun ExperimentField(title: String, content: @Composable () -> Unit) {
             .clip(RoundedCornerShape(Metrics.cornerChip))
             .background(Palette.surfaceInset)
             .border(1.dp, Palette.hairline, RoundedCornerShape(Metrics.cornerChip))
-            .padding(12.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+            .padding(Metrics.space12),
+        verticalArrangement = Arrangement.spacedBy(Metrics.space8),
     ) {
         Overline(title, color = Palette.textTertiary)
         content()
@@ -1162,8 +1161,8 @@ private fun ExperimentMeasure(
             .clip(RoundedCornerShape(Metrics.cornerChip))
             .background(Palette.surfaceInset)
             .border(1.dp, Palette.hairline, RoundedCornerShape(Metrics.cornerChip))
-            .padding(12.dp),
-        verticalArrangement = Arrangement.spacedBy(6.dp),
+            .padding(Metrics.space12),
+        verticalArrangement = Arrangement.spacedBy(Metrics.space6),
     ) {
         Text(label, style = NoopType.caption, color = Palette.textTertiary, maxLines = 1)
         Text(
@@ -1197,7 +1196,7 @@ private fun ExperimentBehaviourPicker(
                 .border(1.dp, Palette.hairline, RoundedCornerShape(Metrics.cornerChip))
                 .clickable(interactionSource = interaction, indication = null) { expanded = true }
                 .liquidPress(interaction)
-                .padding(horizontal = 12.dp, vertical = 8.dp)
+                .padding(horizontal = Metrics.space12, vertical = Metrics.space8)
                 .semantics { contentDescription = uiString(R.string.l10n_insights_screen_experiment_behaviour_selection_bcb29b58, selection) },
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -1320,9 +1319,9 @@ private fun experimentConfidence(
 ): ExperimentConfidence {
     val paired = minOf(baselineCount, interventionCount)
     return when {
-        paired >= 10 && compliance >= 0.65 -> ExperimentConfidence("STRONGER SIGNAL", StrandTone.Positive)
-        paired >= 5 -> ExperimentConfidence("EARLY SIGNAL", StrandTone.Accent)
-        else -> ExperimentConfidence("LOW SIGNAL", StrandTone.Warning)
+        paired >= 10 && compliance >= 0.65 -> ExperimentConfidence("Stronger signal", StrandTone.Positive)
+        paired >= 5 -> ExperimentConfidence("Early signal", StrandTone.Accent)
+        else -> ExperimentConfidence("Low signal", StrandTone.Warning)
     }
 }
 
@@ -1410,7 +1409,7 @@ private fun RelationshipsSection(rels: List<Relationship>) {
         } else {
             // Every curated relationship terminates in Charge, so the card sits in the
             // Charge (green) colour world via a faint wash.
-            NoopCard(tint = DomainTheme.Charge.color) {
+            NoopCard {
                 Column {
                     rels.forEachIndexed { idx, rel ->
                         RelationshipRow(rel)
@@ -1432,14 +1431,14 @@ private fun RelationshipRow(rel: Relationship) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(vertical = 11.dp)
+            .padding(vertical = Metrics.space10)
             .clearAndSetSemantics { contentDescription = sentence },
-        verticalArrangement = Arrangement.spacedBy(10.dp),
+        verticalArrangement = Arrangement.spacedBy(Metrics.space10),
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            horizontalArrangement = Arrangement.spacedBy(Metrics.space8),
         ) {
             Text(
                 rel.title,

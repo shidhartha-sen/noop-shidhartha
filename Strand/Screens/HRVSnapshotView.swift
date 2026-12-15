@@ -95,7 +95,7 @@ struct HRVSnapshotView: View {
     // MARK: - Status row
 
     private var statusRow: some View {
-        HStack(spacing: 10) {
+        HStack(spacing: NoopMetrics.space2_5) {
             switch phase {
             case .idle:
                 EmptyView()
@@ -131,12 +131,10 @@ struct HRVSnapshotView: View {
 
     private var captureCard: some View {
         StrandCard(padding: 24, tint: StrandPalette.restColor) {
-            VStack(spacing: 18) {
+            VStack(spacing: NoopMetrics.space4_5) {
                 ZStack {
-                    ScenicHeroBackground(domain: .rest, starCount: 48)
-                        .clipShape(RoundedRectangle(cornerRadius: NoopMetrics.cardRadius, style: .continuous))
                     captureDial
-                        .padding(.vertical, 6)
+                        .padding(.vertical, NoopMetrics.space1_5)
                 }
                 .frame(height: 260)
                 .frame(maxWidth: .infinity)
@@ -157,21 +155,17 @@ struct HRVSnapshotView: View {
             let d = min(geo.size.width, geo.size.height)
             ZStack {
                 Circle()
-                    .strokeBorder(StrandPalette.restColor.opacity(0.20), lineWidth: 10)
+                    .strokeBorder(StrandPalette.surfaceInset, lineWidth: 10)
                     .frame(width: d, height: d)
 
                 Circle()
                     .trim(from: 0, to: captureFraction)
-                    .stroke(
-                        AngularGradient(colors: [StrandPalette.restDeep, StrandPalette.restBright],
-                                        center: .center),
-                        style: StrokeStyle(lineWidth: 10, lineCap: .round)
-                    )
+                    .stroke(StrandPalette.restColor, style: StrokeStyle(lineWidth: 10, lineCap: .round))
                     .rotationEffect(.degrees(-90))
                     .frame(width: d, height: d)
                     .animation(.easeInOut(duration: 0.4), value: captureFraction)
 
-                VStack(spacing: 2) {
+                VStack(spacing: NoopMetrics.spaceHalf) {
                     Text(dialValue)
                         .font(StrandFont.number(48))
                         .foregroundStyle(StrandPalette.metricPurple)
@@ -179,13 +173,12 @@ struct HRVSnapshotView: View {
                         .animation(.snappy, value: dialValue)
                     Text(dialUnit)
                         .font(StrandFont.footnote)
-                        .tracking(0.8)
                         .foregroundStyle(StrandPalette.textTertiary)
                     if phase == .capturing {
                         Text("\(secondsRemaining)s left · \(captureBuffer.count) beats")
                             .font(StrandFont.footnote)
                             .foregroundStyle(StrandPalette.textTertiary)
-                            .padding(.top, 4)
+                            .padding(.top, NoopMetrics.space1)
                     }
                 }
             }
@@ -247,14 +240,14 @@ struct HRVSnapshotView: View {
     // MARK: - Controls
 
     private var controlRow: some View {
-        HStack(spacing: 12) {
+        HStack(spacing: NoopMetrics.space3) {
             Button {
                 phase == .capturing ? cancel() : start()
             } label: {
                 Label(primaryLabel, systemImage: primaryIcon)
                     .font(StrandFont.headline)
                     .frame(maxWidth: .infinity)
-                    .padding(.vertical, 12)
+                    .padding(.vertical, NoopMetrics.space3)
             }
             .tapButtonStyle(.borderedProminent)
             .tint(phase == .capturing ? StrandPalette.statusCritical : StrandPalette.accent)
@@ -269,8 +262,8 @@ struct HRVSnapshotView: View {
                 } label: {
                     Label(saved ? "Saved" : "Save", systemImage: saved ? "checkmark.circle.fill" : "square.and.arrow.down")
                         .font(StrandFont.body)
-                        .padding(.vertical, 12)
-                        .padding(.horizontal, 8)
+                        .padding(.vertical, NoopMetrics.space3)
+                        .padding(.horizontal, NoopMetrics.space2)
                 }
                 .tapButtonStyle(.bordered)
                 .tint(StrandPalette.accent)
@@ -295,11 +288,11 @@ struct HRVSnapshotView: View {
 
     private func resultCard(_ result: HRVAnalyzer.HRVResult) -> some View {
         StrandCard(padding: 18, tint: StrandPalette.restColor) {
-            VStack(alignment: .leading, spacing: 14) {
-                Text("YOUR READING").strandOverline()
+            VStack(alignment: .leading, spacing: NoopMetrics.space3_5) {
+                Text("Your reading").strandOverline()
 
                 if result.rmssd == nil {
-                    HStack(spacing: 10) {
+                    HStack(spacing: NoopMetrics.space2_5) {
                         Image(systemName: "exclamationmark.triangle.fill")
                             .foregroundStyle(StrandPalette.statusWarning)
                             .accessibilityHidden(true)
@@ -322,9 +315,9 @@ struct HRVSnapshotView: View {
 
     private func metricTile(_ label: String, _ value: String, _ unit: String, _ accent: Color) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text(label.uppercased()).strandOverline()
-            Spacer(minLength: 6)
-            HStack(alignment: .firstTextBaseline, spacing: 4) {
+            Text(label).strandOverline()
+            Spacer(minLength: NoopMetrics.space1_5)
+            HStack(alignment: .firstTextBaseline, spacing: NoopMetrics.space1) {
                 Text(value)
                     .font(StrandFont.number(24))
                     .foregroundStyle(accent)
@@ -336,7 +329,7 @@ struct HRVSnapshotView: View {
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(12)
+        .padding(NoopMetrics.space3)
         .background(NoopPanelSurface(tint: accent, cornerRadius: NoopMetrics.tileRadius))
     }
 
@@ -348,7 +341,7 @@ struct HRVSnapshotView: View {
     /// WHOOP 5/MG. Single-sourced with Android via the shared helper, no em-dashes.
     private var methodologyCard: some View {
         StrandCard(tint: StrandPalette.restColor) {
-            VStack(alignment: .leading, spacing: 8) {
+            VStack(alignment: .leading, spacing: NoopMetrics.space2) {
                 Text("How this is measured").strandOverline()
                 Text("A 60-second snapshot of your beat-to-beat (R-R) intervals from the strap, cleaned (range and ectopic-beat filtering) before computing RMSSD the same way your overnight HRV is computed.")
                     .font(StrandFont.footnote)
@@ -365,7 +358,7 @@ struct HRVSnapshotView: View {
     // MARK: - Not-bonded hint
 
     private var notBondedHint: some View {
-        HStack(spacing: 10) {
+        HStack(spacing: NoopMetrics.space2_5) {
             Image(systemName: "applewatch.radiowaves.left.and.right")
                 .foregroundStyle(StrandPalette.statusWarning)
                 .accessibilityHidden(true)
@@ -375,7 +368,7 @@ struct HRVSnapshotView: View {
                 .fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 0)
         }
-        .padding(14)
+        .padding(NoopMetrics.space3_5)
         .background(StrandPalette.statusWarning.opacity(0.08),
                     in: RoundedRectangle(cornerRadius: NoopMetrics.cardRadius, style: .continuous))
         .overlay(
