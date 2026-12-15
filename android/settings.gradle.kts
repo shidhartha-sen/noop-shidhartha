@@ -7,6 +7,13 @@ pluginManagement {
                 includeGroupByRegex("androidx.*")
             }
         }
+        // The Kotlin plugin marker is pinned to Maven Central. The Plugin Portal serves a different
+        // (generated) copy of the same POM whose checksum is not in verification-metadata.xml, so a
+        // fallback to the Portal fails dependency verification.
+        exclusiveContent {
+            forRepository { mavenCentral() }
+            filter { includeGroup("org.jetbrains.kotlin.android") }
+        }
         mavenCentral()
         gradlePluginPortal()
     }
