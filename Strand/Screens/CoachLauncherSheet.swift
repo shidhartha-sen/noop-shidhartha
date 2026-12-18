@@ -24,14 +24,14 @@ struct CoachLauncherSheet: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: NoopMetrics.space4) {
+                VStack(alignment: .leading, spacing: 16) {
                     if coach.isConfigured {
                         configured
                     } else {
                         unconfigured
                     }
                 }
-                .padding(NoopMetrics.space4)
+                .padding(16)
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
             .background(StrandPalette.surfaceBase.ignoresSafeArea())
@@ -67,7 +67,7 @@ struct CoachLauncherSheet: View {
                 Text(prompt)
                     .font(StrandFont.caption)
                     .foregroundStyle(StrandPalette.textPrimary)
-                    .padding(.horizontal, NoopMetrics.space3).padding(.vertical, NoopMetrics.space2)
+                    .padding(.horizontal, 12).padding(.vertical, 8)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .background(FrostedCardSurface(cornerRadius: NoopMetrics.cardRadius))
                     .contentShape(Rectangle())
@@ -76,11 +76,11 @@ struct CoachLauncherSheet: View {
             .accessibilityLabel(Text("Suggested prompt: \(prompt)"))
         }
 
-        HStack(spacing: NoopMetrics.space2) {
+        HStack(spacing: 8) {
             TextField("Ask your coach…", text: $draft, axis: .vertical)
                 .textFieldStyle(.plain)
                 .lineLimit(1...3)
-                .padding(.horizontal, NoopMetrics.space3).padding(.vertical, NoopMetrics.space2)
+                .padding(.horizontal, 12).padding(.vertical, 9)
                 .background(FrostedCardSurface(cornerRadius: NoopMetrics.cardRadius))
                 .onSubmit { submitDraft() }
             Button {
@@ -94,7 +94,7 @@ struct CoachLauncherSheet: View {
             .disabled(trimmedDraft.isEmpty)
             .accessibilityLabel(Text("Send"))
         }
-        .padding(.top, NoopMetrics.space1)
+        .padding(.top, 4)
     }
 
     // MARK: Not configured — explain the opt-in and route to the existing setup
@@ -114,7 +114,7 @@ struct CoachLauncherSheet: View {
             Text("Connect a provider")
                 .font(StrandFont.caption)
                 .foregroundStyle(StrandPalette.textPrimary)
-                .padding(.horizontal, NoopMetrics.space3_5).padding(.vertical, NoopMetrics.space2_5)
+                .padding(.horizontal, 14).padding(.vertical, 10)
                 .frame(maxWidth: .infinity)
                 .background(FrostedCardSurface(cornerRadius: NoopMetrics.cardRadius))
                 .contentShape(Rectangle())

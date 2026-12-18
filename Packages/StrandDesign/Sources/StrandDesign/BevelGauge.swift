@@ -154,7 +154,7 @@ public struct BevelGauge: View {
     }
 
     private var centerLabel: some View {
-        VStack(spacing: NoopMetrics.spaceHalf) {
+        VStack(spacing: 2) {
             Text(numberText)
                 .font(StrandFont.rounded(diameter * 0.30, weight: .bold))
                 .foregroundStyle(StrandPalette.textPrimary)
@@ -175,7 +175,7 @@ public struct BevelGauge: View {
                     .font(StrandFont.overlineScaled(stateSize))
                     .tracking(StrandFont.overlineTracking * stateSize / 11)
                     .foregroundStyle(tipColor)
-                    .padding(.top, NoopMetrics.spaceHalf)
+                    .padding(.top, 2)
             }
             if let supporting {
                 Text(supporting)
@@ -183,7 +183,7 @@ public struct BevelGauge: View {
                     .foregroundStyle(StrandPalette.textSecondary)
                     .multilineTextAlignment(.center)
                     .frame(maxWidth: diameter * 0.78)
-                    .padding(.top, NoopMetrics.spaceHalf)
+                    .padding(.top, 2)
             }
         }
     }
@@ -196,7 +196,7 @@ public struct BevelGauge: View {
 
 #if DEBUG
 #Preview("BevelGauge") {
-    HStack(spacing: NoopMetrics.space6) {
+    HStack(spacing: 24) {
         BevelGauge(
             fraction: 0.78, stops: StrandPalette.recoveryStops,
             tipColor: StrandPalette.recoveryColor(78), numberText: "78",
@@ -210,7 +210,7 @@ public struct BevelGauge: View {
             diameter: 200, animatedFraction: 0.55
         )
     }
-    .padding(NoopMetrics.space10)
+    .padding(40)
     .background(StrandPalette.surfaceBase)
     .preferredColorScheme(.dark)
 }

@@ -50,7 +50,7 @@ public struct DayNavBar: View {
     }
 
     public var body: some View {
-        HStack(spacing: NoopMetrics.space3) {
+        HStack(spacing: 12) {
             Spacer(minLength: 0)
             Button { onSelect(selectedOffset + 1) } label: {
                 Image(systemName: "chevron.left")
@@ -64,7 +64,7 @@ public struct DayNavBar: View {
 
             // Centre accent block — the selected day's label + full date, tappable to jump.
             Button { showingPicker = true } label: {
-                VStack(spacing: NoopMetrics.spaceHalf) {
+                VStack(spacing: 2) {
                     Text(label, bundle: .module)
                         .font(StrandFont.caption)
                         .foregroundStyle(StrandPalette.textPrimary)
@@ -80,8 +80,8 @@ public struct DayNavBar: View {
                             .lineLimit(1)
                     }
                 }
-                .padding(.vertical, NoopMetrics.space2)
-                .padding(.horizontal, NoopMetrics.space5)
+                .padding(.vertical, 9)
+                .padding(.horizontal, 20)
                 // Reads as one of the flat WHOOP-grey cards, not a black bar. On macOS the full-width
                 // pill sits over the bright Today day-scene, where the darker inset well read as black;
                 // surfaceRaised (the card fill) lifts it to card level so it matches the dashboard
@@ -129,7 +129,7 @@ public struct DayNavBar: View {
         return DatePicker("", selection: pickedBinding, in: ...today, displayedComponents: [.date])
             .datePickerStyle(.graphical)
             .labelsHidden()
-            .padding(NoopMetrics.space3)
+            .padding(12)
             // #840 — iPad popover needs an explicit size or the graphical picker clips. Safe on macOS 13
             // and iPhone (the popover/sheet sizes to this); avoids the macOS 13.3-only compact-adaptation API.
             .frame(minWidth: 320, minHeight: 360)

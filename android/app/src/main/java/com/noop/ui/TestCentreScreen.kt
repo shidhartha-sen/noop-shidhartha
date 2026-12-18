@@ -158,7 +158,7 @@ fun TestCentreScreen(vm: AppViewModel, onOpenGroundTruthCollector: () -> Unit = 
             title = uiString(R.string.l10n_test_centre_screen_test_modes_e21f1d3c),
             blurb = "Each test logs extra detail for one part of the app while you wear the strap, then bundles it for a bug report.",
         ) {
-            Column(verticalArrangement = Arrangement.spacedBy(Metrics.space12)) {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 val modes = TestCentreLayout.visibleModes(is5MG)
                 // Resolve each mode's active flag ONCE. `active()` is a pref read, and for UNIVERSAL it
                 // falls through to anyActive(), which sweeps every domain doing one each. The row below
@@ -245,7 +245,7 @@ fun TestCentreScreen(vm: AppViewModel, onOpenGroundTruthCollector: () -> Unit = 
                 title = stringResource(R.string.raw_diag_title),
                 blurb = "Developer tools for protocol research. These are separate from the bounded Raw Data Collector above.",
             ) {
-                Column(verticalArrangement = Arrangement.spacedBy(Metrics.space12)) {
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     DeveloperToggleRow(
                         title = stringResource(R.string.raw_diag_protocol_probes),
                         detail = stringResource(R.string.raw_diag_protocol_probes_detail),
@@ -341,7 +341,7 @@ fun TestCentreScreen(vm: AppViewModel, onOpenGroundTruthCollector: () -> Unit = 
                         },
                     )
                     if (ecgRawData) {
-                        Row(horizontalArrangement = Arrangement.spacedBy(Metrics.space12)) {
+                        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                             NoopButton(
                                 text = stringResource(R.string.raw_diag_ecg_on),
                                 kind = NoopButtonKind.Secondary,
@@ -375,7 +375,7 @@ fun TestCentreScreen(vm: AppViewModel, onOpenGroundTruthCollector: () -> Unit = 
                         },
                     )
                     if (ecgProbe || ecgMayBeRunning) {
-                        Row(horizontalArrangement = Arrangement.spacedBy(Metrics.space12)) {
+                        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                             NoopButton(
                                 text = stringResource(R.string.raw_diag_ecg_probe_start),
                                 kind = NoopButtonKind.Secondary,
@@ -506,9 +506,9 @@ private fun DeveloperToggleRow(
     Row(
         modifier = Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(Metrics.space16),
+        horizontalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Metrics.space4)) {
+        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
             Text(title, style = NoopType.subhead, color = Palette.textPrimary)
             Text(detail, style = NoopType.caption, color = Palette.textSecondary)
         }
@@ -632,7 +632,7 @@ private fun TestModeRow(
         } else {
             null
         }
-    Column(verticalArrangement = Arrangement.spacedBy(Metrics.space4)) {
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text(mode.title, style = NoopType.body, color = Palette.textPrimary)
@@ -753,7 +753,7 @@ private fun TestCentreLiveReadoutPanel(
             gravitySamples = gravitySamples,
         ),
     )
-    Column(verticalArrangement = Arrangement.spacedBy(Metrics.space4), modifier = Modifier.padding(top = Metrics.space2)) {
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp), modifier = Modifier.padding(top = 2.dp)) {
         rows.forEach { row ->
             Row(Modifier.fillMaxWidth()) {
                 Text(row.label, style = NoopType.footnote, color = Palette.textTertiary)
@@ -836,7 +836,7 @@ private fun DiagnosticToolsCard(vm: AppViewModel) {
         title = uiString(R.string.l10n_test_centre_screen_diagnostic_tools_04ba4d3f),
         blurb = "Your strap log, a Recovery recalibrate, and the device environment. Nothing leaves the phone unless you share it.",
     ) {
-        Column(verticalArrangement = Arrangement.spacedBy(Metrics.space12)) {
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             // Strap log, the same exportLogText share the Settings Diagnostics button uses.
             NoopButton(
                 text = uiString(R.string.l10n_test_centre_screen_share_strap_log_for_bug_reports_b9802500),
@@ -872,7 +872,7 @@ private fun DiagnosticToolsCard(vm: AppViewModel) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(Metrics.space16),
+                horizontalArrangement = Arrangement.spacedBy(16.dp),
             ) {
                 Column(modifier = Modifier.weight(1f)) {
                     Text(uiString(R.string.l10n_test_centre_screen_debug_logging_daaa7d74), style = NoopType.subhead, color = Palette.textPrimary)
@@ -1007,7 +1007,7 @@ private fun ExportCard(vm: AppViewModel, onReport: () -> Unit) {
         title = uiString(R.string.l10n_test_centre_screen_export_f3e4fadb),
         blurb = "Report a bug with your log, or have NOOP drop a daily copy into its export folder.",
     ) {
-        Column(verticalArrangement = Arrangement.spacedBy(Metrics.space12)) {
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             NoopButton(
                 text = uiString(R.string.l10n_test_centre_screen_report_a_bug_with_my_log_5101ee49),
                 leadingIcon = Icons.Filled.BugReport,
@@ -1054,7 +1054,7 @@ private fun ExportCard(vm: AppViewModel, onReport: () -> Unit) {
                 Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Column(
                         modifier = Modifier.weight(1f),
-                        verticalArrangement = Arrangement.spacedBy(Metrics.space2),
+                        verticalArrangement = Arrangement.spacedBy(2.dp),
                     ) {
                         Text(uiString(R.string.l10n_test_centre_screen_keep_last_exports_44bc65f5), style = NoopType.subhead, color = Palette.textPrimary)
                         Text(
@@ -1156,7 +1156,7 @@ private fun ExperimentalAlgorithmsCard(vm: AppViewModel) {
         title = uiString(R.string.l10n_test_centre_screen_experimental_algorithms_e09581e2),
         blurb = "Research-grade alternatives / precision tweaks. Opt-in, off by default, non-clinical.",
     ) {
-        Column(verticalArrangement = Arrangement.spacedBy(Metrics.space16)) {
+        Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
             ToggleRowTC(
                 title = uiString(R.string.l10n_test_centre_screen_hr_from_ppg_sub_lag_interpolation_a3ed1536),
                 description = "When NOOP reconstructs heart rate from the WHOOP 5/MG v26 optical waveform (the " +
@@ -1200,7 +1200,7 @@ private fun HrvReadinessReadoutTC(days: List<DailyMetric>) {
         val valid = series.count { v -> v != null && v >= cfg.minVal && v <= cfg.maxVal }
         HRVReadiness.evaluate(series) to valid
     }
-    Column(verticalArrangement = Arrangement.spacedBy(Metrics.space2)) {
+    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
         if (result != null) {
             val (word, color) = when (result.tier) {
                 ReadinessTier.PRIMED -> "primed" to Palette.statusPositive
@@ -1235,11 +1235,11 @@ private fun ToggleRowTC(
     checked: Boolean,
     onCheckedChange: (Boolean) -> Unit,
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(Metrics.space4)) {
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(Metrics.space16),
+            horizontalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             Text(title, style = NoopType.subhead, color = Palette.textPrimary, modifier = Modifier.weight(1f))
             HapticSwitch(
@@ -1272,7 +1272,7 @@ private fun ReportReviewDialog(
                     Text(
                         uiString(R.string.l10n_test_centre_screen_heads_up_this_test_mode_is_8b82ed69),
                         style = NoopType.footnote, color = Palette.statusWarning,
-                        modifier = Modifier.padding(bottom = Metrics.space8),
+                        modifier = Modifier.padding(bottom = 8.dp),
                     )
                 }
                 Text(
@@ -1284,7 +1284,7 @@ private fun ReportReviewDialog(
                     style = NoopType.footnote,
                     color = Palette.textTertiary,
                     modifier = Modifier
-                        .padding(top = Metrics.space8)
+                        .padding(top = 8.dp)
                         .heightIn(max = 320.dp)
                         .verticalScroll(rememberScrollState()),
                 )
@@ -1309,13 +1309,13 @@ private fun SettingsSectionTC(
     blurb: String,
     content: @Composable () -> Unit,
 ) {
-    NoopCard() {
-        Column(verticalArrangement = Arrangement.spacedBy(Metrics.space16)) {
-            Column(verticalArrangement = Arrangement.spacedBy(Metrics.space2)) {
-                SettingsLabel(uiString(R.string.l10n_test_centre_screen_test_centre_37b36828))
+    NoopCard(padding = 20.dp, tint = Palette.accent) {
+        Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Overline("Test Centre")
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(Metrics.space10),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
                     androidx.compose.material3.Icon(
                         icon, contentDescription = null, tint = Palette.accent,

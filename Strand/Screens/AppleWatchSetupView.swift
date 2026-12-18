@@ -46,7 +46,7 @@ struct AppleWatchSetupView: View {
                     case .permission: permissionBody
                     }
                 }
-                .padding(NoopMetrics.space5)
+                .padding(20)
             }
             #if os(iOS)
             // #697/#horizontal-swipe parity, see ScreenScaffold.
@@ -67,9 +67,10 @@ struct AppleWatchSetupView: View {
     // MARK: - Header / footer
 
     private var header: some View {
-        HStack(spacing: NoopMetrics.space3) {
-            VStack(alignment: .leading, spacing: NoopMetrics.space1) {
-                Text("Apple Watch").font(StrandFont.subhead)
+        HStack(spacing: 12) {
+            VStack(alignment: .leading, spacing: 4) {
+                Text("APPLE WATCH").font(StrandFont.overline)
+                    .tracking(StrandFont.overlineTracking)
                     .foregroundStyle(StrandPalette.textTertiary)
                 Text("Use NOOP with your watch").font(StrandFont.rounded(26, weight: .bold))
                     .foregroundStyle(StrandPalette.textPrimary)
@@ -86,7 +87,7 @@ struct AppleWatchSetupView: View {
             .tapButtonStyle(.plain)
             .accessibilityLabel("Close")
         }
-        .padding(NoopMetrics.space5)
+        .padding(20)
     }
 
     @ViewBuilder private var footerBar: some View {
@@ -97,16 +98,16 @@ struct AppleWatchSetupView: View {
                 Button {
                     withAnimation(.easeInOut(duration: 0.2)) { step = .permission }
                 } label: {
-                    Text("Continue").frame(minWidth: 120).padding(.vertical, NoopMetrics.space1)
+                    Text("Continue").frame(minWidth: 120).padding(.vertical, 4)
                 }
                 .tapButtonStyle(.borderedProminent)
                 .tint(StrandPalette.accent)
                 .keyboardShortcut(.defaultAction)
                 .accessibilityHint("Goes to the Apple Health permission step")
             }
-            .padding(NoopMetrics.space4)
+            .padding(16)
         case .permission:
-            HStack(spacing: NoopMetrics.space3) {
+            HStack(spacing: 12) {
                 Button("Back") {
                     withAnimation(.easeInOut(duration: 0.2)) { step = .intro }
                 }
@@ -118,7 +119,7 @@ struct AppleWatchSetupView: View {
                     Button {
                         onClose()
                     } label: {
-                        Text("Done").frame(minWidth: 120).padding(.vertical, NoopMetrics.space1)
+                        Text("Done").frame(minWidth: 120).padding(.vertical, 4)
                     }
                     .tapButtonStyle(.borderedProminent)
                     .tint(StrandPalette.accent)
@@ -134,7 +135,7 @@ struct AppleWatchSetupView: View {
                     .tint(StrandPalette.accent)
                 #endif
             }
-            .padding(NoopMetrics.space4)
+            .padding(16)
         }
     }
 
@@ -142,9 +143,9 @@ struct AppleWatchSetupView: View {
 
     private var introBody: some View {
         VStack(alignment: .leading, spacing: NoopMetrics.sectionGap) {
-            NoopCard() {
-                VStack(alignment: .leading, spacing: NoopMetrics.space3) {
-                    HStack(spacing: NoopMetrics.space2_5) {
+            NoopCard(tint: StrandPalette.accent) {
+                VStack(alignment: .leading, spacing: 12) {
+                    HStack(spacing: 10) {
                         Image(systemName: "applewatch")
                             .font(.system(size: 18, weight: .semibold))
                             .foregroundStyle(StrandPalette.accent)
@@ -172,14 +173,15 @@ struct AppleWatchSetupView: View {
                 .font(StrandFont.footnote)
                 .foregroundStyle(StrandPalette.textTertiary)
                 .fixedSize(horizontal: false, vertical: true)
-                .padding(.horizontal, NoopMetrics.space1)
+                .padding(.horizontal, 4)
         }
     }
 
     private var goodAtCard: some View {
-        NoopCard() {
-            VStack(alignment: .leading, spacing: NoopMetrics.space3) {
-                Text("What it's great at").font(StrandFont.subhead)
+        NoopCard(tint: StrandPalette.statusPositive) {
+            VStack(alignment: .leading, spacing: 12) {
+                Text("WHAT IT'S GREAT AT").font(StrandFont.overline)
+                    .tracking(StrandFont.overlineTracking)
                     .foregroundStyle(StrandPalette.statusPositive)
                 bullet("bed.double.fill", String(localized: "Sleep & Rest"),
                        String(localized: "Apple's sleep stages are strong, and they drive your Rest score directly."))
@@ -193,9 +195,10 @@ struct AppleWatchSetupView: View {
     }
 
     private var lighterCard: some View {
-        NoopCard() {
-            VStack(alignment: .leading, spacing: NoopMetrics.space3) {
-                Text("Where it's lighter than a strap").font(StrandFont.subhead)
+        NoopCard(tint: StrandPalette.statusWarning) {
+            VStack(alignment: .leading, spacing: 12) {
+                Text("WHERE IT'S LIGHTER THAN A STRAP").font(StrandFont.overline)
+                    .tracking(StrandFont.overlineTracking)
                     .foregroundStyle(StrandPalette.statusWarning)
                 bullet("heart.fill", String(localized: "Recovery takes about a week"),
                        String(localized: "A watch samples your heart-rate variability rather than streaming it all night, so your Charge score needs roughly seven nights to calibrate. Until then NOOP shows \u{201C}needs more data\u{201D}, never a guessed number."))
@@ -207,13 +210,13 @@ struct AppleWatchSetupView: View {
     }
 
     private func bullet(_ icon: String, _ title: String, _ detail: String) -> some View {
-        HStack(alignment: .top, spacing: NoopMetrics.space3) {
+        HStack(alignment: .top, spacing: 12) {
             Image(systemName: icon)
                 .font(StrandFont.subhead)
                 .foregroundStyle(StrandPalette.textSecondary)
                 .frame(width: 22)
                 .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: NoopMetrics.space1) {
+            VStack(alignment: .leading, spacing: 3) {
                 Text(title)
                     .font(StrandFont.subhead)
                     .foregroundStyle(StrandPalette.textPrimary)
@@ -232,9 +235,9 @@ struct AppleWatchSetupView: View {
 
     @ViewBuilder private var permissionBody: some View {
         #if os(iOS)
-        NoopCard() {
-            VStack(alignment: .leading, spacing: NoopMetrics.space3_5) {
-                HStack(spacing: NoopMetrics.space2_5) {
+        NoopCard(tint: StrandPalette.metricCyan) {
+            VStack(alignment: .leading, spacing: 14) {
+                HStack(spacing: 10) {
                     Image(systemName: "heart.text.square.fill")
                         .font(.system(size: 16, weight: .semibold))
                         .foregroundStyle(StrandPalette.metricCyan)
@@ -316,9 +319,9 @@ struct AppleWatchSetupView: View {
         }
         #else
         // macOS has no HealthKit at all. Be honest: the watch path is an iPhone feature.
-        NoopCard() {
-            VStack(alignment: .leading, spacing: NoopMetrics.space3) {
-                HStack(spacing: NoopMetrics.space2_5) {
+        NoopCard(tint: StrandPalette.metricCyan) {
+            VStack(alignment: .leading, spacing: 12) {
+                HStack(spacing: 10) {
                     Image(systemName: "iphone")
                         .font(.system(size: 16, weight: .semibold))
                         .foregroundStyle(StrandPalette.metricCyan)

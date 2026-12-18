@@ -97,13 +97,13 @@ fun UpdatesInboxScreen(
             // reached. Safe to wrap because nothing in this screen is itself lazily scrolling; a
             // LazyColumn nested in a verticalScroll would crash on an infinite height constraint.
             .verticalScroll(rememberScrollState())
-            .padding(horizontal = Metrics.space20)
-            .padding(bottom = Metrics.space24),
+            .padding(horizontal = 20.dp)
+            .padding(bottom = 24.dp),
         verticalArrangement = Arrangement.spacedBy(Metrics.sectionGap),
     ) {
         // Header — "INBOX" overline + "Updates" title + a live subtitle.
-        Column(verticalArrangement = Arrangement.spacedBy(Metrics.space4)) {
-            SettingsLabel(uiString(R.string.revamp_inbox), color = Palette.textTertiary)
+        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Overline("Inbox", color = Palette.textTertiary)
             Text(uiString(R.string.l10n_updates_inbox_screen_updates_c76d1807), style = NoopType.title1, color = Palette.textPrimary)
             Text(subtitle(store), style = NoopType.caption, color = Palette.textSecondary)
         }
@@ -147,7 +147,7 @@ fun UpdatesInboxScreen(
                         tint = Palette.textSecondary,
                         modifier = Modifier.size(Metrics.iconSmall),
                     )
-                    Spacer(Modifier.width(Metrics.space6))
+                    Spacer(Modifier.width(6.dp))
                     Text(uiString(R.string.l10n_updates_inbox_screen_clear_all_c043160a), style = NoopType.subhead, color = Palette.textSecondary)
                 }
                 Spacer(Modifier.weight(1f))
@@ -157,7 +157,7 @@ fun UpdatesInboxScreen(
                     // Filled accent PILL, matching the iOS "Mark all read" button (blue in light, gold in
                     // dark). Icon + label inherit the button's contentColor.
                     shape = RoundedCornerShape(percent = 50),
-                    contentPadding = PaddingValues(horizontal = Metrics.space18, vertical = Metrics.space8),
+                    contentPadding = PaddingValues(horizontal = 18.dp, vertical = 8.dp),
                     colors = ButtonDefaults.buttonColors(
                         containerColor = Palette.accent,
                         contentColor = if (Palette.isLight) Color.White else Palette.goldDeepText,
@@ -170,7 +170,7 @@ fun UpdatesInboxScreen(
                         contentDescription = null,
                         modifier = Modifier.size(Metrics.iconSmall),
                     )
-                    Spacer(Modifier.width(Metrics.space6))
+                    Spacer(Modifier.width(6.dp))
                     Text(uiString(R.string.l10n_updates_inbox_screen_mark_all_read_8958e22c), style = NoopType.subhead)
                 }
             }
@@ -193,7 +193,7 @@ private fun InboxSection(
     onSwipeRead: (UpdateItem) -> Unit,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(Metrics.gap)) {
-        SettingsLabel(label, color = Palette.textTertiary)
+        Overline(label, color = Palette.textTertiary)
         items.forEach { item ->
             // key(item.id) so a row that flips read→falls-out-of-this-section recomposes cleanly and
             // its neighbours don't inherit a stale swipe state.
@@ -270,12 +270,12 @@ private fun SwipeBackground(direction: SwipeToDismissBoxValue) {
             .fillMaxSize()
             .clip(RoundedCornerShape(Metrics.cardRadius))
             .background(washColor)
-            .padding(horizontal = Metrics.space24),
+            .padding(horizontal = 24.dp),
         contentAlignment = alignment,
     ) {
         if (direction != SwipeToDismissBoxValue.Settled) {
             Row(
-                horizontalArrangement = Arrangement.spacedBy(Metrics.space6),
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Icon(
@@ -315,9 +315,9 @@ private fun UpdateRow(
                 }
             },
     ) {
-        Column(verticalArrangement = Arrangement.spacedBy(Metrics.space10)) {
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Row(
-                horizontalArrangement = Arrangement.spacedBy(Metrics.space12),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalAlignment = Alignment.Top,
             ) {
                 Icon(
@@ -326,11 +326,11 @@ private fun UpdateRow(
                     tint = tint,
                     modifier = Modifier
                         .size(24.dp)
-                        .padding(top = Metrics.space2),
+                        .padding(top = 1.dp),
                 )
                 Column(
                     modifier = Modifier.weight(1f),
-                    verticalArrangement = Arrangement.spacedBy(Metrics.space4),
+                    verticalArrangement = Arrangement.spacedBy(3.dp),
                 ) {
                     Text(item.title, style = NoopType.headline, color = Palette.textPrimary)
                     Text(
@@ -344,14 +344,14 @@ private fun UpdateRow(
                         relativeAgo(item.date / 1000L),
                         style = NoopType.footnote,
                         color = Palette.textTertiary,
-                        modifier = Modifier.padding(top = Metrics.space2),
+                        modifier = Modifier.padding(top = 1.dp),
                     )
                 }
                 if (!item.read) {
                     // Gold unread dot.
                     Box(
                         modifier = Modifier
-                            .padding(top = Metrics.space4)
+                            .padding(top = 5.dp)
                             .size(8.dp)
                             .clip(CircleShape)
                             .background(Palette.gold),
@@ -367,7 +367,7 @@ private fun UpdateRow(
                             tint = Palette.accent,
                             modifier = Modifier.size(Metrics.iconSmall),
                         )
-                        Spacer(Modifier.width(Metrics.space6))
+                        Spacer(Modifier.width(6.dp))
                         Text(uiString(R.string.l10n_updates_inbox_screen_restore_to_today_77c7c8e5), style = NoopType.subhead, color = Palette.accent)
                     }
                 }
@@ -381,9 +381,9 @@ private fun EmptyInboxState() {
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(vertical = Metrics.space40, horizontal = Metrics.space12),
+            .padding(vertical = 40.dp, horizontal = 12.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(Metrics.space12),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Icon(
             Icons.Outlined.NotificationsOff,

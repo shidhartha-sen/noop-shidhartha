@@ -55,7 +55,7 @@ public struct MenuBarLabel: View {
     }
 
     public var body: some View {
-        HStack(spacing: NoopMetrics.space1) {
+        HStack(spacing: 4) {
             Image(systemName: live.connected ? "heart.fill" : "heart")
                 .font(.system(size: 11, weight: .semibold))
                 .foregroundStyle(dotColor)
@@ -91,7 +91,7 @@ public struct MenuBarContent: View {
 
     private var recovery: Double? { repo.today?.recovery }
 
-    /// True when the pill should read the green "Streaming" state. A live Oura ring has no WHOOP-style
+    /// True when the pill should read the green "STREAMING" state. A live Oura ring has no WHOOP-style
     /// encrypted bond, so it signals via `streamingLiveHR`; the WHOOP path still keys off `bonded` (its
     /// encrypted-bond + buzz semantics). Either one being true means HR is actively streaming.
     private var isStreaming: Bool { live.streamingLiveHR || live.bonded }
@@ -101,8 +101,8 @@ public struct MenuBarContent: View {
     }
 
     private var connectionTitle: String {
-        isStreaming ? String(localized: "Streaming")
-            : live.connected ? String(localized: "Connected") : String(localized: "Offline")
+        isStreaming ? String(localized: "STREAMING")
+            : live.connected ? String(localized: "CONNECTED") : String(localized: "OFFLINE")
     }
 
     /// #2208: the strap's charge, or nil when it is not the active device's to report. This surface read
@@ -133,7 +133,7 @@ public struct MenuBarContent: View {
     }
 
     public var body: some View {
-        VStack(alignment: .leading, spacing: NoopMetrics.space3_5) {
+        VStack(alignment: .leading, spacing: 14) {
             header
             recoveryBlock
             Divider().overlay(StrandPalette.hairline)
@@ -142,7 +142,7 @@ public struct MenuBarContent: View {
             syncLine
             actions
         }
-        .padding(NoopMetrics.space4)
+        .padding(16)
         .frame(width: 268)
         .background(NoopChromeSurface())
         .preferredColorScheme(AppearanceMode.resolve(appearanceRaw).colorScheme)
@@ -152,16 +152,16 @@ public struct MenuBarContent: View {
 
     private var header: some View {
         HStack(alignment: .center) {
-            VStack(alignment: .leading, spacing: NoopMetrics.spaceHalf) {
+            VStack(alignment: .leading, spacing: 2) {
                 Text("NOOP")
                     .font(StrandFont.headline)
                     .foregroundStyle(StrandPalette.textPrimary)
-                Text("All your data · none of the cloud")
+                Text("ALL YOUR DATA · NONE OF THE CLOUD")
                     .font(StrandFont.overline)
                     .tracking(StrandFont.overlineTracking)
                     .foregroundStyle(StrandPalette.textTertiary)
             }
-            Spacer(minLength: NoopMetrics.space2)
+            Spacer(minLength: 8)
             StatePill("\(connectionTitle)", tone: connectionTone, pulsing: live.bonded)
         }
     }
@@ -169,19 +169,19 @@ public struct MenuBarContent: View {
     // MARK: Recovery + HR
 
     private var recoveryBlock: some View {
-        HStack(spacing: NoopMetrics.space4) {
+        HStack(spacing: 16) {
             if let recovery {
                 RecoveryRing(score: recovery, diameter: 96, lineWidth: 9, showsLabel: true)
             } else {
                 emptyRing
             }
             Spacer(minLength: 0)
-            VStack(alignment: .trailing, spacing: NoopMetrics.spaceHalf) {
-                Text("Heart rate")
+            VStack(alignment: .trailing, spacing: 2) {
+                Text("HEART RATE")
                     .font(StrandFont.overline)
                     .tracking(StrandFont.overlineTracking)
                     .foregroundStyle(StrandPalette.textTertiary)
-                HStack(alignment: .firstTextBaseline, spacing: NoopMetrics.space1) {
+                HStack(alignment: .firstTextBaseline, spacing: 4) {
                     Text(displayHR.map(String.init) ?? "—")
                         .font(StrandFont.number(40))
                         .foregroundStyle(displayHR == nil ? StrandPalette.textTertiary : StrandPalette.textPrimary)
@@ -200,11 +200,11 @@ public struct MenuBarContent: View {
             Circle()
                 .stroke(StrandPalette.hairline.opacity(0.55), style: StrokeStyle(lineWidth: 9, lineCap: .round))
                 .frame(width: 96, height: 96)
-            VStack(spacing: NoopMetrics.spaceHalf) {
+            VStack(spacing: 2) {
                 Text("—")
                     .font(StrandFont.number(28))
                     .foregroundStyle(StrandPalette.textTertiary)
-                Text("No data")
+                Text("NO DATA")
                     .font(StrandFont.overline)
                     .tracking(StrandFont.overlineTracking)
                     .foregroundStyle(StrandPalette.textTertiary)
@@ -238,7 +238,7 @@ public struct MenuBarContent: View {
     }
 
     private func statCell(_ label: String, _ value: String, tint: Color) -> some View {
-        VStack(spacing: NoopMetrics.space1) {
+        VStack(spacing: 3) {
             Text(label)
                 .font(StrandFont.overline)
                 .tracking(StrandFont.overlineTracking)
@@ -292,7 +292,7 @@ public struct MenuBarContent: View {
     // MARK: Actions
 
     private var actions: some View {
-        VStack(spacing: NoopMetrics.space2) {
+        VStack(spacing: 8) {
             if live.bonded {
                 menuButton(
                     live.liveFeedActive ? "Stop live feed" : "Start live feed",
@@ -311,7 +311,7 @@ public struct MenuBarContent: View {
                 }
             }
 
-            HStack(spacing: NoopMetrics.space2) {
+            HStack(spacing: 8) {
                 menuButton("Refresh battery", systemImage: "battery.100", tone: .neutral, compact: true) {
                     model.getBattery()
                 }
@@ -332,7 +332,7 @@ public struct MenuBarContent: View {
         action: @escaping () -> Void
     ) -> some View {
         Button(action: action) {
-            HStack(spacing: NoopMetrics.space1_5) {
+            HStack(spacing: 6) {
                 Image(systemName: systemImage)
                     .font(.system(size: 12, weight: .regular))
                 Text(title)
@@ -342,7 +342,7 @@ public struct MenuBarContent: View {
             }
             .foregroundStyle(toneColor(tone))
             .frame(maxWidth: .infinity)
-            .padding(.vertical, NoopMetrics.space2)
+            .padding(.vertical, 8)
             .background(
                 RoundedRectangle(cornerRadius: NoopMetrics.tileRadius, style: .continuous)
                     .fill(toneColor(tone).opacity(0.12))
@@ -394,11 +394,11 @@ private func previewEnv(
         connected: true, bonded: true, hr: 148, battery: 78,
         metric: .sample(recovery: 71, restingHr: 51, hrv: 62)
     )
-    return HStack(spacing: NoopMetrics.space5) {
+    return HStack(spacing: 20) {
         MenuBarLabel()
         MenuBarLabel()
     }
-    .padding(NoopMetrics.space6)
+    .padding(24)
     .background(StrandPalette.surfaceBase)
     .environmentObject(repo)
     .environmentObject(live)

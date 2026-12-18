@@ -161,13 +161,13 @@ fun WeeklyDigestContent(digest: WeeklyDigest, compact: Boolean = false) {
     // read-out in the app (Swift's DigestScoreCard already does). Read once here, threaded to the
     // rows, so a 0-21 user can't see "Effort 22" beside a Trends chart reading 4.6.
     val effortScale = UnitPrefs.effortScale(LocalContext.current)
-    Column(verticalArrangement = Arrangement.spacedBy(Metrics.space14)) {
+    Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
         // Header.
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.Top,
         ) {
-            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Metrics.space2)) {
+            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Overline("Week in review")
                 Text(weekRangeLabel(digest), style = NoopType.title2, color = Palette.textPrimary)
             }
@@ -183,7 +183,7 @@ fun WeeklyDigestContent(digest: WeeklyDigest, compact: Boolean = false) {
 
         // Focal points — the plain-English read, most salient first.
         if (digest.focalPoints.isNotEmpty()) {
-            Column(verticalArrangement = Arrangement.spacedBy(Metrics.space8)) {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 digest.focalPoints.forEach { FocalRow(it) }
             }
         }
@@ -193,13 +193,13 @@ fun WeeklyDigestContent(digest: WeeklyDigest, compact: Boolean = false) {
         // Per-metric rows.
         val rows = (if (compact) listOf(WeeklyMetric.CHARGE, WeeklyMetric.EFFORT, WeeklyMetric.REST)
         else DISPLAY_ORDER).mapNotNull { digest.summary(it) }
-        Column(verticalArrangement = Arrangement.spacedBy(Metrics.space10)) {
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             rows.forEach { MetricRow(it, effortScale) }
         }
 
         if (!compact) {
             HorizontalDivider(color = Palette.hairline)
-            Column(verticalArrangement = Arrangement.spacedBy(Metrics.space6)) {
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 digest.sleepConsistencySD?.let { sd ->
                     Text(
                         uiString(R.string.l10n_weekly_digest_card_sleep_steadiness_rest_varied_fmt1_sd_44997f21, fmt1(sd)),
@@ -221,7 +221,7 @@ fun WeeklyDigestContent(digest: WeeklyDigest, compact: Boolean = false) {
 @Composable
 private fun FocalRow(line: String) {
     Row(
-        horizontalArrangement = Arrangement.spacedBy(Metrics.space8),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.Top,
         modifier = Modifier.semantics(mergeDescendants = true) { contentDescription = line },
     ) {
@@ -242,7 +242,7 @@ private fun MetricRow(s: WeeklyMetricSummary, effortScale: EffortScale) {
             .fillMaxWidth()
             .semantics(mergeDescendants = true) { contentDescription = rowAccessibility(s, effortScale) },
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(Metrics.space12),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Text(
             uiString(s.metric.labelRes()),
@@ -272,10 +272,10 @@ private fun DeltaChip(s: WeeklyMetricSummary) {
     }
     Row(
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(Metrics.space4),
+        horizontalArrangement = Arrangement.spacedBy(3.dp),
         modifier = Modifier
             .background(tone.copy(alpha = 0.12f), RoundedCornerShape(Metrics.cornerPill))
-            .padding(horizontal = Metrics.space8, vertical = Metrics.space4)
+            .padding(horizontal = 8.dp, vertical = 3.dp)
             .clearAndSetSemantics { },
     ) {
         Icon(arrow, contentDescription = null, tint = tone, modifier = Modifier.size(10.dp))

@@ -106,13 +106,13 @@ fun StartWorkoutSheet(vm: AppViewModel, onDismiss: () -> Unit) {
                         .verticalScroll(sportScroll),
                 ) {
                     if (recents.isNotEmpty()) {
-                        Overline("Recent", modifier = Modifier.padding(top = Metrics.space6))
+                        Overline("Recent", modifier = Modifier.padding(top = 6.dp))
                         recents.forEach { sp ->
                             StartSportRow(sp, isSelected = sp == selected) {
                                 selected = sp; gpsOn = sp.isDistanceSport
                             }
                         }
-                        Overline("All activities", modifier = Modifier.padding(top = Metrics.space6))
+                        Overline("All activities", modifier = Modifier.padding(top = 6.dp))
                     }
                     filtered.forEach { sp ->
                         StartSportRow(sp, isSelected = sp == selected) {
@@ -122,7 +122,7 @@ fun StartWorkoutSheet(vm: AppViewModel, onDismiss: () -> Unit) {
                 }
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier.fillMaxWidth().padding(top = Metrics.space8),
+                    modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
                 ) {
                     Text(uiString(R.string.l10n_workout_start_track_gps_route_133861c5), style = NoopType.body, color = Palette.textPrimary)
                     Spacer(Modifier.weight(1f))
@@ -158,7 +158,7 @@ private fun StartSportRow(sp: Sport, isSelected: Boolean, onPick: () -> Unit) {
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier.fillMaxWidth()
             .clickable(onClick = onPick)
-            .padding(vertical = Metrics.space10),
+            .padding(vertical = 10.dp),
     ) {
         // Per-sport glyph (shared sportIcon catalogue), so the picker reads by icon like the iOS
         // workout selection screen and the Workouts list rows — not a bare text list.
@@ -167,13 +167,13 @@ private fun StartSportRow(sp: Sport, isSelected: Boolean, onPick: () -> Unit) {
             tint = if (isSelected) Palette.accent else Palette.textSecondary,
             modifier = Modifier.size(20.dp),
         )
-        Spacer(Modifier.width(Metrics.space12))
+        Spacer(Modifier.width(12.dp))
         Text(
             sp.name, style = NoopType.body,
             color = if (isSelected) Palette.accent else Palette.textPrimary,
         )
         if (sp.isDistanceSport) {
-            Spacer(Modifier.width(Metrics.space6))
+            Spacer(Modifier.width(6.dp))
             Text(uiString(R.string.l10n_workout_start_gps_124667d8), style = NoopType.footnote, color = Palette.textTertiary)
         }
     }
@@ -208,33 +208,33 @@ fun WorkoutStartSection(vm: AppViewModel, onAdd: () -> Unit) {
         )
         // Recording: the live banner, with Add kept visible below so a past workout can still be logged
         // mid-session (it used to live in the range bar).
-        Column(verticalArrangement = Arrangement.spacedBy(Metrics.space10)) {
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             NoopCard {
                 // Two rows, not one: this banner already carried a sport label, a clock, Open and End,
                 // and a third button would squeeze all five onto one line on a narrow phone. The state
                 // reads on top, the actions sit below with equal weight.
-                Column(verticalArrangement = Arrangement.spacedBy(Metrics.space10), modifier = Modifier.fillMaxWidth()) {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
                     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-                        Text(uiString(R.string.l10n_workout_start_w_sport_name_uppercase_e59bc678, w.sport.name), style = NoopType.subhead, color = Palette.textPrimary)
+                        Text(uiString(R.string.l10n_workout_start_w_sport_name_uppercase_e59bc678, w.sport.name.uppercase()), style = NoopType.overline, color = Palette.statusCritical)
                         // A frozen clock alone is ambiguous with a STALLED one, so say which it is. Reuses
                         // the string #1533 already localized rather than minting new copy for a tag.
                         if (w.pausedAtMs != null) {
-                            Spacer(Modifier.width(Metrics.space8))
-                            Text(uiString(R.string.workout_action_paused), style = NoopType.footnote, color = Palette.textSecondary)
+                            Spacer(Modifier.width(8.dp))
+                            Text(uiString(R.string.workout_action_paused), style = NoopType.overline, color = Palette.textSecondary)
                         }
-                        Spacer(Modifier.width(Metrics.space10))
+                        Spacer(Modifier.width(10.dp))
                         // elapsedClock, not a local %d:%02d — that one had no hour roll-over at all, so a
                         // 90-minute session read "90:00" here while every other surface read "1:30:00".
                         Text(elapsedClock(elapsedS), style = NoopType.title2, color = Palette.textPrimary)
                         Spacer(Modifier.weight(1f))
                     }
-                    Row(horizontalArrangement = Arrangement.spacedBy(Metrics.space8), modifier = Modifier.fillMaxWidth()) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
                         // End was reachable here and Pause was not, so the only control this banner
                         // offered without opening the live view was the irreversible one.
                         Button(
                             onClick = { vm.toggleWorkoutPause() },
                             modifier = Modifier.weight(1f),
-                            contentPadding = PaddingValues(horizontal = Metrics.space14, vertical = Metrics.space8),
+                            contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp),
                         ) {
                             Text(
                                 if (w.pausedAtMs != null) uiString(R.string.workout_action_resume)
@@ -246,13 +246,13 @@ fun WorkoutStartSection(vm: AppViewModel, onAdd: () -> Unit) {
                         OutlinedButton(
                             onClick = { showLiveWorkout = true },
                             modifier = Modifier.weight(1f),
-                            contentPadding = PaddingValues(horizontal = Metrics.space14, vertical = Metrics.space8),
+                            contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp),
                             colors = ButtonDefaults.outlinedButtonColors(contentColor = Palette.accent),
                         ) { Text(uiString(R.string.l10n_workout_start_open_cf9b7706), style = NoopType.captionNumber) }
                         Button(
                             onClick = { confirmingEnd = true },
                             modifier = Modifier.weight(1f),
-                            contentPadding = PaddingValues(horizontal = Metrics.space14, vertical = Metrics.space8),
+                            contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp),
                             colors = ButtonDefaults.buttonColors(
                                 containerColor = Palette.statusCritical, contentColor = Palette.surfaceBase,
                             ),
@@ -267,7 +267,7 @@ fun WorkoutStartSection(vm: AppViewModel, onAdd: () -> Unit) {
         // Both actions use the shared opaque button surfaces: unlike the old accent-muted/translucent
         // pair, their fills and labels keep their contrast over the full-bleed daytime scene (#1625).
         Row(
-            horizontalArrangement = Arrangement.spacedBy(Metrics.space10),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier.fillMaxWidth(),
         ) {

@@ -28,7 +28,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
@@ -78,7 +77,6 @@ object Palette {
     val heroBorder get() = active.heroBorder
     val cardFlat get() = active.cardFlat
     val cardEdge get() = active.cardEdge
-    val cardShadow get() = active.cardShadow
     val pillFill get() = active.pillFill
     val cardTop get() = active.cardTop
     val cardBottom get() = active.cardBottom
@@ -111,9 +109,6 @@ object Palette {
         AccentColor.CUSTOM -> AccentColor.parseHex(AccentPrefs.customHex, active.accent).copy(alpha = 0.18f)
     }
     val focusRing get() = if (AccentPrefs.color == AccentColor.MINT) active.focusRing else accent
-    // Text and glyphs on an accent fill: white in light, near-black in dark, whichever the fill passes
-    // 4.5:1 with. Twin of iOS StrandPalette.onAccent.
-    val onAccent get() = if (isLight) Color(0xFFFFFFFF) else Color(0xFF17181C)
     const val disabledOpacity = 0.45f
 
     // Recovery / Charge gradient.
@@ -419,10 +414,7 @@ object Metrics {
     val space14 = 14.dp
     val space16 = 16.dp
     val space18 = 18.dp
-    val space20 = 20.dp
     val space24 = 24.dp
-    val space32 = 32.dp
-    val space40 = 40.dp
     val sourceBadgeHeight = 18.dp
     // The corner-radius scale (matches NoopVisualStyle on Apple). No literal radii in screens.
     val cornerXs = 2.dp       // thin bars, tick marks
@@ -438,8 +430,8 @@ object Metrics {
     // rhythm instead of a bare `20.dp` literal repeated per scaffold (and Today no longer injects ad-hoc
     // Spacer rows that broke that rhythm). One token = uniform, consistent gaps across the screens.
     val screenRowSpacing = 20.dp
-    val screenPadding = 16.dp   // page side margin; matches iOS NoopMetrics.screenHPadding
-    val tileHeight = 156.dp   // every metric tile is this tall (label, value, delta and area graph)
+    val screenPadding = 24.dp
+    val tileHeight = 140.dp   // every metric tile is this tall (grown for the 1.3× value, 2026-11-28)
     val chartHeight = 220.dp
     val dialogScrollableMaxHeight = 560.dp
     val divider = 1.dp
@@ -507,27 +499,16 @@ object NoopType {
     val title1 = TextStyle(fontFamily = sans, fontWeight = FontWeight.Bold, fontSize = 34.sp)
     val title2 = TextStyle(fontFamily = sans, fontWeight = FontWeight.SemiBold, fontSize = 28.sp)
     val headline = TextStyle(fontFamily = sans, fontWeight = FontWeight.SemiBold, fontSize = 20.sp)
-    // Body, subhead and footnote match the sizes iOS actually renders (its system text styles):
-    // body 17, subhead 15, caption 12, footnote 13. Footnote sits above caption on both platforms.
-    val body = TextStyle(fontFamily = sans, fontWeight = FontWeight.Normal, fontSize = 17.sp)
-    val subhead = TextStyle(fontFamily = sans, fontWeight = FontWeight.Normal, fontSize = 15.sp)
+    val body = TextStyle(fontFamily = sans, fontWeight = FontWeight.Normal, fontSize = 15.sp)
+    val subhead = TextStyle(fontFamily = sans, fontWeight = FontWeight.Normal, fontSize = 13.sp)
     val caption = TextStyle(fontFamily = sans, fontWeight = FontWeight.Normal, fontSize = 12.sp)
-    val footnote = TextStyle(fontFamily = sans, fontWeight = FontWeight.Normal, fontSize = 13.sp)
+    val footnote = TextStyle(fontFamily = sans, fontWeight = FontWeight.Normal, fontSize = 11.sp)
 
-    /** Caption2 11 / Regular: the smallest text size. Chart axes and dense labels; nothing goes below it. */
-    val caption2 = TextStyle(fontFamily = sans, fontWeight = FontWeight.Normal, fontSize = 11.sp)
-
-    /** Long-form paragraphs (explainers, guides, chat): body with a 1.45 line height so wrapped text
-     *  stays readable. Mirrors StrandFont.bodyLong + .strandLongform() on Apple. */
-    val bodyLong = body.copy(lineHeight = 1.45.em)
-    val subheadLong = subhead.copy(lineHeight = 1.45.em)
-
-    /** Label letter-spacing in em. Labels are sentence case now, so they take no extra tracking. */
-    const val overlineTracking = 0f
-
-    /** Label 13 / Medium, sentence case: card and section labels (the old ALL-CAPS overline). Matches
-     *  StrandFont.overline on Apple. */
-    val overline = TextStyle(fontFamily = sans, fontWeight = FontWeight.Medium, fontSize = 13.sp)
+    /** Overline 11 / Bold, +1.4 tracking, ALL-CAPS at use site. */
+    val overline = TextStyle(
+        fontFamily = sans, fontWeight = FontWeight.Bold, fontSize = 11.sp,
+        letterSpacing = 1.4.sp,
+    )
 
     /** Mono 13 — raw / log views. */
     val mono = TextStyle(fontFamily = monoFamily, fontWeight = FontWeight.Normal, fontSize = 13.sp)
@@ -546,7 +527,7 @@ object NoopType {
         fontFamily = monoFamily, fontWeight = weight, fontSize = size.sp,
     )
 
-    val bodyNumber = TextStyle(fontFamily = sans, fontWeight = FontWeight.Medium, fontSize = 17.sp, fontFeatureSettings = "tnum")
+    val bodyNumber = TextStyle(fontFamily = sans, fontWeight = FontWeight.Medium, fontSize = 15.sp, fontFeatureSettings = "tnum")
     val captionNumber = TextStyle(fontFamily = sans, fontWeight = FontWeight.Medium, fontSize = 12.sp, fontFeatureSettings = "tnum")
     val metricInline = number(15f)
     val chartValue = number(18f)
@@ -554,6 +535,7 @@ object NoopType {
     val tileValue = number(24f)
     val tileValueLarge = number(26f)
 
+    const val overlineTracking = 1.4f
 }
 
 // MARK: - Material3 bridge
@@ -567,9 +549,9 @@ internal fun noopColorScheme(t: PaletteTokens, dark: Boolean): ColorScheme {
     val base = if (dark) darkColorScheme() else lightColorScheme()
     return base.copy(
         primary = Palette.accent,
-        onPrimary = Palette.onAccent,
+        onPrimary = if (dark) t.surfaceBase else t.goldDeepText,
         primaryContainer = Palette.accentMuted,
-        onPrimaryContainer = Palette.accent,
+        onPrimaryContainer = if (dark) Palette.accentHover else Palette.accent,
         secondary = t.metricPurple,
         onSecondary = if (dark) t.surfaceBase else Color(0xFFFFFFFF),
         background = t.surfaceBase,
@@ -622,7 +604,7 @@ fun NoopTheme(content: @Composable () -> Unit) {
     val tokens = if (dark) DarkTokens else LightTokens
     if (Palette.active !== tokens) Palette.active = tokens
 
-    // Status-/nav-bar icon appearance: light icons on the dark theme, dark icons on the light grey
+    // Status-/nav-bar icon appearance: light icons on the dark theme, dark icons on the warm-paper
     // light theme (otherwise the icons are invisible). Edge-to-edge keeps the bars transparent.
     val view = LocalView.current
     if (!view.isInEditMode) {

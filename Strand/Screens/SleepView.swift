@@ -155,8 +155,8 @@ struct SleepView: View {
         // the normal Sleep canvas. Empty state still gets a plain scaffold title for orientation.
         // Night scene is a FIXED ScrollView topBackground (Home sky pattern): edge-to-edge under the
         // status bar and stable on overscroll — pulling to the top reveals the scene, not surfaceBase.
-        ScreenScaffold(title: "Sleep",
-                       subtitle: "Last night, read in two seconds.",
+        ScreenScaffold(title: resolved == nil ? "Sleep" : nil,
+                       subtitle: resolved == nil ? "Last night, read in two seconds." : nil,
                        // PERF (scroll): lazy column — byte-identical layout (LazyVStack == eager VStack
                        // alignment/spacing/header), builds trailing trend/ledger cards on demand. Combined
                        // with dropping the top-level LiveState observation (the sleep-mark card + the
@@ -164,7 +164,7 @@ struct SleepView: View {
                        // re-evaluates this heavy body.
                        onRefresh: { await repo.refresh() },
                        lazy: true,
-                       topBackground: nil) {
+                       topBackground: resolved == nil ? nil : AnyView(sleepNightTopBackground)) {
             Group {
                 if let resolved {
                     // Each top-level section fades + rises in sequence on first appear (Reduce-Motion safe).
@@ -180,13 +180,13 @@ struct SleepView: View {
                         // in the upper band; the night scene itself is the fixed topBackground.
                         // Customize sits at the end of the hero (not floating in a blank band).
                         restHero(resolved)
+                            .padding(.horizontal, -16)
+                            .padding(.top, -24)
                             .staggeredAppear(index: 0)
                         // The opening block, pinned under the hero: every metric of the night in one card.
                         // The score's trend is the arrangeable `.trends` card, last by default.
                         NightDetailCard(model: resolved, layout: .summary)
                             .staggeredAppear(index: 1)
-                        // Customize sits just above the arrangeable cards it reorders.
-                        sleepArrangeAffordance
                         // #sleep-layout: the analytical cards render in the user's saved order minus the
                         // hidden set, below the pinned opening block. Reordered via the Arrange sheet.
                         ForEach(Array(sleepVisibleSections.enumerated()), id: \.element) { idx, section in
@@ -197,6 +197,7 @@ struct SleepView: View {
                     emptyState
                 }
             }
+            // LiquidScoreGauge owns its own count-up animation (same as Home heroes).
             // Persist the freshly-built model so subsequent renders with the same inputs hit
             // the cache. Writing State during body is not allowed, so commit it after layout;
             // `resolved` already drives THIS frame, so there is no flash and no extra rebuild.
@@ -416,7 +417,7 @@ struct SleepView: View {
         let message = banner.snapshot.session.userEdited
             ? String(localized: "Sleep deleted.")
             : String(localized: "Sleep deleted. NOOP won't detect sleep between \(clockTime(banner.displayStart)) and \(clockTime(banner.windowEnd)) again.")
-        HStack(alignment: .center, spacing: NoopMetrics.space2_5) {
+        HStack(alignment: .center, spacing: 10) {
             Image(systemName: "moon.zzz")
                 .font(StrandFont.footnote)
                 .foregroundStyle(StrandPalette.restColor)
@@ -425,7 +426,7 @@ struct SleepView: View {
                 .font(StrandFont.footnote)
                 .foregroundStyle(StrandPalette.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
-            Spacer(minLength: NoopMetrics.space2)
+            Spacer(minLength: 8)
             Button {
                 Task { await undoSleepDelete(banner) }
             } label: {
@@ -552,77 +553,86 @@ struct SleepView: View {
         }
     }
 
-    /// The night at a glance, in the reference card anatomy: a moon glyph and the night's label, the
-    /// sleep-performance score as one large number (or, with no score, the hours slept), a one-line read
-    /// of the night, and the night's stages drawn flat as a stepped hypnogram with the bed and wake times
-    /// under it. A provenance chip only for a Whoop / Oura figure. Twin of Android `RestHero`.
+    /// Immersive Rest-world hero: compact Bevel-like hierarchy — centered "Sleep", muted circular
+    /// performance ring, state word, source badge. Night scene lives on ScreenScaffold.topBackground
+    /// (fixed under the status bar); this column only owns the readable content. Presentation-only.
     @ViewBuilder
     private func restHero(_ model: SleepModel) -> some View {
         let night = heroNight(model)
         let score = performanceScore(for: night)
-        VStack(alignment: .leading, spacing: NoopMetrics.space3) {
-            HStack(spacing: NoopMetrics.space1_5) {
-                Image(systemName: "moon.zzz.fill")
-                    .font(StrandFont.subhead)
-                    .foregroundStyle(StrandPalette.restColor)
-                    .accessibilityHidden(true)
-                Text(night.dateLabel)
-                    .font(StrandFont.subhead)
-                    .foregroundStyle(StrandPalette.textSecondary)
-                    .lineLimit(1)
-                Spacer(minLength: 0)
-                // Only a Whoop / Oura provenance chip earns a place in the hero: the plain "On-device" case
-                // is the default and said nothing (the provenance still reads in the sleep-window footer).
-                if !heroIsOnDevice(score: score, night: night) {
-                    SourceBadge(score != nil ? heroSource(for: night) : "Oura", tint: StrandPalette.restColor)
-                }
-            }
+        VStack(spacing: 0) {
+            Text("Sleep")
+                .font(StrandFont.rounded(24, weight: .semibold))
+                .foregroundStyle(Color.white.opacity(0.96))
+                .shadow(color: .black.opacity(0.35), radius: 5, y: 1)
+                .padding(.top, 6)
+                .accessibilityAddTraits(.isHeader)
+
             if let score {
-                VStack(alignment: .leading, spacing: NoopMetrics.space1) {
-                    CountUpText(value: score, format: { "\(Int($0.rounded()))" },
-                                font: StrandFont.number(48, weight: .bold), color: StrandPalette.textPrimary)
-                    HStack(spacing: NoopMetrics.space1_5) {
-                        Text(sleepScoreWord(score))
-                            .font(StrandFont.subhead.weight(.semibold))
-                            .foregroundStyle(StrandPalette.recoveryColor(score))
-                        if night.stages.asleep > 0 {
-                            Text(String(localized: "\(durationText(night.stages.asleep)) asleep"))
-                                .font(StrandFont.subhead)
-                                .foregroundStyle(StrandPalette.textSecondary)
-                                .lineLimit(1)
-                        }
-                    }
+                // Same LiquidVessel gauge as Home (`LiquidTodayView` / `HeroScoreCell`).
+                VStack(spacing: 8) {
+                    LiquidScoreGauge(
+                        score: score,
+                        tint: StrandPalette.restColor,
+                        diameter: 184,
+                        animated: true,
+                        captionText: String(localized: "of 100"),
+                        numberColor: Color.white.opacity(0.98),
+                        captionColor: Color.white.opacity(0.52)
+                    )
+                    Text(sleepScoreWord(score))
+                        .font(StrandFont.subhead.weight(.semibold))
+                        .foregroundStyle(Color.white.opacity(0.90))
+                        .shadow(color: .black.opacity(0.30), radius: 2, y: 1)
                 }
+                .padding(.top, 8)
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(String(localized: "Sleep performance \(Int(score.rounded())) of 100, \(sleepScoreWord(score))"))
             } else {
-                VStack(alignment: .leading, spacing: NoopMetrics.space1) {
-                    CountUpText(value: night.stages.asleep, format: { durationText($0) },
-                                font: StrandFont.number(44, weight: .bold), color: StrandPalette.textPrimary)
+                VStack(spacing: NoopMetrics.space1) {
+                    CountUpText(
+                        value: night.stages.asleep,
+                        format: { durationText($0) },
+                        font: StrandFont.number(42),
+                        color: Color.white.opacity(0.96)
+                    )
                     Text("asleep last night")
                         .font(StrandFont.subhead)
-                        .foregroundStyle(StrandPalette.textSecondary)
+                        .foregroundStyle(Color.white.opacity(0.72))
                 }
+                .padding(.top, 14)
+                .padding(.bottom, 4)
                 .accessibilityElement(children: .combine)
             }
-            let steps = night.intervals
-            if !steps.isEmpty {
-                VStack(spacing: NoopMetrics.space1) {
-                    FlatStepHypnogram(intervals: steps)
-                        .frame(height: 64)
-                    HStack {
-                        Text(verbatim: night.onsetText)
-                        Spacer()
-                        Text(verbatim: night.wakeText)
-                    }
-                    .font(StrandFont.caption2)
-                    .foregroundStyle(StrandPalette.textTertiary)
-                }
+
+            // Only a Whoop / Oura provenance chip earns a place in the hero: the plain "On-device" case is
+            // the default and said nothing, so it is left out (the night's provenance still reads in the
+            // sleep-window footer).
+            if !heroIsOnDevice(score: score, night: night) {
+                SourceBadge(
+                    score != nil ? heroSource(for: night) : "Oura",
+                    tint: StrandPalette.restColor
+                )
+                .padding(.top, 8)
             }
+
+            // Subtle Customize at the hero foot — functional, not competing with the gauge.
+            sleepArrangeAffordance
+                .padding(.horizontal, 16)
+                .padding(.top, 6)
+                .padding(.bottom, 6)
         }
-        .padding(NoopMetrics.cardPadding)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(NoopPanelSurface(cornerRadius: NoopMetrics.cardRadius))
+        .frame(maxWidth: .infinity)
+    }
+
+    /// Fixed night-scene band behind Sleep scroll content — same ScreenScaffold.topBackground pattern
+    /// as Home's sky. Tall enough for safe-area + hero; fades to surfaceBase before the first card.
+    private var sleepNightTopBackground: some View {
+        SleepPerformanceNightScene()
+            .frame(maxWidth: .infinity)
+            .frame(height: 440, alignment: .top)
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
     }
 
     /// A short Rest state word for the hero gauge — same banding the synthesis hero uses.
@@ -739,7 +749,7 @@ struct SleepView: View {
     private func napFallbackCard(_ night: Night) -> some View {
         NoopCard {
             HStack(alignment: .center) {
-                VStack(alignment: .leading, spacing: NoopMetrics.spaceHalf) {
+                VStack(alignment: .leading, spacing: 2) {
                     Text("Naps").strandOverline()
                     Text(napBlocks(night).isEmpty
                          ? String(localized: "No naps recorded for this day.")
@@ -747,7 +757,7 @@ struct SleepView: View {
                         .font(StrandFont.footnote)
                         .foregroundStyle(StrandPalette.textTertiary)
                 }
-                Spacer(minLength: NoopMetrics.space2)
+                Spacer(minLength: 8)
                 napButton(night)
             }
         }
@@ -957,7 +967,7 @@ struct SleepView: View {
     private func motionStrip(_ night: Night) -> some View {
         // Label above the trace, plot inset 10pt to line up with the stage-timeline rows' strips
         // (the old 44+12 gutter matched the removed Hypnogram's y-axis column). (ryanAtriumAi #988)
-        VStack(alignment: .leading, spacing: NoopMetrics.spaceHalf) {
+        VStack(alignment: .leading, spacing: 2) {
             // "Move" alone did not say what the height means. The trace is normalised to THIS night's
             // peak, so the tallest spike is full height whatever its absolute size and heights do not
             // compare between nights. The strap calibrates no absolute magnitude, so naming the scale
@@ -967,7 +977,7 @@ struct SleepView: View {
                 .foregroundStyle(StrandPalette.textTertiary)
             if night.motionEpochs.count >= 2 {
                 MotionTrace(epochs: night.motionEpochs, height: 40, tint: StrandPalette.restColor)
-                    .padding(.horizontal, NoopMetrics.space2_5)
+                    .padding(.horizontal, 10)
             } else {
                 Text("No movement detail for this night")
                     .font(StrandFont.footnote)
@@ -1075,14 +1085,14 @@ struct SleepView: View {
     /// one-line honest explanation. No faked stages, no tanked score; just a clear "treat this split with
     /// care" so a user doesn't read a likely staging miss as a real deep/REM drought. (#H9)
     private var stageLowConfidenceNote: some View {
-        HStack(alignment: .top, spacing: NoopMetrics.space2) {
+        HStack(alignment: .top, spacing: 8) {
             SourceBadge("Low confidence", tint: StrandPalette.statusWarning)
             Text("This night scored high efficiency but very little deep or REM, more likely a staging estimate miss than a real restorative shortfall. The totals are kept as-is; read the split with care.")
                 .font(StrandFont.footnote)
                 .foregroundStyle(StrandPalette.textTertiary)
                 .fixedSize(horizontal: false, vertical: true)
         }
-        .padding(.horizontal, NoopMetrics.spaceHalf)
+        .padding(.horizontal, 2)
         .accessibilityElement(children: .combine)
         .accessibilityLabel("Low confidence staging. This night scored high efficiency but very little deep or REM, more likely an estimate miss than a real restorative shortfall.")
     }
@@ -1091,14 +1101,14 @@ struct SleepView: View {
     /// night to a fraction ("slept 8h, shows 1h"). Honest + actionable — tells the user to make sure the
     /// strap fully synced. Distinct from the H9 note (an off deep/REM split, not a short total). (#345)
     private var stageIncompleteNote: some View {
-        HStack(alignment: .top, spacing: NoopMetrics.space2) {
+        HStack(alignment: .top, spacing: 8) {
             SourceBadge("May be incomplete", tint: StrandPalette.statusWarning)
             Text("Your strap recorded little movement overnight (common on WHOOP 4.0), so this night may be under-detected and the sleep total can read short. Make sure the strap fully synced; the numbers are kept as-is.")
                 .font(StrandFont.footnote)
                 .foregroundStyle(StrandPalette.textTertiary)
                 .fixedSize(horizontal: false, vertical: true)
         }
-        .padding(.horizontal, NoopMetrics.spaceHalf)
+        .padding(.horizontal, 2)
         // `.combine` builds the a11y label from the badge + body Text (no separate localized string).
         .accessibilityElement(children: .combine)
     }
@@ -1121,14 +1131,14 @@ struct SleepView: View {
     /// that carries them, so "the totals below" pointed the wrong way on every screen that shipped it.
     private func stagePartialNote(_ coverage: Double) -> some View {
         let pct = Int((coverage * 100).rounded(.down))
-        return HStack(alignment: .top, spacing: NoopMetrics.space2) {
+        return HStack(alignment: .top, spacing: 8) {
             SourceBadge("Partly recorded", tint: StrandPalette.statusWarning)
             Text("Only \(pct)% of this night's window has stage data. The stage totals cover only that part of the night.")
                 .font(StrandFont.footnote)
                 .foregroundStyle(StrandPalette.textTertiary)
                 .fixedSize(horizontal: false, vertical: true)
         }
-        .padding(.horizontal, NoopMetrics.spaceHalf)
+        .padding(.horizontal, 2)
         .accessibilityElement(children: .combine)
     }
 
@@ -1137,14 +1147,14 @@ struct SleepView: View {
     /// app displays. The app post-processes the same night, so its Deep/REM run higher and its Awake lower;
     /// cross-checks put our Awake well above the app's. Surfaced so the breakdown isn't taken for the app's.
     private var ouraRawStagesNote: some View {
-        HStack(alignment: .top, spacing: NoopMetrics.space2) {
+        HStack(alignment: .top, spacing: 8) {
             SourceBadge("Raw on-device stages", tint: StrandPalette.restColor)
             Text("This split is the ring's raw on-device classification read over Bluetooth, not the adjusted stages the Oura app shows. Expect more Awake and less Deep/REM here than in the Oura app for the same night.")
                 .font(StrandFont.footnote)
                 .foregroundStyle(StrandPalette.textTertiary)
                 .fixedSize(horizontal: false, vertical: true)
         }
-        .padding(.horizontal, NoopMetrics.spaceHalf)
+        .padding(.horizontal, 2)
         .accessibilityElement(children: .combine)
         .accessibilityLabel("Raw on-device stages. This split is the ring's raw on-device classification read over Bluetooth, not the adjusted stages the Oura app shows. Expect more awake and less deep or REM here than in the Oura app for the same night.")
     }
@@ -1161,11 +1171,11 @@ struct SleepView: View {
             VStack(alignment: .leading, spacing: NoopMetrics.rowSpacing) {
                 HStack(spacing: 0) {
                     sleepTime(icon: "moon.zzz.fill", label: "Asleep", value: night.onsetText)
-                    Spacer(minLength: NoopMetrics.space3)
+                    Spacer(minLength: 12)
                     Rectangle().fill(StrandPalette.hairline).frame(width: 1, height: 30)
-                    Spacer(minLength: NoopMetrics.space3)
+                    Spacer(minLength: 12)
                     sleepTime(icon: "sun.max.fill", label: "Woke", value: night.wakeText)
-                    Spacer(minLength: NoopMetrics.space2)
+                    Spacer(minLength: 8)
                     wakeEditButton(night)
                 }
                 .frame(maxWidth: .infinity)
@@ -1179,7 +1189,7 @@ struct SleepView: View {
     /// The hero's footer: the night's provenance badge (the real merge winner). (spec 2026-06-20 C4)
     @ViewBuilder
     private func mainSleepFooter(_ night: Night) -> some View {
-        HStack(spacing: NoopMetrics.space2_5) {
+        HStack(spacing: 10) {
             // C4 — provenance. Dynamic String into the badge slot, so wrap in "\()" (the
             // String vs LocalizedStringKey SwiftUI footgun) to show it verbatim, not as a lookup key.
             SourceBadge("\(nightSource(night))", tint: StrandPalette.restColor)
@@ -1187,12 +1197,12 @@ struct SleepView: View {
     }
 
     private func sleepTime(icon: String, label: LocalizedStringKey, value: String) -> some View {
-        HStack(spacing: NoopMetrics.space2_5) {
+        HStack(spacing: 10) {
             Image(systemName: icon)
                 .font(StrandFont.headline)
                 .foregroundStyle(StrandPalette.restColor)
                 .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: NoopMetrics.spaceHalf) {
+            VStack(alignment: .leading, spacing: 1) {
                 Text(label).strandOverline()
                 Text(value).font(StrandFont.number(22)).foregroundStyle(StrandPalette.textPrimary)
             }
@@ -1236,10 +1246,10 @@ struct SleepView: View {
     @ViewBuilder
     private func stageBar(_ s: Stages) -> some View {
         let total = max(1, s.total)
-        VStack(alignment: .leading, spacing: NoopMetrics.space2_5) {
+        VStack(alignment: .leading, spacing: 10) {
             Spacer(minLength: 0)
             GeometryReader { geo in
-                HStack(spacing: NoopMetrics.spaceHalf) {
+                HStack(spacing: 2) {
                     segment(.deep, s.deep, total, geo.size.width)
                     segment(.light, s.light, total, geo.size.width)
                     segment(.rem, s.rem, total, geo.size.width)
@@ -1250,7 +1260,7 @@ struct SleepView: View {
             .clipShape(RoundedRectangle(cornerRadius: NoopMetrics.chipRadius, style: .continuous))
             .accessibilityElement(children: .ignore)
             .accessibilityLabel("Sleep stage breakdown: deep \(stageSharePercent(.deep, s)) percent, light \(stageSharePercent(.light, s)) percent, REM \(stageSharePercent(.rem, s)) percent, awake \(stageSharePercent(.awake, s)) percent")
-            HStack(spacing: NoopMetrics.space4) {
+            HStack(spacing: 16) {
                 legend(.deep, String(localized: "Deep"))
                 legend(.light, String(localized: "Light"))
                 legend(.rem, String(localized: "REM"))
@@ -1270,7 +1280,7 @@ struct SleepView: View {
 
     @ViewBuilder
     private func legend(_ stage: SleepStage, _ label: String) -> some View {
-        HStack(spacing: NoopMetrics.space1) {
+        HStack(spacing: 5) {
             RoundedRectangle(cornerRadius: NoopMetrics.hairlineRadius, style: .continuous)
                 .fill(StrandPalette.sleepStageColor(stage))
                 .frame(width: 9, height: 9)
@@ -1318,9 +1328,10 @@ struct SleepView: View {
         let fraction = total > 0 ? min(1, max(0, minutes / total)) : 0
         let isSelected = selectedStage == stage
         let othersSelected = selectedStage != nil && !isSelected
-        HStack(spacing: NoopMetrics.space2_5) {
-            Text(stage.label)
+        HStack(spacing: 10) {
+            Text(stage.label.uppercased())
                 .font(StrandFont.overline)
+                .tracking(StrandFont.overlineTracking)
                 .foregroundStyle(StrandPalette.textPrimary)
                 .frame(width: 56, alignment: .leading)
             Text("\(percent)%")
@@ -1335,8 +1346,8 @@ struct SleepView: View {
                 .foregroundStyle(StrandPalette.textPrimary)
                 .frame(width: 60, alignment: .trailing)
         }
-        .padding(.vertical, NoopMetrics.space1)
-        .padding(.horizontal, NoopMetrics.space1_5)
+        .padding(.vertical, 4)
+        .padding(.horizontal, 6)
         .background(
             RoundedRectangle(cornerRadius: NoopMetrics.chipRadius, style: .continuous)
                 .fill(color.opacity(isSelected ? 0.14 : 0))
@@ -1381,8 +1392,8 @@ struct SleepView: View {
             SleepHRChart(nightHR: nightHR, intervals: smoothed, origin: origin, span: span, night: night,
                          selectedStage: selectedStage, timeFormatter: Self.stageAxisFormatter)
                 .frame(height: 124)
-                .padding(.horizontal, NoopMetrics.space2_5)
-                .padding(.bottom, NoopMetrics.spaceHalf)
+                .padding(.horizontal, 10)
+                .padding(.bottom, 2)
             stageTimelineRow(.awake, minutes: s.awake, percent: stageSharePercent(.awake, s), intervals: smoothed, origin: origin, span: span)
             stageTimelineRow(.rem,   minutes: s.rem,   percent: stageSharePercent(.rem, s), intervals: smoothed, origin: origin, span: span)
             stageTimelineRow(.light, minutes: s.light, percent: stageSharePercent(.light, s), intervals: smoothed, origin: origin, span: span)
@@ -1397,14 +1408,14 @@ struct SleepView: View {
             }
             .font(StrandFont.footnote)
             .foregroundStyle(StrandPalette.textTertiary)
-            .padding(.horizontal, NoopMetrics.space2_5)
+            .padding(.horizontal, 10)
             .accessibilityHidden(true)
             // WHOOP's per-stage insight: with a stage selected, tonight vs the 30-day typical
             // range; otherwise a quiet hint that the rows are tappable. It grows only when a
             // selected-stage comparison needs a second line, avoiding a permanent empty footer.
             stageInsight(s)
                 .frame(minHeight: NoopMetrics.compactHintMinHeight, alignment: .topLeading)
-                .padding(.horizontal, NoopMetrics.spaceHalf)
+                .padding(.horizontal, 2)
         }
     }
 
@@ -1415,12 +1426,13 @@ struct SleepView: View {
     private func sleepHeadline(_ s: Stages) -> some View {
         let restorative = s.deep + s.rem
         HStack(alignment: .top, spacing: NoopMetrics.space6) {
-            VStack(alignment: .leading, spacing: NoopMetrics.spaceHalf) {
+            VStack(alignment: .leading, spacing: 2) {
                 Text(durationText(s.asleep))
                     .font(StrandFont.number(26))
                     .foregroundStyle(StrandPalette.textPrimary)
-                Text("Hours of sleep")
+                Text("HOURS OF SLEEP")
                     .font(StrandFont.overline)
+                    .tracking(StrandFont.overlineTracking)
                     .foregroundStyle(StrandPalette.textTertiary)
                 if let t = stageTypical(nil) {
                     Text("typically \(durationText(t.mean))")
@@ -1428,12 +1440,13 @@ struct SleepView: View {
                         .foregroundStyle(StrandPalette.textTertiary)
                 }
             }
-            VStack(alignment: .leading, spacing: NoopMetrics.spaceHalf) {
+            VStack(alignment: .leading, spacing: 2) {
                 Text(durationText(restorative))
                     .font(StrandFont.number(26))
                     .foregroundStyle(StrandPalette.sleepREM)
-                Text("Restorative sleep")
+                Text("RESTORATIVE SLEEP")
                     .font(StrandFont.overline)
+                    .tracking(StrandFont.overlineTracking)
                     .foregroundStyle(StrandPalette.textTertiary)
                 if let t = restorativeTypical() {
                     Text("typically \(durationText(t))")
@@ -1533,10 +1546,11 @@ struct SleepView: View {
         let color = StrandPalette.sleepStageColor(stage)
         let isSelected = selectedStage == stage
         let dimmed = selectedStage != nil && !isSelected
-        VStack(alignment: .leading, spacing: NoopMetrics.space1_5) {
-            HStack(spacing: NoopMetrics.space2) {
-                Text(stage.label)
+        VStack(alignment: .leading, spacing: 6) {
+            HStack(spacing: 8) {
+                Text(stage.label.uppercased())
                     .font(StrandFont.overline)
+                    .tracking(StrandFont.overlineTracking)
                     .foregroundStyle(StrandPalette.textPrimary)
                 Text("\(percent)%")
                     .font(StrandFont.captionNumber)
@@ -1562,11 +1576,11 @@ struct SleepView: View {
             }
             .frame(height: 30)
         }
-        .padding(.vertical, NoopMetrics.space2)
-        .padding(.horizontal, NoopMetrics.space2_5)
+        .padding(.vertical, 8)
+        .padding(.horizontal, 10)
         .background(
             RoundedRectangle(cornerRadius: NoopMetrics.tileRadius, style: .continuous)
-                .fill(Color.clear)
+                .fill(StrandPalette.textPrimary.opacity(0.045))
         )
         .overlay(
             RoundedRectangle(cornerRadius: NoopMetrics.tileRadius, style: .continuous)
@@ -1896,7 +1910,7 @@ struct SleepView: View {
                 .accessibilityLabel("Previous night")
 
                 HStack(alignment: .bottom, spacing: NoopMetrics.space3) {
-                    VStack(alignment: .leading, spacing: NoopMetrics.spaceHalf) {
+                    VStack(alignment: .leading, spacing: 2) {
                         Text("Sleep").strandOverline()
                         Text(title)
                             .font(StrandFont.title2)
@@ -1918,7 +1932,7 @@ struct SleepView: View {
                                         .stroke(StrandPalette.hairline, lineWidth: 1)
                                 }
                         )
-                        .padding(.bottom, NoopMetrics.spaceHalf)
+                        .padding(.bottom, 1)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
 
@@ -2080,6 +2094,295 @@ struct SleepView: View {
         return stages.total > 0 ? (stages, intervals) : nil
     }
 
+}
+
+/// Original atmospheric night hero — photographic moonlit lake plus lightweight static depth layers.
+/// Drawn as ScreenScaffold.topBackground (fixed under the status bar / overscroll); bottom fades into
+/// `surfaceBase` before the first card. No TimelineView, no animation loops.
+/// Cheap: one Image + static Canvas/shapes.
+private struct SleepPerformanceNightScene: View {
+    private struct Star {
+        let x: CGFloat
+        let y: CGFloat
+        let size: CGFloat
+        let opacity: Double
+    }
+
+    /// Dense-enough star field for a readable night sky without particles.
+    private let stars: [Star] = [
+        .init(x: 0.04, y: 0.06, size: 1.1, opacity: 0.50),
+        .init(x: 0.09, y: 0.14, size: 0.8, opacity: 0.36),
+        .init(x: 0.15, y: 0.05, size: 1.2, opacity: 0.55),
+        .init(x: 0.21, y: 0.18, size: 0.9, opacity: 0.40),
+        .init(x: 0.28, y: 0.08, size: 1.0, opacity: 0.46),
+        .init(x: 0.34, y: 0.16, size: 0.7, opacity: 0.32),
+        .init(x: 0.41, y: 0.04, size: 1.1, opacity: 0.48),
+        .init(x: 0.47, y: 0.13, size: 0.8, opacity: 0.38),
+        .init(x: 0.54, y: 0.07, size: 1.0, opacity: 0.44),
+        .init(x: 0.60, y: 0.19, size: 0.9, opacity: 0.36),
+        .init(x: 0.67, y: 0.05, size: 1.2, opacity: 0.52),
+        .init(x: 0.73, y: 0.15, size: 0.8, opacity: 0.34),
+        .init(x: 0.80, y: 0.09, size: 1.0, opacity: 0.46),
+        .init(x: 0.86, y: 0.17, size: 0.7, opacity: 0.30),
+        .init(x: 0.92, y: 0.06, size: 1.1, opacity: 0.48),
+        .init(x: 0.96, y: 0.14, size: 0.8, opacity: 0.34),
+        .init(x: 0.12, y: 0.26, size: 0.7, opacity: 0.26),
+        .init(x: 0.38, y: 0.24, size: 0.8, opacity: 0.28),
+        .init(x: 0.58, y: 0.28, size: 0.7, opacity: 0.24),
+        .init(x: 0.82, y: 0.25, size: 0.8, opacity: 0.28),
+        .init(x: 0.25, y: 0.32, size: 0.6, opacity: 0.20),
+        .init(x: 0.70, y: 0.31, size: 0.6, opacity: 0.18)
+    ]
+
+    /// #1319: honour the Settings "Day-cycle background" toggle on the Sleep tab too. The bundled
+    /// moonlit-lake scene used to draw unconditionally here, so an iOS user who turned the toggle off
+    /// still saw it on Sleep — while Home/Today (and the Android Sleep screen) already went plain.
+    @AppStorage(SceneBackgroundPrefs.enabledKey) private var showDayCycleBackground = true
+
+    var body: some View {
+        if showDayCycleBackground { nightScene } else { StrandPalette.surfaceBase }
+    }
+
+    /// The bundled night scene (moonlit lake + procedural fallback). Shown only when the day-cycle
+    /// background is enabled; off swaps it for the plain surfaceBase canvas, parity with Home/Today.
+    private var nightScene: some View {
+        GeometryReader { geo in
+            let w = geo.size.width
+            let h = geo.size.height
+            ZStack(alignment: .bottom) {
+                // Guaranteed atmospheric base (lake / hills / sky) if the photo asset is missing.
+                proceduralNightBase(width: w, height: h)
+
+                // Photographic original (moonlit lake). Ships in StrandiOS Assets.xcassets.
+                Group {
+                    if let img = resolvedNightHeroImage {
+                        img
+                            .resizable()
+                            .scaledToFill()
+                    } else {
+                        Color.clear
+                    }
+                }
+                .frame(width: w, height: h, alignment: .center)
+                .clipped()
+                .allowsHitTesting(false)
+
+                // Light readability wash — keep the photo visible, don't flatten to a blue gradient.
+                LinearGradient(
+                    colors: [
+                        Color.black.opacity(0.18),
+                        Color.black.opacity(0.04),
+                        Color.black.opacity(0.10)
+                    ],
+                    startPoint: .top,
+                    endPoint: .bottom
+                )
+                .allowsHitTesting(false)
+
+                // Soft moonlight bloom (upper-right) — restrained periwinkle, not purple.
+                RadialGradient(
+                    colors: [
+                        StrandPalette.restGlow.opacity(0.12),
+                        StrandPalette.restColor.opacity(0.04),
+                        .clear
+                    ],
+                    center: UnitPoint(x: 0.78, y: 0.12),
+                    startRadius: 2,
+                    endRadius: max(w, h) * 0.42
+                )
+                .allowsHitTesting(false)
+
+                // Extra star sparkle over the photo sky.
+                Canvas { context, size in
+                    for star in stars {
+                        let rect = CGRect(
+                            x: size.width * star.x,
+                            y: size.height * star.y,
+                            width: star.size,
+                            height: star.size
+                        )
+                        context.fill(Path(ellipseIn: rect),
+                                     with: .color(Color.white.opacity(star.opacity)))
+                    }
+                }
+                .allowsHitTesting(false)
+
+                // Near-shore pine silhouettes — original, not Yosemite peaks.
+                pineSilhouette(width: w, height: h)
+                    .fill(Color.black.opacity(0.34))
+                    .allowsHitTesting(false)
+
+                // Soft haze near the waterline / mid-band.
+                LinearGradient(
+                    colors: [
+                        .clear,
+                        StrandPalette.restDeep.opacity(0.06),
+                        Color.black.opacity(0.10)
+                    ],
+                    startPoint: .top,
+                    endPoint: .bottom
+                )
+                .frame(height: h * 0.30)
+                .frame(maxHeight: .infinity, alignment: .bottom)
+                .allowsHitTesting(false)
+
+                // Fade into the Sleep tab canvas BEFORE the first card.
+                LinearGradient(
+                    colors: [
+                        .clear,
+                        StrandPalette.surfaceBase.opacity(0.25),
+                        StrandPalette.surfaceBase.opacity(0.78),
+                        StrandPalette.surfaceBase
+                    ],
+                    startPoint: .top,
+                    endPoint: .bottom
+                )
+                .frame(height: max(48, h * 0.20))
+                .frame(maxHeight: .infinity, alignment: .bottom)
+                .allowsHitTesting(false)
+            }
+        }
+    }
+
+    /// Prefer the catalog image; fall back to the bundled HEIC resource if needed.
+    private var resolvedNightHeroImage: Image? {
+        #if canImport(UIKit)
+        if let ui = UIImage(named: "sleepNightHero") {
+            return Image(uiImage: ui)
+        }
+        if let url = Bundle.main.url(forResource: "SleepNightHero", withExtension: "heic"),
+           let ui = UIImage(contentsOfFile: url.path) {
+            return Image(uiImage: ui)
+        }
+        return nil
+        #else
+        return Image("sleepNightHero")
+        #endif
+    }
+
+    /// Static procedural night environment — calm lake, low hills, pines, moon glow.
+    /// Visible when the photo fails to load; also peeks through translucent photo edges.
+    @ViewBuilder
+    private func proceduralNightBase(width w: CGFloat, height h: CGFloat) -> some View {
+        ZStack {
+            LinearGradient(
+                colors: [
+                    Color(red: 0.04, green: 0.06, blue: 0.14),
+                    Color(red: 0.06, green: 0.09, blue: 0.18),
+                    Color(red: 0.03, green: 0.05, blue: 0.10)
+                ],
+                startPoint: .top,
+                endPoint: .bottom
+            )
+
+            // Moon + soft halo (upper right).
+            Circle()
+                .fill(Color.white.opacity(0.78))
+                .frame(width: 18, height: 18)
+                .blur(radius: 0.4)
+                .overlay(
+                    Circle()
+                        .fill(StrandPalette.restGlow.opacity(0.18))
+                        .frame(width: 90, height: 90)
+                        .blur(radius: 22)
+                )
+                .position(x: w * 0.78, y: h * 0.14)
+
+            // Distant low hills.
+            Path { p in
+                let y0 = h * 0.48
+                p.move(to: CGPoint(x: 0, y: h))
+                p.addLine(to: CGPoint(x: 0, y: y0 + 18))
+                p.addCurve(to: CGPoint(x: w * 0.28, y: y0 - 6),
+                           control1: CGPoint(x: w * 0.10, y: y0 + 6),
+                           control2: CGPoint(x: w * 0.18, y: y0 - 14))
+                p.addCurve(to: CGPoint(x: w * 0.55, y: y0 + 10),
+                           control1: CGPoint(x: w * 0.38, y: y0 + 8),
+                           control2: CGPoint(x: w * 0.46, y: y0 + 16))
+                p.addCurve(to: CGPoint(x: w * 0.82, y: y0 - 2),
+                           control1: CGPoint(x: w * 0.66, y: y0 + 2),
+                           control2: CGPoint(x: w * 0.74, y: y0 - 12))
+                p.addCurve(to: CGPoint(x: w, y: y0 + 14),
+                           control1: CGPoint(x: w * 0.90, y: y0 + 6),
+                           control2: CGPoint(x: w * 0.96, y: y0 + 12))
+                p.addLine(to: CGPoint(x: w, y: h))
+                p.closeSubpath()
+            }
+            .fill(Color.black.opacity(0.42))
+
+            // Lake band with faint moonlight reflection.
+            LinearGradient(
+                colors: [
+                    Color(red: 0.05, green: 0.08, blue: 0.16).opacity(0.90),
+                    Color(red: 0.08, green: 0.12, blue: 0.22).opacity(0.75),
+                    Color(red: 0.03, green: 0.05, blue: 0.10)
+                ],
+                startPoint: .top,
+                endPoint: .bottom
+            )
+            .frame(height: h * 0.38)
+            .frame(maxHeight: .infinity, alignment: .bottom)
+            .overlay(alignment: .top) {
+                LinearGradient(
+                    colors: [
+                        StrandPalette.restGlow.opacity(0.10),
+                        StrandPalette.restGlow.opacity(0.03),
+                        .clear
+                    ],
+                    startPoint: .top,
+                    endPoint: .bottom
+                )
+                .frame(width: w * 0.14, height: h * 0.28)
+                .offset(x: w * 0.18)
+                .blur(radius: 8)
+            }
+
+            // Soft cloud / haze wisps.
+            Ellipse()
+                .fill(Color.white.opacity(0.04))
+                .frame(width: w * 0.55, height: 28)
+                .blur(radius: 16)
+                .position(x: w * 0.35, y: h * 0.22)
+            Ellipse()
+                .fill(StrandPalette.restColor.opacity(0.05))
+                .frame(width: w * 0.45, height: 22)
+                .blur(radius: 14)
+                .position(x: w * 0.70, y: h * 0.18)
+        }
+        .allowsHitTesting(false)
+    }
+
+    private func pineSilhouette(width w: CGFloat, height h: CGFloat) -> Path {
+        Path { p in
+            let base = h * 0.72
+            // Left shoreline pines.
+            p.move(to: CGPoint(x: 0, y: h))
+            p.addLine(to: CGPoint(x: 0, y: base - 8))
+            for i in 0..<7 {
+                let x = w * (0.02 + CGFloat(i) * 0.045)
+                let tip = base - (18 + CGFloat(i % 3) * 10)
+                p.addLine(to: CGPoint(x: x - 6, y: base + 4))
+                p.addLine(to: CGPoint(x: x, y: tip))
+                p.addLine(to: CGPoint(x: x + 6, y: base + 4))
+            }
+            p.addLine(to: CGPoint(x: w * 0.38, y: base + 10))
+            // Low mid shoreline.
+            p.addCurve(to: CGPoint(x: w * 0.72, y: base + 6),
+                       control1: CGPoint(x: w * 0.50, y: base + 16),
+                       control2: CGPoint(x: w * 0.62, y: base))
+            // Right pines.
+            for i in 0..<5 {
+                let x = w * (0.78 + CGFloat(i) * 0.045)
+                let tip = base - (14 + CGFloat((i + 1) % 3) * 9)
+                p.addLine(to: CGPoint(x: x - 5, y: base + 4))
+                p.addLine(to: CGPoint(x: x, y: tip))
+                p.addLine(to: CGPoint(x: x + 5, y: base + 4))
+            }
+            p.addLine(to: CGPoint(x: w, y: base + 8))
+            p.addLine(to: CGPoint(x: w, y: h))
+            p.closeSubpath()
+        }
+    }
 }
 
 // MARK: - Live-observing leaf subviews (scroll-stutter isolation)
@@ -2392,7 +2695,7 @@ private struct SleepTimeEditor: View {
                 .fixedSize(horizontal: false, vertical: true)
 
             NoopCard(padding: NoopMetrics.cardPadding, tint: StrandPalette.restColor) {
-                VStack(alignment: .leading, spacing: NoopMetrics.space2_5) {
+                VStack(alignment: .leading, spacing: 10) {
                     // Bed is bounded to the PAST (#940): a sleep can't start in the future, and an
                     // unbounded picker let a cross-midnight time roll land the bed on the coming
                     // evening, creating a future-dated night the tab couldn't render.

@@ -521,7 +521,7 @@ struct MetricExplorerView: View {
             // render in full immediately regardless — this only reassures during the scan, and never
             // leaves the screen reading as a bare/empty list before the probe lands (#199).
             if probing {
-                HStack(spacing: NoopMetrics.space2) {
+                HStack(spacing: 8) {
                     ProgressView().controlSize(.small)
                     Text("Scanning your data…")
                         .font(StrandFont.footnote)
@@ -597,7 +597,7 @@ struct MetricExplorerView: View {
     /// as the headline above the per-metric catalog.
     private var deepTimelineRow: some View {
         NoopCard {
-            HStack(spacing: NoopMetrics.space3_5) {
+            HStack(spacing: 14) {
                 ZStack {
                     RoundedRectangle(cornerRadius: NoopMetrics.tileRadius, style: .continuous)
                         .fill(StrandPalette.metricRose.opacity(0.16))
@@ -607,7 +607,7 @@ struct MetricExplorerView: View {
                 }
                 .frame(width: 42, height: 42)
 
-                VStack(alignment: .leading, spacing: NoopMetrics.spaceHalf) {
+                VStack(alignment: .leading, spacing: 2) {
                     Text("Deep Timeline")
                         .font(StrandFont.body)
                         .fontWeight(.semibold)
@@ -616,7 +616,7 @@ struct MetricExplorerView: View {
                         .font(StrandFont.footnote)
                         .foregroundStyle(StrandPalette.textTertiary)
                 }
-                Spacer(minLength: NoopMetrics.space2)
+                Spacer(minLength: 8)
                 Image(systemName: "chevron.right")
                     .font(.system(size: 12, weight: .semibold))
                     .foregroundStyle(StrandPalette.textTertiary)
@@ -672,7 +672,7 @@ private struct MetricRow: View {
     }
 
     var body: some View {
-        HStack(spacing: NoopMetrics.space3_5) {
+        HStack(spacing: 14) {
             ZStack {
                 RoundedRectangle(cornerRadius: NoopMetrics.chipRadius, style: .continuous)
                     .fill(StrandPalette.surfaceInset)
@@ -682,7 +682,7 @@ private struct MetricRow: View {
             }
             .frame(width: 34, height: 34)
 
-            VStack(alignment: .leading, spacing: NoopMetrics.spaceHalf) {
+            VStack(alignment: .leading, spacing: 1) {
                 Text(metric.title)
                     .font(StrandFont.body)
                     .foregroundStyle(StrandPalette.textPrimary)
@@ -691,7 +691,7 @@ private struct MetricRow: View {
                     .foregroundStyle(StrandPalette.textTertiary)
             }
 
-            Spacer(minLength: NoopMetrics.space2)
+            Spacer(minLength: 8)
 
             if !unitLabel.isEmpty {
                 Text(unitLabel)
@@ -709,8 +709,8 @@ private struct MetricRow: View {
                 .font(.system(size: 11, weight: .semibold))
                 .foregroundStyle(StrandPalette.textTertiary)
         }
-        .padding(.horizontal, NoopMetrics.space3_5)
-        .padding(.vertical, NoopMetrics.space2_5)
+        .padding(.horizontal, 14)
+        .padding(.vertical, 11)
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
         // Whole-string key per variant (never a concatenated localized tail on an a11y label).
@@ -1058,7 +1058,7 @@ struct MetricDetailView: View {
                     // stats so it reads as context for the series just plotted, not as a generic banner.
                     if let note = skinTempNote {
                         NoopCard {
-                            HStack(alignment: .top, spacing: NoopMetrics.space2_5) {
+                            HStack(alignment: .top, spacing: 10) {
                                 Image(systemName: "info.circle")
                                     .font(.system(size: 14, weight: .medium))
                                     .foregroundStyle(StrandPalette.textTertiary)
@@ -1350,8 +1350,8 @@ struct MetricDetailView: View {
                 .fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 0)
         }
-        .padding(.horizontal, NoopMetrics.space6)
-        .padding(.top, NoopMetrics.sectionSpacing)
+        .padding(.horizontal, 24)
+        .padding(.top, 28)
         .frame(maxWidth: .infinity, alignment: .leading)
         #if os(iOS)
         .presentationDetents([.fraction(0.34)])
@@ -1407,10 +1407,10 @@ struct MetricDetailView: View {
             Text(metric.title)
                 .font(StrandFont.rounded(24, weight: .semibold))
                 .foregroundStyle(StrandPalette.textPrimary)
-                .padding(.top, NoopMetrics.space1_5)
+                .padding(.top, 6)
                 .accessibilityAddTraits(.isHeader)
 
-            VStack(spacing: NoopMetrics.space2) {
+            VStack(spacing: 8) {
                 LiquidScoreGauge(
                     score: shown,
                     tint: tint,
@@ -1431,11 +1431,11 @@ struct MetricDetailView: View {
                         .foregroundStyle(StrandPalette.textTertiary)
                 }
             }
-            .padding(.top, NoopMetrics.space2)
+            .padding(.top, 8)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(Text(verbatim: [metric.title, latestPoint.map { fmt($0.value) } ?? "—", word ?? ""].joined(separator: ", ")))
 
-            VStack(alignment: .leading, spacing: NoopMetrics.space2) {
+            VStack(alignment: .leading, spacing: 8) {
                 SegmentedPillControl(ExploreRange.allCases, selection: selectionBinding,
                                      adaptsToAvailableWidth: true,
                                      isEnabled: isUnlocked) { $0.label }
@@ -1488,8 +1488,8 @@ struct MetricDetailView: View {
         VStack(alignment: .leading, spacing: NoopMetrics.gap) {
                 // Category + title on their OWN full-width row so a long title ("Heart Rate Variability")
                 // is never crushed into a letter-per-line column by the range pill (2026-07-02).
-                if !isStepsDetail { VStack(alignment: .leading, spacing: NoopMetrics.spaceHalf) {
-                    Text(MetricCatalog.categoryDisplayName(metric.category)).strandOverline()
+                if !isStepsDetail { VStack(alignment: .leading, spacing: 2) {
+                    Text(MetricCatalog.categoryDisplayName(metric.category).uppercased()).strandOverline()
                     Text(metric.title)
                         .font(StrandFont.title2)
                         .foregroundStyle(StrandPalette.textPrimary)
@@ -1510,20 +1510,22 @@ struct MetricDetailView: View {
                 HStack {
                     Spacer(minLength: 0)
                     if let fraction, let v = value {
-                        VStack(spacing: NoopMetrics.space2_5) {
+                        VStack(spacing: 10) {
                             ZStack {
                                 // The big hero vessel stays live (animated) — the one sloshing gauge on the
                                 // screen, exactly like the hero gauges on Today.
-                                FlatProgressRing(value: heroAnimatedFraction, tint: domain.bright, lineWidth: 12)
+                                LiquidVessel(value: heroAnimatedFraction, tint: domain.bright, animated: true)
                                     .frame(width: 188, height: 188)
                                     .accessibilityHidden(true)
-                                VStack(spacing: NoopMetrics.spaceHalf) {
+                                VStack(spacing: 2) {
                                     CountUpNumber(value: v, font: StrandFont.rounded(48))
-                                        .foregroundStyle(StrandPalette.textPrimary)
+                                        .foregroundStyle(.white)
+                                        .shadow(color: .black.opacity(0.5), radius: 6, y: 1)
                                     if !metric.unit.isEmpty {
                                         Text(metric.unit)
                                             .font(StrandFont.footnote)
-                                            .foregroundStyle(StrandPalette.textSecondary)
+                                            .foregroundStyle(.white.opacity(0.85))
+                                            .shadow(color: .black.opacity(0.5), radius: 4, y: 1)
                                     }
                                 }
                                 .allowsHitTesting(false)
@@ -1536,7 +1538,7 @@ struct MetricDetailView: View {
                         .accessibilityElement(children: .ignore)
                         .accessibilityLabel("\(heroValue), \(asOf)")
                     } else if let v = value {
-                        VStack(spacing: NoopMetrics.space1_5) {
+                        VStack(spacing: 6) {
                             CountUpText(value: v, format: { fmt($0) },
                                         font: StrandFont.number(54),
                                         color: StrandPalette.textPrimary)
@@ -1546,9 +1548,9 @@ struct MetricDetailView: View {
                                 .font(StrandFont.footnote)
                                 .foregroundStyle(StrandPalette.textTertiary)
                         }
-                        .padding(.vertical, NoopMetrics.space4_5)
+                        .padding(.vertical, 18)
                     } else {
-                        VStack(spacing: NoopMetrics.space1_5) {
+                        VStack(spacing: 6) {
                             Text(heroValue)
                                 .font(StrandFont.number(54))
                                 .foregroundStyle(StrandPalette.textPrimary)
@@ -1556,7 +1558,7 @@ struct MetricDetailView: View {
                                 .font(StrandFont.footnote)
                                 .foregroundStyle(StrandPalette.textTertiary)
                         }
-                        .padding(.vertical, NoopMetrics.space4_5)
+                        .padding(.vertical, 18)
                     }
                     Spacer(minLength: 0)
                 }
@@ -1601,9 +1603,9 @@ struct MetricDetailView: View {
         let caption = rangeCaption(effectiveRange: effectiveRange,
                                    windowed: windowed,
                                    windowFellBack: windowFellBack)
-        return VStack(alignment: .leading, spacing: NoopMetrics.space2) {
-            if !isStepsDetail { VStack(alignment: .leading, spacing: NoopMetrics.spaceHalf) {
-                Text(MetricCatalog.categoryDisplayName(metric.category)).strandOverline()
+        return VStack(alignment: .leading, spacing: 8) {
+            if !isStepsDetail { VStack(alignment: .leading, spacing: 2) {
+                Text(MetricCatalog.categoryDisplayName(metric.category).uppercased()).strandOverline()
                 Text(metric.title)
                     .font(StrandFont.title2)
                     .foregroundStyle(StrandPalette.textPrimary)
@@ -1725,7 +1727,7 @@ struct MetricDetailView: View {
             // steal space from the line it is explaining. The footer is the only full-height slot under
             // the chart. Android places it directly under the plot because its card has no such frame -
             // feature parity, not pixel parity.
-            VStack(alignment: .leading, spacing: NoopMetrics.space2) {
+            VStack(alignment: .leading, spacing: 8) {
                 if metric.key == "vo2max_est",
                    vo2MaxTrendHasBreak(days: windowed.map(\.day), sourceByDay: sourceByDay) {
                     Text("The line breaks where the estimation method changed or was not recorded.")
@@ -1907,7 +1909,7 @@ struct MetricDetailView: View {
                     }
                     // Slim column header naming the three columns — SAME frames as the data rows below so
                     // each label sits over its column. Android twin (VitalReadingsTable) mirrors this.
-                    HStack(spacing: NoopMetrics.space3) {
+                    HStack(spacing: 12) {
                         Text("Date")
                             .frame(maxWidth: .infinity, alignment: .leading)
                         Text("Value")
@@ -1918,7 +1920,7 @@ struct MetricDetailView: View {
                     .foregroundStyle(StrandPalette.textSecondary)
                     VStack(spacing: 0) {
                         ForEach(Array(shown.enumerated()), id: \.offset) { idx, row in
-                            HStack(spacing: NoopMetrics.space3) {
+                            HStack(spacing: 12) {
                                 Text(row.time)
                                     .font(StrandFont.subhead)
                                     .foregroundStyle(StrandPalette.textSecondary)
@@ -1931,7 +1933,7 @@ struct MetricDetailView: View {
                                     .foregroundStyle(readingSourceTint(row.source))
                                     .frame(maxWidth: .infinity, alignment: .trailing)
                             }
-                            .padding(.vertical, NoopMetrics.space2)
+                            .padding(.vertical, 8)
                             .accessibilityElement(children: .combine)
                             .accessibilityLabel("\(row.time), \(row.value), \(row.source)")
                             if idx < shown.count - 1 {
@@ -2002,7 +2004,7 @@ struct MetricDetailView: View {
         let rows = correlationCache
         return NoopCard(tint: metricDomain(metric).color) {
             VStack(alignment: .leading, spacing: NoopMetrics.gap) {
-                VStack(alignment: .leading, spacing: NoopMetrics.spaceHalf) {
+                VStack(alignment: .leading, spacing: 2) {
                     Text("What correlates").strandOverline()
                     Text("Pearson r over the visible window · |r| ≥ 0.30, n ≥ 10")
                         .font(StrandFont.footnote)
@@ -2037,12 +2039,12 @@ struct MetricDetailView: View {
     @ViewBuilder
     private func correlationRowView(_ row: CorrRow) -> some View {
         let color = correlationColor(row.r)
-        HStack(spacing: NoopMetrics.space3) {
+        HStack(spacing: 12) {
             Image(systemName: row.metric.icon)
                 .font(.system(size: 14, weight: .medium))
                 .foregroundStyle(StrandPalette.textSecondary)
                 .frame(width: 22)
-            VStack(alignment: .leading, spacing: NoopMetrics.spaceHalf) {
+            VStack(alignment: .leading, spacing: 1) {
                 Text(row.metric.title)
                     .font(StrandFont.body)
                     .foregroundStyle(StrandPalette.textPrimary)
@@ -2050,8 +2052,8 @@ struct MetricDetailView: View {
                     .font(StrandFont.footnote)
                     .foregroundStyle(StrandPalette.textTertiary)
             }
-            Spacer(minLength: NoopMetrics.space2)
-            HStack(spacing: NoopMetrics.space2_5) {
+            Spacer(minLength: 8)
+            HStack(spacing: 10) {
                 // The strength bar as the signature liquid tube — filled to |r|, tinted by the
                 // correlation's sign (positive green / negative red), posed (static) so a list of them
                 // costs one cached frame each. Replaces the flat capsule with the liquid range-bar idiom.
@@ -2064,7 +2066,7 @@ struct MetricDetailView: View {
                     .frame(width: 52, alignment: .trailing)
             }
         }
-        .padding(.vertical, NoopMetrics.space2_5)
+        .padding(.vertical, 10)
         .accessibilityElement(children: .combine)
         .accessibilityLabel("\(row.metric.title), correlation \(String(format: "%.2f", row.r)), \(row.n) days")
     }

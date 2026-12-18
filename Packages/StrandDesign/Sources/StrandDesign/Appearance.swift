@@ -97,7 +97,7 @@ public enum AccentColor: String, CaseIterable, Identifiable, Sendable {
     /// The custom colour's hex, kept separate so switching away from `.custom` and back keeps the choice.
     public static let customHexKey = "accent.customHex"
     /// Seeds the custom picker (mint) so a fresh `.custom` selection is not black.
-    public static let defaultCustomHex = "#166EBC"
+    public static let defaultCustomHex = "#2A78C8"
 
     public var label: String {
         switch self {
@@ -131,23 +131,13 @@ public enum AccentColor: String, CaseIterable, Identifiable, Sendable {
     /// composites over whatever surface is behind it — the same 0.18 the mint world uses.
     public var accentMuted: Color {
         switch self {
-        case .mint:      return NoopVisualStyle.mintMuted   // solid, so accent text on it measures
+        case .mint:      return NoopVisualStyle.mintDeep.opacity(0.18)
         case .whoopBlue: return Color(light: "#234F9E", dark: "#60A0E0").opacity(0.18)
         case .custom:    return Color(hex: StrandPalette.customAccentHex).opacity(0.18)
         }
     }
 
     public var focusRing: Color { accent }
-
-    /// The accent fill while pressed: one step further from the label colour (`onAccent`), so the label
-    /// keeps its contrast instead of washing out the way a lighter "hover" did under white text.
-    public var accentPressed: Color {
-        switch self {
-        case .mint:      return NoopVisualStyle.mintPressed
-        case .whoopBlue: return Color(light: "#123D8B", dark: "#8FBEEC")
-        case .custom:    return Color(hex: StrandPalette.customAccentHex)
-        }
-    }
 
     /// Blend an sRGB hex toward white by `amount` (0…1) — the deterministic "hover" derivation for a
     /// custom accent, so a single picked colour still gets a sensible brighter pressed state.

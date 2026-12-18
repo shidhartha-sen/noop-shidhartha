@@ -61,7 +61,7 @@ public struct StatePill: View {
         // One pill style app-wide (2026-12): a solid fill and no border; the dot and text in one
         // plain colour. Success / warning / failure pills are solid green / amber / red with white;
         // every other pill sits on the lifted pill surface with primary text.
-        HStack(spacing: NoopMetrics.space1_5) {
+        HStack(spacing: 6) {
             if showsDot {
                 ConnectionDot(tone: tone, pulsing: pulsing, size: 7, tint: tone.pillForeground)
             }
@@ -70,8 +70,8 @@ public struct StatePill: View {
                 .tracking(0.4)
                 .foregroundStyle(tone.pillForeground)
         }
-        .padding(.horizontal, NoopMetrics.space2_5)
-        .padding(.vertical, NoopMetrics.space1)
+        .padding(.horizontal, 10)
+        .padding(.vertical, 5)
         .background(Capsule(style: .continuous).fill(tone.pillFill))
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(title)
@@ -141,36 +141,36 @@ public struct ConnectionDot: View {
 
 #if DEBUG
 #Preview("StatePill / ConnectionDot") {
-    VStack(alignment: .leading, spacing: NoopMetrics.space4_5) {
-        HStack(spacing: NoopMetrics.space2_5) {
+    VStack(alignment: .leading, spacing: 18) {
+        HStack(spacing: 10) {
             StatePill("Connected", tone: .positive)
             StatePill("Syncing", tone: .accent, pulsing: true)
             StatePill("Battery 14%", tone: .warning)
             StatePill("Disconnected", tone: .critical)
             StatePill("Idle", tone: .neutral, showsDot: false)
         }
-        HStack(spacing: NoopMetrics.space4) {
+        HStack(spacing: 16) {
             ConnectionDot(tone: .positive)
             ConnectionDot(tone: .accent, pulsing: true)
             ConnectionDot(tone: .warning)
             ConnectionDot(tone: .critical, pulsing: true)
         }
         // mimic the sidebar strap-status footer chip
-        HStack(spacing: NoopMetrics.space2_5) {
+        HStack(spacing: 10) {
             Image(systemName: "applewatch")
                 .foregroundStyle(StrandPalette.textSecondary)
-            VStack(alignment: .leading, spacing: NoopMetrics.spaceHalf) {
+            VStack(alignment: .leading, spacing: 1) {
                 Text("Whoop 4.0").font(StrandFont.subhead).foregroundStyle(StrandPalette.textPrimary)
                 Text("87% · streaming").font(StrandFont.footnote).foregroundStyle(StrandPalette.textTertiary)
             }
             Spacer()
             ConnectionDot(tone: .positive, pulsing: true)
         }
-        .padding(NoopMetrics.space3)
+        .padding(12)
         .background(NoopPanelSurface(cornerRadius: NoopMetrics.tileRadius))
         .frame(width: 300)
     }
-    .padding(NoopMetrics.sectionSpacing)
+    .padding(28)
     .frame(width: 560, height: 280)
     .background(StrandPalette.surfaceBase)
     .preferredColorScheme(.dark)

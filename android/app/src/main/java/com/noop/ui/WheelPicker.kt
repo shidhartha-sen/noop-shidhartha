@@ -64,7 +64,7 @@ fun WheelPickerField(
     var open by remember { mutableStateOf(false) }
     Row(
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(Metrics.space8),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
         modifier = Modifier
             .clip(RoundedCornerShape(Metrics.cornerChip))
             .clickable(enabled = options.isNotEmpty()) { open = true }

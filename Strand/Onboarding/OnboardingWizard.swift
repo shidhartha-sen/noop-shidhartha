@@ -82,12 +82,12 @@ public struct OnboardingWizard: View {
                 .frame(maxWidth: 620, maxHeight: .infinity)
                 .transition(stepTransition)
                 .id(step)                       // re-runs the transition per step
-                .padding(.horizontal, NoopMetrics.space10)
+                .padding(.horizontal, 40)
 
                 // Bottom: the thread (progress) + the forward CTA.
                 bottomBar
-                    .padding(.horizontal, NoopMetrics.space10)
-                    .padding(.top, NoopMetrics.space6)
+                    .padding(.horizontal, 40)
+                    .padding(.top, 24)
                     .padding(.bottom, 36)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -108,10 +108,29 @@ public struct OnboardingWizard: View {
     // MARK: Backgrounds
 
     private var background: some View {
-        // The plain page colour (2026-12 revamp): no ambient bloom, no wash. The illustrations carry
-        // the colour.
-        StrandPalette.surfaceBase
+        ZStack {
+            StrandPalette.surfaceBase
+            // A slow ambient bloom that breathes — the substrate feels alive. Kept subtle
+            // (≈⅓ the old gold opacity) so it's a minimal gold hint, not a wash.
+            RadialGradient(
+                colors: [StrandPalette.glowAmbient.opacity(0.18), .clear],
+                center: .center,
+                startRadius: 40,
+                endRadius: glow ? 620 : 480
+            )
+            .blendMode(.plusLighter)
+            .opacity(glow ? 0.4 : 0.28)
+            .animation(StrandMotion.breathe(reduced: poseStill), value: glow)
             .ignoresSafeArea()
+
+            // A faint indigo wash from the top — instrument-grade depth.
+            LinearGradient(
+                colors: [StrandPalette.accentMuted.opacity(0.20), .clear],
+                startPoint: .top,
+                endPoint: .center
+            )
+            .ignoresSafeArea()
+        }
     }
 
     // MARK: Top bar
@@ -122,7 +141,7 @@ public struct OnboardingWizard: View {
                 Color.clear.frame(width: 64, height: 28)
             } else {
                 Button(action: back) {
-                    HStack(spacing: NoopMetrics.space1_5) {
+                    HStack(spacing: 6) {
                         Image(systemName: "chevron.left")
                         Text("Back")
                     }
@@ -145,12 +164,12 @@ public struct OnboardingWizard: View {
 
     @ViewBuilder
     private var bottomBar: some View {
-        VStack(spacing: NoopMetrics.sectionSpacing) {
+        VStack(spacing: 28) {
             ThreadProgress(progress: progress)
                 .frame(height: 3)
                 .frame(maxWidth: 620)
 
-            HStack(spacing: NoopMetrics.space3_5) {
+            HStack(spacing: 14) {
                 PrimaryButton(title: ctaTitle, systemImage: ctaIcon, action: primaryAction)
                     .frame(maxWidth: .infinity)
             }
@@ -257,7 +276,7 @@ private struct WelcomeStep: View {
     @State private var appear = false
     var body: some View {
         StepShell {
-            VStack(spacing: NoopMetrics.space6) {
+            VStack(spacing: 24) {
                 Spacer()
                 // The hero mark — the Engraved titanium BrandMark (open gold ring +
                 // core dot on a brushed-titanium tile). Clean and flat; it draws in
@@ -310,9 +329,7 @@ private struct WhatItDoesStep: View {
 
     var body: some View {
         StepShell(title: String(localized: "What NOOP does"), subtitle: String(localized: "Three quiet promises.")) {
-            VStack(spacing: NoopMetrics.space3_5) {
-                OnboardingIllustration(motif: .heart, size: 140)
-                    .padding(.bottom, NoopMetrics.space2)
+            VStack(spacing: 14) {
                 ForEach(Array(slides.enumerated()), id: \.element.id) { index, slide in
                     SlideRow(slide: slide, index: index)
                 }
@@ -326,7 +343,7 @@ private struct WhatItDoesStep: View {
         @State private var shown = false
         var body: some View {
             StrandCard {
-                HStack(spacing: NoopMetrics.space4) {
+                HStack(spacing: 16) {
                     ZStack {
                         RoundedRectangle(cornerRadius: NoopMetrics.tileRadius, style: .continuous)
                             .fill(slide.tint.opacity(0.14))
@@ -335,7 +352,7 @@ private struct WhatItDoesStep: View {
                             .font(.system(size: 20, weight: .semibold))
                             .foregroundStyle(slide.tint)
                     }
-                    VStack(alignment: .leading, spacing: NoopMetrics.space1) {
+                    VStack(alignment: .leading, spacing: 4) {
                         Text(slide.title)
                             .font(StrandFont.headline)
                             .foregroundStyle(StrandPalette.textPrimary)
@@ -363,17 +380,15 @@ private struct ExpectationsStep: View {
     var body: some View {
         StepShell(title: String(localized: "What to expect"),
                   subtitle: String(localized: "A few honest words, so nothing's a surprise.")) {
-            VStack(spacing: NoopMetrics.space3) {
-                OnboardingIllustration(motif: .moon, size: 140)
-                    .padding(.bottom, NoopMetrics.space2)
+            VStack(spacing: 12) {
                 ForEach(Array(AppChangelog.expectations.enumerated()), id: \.element.id) { index, e in
-                    HStack(alignment: .top, spacing: NoopMetrics.space3_5) {
+                    HStack(alignment: .top, spacing: 14) {
                         Image(systemName: e.icon)
                             .font(.system(size: 18, weight: .medium))
                             .foregroundStyle(StrandPalette.accent)
                             .frame(width: 26)
-                            .padding(.top, NoopMetrics.spaceHalf)
-                        VStack(alignment: .leading, spacing: NoopMetrics.space1) {
+                            .padding(.top, 2)
+                        VStack(alignment: .leading, spacing: 3) {
                             Text(e.title).font(StrandFont.headline)
                                 .foregroundStyle(StrandPalette.textPrimary)
                             Text(e.body).font(StrandFont.subhead)
@@ -382,7 +397,7 @@ private struct ExpectationsStep: View {
                         }
                         Spacer(minLength: 0)
                     }
-                    .padding(NoopMetrics.space3_5)
+                    .padding(14)
                     .frame(maxWidth: 520, alignment: .leading)
                     .background(NoopPanelSurface(cornerRadius: NoopMetrics.tileRadius))
                     .opacity(shown ? 1 : 0)
@@ -410,13 +425,13 @@ private struct ExpectationsStep: View {
     /// One expectation callout, matching the data-driven rows above so the iOS-only addition is visually
     /// identical to the rest of the list.
     private func expectationRow(icon: String, title: String, body: String) -> some View {
-        HStack(alignment: .top, spacing: NoopMetrics.space3_5) {
+        HStack(alignment: .top, spacing: 14) {
             Image(systemName: icon)
                 .font(.system(size: 18, weight: .medium))
                 .foregroundStyle(StrandPalette.accent)
                 .frame(width: 26)
-                .padding(.top, NoopMetrics.spaceHalf)
-            VStack(alignment: .leading, spacing: NoopMetrics.space1) {
+                .padding(.top, 2)
+            VStack(alignment: .leading, spacing: 3) {
                 Text(title).font(StrandFont.headline)
                     .foregroundStyle(StrandPalette.textPrimary)
                 Text(body).font(StrandFont.subhead)
@@ -425,7 +440,7 @@ private struct ExpectationsStep: View {
             }
             Spacer(minLength: 0)
         }
-        .padding(NoopMetrics.space3_5)
+        .padding(14)
         .frame(maxWidth: 520, alignment: .leading)
         .background(NoopPanelSurface(cornerRadius: NoopMetrics.tileRadius))
     }
@@ -443,8 +458,21 @@ private struct BluetoothStep: View {
     var body: some View {
         StepShell(title: String(localized: "A quick word before we connect"),
                   subtitle: String(localized: "\(Platform.deviceNoun) will ask for Bluetooth in a moment.")) {
-            VStack(spacing: NoopMetrics.space6) {
-                OnboardingIllustration(motif: .signal, size: 140)
+            VStack(spacing: 24) {
+                ZStack {
+                    Circle()
+                        .stroke(StrandPalette.accent.opacity(0.25), lineWidth: 2)
+                        .frame(width: 120, height: 120)
+                        .scaleEffect(pulse ? 1.25 : 0.9)
+                        .opacity(pulse ? 0 : 0.8)
+                    Circle()
+                        .fill(StrandPalette.accentMuted.opacity(0.5))
+                        .frame(width: 86, height: 86)
+                    Image(systemName: "wave.3.right")
+                        .font(.system(size: 34, weight: .semibold))
+                        .foregroundStyle(StrandPalette.accent)
+                }
+                .frame(height: 130)
 
                 InfoCard(
                     icon: "lock.fill",
@@ -471,9 +499,18 @@ private struct WearStep: View {
         StepShell(title: String(localized: "Put your strap on"),
                   subtitle: String(localized: "And make sure it's charged.")) {
             VStack(spacing: 22) {
-                OnboardingIllustration(motif: .strap, size: 140)
+                ZStack {
+                    Circle()
+                        .fill(StrandPalette.accent.opacity(0.16))
+                        .frame(width: 130, height: 130)
+                        .blur(radius: 24)
+                    Image(systemName: "applewatch.side.right")
+                        .font(.system(size: 58, weight: .regular))
+                        .foregroundStyle(StrandPalette.textPrimary)
+                }
+                .frame(height: 140)
 
-                VStack(spacing: NoopMetrics.space3) {
+                VStack(spacing: 12) {
                     Checkline(text: String(localized: "Wear it snug on your wrist or bicep, sensor against skin."))
                     Checkline(text: String(localized: "Give it a few minutes of charge if the battery is low."))
                     Checkline(text: String(localized: "Keep it within about a metre of \(Platform.deviceNounPhrase)."))
@@ -501,14 +538,14 @@ private struct ScanStep: View {
     var body: some View {
         StepShell(title: String(localized: "Find your strap"),
                   subtitle: live.bonded ? String(localized: "Bonded. You're set.") : String(localized: "Pick your strap below, then tap Scan. NOOP will find it.")) {
-            VStack(spacing: NoopMetrics.space6) {
+            VStack(spacing: 24) {
                 RadarSweep(active: scanning && !live.bonded, bonded: live.bonded)
                     .frame(width: 220, height: 220)
 
                 statusLine
 
                 if !live.bonded {
-                    VStack(spacing: NoopMetrics.space2) {
+                    VStack(spacing: 8) {
                         Text("Which strap are you pairing?").font(StrandFont.caption)
                             .foregroundStyle(StrandPalette.textSecondary)
                         SegmentedPillControl(
@@ -593,8 +630,8 @@ private struct ScanStep: View {
     // The calm, never-alarmist "can't find it" card.
     private var reassurance: some View {
         StrandCard {
-            VStack(alignment: .leading, spacing: NoopMetrics.space3_5) {
-                HStack(spacing: NoopMetrics.space2_5) {
+            VStack(alignment: .leading, spacing: 14) {
+                HStack(spacing: 10) {
                     Image(systemName: "info.circle.fill")
                         .foregroundStyle(StrandPalette.statusWarning)
                     Text("Don't see it? That's normal.")
@@ -609,7 +646,7 @@ private struct ScanStep: View {
 
                 Divider().overlay(StrandPalette.hairline)
 
-                VStack(alignment: .leading, spacing: NoopMetrics.space2_5) {
+                VStack(alignment: .leading, spacing: 10) {
                     Checkline(text: String(localized: "It's charged and worn. The sensor needs skin contact to wake."))
                     Checkline(text: String(localized: "It isn't held by the WHOOP phone app. Only one host at a time: close the app or turn off its Bluetooth."))
                     Checkline(text: String(localized: "It's within about a metre of \(Platform.deviceNounPhrase)."))
@@ -619,7 +656,7 @@ private struct ScanStep: View {
                     Label("Try again", systemImage: "arrow.clockwise")
                 }
                 .tapButtonStyle(SecondaryButtonStyle())
-                .padding(.top, NoopMetrics.spaceHalf)
+                .padding(.top, 2)
             }
         }
         .frame(maxWidth: 480)
@@ -639,7 +676,7 @@ private struct BondedStep: View {
     @State private var bloom = false
     var body: some View {
         StepShell {
-            VStack(spacing: NoopMetrics.space6) {
+            VStack(spacing: 26) {
                 Spacer()
                 ZStack {
                     Circle()
@@ -660,7 +697,7 @@ private struct BondedStep: View {
                 }
                 .frame(height: 210)
 
-                VStack(spacing: NoopMetrics.space2) {
+                VStack(spacing: 8) {
                     Text("You're connected.")
                         .font(StrandFont.title1)
                         .foregroundStyle(StrandPalette.textPrimary)
@@ -709,9 +746,9 @@ private struct ProfileStep: View {
     var body: some View {
         StepShell(title: String(localized: "About you"),
                   subtitle: String(localized: "So your zones, calories and baselines are accurate.")) {
-            VStack(spacing: NoopMetrics.space4) {
+            VStack(spacing: 16) {
                 StrandCard {
-                    VStack(spacing: NoopMetrics.space4_5) {
+                    VStack(spacing: 18) {
                         // #146: capture a date of birth so age advances on its own instead of going stale.
                         DatePicker(selection: $profile.dateOfBirth,
                                    in: ProfileStore.dateOfBirthRange,
@@ -723,8 +760,8 @@ private struct ProfileStep: View {
 
                         Divider().overlay(StrandPalette.hairline)
 
-                        VStack(alignment: .leading, spacing: NoopMetrics.space2) {
-                            Text("Sex").settingsLabel()
+                        VStack(alignment: .leading, spacing: 8) {
+                            Text("Sex").strandOverline()
                             Picker("Sex", selection: $profile.sex) {
                                 ForEach(sexes, id: \.0) { key, label in
                                     Text(label).tag(key)
@@ -738,8 +775,8 @@ private struct ProfileStep: View {
 
                         // Keep the two choices explicit here: "Metric/Imperial" alone cannot describe
                         // common mixed conventions such as Canadian pounds with kilometres.
-                        VStack(alignment: .leading, spacing: NoopMetrics.space2) {
-                            Text("Body measurements").settingsLabel()
+                        VStack(alignment: .leading, spacing: 8) {
+                            Text("Body measurements").strandOverline()
                             Picker("Body measurements", selection: $unitSystemRaw) {
                                 Text("Metric").tag(UnitSystem.metric.rawValue)
                                 Text("Imperial").tag(UnitSystem.imperial.rawValue)
@@ -750,8 +787,8 @@ private struct ProfileStep: View {
 
                         Divider().overlay(StrandPalette.hairline)
 
-                        VStack(alignment: .leading, spacing: NoopMetrics.space2) {
-                            Text("Exercise distance & pace").settingsLabel()
+                        VStack(alignment: .leading, spacing: 8) {
+                            Text("Exercise distance & pace").strandOverline()
                             Picker("Exercise distance & pace", selection: distanceSystemBinding) {
                                 Text("Kilometres").tag(UnitSystem.metric.rawValue)
                                 Text("Miles").tag(UnitSystem.imperial.rawValue)
@@ -779,7 +816,7 @@ private struct ProfileStep: View {
                     }
                 }
 
-                HStack(spacing: NoopMetrics.space2) {
+                HStack(spacing: 8) {
                     Image(systemName: "bolt.heart")
                         .foregroundStyle(StrandPalette.accent)
                     Text("Estimated max heart rate · \(profile.hrMax) bpm")
@@ -801,7 +838,7 @@ private struct ImportStep: View {
     var body: some View {
         StepShell(title: String(localized: "Bring your history"),
                   subtitle: String(localized: "Optional: import now, or continue and return to Data Sources later.")) {
-            VStack(spacing: NoopMetrics.space4_5) {
+            VStack(spacing: 18) {
                 ZStack {
                     Circle()
                         .fill(StrandPalette.accentMuted.opacity(0.45))
@@ -819,7 +856,7 @@ private struct ImportStep: View {
                 )
 
                 StrandCard {
-                    VStack(spacing: NoopMetrics.space2_5) {
+                    VStack(spacing: 10) {
                         ImportActionButton(
                             title: model.isImporting(.whoop) ? String(localized: "Importing…") : String(localized: "Import WHOOP export"),
                             systemImage: "tray.and.arrow.down",
@@ -933,7 +970,7 @@ private struct NotificationsStep: View {
     var body: some View {
         StepShell(title: String(localized: "Stay in the loop"),
                   subtitle: String(localized: "NOOP can tap your wrist when your \(Platform.deviceNoun) needs you. No glance at the screen required.")) {
-            VStack(spacing: NoopMetrics.space6) {
+            VStack(spacing: 24) {
                 ZStack {
                     Circle()
                         .stroke(StrandPalette.accent.opacity(0.25), lineWidth: 2)
@@ -961,7 +998,7 @@ private struct NotificationsStep: View {
                     message: String(localized: "NOOP taps your strap so an alert lands on your wrist instead of your screen. No need to reach for it. Everything stays on \(Platform.deviceNounPhrase).")
                 )
 
-                VStack(spacing: NoopMetrics.space3) {
+                VStack(spacing: 12) {
                     Checkline(text: String(localized: "Strain nudges and your smart alarm tap your wrist the moment they fire."))
                     Checkline(text: String(localized: "It all stays on your strap and \(Platform.deviceNounPhrase): no account, no cloud."))
                 }
@@ -974,7 +1011,7 @@ private struct NotificationsStep: View {
                     message: String(localized: "When the \(Platform.deviceNoun) apps you choose send a notification, NOOP taps your strap: Slack, Calendar, Messages, whatever matters. Everything stays on \(Platform.deviceNounPhrase).")
                 )
 
-                VStack(spacing: NoopMetrics.space3) {
+                VStack(spacing: 12) {
                     Checkline(text: String(localized: "Pick which apps reach your wrist in Settings → Notifications."))
                     Checkline(text: String(localized: "Strain nudges and your smart alarm tap your wrist the same way."))
                 }
@@ -992,13 +1029,27 @@ private struct DoneStep: View {
     @State private var appear = false
     var body: some View {
         StepShell {
-            VStack(spacing: NoopMetrics.space5) {
+            VStack(spacing: 22) {
                 Spacer()
-                OnboardingIllustration(motif: .done, size: 150)
-                    .scaleEffect(appear ? 1 : 0.9)
-                    .opacity(appear ? 1 : 0)
+                ZStack {
+                    Circle()
+                        .fill(StrandPalette.recovery100)
+                        .frame(width: 120, height: 120)
+                        .blur(radius: 64)
+                        .opacity(appear ? 0.5 : 0)
+                        .blendMode(.plusLighter)
+                    Image(systemName: "point.topleft.down.curvedto.point.bottomright.up")
+                        .font(.system(size: 52, weight: .light))
+                        .foregroundStyle(
+                            LinearGradient(gradient: StrandPalette.recoveryGradient,
+                                           startPoint: .topLeading, endPoint: .bottomTrailing)
+                        )
+                        .scaleEffect(appear ? 1 : 0.8)
+                        .opacity(appear ? 1 : 0)
+                }
+                .frame(height: 130)
 
-                VStack(spacing: NoopMetrics.space2_5) {
+                VStack(spacing: 10) {
                     Text("Your thread starts here.")
                         .font(StrandFont.title1)
                         .foregroundStyle(StrandPalette.textPrimary)
@@ -1031,7 +1082,7 @@ private struct AppearanceStep: View {
     var body: some View {
         StepShell(title: String(localized: "Make it yours"),
                   subtitle: String(localized: "Choose how NOOP looks. The whole app updates as you tap. You can change this any time in Settings → Appearance.")) {
-            VStack(spacing: NoopMetrics.sectionSpacing) {
+            VStack(spacing: 28) {
                 Image(systemName: "circle.lefthalf.filled")
                     .font(.system(size: 56, weight: .light))
                     .foregroundStyle(StrandPalette.accent)
@@ -1055,9 +1106,9 @@ private struct StepShell<Content: View>: View {
 
     var body: some View {
         ScrollView(.vertical, showsIndicators: false) {
-            VStack(spacing: NoopMetrics.space5) {
+            VStack(spacing: 20) {
                 if title != nil || subtitle != nil {
-                    VStack(spacing: NoopMetrics.space2) {
+                    VStack(spacing: 8) {
                         if let title {
                             Text(title)
                                 .font(StrandFont.title1)
@@ -1071,12 +1122,12 @@ private struct StepShell<Content: View>: View {
                                 .multilineTextAlignment(.center)
                         }
                     }
-                    .padding(.top, NoopMetrics.space2)
+                    .padding(.top, 8)
                 }
                 content()
             }
             .frame(maxWidth: .infinity)
-            .padding(.vertical, NoopMetrics.space6)
+            .padding(.vertical, 24)
         }
         #if os(iOS)
         // #697/#horizontal-swipe parity, see ScreenScaffold. First-run wizard, every step routes
@@ -1213,7 +1264,7 @@ private struct InfoCard: View {
     let message: String
     var body: some View {
         StrandCard {
-            HStack(alignment: .top, spacing: NoopMetrics.space3_5) {
+            HStack(alignment: .top, spacing: 14) {
                 ZStack {
                     RoundedRectangle(cornerRadius: NoopMetrics.tileRadius, style: .continuous)
                         .fill(tint.opacity(0.14))
@@ -1222,7 +1273,7 @@ private struct InfoCard: View {
                         .font(.system(size: 18, weight: .semibold))
                         .foregroundStyle(tint)
                 }
-                VStack(alignment: .leading, spacing: NoopMetrics.space1) {
+                VStack(alignment: .leading, spacing: 5) {
                     Text(title)
                         .font(StrandFont.headline)
                         .foregroundStyle(StrandPalette.textPrimary)
@@ -1241,11 +1292,11 @@ private struct InfoCard: View {
 private struct Checkline: View {
     let text: String
     var body: some View {
-        HStack(alignment: .top, spacing: NoopMetrics.space2_5) {
+        HStack(alignment: .top, spacing: 10) {
             Image(systemName: "checkmark.circle.fill")
                 .font(.system(size: 14))
                 .foregroundStyle(StrandPalette.statusPositive)
-                .padding(.top, NoopMetrics.spaceHalf)
+                .padding(.top, 1)
             Text(text)
                 .font(StrandFont.subhead)
                 .foregroundStyle(StrandPalette.textSecondary)
@@ -1260,7 +1311,7 @@ private struct FieldRow: View {
     let value: String
     var body: some View {
         HStack {
-            Text(label).settingsLabel()
+            Text(label).strandOverline()
             Spacer()
             Text(value)
                 .font(StrandFont.bodyNumber)
@@ -1276,7 +1327,7 @@ private struct DisclosureToggle: View {
         Button {
             withAnimation(StrandMotion.gentle) { open.toggle() }
         } label: {
-            HStack(spacing: NoopMetrics.space1_5) {
+            HStack(spacing: 6) {
                 Image(systemName: open ? "chevron.up" : "chevron.down")
                 Text(label)
             }
@@ -1295,7 +1346,7 @@ private struct ImportActionButton: View {
 
     var body: some View {
         Button(action: action) {
-            HStack(spacing: NoopMetrics.space2_5) {
+            HStack(spacing: 10) {
                 Image(systemName: systemImage)
                     .font(StrandFont.subhead)
                     .frame(width: 18)
@@ -1322,7 +1373,7 @@ private struct PrimaryButton: View {
     let action: () -> Void
     var body: some View {
         Button(action: action) {
-            HStack(spacing: NoopMetrics.space2) {
+            HStack(spacing: 8) {
                 Text(title).font(StrandFont.headline)
                 if let systemImage {
                     Image(systemName: systemImage).font(.system(size: 14, weight: .semibold))
@@ -1337,12 +1388,12 @@ private struct PrimaryButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .frame(maxWidth: .infinity)
-            .foregroundStyle(StrandPalette.onAccent)
-            .padding(.vertical, NoopMetrics.space3_5)
-            .padding(.horizontal, NoopMetrics.space5)
+            .foregroundStyle(Color.white)
+            .padding(.vertical, 14)
+            .padding(.horizontal, 20)
             .background(
                 RoundedRectangle(cornerRadius: NoopMetrics.tileRadius, style: .continuous)
-                    .fill(configuration.isPressed ? StrandPalette.accentPressed : StrandPalette.accent)
+                    .fill(configuration.isPressed ? StrandPalette.accentHover : StrandPalette.accent)
             )
             .shadow(color: StrandPalette.accent.opacity(0.4), radius: 12, y: 4)
             .scaleEffect(configuration.isPressed ? 0.985 : 1)
@@ -1355,8 +1406,8 @@ private struct SecondaryButtonStyle: ButtonStyle {
         configuration.label
             .font(StrandFont.subhead.weight(.semibold))
             .foregroundStyle(StrandPalette.textPrimary)
-            .padding(.vertical, NoopMetrics.space2_5)
-            .padding(.horizontal, NoopMetrics.space4_5)
+            .padding(.vertical, 11)
+            .padding(.horizontal, 18)
             .background(NoopPanelSurface(cornerRadius: NoopMetrics.tileRadius))
             .overlay(
                 RoundedRectangle(cornerRadius: NoopMetrics.tileRadius, style: .continuous)

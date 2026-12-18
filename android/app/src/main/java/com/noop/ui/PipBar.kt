@@ -150,11 +150,11 @@ fun PipBarRow(
             .clearAndSetSemantics {
                 contentDescription = if (unit != null) "$label: $valueText $unit" else "$label: $valueText"
             },
-        verticalArrangement = Arrangement.spacedBy(Metrics.space8),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         // UPPERCASE label.
         Text(
-            text = label,
+            text = label.uppercase(),
             style = NoopType.overline,
             color = Palette.textSecondary,
         )
@@ -171,7 +171,7 @@ fun PipBarRow(
                     text = unit,
                     style = NoopType.headline,
                     color = Palette.textTertiary,
-                    modifier = Modifier.padding(start = Metrics.space4, bottom = Metrics.space2),
+                    modifier = Modifier.padding(start = 4.dp, bottom = 2.dp),
                 )
             }
         }

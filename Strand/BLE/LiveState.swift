@@ -46,7 +46,7 @@ public final class LiveState: ObservableObject {
     /// so the next connection can bump this again.
     @Published public var connectSettled: Int = 0
     /// True ONLY when a non-WHOOP live source (currently the Oura ring) is actively streaming live HR.
-    /// This is the green "Streaming" signal for sources that have no WHOOP-style encrypted bond: it is
+    /// This is the green "STREAMING" signal for sources that have no WHOOP-style encrypted bond: it is
     /// DELIBERATELY separate from `bonded`, which carries WHOOP encrypted-bond + buzz semantics (it gates
     /// haptics in AppModel / BreathingView) and must not be set by the Oura path. The menu-bar pill reads
     /// this to show STREAMING for a live ring while leaving the WHOOP bonded logic untouched. The owning

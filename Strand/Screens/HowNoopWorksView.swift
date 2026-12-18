@@ -36,7 +36,7 @@ struct HowNoopWorksView: View {
             switch self {
             case .sleepSorting: return String(localized: "How your sleep is sorted")
             case .scores:       return String(localized: "How your scores work")
-            case .recording:    return String(localized: "What “recording” means")
+            case .recording:    return String(localized: "What \"recording\" means")
             case .provenance:   return String(localized: "Where your numbers come from")
             }
         }
@@ -46,9 +46,9 @@ struct HowNoopWorksView: View {
             case .sleepSorting:
                 return String(localized: "NOOP picks your main sleep as your longest real block, and (once it has learned your usual hours) the one nearest your normal sleep time. Everything else that day is a nap. You can always edit bed and wake times.")
             case .scores:
-                return String(localized: "Charge, Effort and Rest are scored on your own device from your strap data. Charge needs about four nights of sleep to learn your baseline (that's “Calibrating”, counted as nights of 4 on the ring), and keeps sharpening over your first couple of weeks. On a WHOOP 5 or MG the strap banks little history, so that count can sit at 0 of 4 until you have worn it across a few nights. That's the strap's sync limit, not a fault. Before there's a number, NOOP shows what it can without faking one.")
+                return String(localized: "Charge, Effort and Rest are scored on your own device from your strap data. Charge needs about four nights of sleep to learn your baseline (that's \"Calibrating\", counted as nights of 4 on the ring), and keeps sharpening over your first couple of weeks. On a WHOOP 5 or MG the strap banks little history, so that count can sit at 0 of 4 until you have worn it across a few nights. That's the strap's sync limit, not a fault. Before there's a number, NOOP shows what it can without faking one.")
             case .recording:
-                return String(localized: "When your strap is connected NOOP is saving data live. “Last synced” tells you how fresh it is. If it says “Not recording”, reconnect.")
+                return String(localized: "When your strap is connected NOOP is saving data live. \"Last synced\" tells you how fresh it is. If it says \"Not recording\", reconnect.")
             case .provenance:
                 return String(localized: "A badge shows whether a number was scored on-device by NOOP, or imported from Whoop or Apple Health.")
             }
@@ -78,10 +78,10 @@ struct HowNoopWorksView: View {
         /// Short overline tag above the section title.
         var overline: String {
             switch self {
-            case .sleepSorting: return String(localized: "Sleep")
-            case .scores:       return String(localized: "Scores")
-            case .recording:    return String(localized: "Recording")
-            case .provenance:   return String(localized: "Provenance")
+            case .sleepSorting: return String(localized: "SLEEP")
+            case .scores:       return String(localized: "SCORES")
+            case .recording:    return String(localized: "RECORDING")
+            case .provenance:   return String(localized: "PROVENANCE")
             }
         }
     }
@@ -102,7 +102,7 @@ struct HowNoopWorksView: View {
                     scoringMethodsCard
                     footerNote
                 }
-                .padding(NoopMetrics.space5)
+                .padding(20)
             }
             #if os(iOS)
             // #697/#horizontal-swipe parity, see ScreenScaffold.
@@ -125,9 +125,10 @@ struct HowNoopWorksView: View {
     // MARK: - Header / footer
 
     private var header: some View {
-        HStack(spacing: NoopMetrics.space3) {
-            VStack(alignment: .leading, spacing: NoopMetrics.space1) {
-                Text("The basics").font(StrandFont.subhead)
+        HStack(spacing: 12) {
+            VStack(alignment: .leading, spacing: 4) {
+                Text("THE BASICS").font(StrandFont.overline)
+                    .tracking(StrandFont.overlineTracking)
                     .foregroundStyle(StrandPalette.textTertiary)
                 Text("How NOOP works").font(StrandFont.rounded(26, weight: .bold))
                     .foregroundStyle(StrandPalette.textPrimary)
@@ -144,34 +145,34 @@ struct HowNoopWorksView: View {
             .tapButtonStyle(.plain)
             .accessibilityLabel("Close")
         }
-        .padding(NoopMetrics.space5)
+        .padding(20)
     }
 
     private var footerBar: some View {
         HStack {
             Spacer()
             Button(action: onClose) {
-                Text("Got it").frame(minWidth: 120).padding(.vertical, NoopMetrics.space1)
+                Text("Got it").frame(minWidth: 120).padding(.vertical, 4)
             }
             .tapButtonStyle(.borderedProminent)
             .tint(StrandPalette.accent)
             .keyboardShortcut(.defaultAction)
         }
-        .padding(NoopMetrics.space4)
+        .padding(16)
     }
 
     // MARK: - Cards
 
     private var introCard: some View {
         NoopCard {
-            VStack(alignment: .leading, spacing: NoopMetrics.space3_5) {
-                Text("The one rule").font(StrandFont.subhead)
+            VStack(alignment: .leading, spacing: 14) {
+                Text("THE ONE RULE").font(StrandFont.overline)
+                    .tracking(StrandFont.overlineTracking)
                     .foregroundStyle(StrandPalette.textSecondary)
                 Text("NOOP never shows you a number it had to make up. If a score isn't ready, it tells you why and what to do next. Everything here runs on your device, from your strap.")
                     .font(StrandFont.subhead)
                     .foregroundStyle(StrandPalette.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
-                    .strandLongform()
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
@@ -181,23 +182,24 @@ struct HowNoopWorksView: View {
     /// title, then the plain-English body. The icon is decorative (hidden from
     /// VoiceOver); the card reads its title and body together.
     private func primerCard(_ section: Section) -> some View {
-        NoopCard() {
-            VStack(alignment: .leading, spacing: NoopMetrics.space3) {
-                HStack(spacing: NoopMetrics.space2_5) {
+        NoopCard(tint: section.tint) {
+            VStack(alignment: .leading, spacing: 12) {
+                HStack(spacing: 10) {
                     Image(systemName: section.icon)
                         .font(.system(size: 18))
                         .foregroundStyle(section.tint)
                         .frame(width: 24)
                         .accessibilityHidden(true)
-                    VStack(alignment: .leading, spacing: NoopMetrics.spaceHalf) {
+                    VStack(alignment: .leading, spacing: 2) {
                         Text(section.overline)
-                            .font(StrandFont.subhead)
+                            .font(StrandFont.overline)
+                            .tracking(StrandFont.overlineTracking)
+                            .textCase(.uppercase)
                             .foregroundStyle(section.tint)
                         Text(section.title)
                             .font(StrandFont.headline)
                             .foregroundStyle(StrandPalette.textPrimary)
                             .fixedSize(horizontal: false, vertical: true)
-                            .strandLongform()
                     }
                     Spacer(minLength: 0)
                 }
@@ -205,7 +207,6 @@ struct HowNoopWorksView: View {
                     .font(StrandFont.subhead)
                     .foregroundStyle(StrandPalette.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
-                    .strandLongform()
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
@@ -248,10 +249,10 @@ struct HowNoopWorksView: View {
         /// The short method-family tag shown as an overline next to the score name.
         var family: String {
             switch self {
-            case .charge:     return String(localized: "Resting HR + sleep + HRV")
-            case .effort:     return String(localized: "Banister TRIMP / HR zones")
-            case .rest:       return String(localized: "Duration + efficiency + stages")
-            case .fitnessAge: return String(localized: "NES / Hunt VO2max")
+            case .charge:     return String(localized: "RESTING HR + SLEEP + HRV")
+            case .effort:     return String(localized: "BANISTER TRIMP / HR ZONES")
+            case .rest:       return String(localized: "DURATION + EFFICIENCY + STAGES")
+            case .fitnessAge: return String(localized: "NES / HUNT VO2MAX")
             }
         }
 
@@ -268,23 +269,23 @@ struct HowNoopWorksView: View {
     /// A7 , the "How your scores are computed" card: one row per score naming its published method
     /// family, honest about the approach without claiming a proprietary-identical result.
     private var scoringMethodsCard: some View {
-        NoopCard() {
-            VStack(alignment: .leading, spacing: NoopMetrics.space3_5) {
-                HStack(spacing: NoopMetrics.space2_5) {
+        NoopCard(tint: DomainTheme.charge.color) {
+            VStack(alignment: .leading, spacing: 14) {
+                HStack(spacing: 10) {
                     Image(systemName: "function")
                         .font(.system(size: 18))
                         .foregroundStyle(DomainTheme.charge.color)
                         .frame(width: 24)
                         .accessibilityHidden(true)
-                    VStack(alignment: .leading, spacing: NoopMetrics.spaceHalf) {
-                        Text("Method")
-                            .font(StrandFont.subhead)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("METHOD")
+                            .font(StrandFont.overline)
+                            .tracking(StrandFont.overlineTracking)
                             .foregroundStyle(DomainTheme.charge.color)
                         Text("How your scores are computed")
                             .font(StrandFont.headline)
                             .foregroundStyle(StrandPalette.textPrimary)
                             .fixedSize(horizontal: false, vertical: true)
-                            .strandLongform()
                     }
                     Spacer(minLength: 0)
                 }
@@ -292,8 +293,7 @@ struct HowNoopWorksView: View {
                     .font(StrandFont.subhead)
                     .foregroundStyle(StrandPalette.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
-                    .strandLongform()
-                VStack(alignment: .leading, spacing: NoopMetrics.space3_5) {
+                VStack(alignment: .leading, spacing: 14) {
                     ForEach(ScoreMethod.allCases) { method in
                         methodRow(method)
                     }
@@ -305,13 +305,13 @@ struct HowNoopWorksView: View {
 
     /// One score-method row: the score name + its method-family overline, then the plain-English method.
     private func methodRow(_ m: ScoreMethod) -> some View {
-        VStack(alignment: .leading, spacing: NoopMetrics.space1) {
-            HStack(alignment: .firstTextBaseline, spacing: NoopMetrics.space2) {
+        VStack(alignment: .leading, spacing: 4) {
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
                 Text(m.name)
                     .font(StrandFont.subhead)
                     .foregroundStyle(StrandPalette.textPrimary)
                 Text(m.family)
-                    .font(StrandFont.subhead)
+                    .font(StrandFont.overline)
                     .tracking(0.4)
                     .foregroundStyle(m.tint)
                 Spacer(minLength: 0)
@@ -320,7 +320,6 @@ struct HowNoopWorksView: View {
                 .font(StrandFont.footnote)
                 .foregroundStyle(StrandPalette.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
-                .strandLongform()
         }
         .accessibilityElement(children: .combine)
         .accessibilityLabel("\(m.name). \(m.method)")
@@ -331,9 +330,8 @@ struct HowNoopWorksView: View {
             .font(StrandFont.footnote)
             .foregroundStyle(StrandPalette.textTertiary)
             .fixedSize(horizontal: false, vertical: true)
-            .strandLongform()
             .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.horizontal, NoopMetrics.space1)
+            .padding(.horizontal, 4)
     }
 }
 

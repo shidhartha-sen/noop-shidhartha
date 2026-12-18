@@ -34,8 +34,8 @@ struct CaffeineLogCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: NoopMetrics.gap) {
             SectionHeader("Caffeine", overline: "Log")
-            NoopCard {
-                VStack(alignment: .leading, spacing: NoopMetrics.space2_5) {
+            NoopCard(tint: StrandPalette.accent) {
+                VStack(alignment: .leading, spacing: 10) {
                     Text("Log a coffee, tea, or energy drink and NOOP shows a rough estimate of how much may still be active. It's a guide based on a typical 5 to 6 hour half-life, not a measurement.")
                         .font(StrandFont.footnote)
                         .foregroundStyle(StrandPalette.textTertiary)
@@ -92,9 +92,9 @@ struct CaffeineLogCard: View {
     /// computed from the dose-decay lead (`CaffeineDecay.cutoffMinutesSinceMidnight`), so it's never a magic
     /// number and matches the "still active" math.
     @ViewBuilder private var cutoffSection: some View {
-        VStack(alignment: .leading, spacing: NoopMetrics.space2_5) {
+        VStack(alignment: .leading, spacing: 10) {
             HStack {
-                VStack(alignment: .leading, spacing: NoopMetrics.spaceHalf) {
+                VStack(alignment: .leading, spacing: 2) {
                     Text("Cutoff before bed")
                         .font(StrandFont.subhead)
                         .foregroundStyle(StrandPalette.textPrimary)
@@ -103,7 +103,7 @@ struct CaffeineLogCard: View {
                         .foregroundStyle(StrandPalette.textTertiary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
-                Spacer(minLength: NoopMetrics.space2)
+                Spacer(minLength: 8)
                 Toggle("", isOn: $cutoffEnabled)
                     .labelsHidden().toggleStyle(.switch).tint(StrandPalette.accent)
                     .accessibilityLabel("Warn me about caffeine close to bedtime")
@@ -131,7 +131,7 @@ struct CaffeineLogCard: View {
     /// health claim, and it disappears the moment no logged intake is past cutoff.
     @ViewBuilder private var lateIntakeNudge: some View {
         if cutoffEnabled, latePastCutoffCount > 0 {
-            HStack(alignment: .top, spacing: NoopMetrics.space2) {
+            HStack(alignment: .top, spacing: 8) {
                 Image(systemName: "moon.zzz")
                     .font(StrandFont.footnote)
                     .foregroundStyle(StrandPalette.statusWarning)
@@ -141,7 +141,7 @@ struct CaffeineLogCard: View {
                     .foregroundStyle(StrandPalette.statusWarning)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            .padding(NoopMetrics.space2_5)
+            .padding(10)
             .background(StrandPalette.statusWarning.opacity(0.10),
                         in: RoundedRectangle(cornerRadius: NoopMetrics.tileRadius, style: .continuous))
             .accessibilityElement(children: .combine)
@@ -214,7 +214,7 @@ struct CaffeineLogCard: View {
     @ViewBuilder private var activeHint: some View {
         let est = store.estimate()
         if est.hasActive {
-            VStack(alignment: .leading, spacing: NoopMetrics.space1) {
+            VStack(alignment: .leading, spacing: 4) {
                 Text(activeTitle(est))
                     .font(StrandFont.headline)
                     .foregroundStyle(StrandPalette.textPrimary)
@@ -323,8 +323,8 @@ struct CaffeineLogCard: View {
             Text(label)
                 .font(StrandFont.footnote)
                 .foregroundStyle(selected ? StrandPalette.surfaceBase : StrandPalette.textSecondary)
-                .padding(.horizontal, NoopMetrics.space3)
-                .padding(.vertical, NoopMetrics.space1)
+                .padding(.horizontal, 12)
+                .padding(.vertical, 5)
                 .background(selected ? StrandPalette.accent : StrandPalette.surfaceInset, in: Capsule())
                 .overlay(Capsule().stroke(selected ? StrandPalette.accent : StrandPalette.hairline,
                                           lineWidth: 1))

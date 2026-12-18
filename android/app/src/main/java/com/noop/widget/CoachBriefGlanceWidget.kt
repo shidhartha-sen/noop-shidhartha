@@ -1,7 +1,5 @@
 package com.noop.widget
 
-import com.noop.ui.Metrics
-
 import android.content.Context
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
@@ -67,7 +65,7 @@ private fun CoachBriefWidgetContent(briefText: String?, briefDateMs: Long, dark:
             .background(surface)
             .cornerRadius(16.dp)
             .clickable(actionStartActivity<MainActivity>())
-            .padding(horizontal = Metrics.space14, vertical = Metrics.space12),
+            .padding(horizontal = 14.dp, vertical = 12.dp),
         horizontalAlignment = Alignment.Start,
         verticalAlignment = Alignment.Top,
     ) {

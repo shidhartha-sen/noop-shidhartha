@@ -108,7 +108,7 @@ private struct ActiveWorkoutIndicatorCard: View {
                         .fill(StrandPalette.metricRose)
                         .frame(width: NoopMetrics.space2, height: NoopMetrics.space2)
                         .accessibilityHidden(true)
-                    Text("Workout in progress")
+                    Text("WORKOUT IN PROGRESS")
                         .font(StrandFont.overline)
                         .tracking(StrandFont.overlineTracking)
                         .foregroundStyle(StrandPalette.metricRose)
@@ -256,7 +256,7 @@ struct TodayView: View {
     // body for the same reason. Also makes the value observed, so a strap-model change re-renders the
     // tile rather than waiting on an unrelated recomposition.
     @AppStorage("selectedWhoopModel") private var selectedWhoopModelRaw = ""
-    @AppStorage("today.keyMetricsDetailed") private var keyMetricsDetailed = true
+    @AppStorage("today.keyMetricsDetailed") private var keyMetricsDetailed = false
     @AppStorage("today.keyMetricsWindowDays") private var keyMetricsWindowDays = 14
     private var enabledKeyMetrics: [KeyMetric] { KeyMetricPrefs.decodeEnabled(keyMetricsRaw) }
 
@@ -1297,14 +1297,14 @@ struct TodayView: View {
     /// Apple-style large-title header: a tappable "Today ⌄" + full date on the left (taps to change day),
     /// then updates / quick-add / and an OBVIOUS menu avatar (opens Settings) on the right.
     @ViewBuilder private var todayTopBar: some View {
-        HStack(alignment: .center, spacing: NoopMetrics.space2_5) {
+        HStack(alignment: .center, spacing: 10) {
             Button { showDayPicker = true } label: {
                 // Just the date, small (locale numeric), no relative word and no prev/next arrows. Every ~10s
                 // it swaps for ~1.5s to a one-word "Swipe" / "Tap" hint in the accent colour so users learn
                 // they can change the day by swiping across or tapping here. fixedSize makes it claim its own
                 // width so a tight top bar never compresses it, and the trailing icon cluster keeps its room.
                 Text(dayNavHint ?? dayNavDateText)
-                    .font(StrandFont.footnote.weight(.semibold))
+                    .font(.system(size: 13, weight: .semibold, design: .rounded))
                     .foregroundStyle(dayNavHint != nil ? StrandPalette.accent : StrandPalette.textPrimary)
                     .lineLimit(1)
                     .fixedSize()
@@ -1319,16 +1319,16 @@ struct TodayView: View {
                 // data in the 00:00-04:00 window, matching the visible date + a11y label (#16).
                 DatePicker("", selection: dayPickerBinding, in: ...Repository.logicalDay(Date()),
                            displayedComponents: [.date])
-                    .datePickerStyle(.graphical).labelsHidden().padding(NoopMetrics.space3)
+                    .datePickerStyle(.graphical).labelsHidden().padding(12)
                     // #840, give the graphical picker an explicit size so the iPad popover bubble doesn't
                     // clip the calendar grid (anchored to a 13pt label it otherwise sizes too small).
                     .frame(minWidth: 320, minHeight: 360)
             }
 
-            Spacer(minLength: NoopMetrics.space2)
+            Spacer(minLength: 8)
 
             // Uniform 36pt circular icon set: recording-status light, updates bell, quick-add (+), menu.
-            HStack(spacing: NoopMetrics.space2) {
+            HStack(spacing: 8) {
                 // Recording status, a colour-coded light (green recording / amber synced / red not
                 // recording), replacing the old full-width banner. Taps to Devices to connect. Its OWN
                 // subview observes LiveState so a ~1 Hz HR tick re-renders just this 36pt dot, not all of
@@ -1350,7 +1350,7 @@ struct TodayView: View {
                                     .font(.system(size: 9, weight: .bold, design: .rounded))
                                     .monospacedDigit()
                                     .foregroundStyle(StrandPalette.goldDeepText)
-                                    .padding(.horizontal, NoopMetrics.space1).padding(.vertical, NoopMetrics.spaceHalf)
+                                    .padding(.horizontal, 3.5).padding(.vertical, 1)
                                     .frame(minWidth: 14)
                                     .background(Capsule().fill(StrandPalette.statusCritical))
                                     .offset(x: 2, y: -1)
@@ -1364,7 +1364,7 @@ struct TodayView: View {
                 Button { router.requestQuickActions() } label: {
                     Image(systemName: "plus")
                         .font(.system(size: 17, weight: .bold))
-                        .foregroundStyle(StrandPalette.onAccent)
+                        .foregroundStyle(StrandPalette.goldDeepText)
                         .frame(width: 36, height: 36)
                         .background(Circle().fill(StrandPalette.accent))
                         .contentShape(Circle())
@@ -1710,7 +1710,7 @@ struct TodayView: View {
             Image(systemName: "xmark")
                 .font(.system(size: 12, weight: .semibold))
                 .foregroundStyle(StrandPalette.textTertiary)
-                .padding(NoopMetrics.space2)
+                .padding(8)
                 .contentShape(Rectangle())
         }
         .tapButtonStyle(.plain)
@@ -1735,8 +1735,8 @@ struct TodayView: View {
             SectionHeader("Readiness",
                           overline: lastScoredRecoveryDay.map { "\(carriedCaption($0))" } ?? "Should you push today?")
             NoopCard {
-                    VStack(alignment: .leading, spacing: NoopMetrics.space3) {
-                        HStack(spacing: NoopMetrics.space2_5) {
+                    VStack(alignment: .leading, spacing: 12) {
+                        HStack(spacing: 10) {
                             Circle().fill(readinessColor(r.level)).frame(width: 10, height: 10)
                                 .accessibilityHidden(true)
                             Text(headline).font(StrandFont.headline)
@@ -1765,16 +1765,16 @@ struct TodayView: View {
                             ForEach(r.signals, id: \.key) { s in
                                 let label = readinessSignalLabel(s.key)
                                 let detail = readinessDetailText(s)
-                                HStack(alignment: .top, spacing: NoopMetrics.space2) {
+                                HStack(alignment: .top, spacing: 8) {
                                     // Glyph + colour (not colour alone) so the flag reads
                                     // for colour-blind users; hidden from VoiceOver since the
                                     // flag word is folded into the row's combined label below.
                                     Image(systemName: flagSymbol(s.flag))
                                         .font(.system(size: 9, weight: .regular))
                                         .foregroundStyle(flagColor(s.flag))
-                                        .padding(.top, NoopMetrics.space1)
+                                        .padding(.top, 4)
                                         .accessibilityHidden(true)
-                                    VStack(alignment: .leading, spacing: NoopMetrics.spaceHalf) {
+                                    VStack(alignment: .leading, spacing: 2) {
                                         Text(label).font(StrandFont.caption)
                                             .foregroundStyle(StrandPalette.textSecondary)
                                         if let evidence = readinessEvidenceText(s.evidenceData) {
@@ -1995,7 +1995,7 @@ struct TodayView: View {
                             .foregroundStyle(StrandPalette.textSecondary)
                     }
                     Spacer(minLength: NoopMetrics.space2)
-                    Text("Beta")
+                    Text("BETA")
                         .strandOverline()
                     Image(systemName: "chevron.right")
                         .font(StrandFont.caption.weight(.semibold))
@@ -2094,12 +2094,12 @@ struct TodayView: View {
     /// today AND a navigated past day alike.
     private var chargeDeepWindowGapNote: some View {
         NoopCard(padding: 14, tint: StrandPalette.chargeColor) {
-            HStack(alignment: .top, spacing: NoopMetrics.space3) {
+            HStack(alignment: .top, spacing: 12) {
                 Image(systemName: "moon.zzz")
                     .font(.system(size: 16, weight: .semibold))
                     .foregroundStyle(StrandPalette.chargeColor)
                     .accessibilityHidden(true)
-                VStack(alignment: .leading, spacing: NoopMetrics.space1) {
+                VStack(alignment: .leading, spacing: 3) {
                     Text(ChargeBreakdownFormat.chargeDeepWindowGapTitle)
                         .font(StrandFont.headline)
                         .foregroundStyle(StrandPalette.textPrimary)
@@ -2125,13 +2125,13 @@ struct TodayView: View {
         let unlock = ChargeBreakdownFormat.calibrationUnlockCopy(scoreName: String(localized: "Charge"))
         let progress = ChargeBreakdownFormat.calibrationProgress(banked: banked, seed: Baselines.minNightsSeed)
         NoopCard(padding: 14, tint: StrandPalette.chargeColor) {
-            HStack(alignment: .top, spacing: NoopMetrics.space3) {
+            HStack(alignment: .top, spacing: 12) {
                 Image(systemName: "gauge.with.dots.needle.bottom.50percent")
                     .font(.system(size: 16, weight: .semibold))
                     .foregroundStyle(StrandPalette.chargeColor)
                     .accessibilityHidden(true)
-                VStack(alignment: .leading, spacing: NoopMetrics.space1) {
-                    HStack(alignment: .firstTextBaseline, spacing: NoopMetrics.space2) {
+                VStack(alignment: .leading, spacing: 3) {
+                    HStack(alignment: .firstTextBaseline, spacing: 8) {
                         Text(countdown)
                             .font(StrandFont.headline)
                             .foregroundStyle(StrandPalette.textPrimary)
@@ -2209,22 +2209,22 @@ struct TodayView: View {
                     NavigationLink {
                         ScoringGuideView(initialSection: .charge, onClose: { showChargeBreakdown = false })
                     } label: {
-                        HStack(spacing: NoopMetrics.space2_5) {
+                        HStack(spacing: 10) {
                             Image(systemName: "function")
                                 .font(StrandFont.subhead)
                                 .foregroundStyle(StrandPalette.chargeColor)
-                            VStack(alignment: .leading, spacing: NoopMetrics.spaceHalf) {
+                            VStack(alignment: .leading, spacing: 1) {
                                 Text("How Charge is calculated")
                                     .font(StrandFont.subhead).foregroundStyle(StrandPalette.textPrimary)
                                 Text("The method behind the score, not today's values.")
                                     .font(StrandFont.caption).foregroundStyle(StrandPalette.textTertiary)
                             }
-                            Spacer(minLength: NoopMetrics.space2)
+                            Spacer(minLength: 8)
                             Image(systemName: "chevron.right")
                                 .font(.system(size: 12, weight: .semibold))
                                 .foregroundStyle(StrandPalette.textTertiary)
                         }
-                        .padding(NoopMetrics.space3_5)
+                        .padding(14)
                         .background(NoopPanelSurface(cornerRadius: NoopMetrics.tileRadius))
                         .contentShape(Rectangle())
                     }
@@ -2294,13 +2294,13 @@ struct TodayView: View {
         let d = displayDay
         let score = d?.recovery
         VStack(alignment: .leading, spacing: NoopMetrics.gap) {
-            HStack(alignment: .firstTextBaseline, spacing: NoopMetrics.space2) {
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
                 Text(greetingWord)
                     .font(StrandFont.subhead)
                     .foregroundStyle(StrandPalette.textSecondary)
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
-                Spacer(minLength: NoopMetrics.space2)
+                Spacer(minLength: 8)
                 // S4 (#205): the one-word readiness read kept on the hero now the full Readiness card folded
                 // into the Charge-ring tap. Push / Maintain / Rest, derived from the existing Readiness
                 // level; hidden when there isn't enough history (nil word). Sits beside the confidence pill.
@@ -2319,7 +2319,7 @@ struct TodayView: View {
             synthesisCollapsible(d: d, score: score)
 
             if let note = effortZeroNote {
-                HStack(alignment: .top, spacing: NoopMetrics.space1_5) {
+                HStack(alignment: .top, spacing: 6) {
                     Image(systemName: "info.circle")
                         .font(StrandFont.footnote)
                         .foregroundStyle(StrandPalette.effortColor)
@@ -2328,7 +2328,7 @@ struct TodayView: View {
                         .foregroundStyle(StrandPalette.textTertiary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
-                .padding(.horizontal, NoopMetrics.spaceHalf)
+                .padding(.horizontal, 2)
                 .accessibilityElement(children: .combine)
             }
 
@@ -2382,8 +2382,8 @@ struct TodayView: View {
                 withAnimation(StrandMotion.interactive) { synthesisExpanded = true }
             } label: {
                 NoopCard(tint: StrandPalette.chargeColor) {
-                    HStack(alignment: .firstTextBaseline, spacing: NoopMetrics.space2) {
-                        VStack(alignment: .leading, spacing: NoopMetrics.spaceHalf) {
+                    HStack(alignment: .firstTextBaseline, spacing: 8) {
+                        VStack(alignment: .leading, spacing: 2) {
                             Text("Synthesis").strandOverline()
                             Text(status)
                                 .font(StrandFont.headline)
@@ -2391,7 +2391,7 @@ struct TodayView: View {
                                 .lineLimit(1)
                                 .minimumScaleFactor(0.85)
                         }
-                        Spacer(minLength: NoopMetrics.space2)
+                        Spacer(minLength: 8)
                         Image(systemName: "chevron.down")
                             .font(.system(size: 12, weight: .bold))
                             .foregroundStyle(StrandPalette.textTertiary)
@@ -2418,8 +2418,8 @@ struct TodayView: View {
                 .font(StrandFont.overline)
                 .tracking(StrandFont.overlineTracking)
                 .foregroundStyle(readinessColor(readiness.level))
-                .padding(.horizontal, NoopMetrics.space2_5)
-                .padding(.vertical, NoopMetrics.space1)
+                .padding(.horizontal, 10)
+                .padding(.vertical, 5)
                 .background(Capsule(style: .continuous).fill(readinessColor(readiness.level).opacity(0.12)))
                 .overlay(Capsule(style: .continuous).stroke(readinessColor(readiness.level).opacity(0.32), lineWidth: 1))
                 .contentShape(Capsule())
@@ -2444,11 +2444,11 @@ struct TodayView: View {
                 // WHOOP "My Dashboard" ✎ affordance). Opens a local sheet, no new nav destination.
                 HStack(alignment: .firstTextBaseline) {
                     Text("Your cards").strandOverline()
-                    Spacer(minLength: NoopMetrics.space2)
+                    Spacer(minLength: 8)
                     Button {
                         customizationDestination = .yourCards
                     } label: {
-                        Label(String(localized: "Edit"), systemImage: "slider.horizontal.3")   // #492/#563: unified "EDIT"
+                        Label(String(localized: "Edit").uppercased(), systemImage: "slider.horizontal.3")   // #492/#563: unified "EDIT"
                             .font(StrandFont.overline)
                             .tracking(StrandFont.overlineTracking)
                     }
@@ -2823,13 +2823,13 @@ struct TodayView: View {
     @ViewBuilder
     private func pinnedCardRowBody(icon: String, tint: Color, title: String, subtitle: String,
                                    value: String) -> some View {
-        HStack(spacing: NoopMetrics.space3) {
+        HStack(spacing: 12) {
             RoundedRectangle(cornerRadius: NoopMetrics.chipRadius, style: .continuous)
                 .fill(tint.opacity(0.14))
                 .frame(width: 34, height: 34)
                 .overlay(Image(systemName: icon).font(.system(size: 15, weight: .semibold)).foregroundStyle(tint))
-            VStack(alignment: .leading, spacing: NoopMetrics.spaceHalf) {
-                Text(title)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title.uppercased())
                     .font(StrandFont.overline)
                     .tracking(StrandFont.overlineTracking)
                     .foregroundStyle(StrandPalette.textPrimary)
@@ -2839,7 +2839,7 @@ struct TodayView: View {
                     .foregroundStyle(StrandPalette.textTertiary)
                     .lineLimit(1)
             }
-            Spacer(minLength: NoopMetrics.space2)
+            Spacer(minLength: 8)
             // A real number reads white; a placeholder (, / Calibrating) reads dimmed so it doesn't
             // masquerade as a value.
             let isPlaceholder = (value == "—" || value == Self.calibratingPlaceholder)
@@ -2848,7 +2848,7 @@ struct TodayView: View {
             Image(systemName: "chevron.right").font(.system(size: 13, weight: .semibold))
                 .foregroundStyle(StrandPalette.textTertiary)
         }
-        .padding(.horizontal, NoopMetrics.space3).padding(.vertical, NoopMetrics.space2_5)
+        .padding(.horizontal, 13).padding(.vertical, 11)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(FrostedCardSurface(cornerRadius: NoopMetrics.cardRadius))
         .contentShape(Rectangle())
@@ -2871,12 +2871,12 @@ struct TodayView: View {
                 case .scored:           return "info.circle"
                 }
             }()
-            HStack(alignment: .top, spacing: NoopMetrics.space2) {
+            HStack(alignment: .top, spacing: 8) {
                 Image(systemName: symbol)
                     .font(StrandFont.footnote)
                     .foregroundStyle(StrandPalette.textTertiary)
                     .accessibilityHidden(true)
-                VStack(alignment: .leading, spacing: NoopMetrics.spaceHalf) {
+                VStack(alignment: .leading, spacing: 2) {
                     Text(title)
                         .font(StrandFont.footnote.weight(.semibold))
                         .foregroundStyle(StrandPalette.textSecondary)
@@ -2994,7 +2994,7 @@ struct TodayView: View {
                 // stamped with THAT row's date via the shared caption (which relabels a weeks-old carry to
                 // "Latest sleep", #779), so a prior read is never silently passed off as today.
                 if let prior = provenance {
-                    HStack(spacing: NoopMetrics.space1) {
+                    HStack(spacing: 4) {
                         Image(systemName: "clock.arrow.circlepath")
                             .font(.system(size: 10, weight: .regular))
                             .foregroundStyle(StrandPalette.textTertiary)
@@ -3004,7 +3004,7 @@ struct TodayView: View {
                             .foregroundStyle(StrandPalette.textTertiary)
                         Spacer(minLength: 0)
                     }
-                    .padding(.top, NoopMetrics.space2_5)
+                    .padding(.top, 10)
                     .accessibilityElement(children: .combine)
                     .accessibilityLabel("These vitals are from \(carriedCaption(prior))")
                 }
@@ -3035,7 +3035,7 @@ struct TodayView: View {
 
     private func metricRowBody(_ icon: String, _ label: LocalizedStringKey, _ value: String,
                                _ unit: String, _ tint: Color, linked: Bool) -> some View {
-        HStack(spacing: NoopMetrics.space3) {
+        HStack(spacing: 12) {
             Image(systemName: icon)
                 .font(.system(size: 15, weight: .semibold))
                 .foregroundStyle(tint)
@@ -3045,9 +3045,11 @@ struct TodayView: View {
             // translated word in the current locale rather than baking an English "HRV"/"RESTING HR" in.
             Text(label)
                 .font(StrandFont.footnote.weight(.semibold))
+                .textCase(.uppercase)
+                .tracking(0.6)
                 .foregroundStyle(StrandPalette.textSecondary)
-            Spacer(minLength: NoopMetrics.space2)
-            HStack(alignment: .firstTextBaseline, spacing: NoopMetrics.space1) {
+            Spacer(minLength: 8)
+            HStack(alignment: .firstTextBaseline, spacing: 3) {
                 Text(value)
                     .font(StrandFont.number(24))
                     .foregroundStyle(StrandPalette.textPrimary)
@@ -3063,7 +3065,7 @@ struct TodayView: View {
                     .accessibilityHidden(true)
             }
         }
-        .padding(.vertical, NoopMetrics.space3)
+        .padding(.vertical, 13)
         .accessibilityElement(children: .combine)
         .accessibilityLabel("\(label): \(value) \(unit)")
     }
@@ -3188,7 +3190,7 @@ struct TodayView: View {
         // Design Reset: three EQUAL clean rings (no glow, faint track) in Effort / Charge / Rest order (Recovery in the middle) with
         // generous spacing, mirroring the flat mockup. Sized off width so they stay equal on any phone.
         let ring = Self.heroRingDiameter(rowWidth: measured)
-        HStack(alignment: .top, spacing: NoopMetrics.space5) {
+        HStack(alignment: .top, spacing: 22) {
             // Component 4: Charge/Rest badge their real per-day merge winner; Effort has no badge.
             // A1 (#514/#706): the Charge ring is TAPPABLE (a small chevron cue overlays the ring's bottom
             // edge, INSIDE the ring frame so it adds no stacked height, keeping the #762 self-sizing row
@@ -3284,7 +3286,7 @@ struct TodayView: View {
         captionWidth: CGFloat = 98,
         @ViewBuilder ring: () -> RingBody
     ) -> some View {
-        VStack(spacing: NoopMetrics.space2) {
+        VStack(spacing: 8) {
             // The RING opens this score's own detail, which is what the Liquid Today has done since
             // #1995 and what Android does through its own hero keys. Here it used to be Charge alone,
             // wired to the breakdown sheet, while Effort and Rest were not tappable at all: two of the
@@ -3321,7 +3323,7 @@ struct TodayView: View {
             // Charge ring). Charge's chevron opens the "what shaped it" breakdown (its richest explanation);
             // Effort / Rest open their scoring-guide section.
             Button { if let onOpenBreakdown { onOpenBreakdown() } else { guideSection = section } } label: {
-                HStack(spacing: NoopMetrics.space1) {
+                HStack(spacing: 3) {
                     // #937: an invisible LEADING twin of the trailing chevron. The word + chevron used to
                     // centre as ONE block, which pushed the word visibly off the ring's axis (worst on short
                     // labels like REST). Balancing the row with a same-sized clear chevron re-centres the
@@ -3337,6 +3339,7 @@ struct TodayView: View {
                     // domain word (Charge/Effort/Rest) and `.textCase(.uppercase)` does the uppercasing in
                     // the current locale, so a de/es/ru build shows the translated word, not the English id.
                     Text(Self.domainLabel(domain))
+                        .textCase(.uppercase)
                         .font(StrandFont.overline)
                         .tracking(StrandFont.overlineTracking)
                     Image(systemName: "chevron.right")
@@ -3356,7 +3359,7 @@ struct TodayView: View {
             // than a bare ring, the honest "the watch can't support this yet" state, never a fake number.
             if let key = provenanceKey {
                 if ringHasValue(key), isWatchSourced(key) {
-                    VStack(spacing: NoopMetrics.space1) {
+                    VStack(spacing: 4) {
                         SourceBadge("\(watchProvenanceLabel(key))", tint: StrandPalette.metricCyan)
                         ScoreStatePill(watchScoreState(key))
                     }
@@ -3469,7 +3472,7 @@ struct TodayView: View {
     /// number. Mirrors Android's RingNeedsTrackedNight.
     @ViewBuilder
     private func ringNeedsTrackedNight() -> some View {
-        VStack(spacing: NoopMetrics.space1) {
+        VStack(spacing: 3) {
             Text("Calibrating").font(StrandFont.headline).foregroundStyle(StrandPalette.textTertiary)
                 .lineLimit(1).minimumScaleFactor(0.7).fixedSize()
             Text("needs a tracked night").font(StrandFont.footnote).foregroundStyle(StrandPalette.textSecondary)
@@ -3538,7 +3541,7 @@ struct TodayView: View {
     /// an empty track, #802). This overlay therefore only covers the calibrating and no-data cases.
     @ViewBuilder
     private func ringEmptyOverlay(d: DailyMetric?, diameter: CGFloat) -> some View {
-        VStack(spacing: NoopMetrics.space1) {
+        VStack(spacing: 3) {
             if let n = recoveryCalibration {
                 // "Calibrating" is a long word for the ring's interior, it reads as the centre label, with
                 // the same lineLimit/scaleFactor guard so it never wraps, then its "N of 4" subtitle below.
@@ -3813,7 +3816,7 @@ struct TodayView: View {
                 Button {
                     customizationDestination = .keyMetrics
                 } label: {
-                    Label(String(localized: "Edit"), systemImage: "slider.horizontal.3")   // #492/#563: uppercase to match
+                    Label(String(localized: "Edit").uppercased(), systemImage: "slider.horizontal.3")   // #492/#563: uppercase to match
                         .font(StrandFont.footnote)
                 }
                 .tapButtonStyle(.plain)
@@ -3862,7 +3865,7 @@ struct TodayView: View {
         return Button {
             withAnimation(StrandMotion.interactive) { metricsExpanded.toggle() }
         } label: {
-            HStack(spacing: NoopMetrics.space1_5) {
+            HStack(spacing: 6) {
                 Text(metricsExpanded
                      ? String(localized: "Show fewer")
                      : String(localized: "Show all metrics"))
@@ -3877,7 +3880,7 @@ struct TodayView: View {
             }
             .foregroundStyle(StrandPalette.accent)
             .frame(maxWidth: .infinity)
-            .padding(.vertical, NoopMetrics.space2)
+            .padding(.vertical, 8)
             .contentShape(Rectangle())
         }
         .tapButtonStyle(.plain)
@@ -4216,7 +4219,7 @@ struct TodayView: View {
             // per-source rows + strap battery/sync inline. Nothing is removed, the detail is one tap away.
             if sourcesExpanded {
                 NoopCard {
-                    VStack(alignment: .leading, spacing: NoopMetrics.space3) {
+                    VStack(alignment: .leading, spacing: 12) {
                         // A header row to collapse it back, so the expanded card has an obvious "less" cue.
                         Button {
                             withAnimation(StrandMotion.interactive) { sourcesExpanded = false }
@@ -4293,7 +4296,7 @@ struct TodayView: View {
             withAnimation(StrandMotion.interactive) { sourcesExpanded = true }
         } label: {
             NoopCard {
-                HStack(spacing: NoopMetrics.space2) {
+                HStack(spacing: 8) {
                     Text(Self.syncedFromSummary(
                         hasWhoop: !repo.days.isEmpty,
                         hasApple: !appleDays.isEmpty,
@@ -4302,7 +4305,7 @@ struct TodayView: View {
                         .foregroundStyle(StrandPalette.textSecondary)
                         .lineLimit(1)
                         .minimumScaleFactor(0.85)
-                    Spacer(minLength: NoopMetrics.space2)
+                    Spacer(minLength: 8)
                     Image(systemName: "chevron.right")
                         .font(.system(size: 11, weight: .bold))
                         .foregroundStyle(StrandPalette.textTertiary)
@@ -4331,7 +4334,7 @@ struct TodayView: View {
 
     @ViewBuilder
     private func sourceRow(badge: String, tint: Color, present: Bool, detail: String) -> some View {
-        HStack(spacing: NoopMetrics.space2_5) {
+        HStack(spacing: 10) {
             SourceBadge("\(badge)", tint: present ? tint : StrandPalette.textTertiary)
             Spacer()
             Text(present ? detail : String(localized: "Not connected"))
@@ -4360,7 +4363,7 @@ struct TodayView: View {
             Image(systemName: "info.circle")
                 .font(.system(size: 13, weight: .regular))
                 .foregroundStyle(StrandPalette.textTertiary)
-                .padding(NoopMetrics.space2)
+                .padding(8)
                 .contentShape(Rectangle())
         }
         .tapButtonStyle(.plain)
@@ -4378,7 +4381,7 @@ struct TodayView: View {
             Image(systemName: "slider.horizontal.3")
                 .font(.system(size: 12, weight: .regular))
                 .foregroundStyle(StrandPalette.textTertiary)
-                .padding(NoopMetrics.space2)
+                .padding(8)
                 .contentShape(Rectangle())
         }
         .tapButtonStyle(.plain)
@@ -5667,7 +5670,7 @@ private struct StrapSyncRow: View {
     var body: some View {
         if !live.backfilling {
             TimelineView(.periodic(from: .now, by: 60)) { context in
-                HStack(alignment: .top, spacing: NoopMetrics.space2_5) {
+                HStack(alignment: .top, spacing: 10) {
                     SourceBadge("Strap sync",
                                 tint: live.lastSyncError != nil ? StrandPalette.statusWarning
                                     : live.lastSyncedAt != nil ? StrandPalette.accent
@@ -5741,10 +5744,10 @@ private struct StrapBatteryRow: View {
         // #2208: the strap's charge only when the strap is the active device.
         if live.connected, live.activeIsWhoop, let pct = live.batteryPct {
             Divider().overlay(StrandPalette.hairline)
-            HStack(spacing: NoopMetrics.space2_5) {
+            HStack(spacing: 10) {
                 SourceBadge("Strap battery", tint: tint(pct))
                 Spacer()
-                HStack(spacing: NoopMetrics.space1) {
+                HStack(spacing: 5) {
                     Image(systemName: symbol(pct))
                         .font(.system(size: 11, weight: .medium))
                         .foregroundStyle(tint(pct))

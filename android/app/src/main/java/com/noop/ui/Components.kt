@@ -95,7 +95,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -118,9 +117,9 @@ import kotlin.math.sin
 // neutral gold wash).
 
 /**
- * Paint the frosted-card surface (cardTop -> cardFlat -> cardBottom ramp, cardEdge line and a
- * light-theme resting shadow) behind the content. [tint] and washStrength are accepted but
- * ignored: cards are never tinted. Drawn with `drawBehind` so the animation/recomposition of the card's
+ * Paint the frosted-card surface (navy fill + faint diagonal accent wash + flat hairline
+ * border, no shadow) behind the content. [tint] colours the wash + border bias; null uses a
+ * near-neutral gold wash. Drawn with `drawBehind` so the animation/recomposition of the card's
  * content never reaches this surface subtree. Mirrors StrandDesign's FrostedCardSurface.
  */
 /** App-wide card-surface opacity (0f = fully see-through, 1f = solid), driven by the "Card transparency"
@@ -143,32 +142,46 @@ fun Modifier.frostedCardSurface(
     // opacity so cards fade toward the background. Reading the reactive value here makes the slider
     // live-preview. Content drawn above the surface is unaffected, so numbers/labels stay readable.
     val op = CardAppearance.opacity
-    // Resting shadow: light theme only (cardShadow is clear in dark, where the edge does the work).
-    // Mirrors NoopPanelSurface's resting shadow on Apple.
-    val shadowColor = Palette.cardShadow
-    (if (shadowColor.alpha > 0f) {
-        this.shadow(
-            elevation = (3f * op).dp, shape = RoundedCornerShape(cornerRadius), clip = false,
-            ambientColor = shadowColor, spotColor = shadowColor,
-        )
-    } else this)
+    this
+        // Elevation idiom: every lit card carries a soft drop shadow under its highlight rim, so it reads
+        // as lifted off the canvas in both themes (mirrors NoopPanelSurface's resting shadow on Apple).
+        .shadow(elevation = (6f * op).dp, shape = RoundedCornerShape(cornerRadius), clip = false)
         .drawBehind {
-            // A flat card: one cardFlat fill and the faint cardEdge line, no gradient or highlight rim, so
-            // depth comes from the step between card and canvas. `tint`/`washStrength` are accepted but
-            // ignored: cards are never tinted.
+            // 2026-11-28 reference look: a lit glass card. A vertical ramp cardTop -> cardFlat (22%) ->
+            // cardBottom, a 1dp inner top highlight, and the cardEdge line. `tint`/`washStrength` stay in the
+            // signature so no caller changes. Light theme tokens make the ramp a flat white card.
             val radiusPx = cornerRadius.toPx()
             val corner = androidx.compose.ui.geometry.CornerRadius(radiusPx, radiusPx)
             fun Color.op() = copy(alpha = alpha * op)
+            val ramp = androidx.compose.ui.graphics.Brush.verticalGradient(
+                0f to Palette.cardTop.op(),
+                0.22f to Palette.cardFlat.op(),
+                1f to Palette.cardBottom.op(),
+            )
             val edge = Palette.cardEdge.op()
-            drawRoundRect(color = Palette.cardFlat.op(), cornerRadius = corner)
+            val highlight = Palette.cardHighlight.op()
+            drawRoundRect(brush = ramp, cornerRadius = corner)
+            if (highlight.alpha > 0f) {
+                val stroke = 1.dp.toPx()
+                drawRoundRect(
+                    brush = androidx.compose.ui.graphics.Brush.verticalGradient(
+                        0f to highlight, (3f * radiusPx / size.height).coerceIn(0.05f, 0.5f) to Color.Transparent,
+                    ),
+                    topLeft = androidx.compose.ui.geometry.Offset(stroke / 2, stroke / 2),
+                    size = androidx.compose.ui.geometry.Size(size.width - stroke, size.height - stroke),
+                    cornerRadius = androidx.compose.ui.geometry.CornerRadius(radiusPx - stroke / 2, radiusPx - stroke / 2),
+                    style = Stroke(width = stroke),
+                )
+            }
             if (edge.alpha > 0f) drawRoundRect(color = edge, cornerRadius = corner, style = Stroke(width = 1.dp.toPx()))
         }
 }
 
 // MARK: - NoopCard — the one card surface (Titanium & Gold frosted card, 16dp radius)
 //
-// PUBLIC API is unchanged (modifier, padding, content). The optional [tint] is accepted
-// but ignored: every NoopCard draws the same neutral surface.
+// PUBLIC API is unchanged (modifier, padding, content); an optional [tint] was ADDED
+// (defaulted null) so callers can opt into a per-domain accent wash without breaking
+// existing call sites. Every existing NoopCard re-skins to the navy fill + flat hairline.
 
 @Composable
 fun NoopCard(
@@ -199,7 +212,7 @@ fun NoopCard(
 fun DataPendingNote(title: String, body: String, modifier: Modifier = Modifier) {
     NoopCard(modifier = modifier, padding = 18.dp) {
         Row(
-            horizontalArrangement = Arrangement.spacedBy(Metrics.space12),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalAlignment = Alignment.Top,
         ) {
             Icon(
@@ -208,7 +221,7 @@ fun DataPendingNote(title: String, body: String, modifier: Modifier = Modifier) 
                 tint = Palette.accent,
                 modifier = Modifier.size(20.dp),
             )
-            Column(verticalArrangement = Arrangement.spacedBy(Metrics.space6)) {
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text(title, style = NoopType.headline, color = Palette.textPrimary)
                 Text(body, style = NoopType.subhead, color = Palette.textSecondary)
             }
@@ -228,7 +241,7 @@ fun SyncingHistoryNote(chunks: Int, modifier: Modifier = Modifier) {
     Row(
         modifier = modifier,
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(Metrics.space10),
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         StatePill("Syncing strap history…", tone = StrandTone.Accent, pulsing = true)
         if (chunks > 0) {
@@ -245,9 +258,8 @@ fun SyncingHistoryNote(chunks: Int, modifier: Modifier = Modifier) {
 
 @Composable
 fun Overline(text: String, modifier: Modifier = Modifier, color: Color = Palette.textSecondary) {
-    // A sentence-case label (footnote, medium). The app no longer sets labels in ALL CAPS.
     Text(
-        text = text,
+        text = text.uppercase(),
         style = NoopType.overline,
         color = color,
         modifier = modifier,
@@ -277,7 +289,7 @@ fun SectionHeader(
                 }
             }
         }
-        Text(title, style = NoopType.headline, color = Palette.textPrimary)
+        Text(title, style = NoopType.title2, color = Palette.textPrimary)
     }
 }
 
@@ -407,16 +419,16 @@ fun StatePill(
             // colour. Twin of Swift StatePill.
             .clip(shape)
             .background(tone.pillFill)
-            .padding(horizontal = Metrics.space10, vertical = Metrics.space4)
+            .padding(horizontal = 10.dp, vertical = 5.dp)
             .semantics { contentDescription = title },
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(Metrics.space6),
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         if (showsDot) ConnectionDot(tone = tone, pulsing = pulsing, size = 7.dp, tint = tone.pillForeground)
         // A pill is a single line: ellipsize a long title (e.g. a long custom model id) instead of
         // wrapping it, so it can't eat a whole Row and squeeze a sibling control to nothing (#1074).
         Text(
-            title, style = NoopType.overline, color = tone.pillForeground,
+            title, style = NoopType.overline.copy(letterSpacing = 0.4.sp), color = tone.pillForeground,
             maxLines = 1, overflow = TextOverflow.Ellipsis,
         )
     }
@@ -444,8 +456,8 @@ fun SourceBadge(text: String, tint: Color = Palette.accent, modifier: Modifier =
         contentAlignment = Alignment.Center,
     ) {
         Text(
-            text = text,
-            style = NoopType.overline,
+            text = text.uppercase(),
+            style = NoopType.overline.copy(fontSize = 10.sp, letterSpacing = 0.5.sp),
             color = Palette.textPrimary,
             maxLines = 1,                      // #74: e.g. "ON-DEVICE" stays on one line, never wraps the hero
             overflow = TextOverflow.Ellipsis,
@@ -469,16 +481,18 @@ fun TrendChip(text: String, color: Color = Palette.textTertiary, modifier: Modif
         // glyph. Previously this fell to "–", whose leading dash read as a negative ("-874 kcal" — #41).
         else -> null
     }
-    // Plain coloured text with a direction glyph, no pill: the colour already carries the meaning.
     Row(
-        modifier = modifier,
+        modifier = modifier
+            .clip(RoundedCornerShape(50))
+            .background(color.copy(alpha = 0.14f))
+            .padding(horizontal = 6.dp, vertical = 2.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(Metrics.space4),
+        horizontalArrangement = Arrangement.spacedBy(3.dp),
     ) {
-        if (symbol != null) Text(symbol, style = NoopType.caption2.copy(fontWeight = FontWeight.Bold), color = color)
+        if (symbol != null) Text(symbol, style = NoopType.captionNumber.copy(fontSize = 8.sp, fontWeight = FontWeight.Bold), color = color)
         // Ellipsize rather than overflow if a caller constrains the chip's width (e.g. the workout
         // tiles' compactDelta path) — keeps the pill inside its share of the row (#332).
-        Text(text, style = NoopType.captionNumber.copy(fontSize = 13.sp, fontWeight = FontWeight.SemiBold), color = color, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(text, style = NoopType.captionNumber, color = color, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
 
@@ -581,60 +595,64 @@ fun StatTile(
     status: RangeStatus? = null,
     sparkline: List<Double>? = null,
 ) {
-    // The reference tile: an icon and a sentence-case label, one large value with its unit, the change as
-    // plain coloured text, an optional caption, and the series as a small area graph at the foot. Colour
-    // lives on the value, the delta and the graph; the card itself stays neutral.
-    val graphColor = if (accent == Palette.textPrimary) Palette.accent else accent
-    NoopCard(modifier = modifier.height(Metrics.tileHeight), padding = Metrics.cardPadding, tint = tint ?: accent) {
-        Column(Modifier.fillMaxSize()) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Metrics.space6)) {
+    NoopCard(modifier = modifier.height(Metrics.tileHeight), padding = 14.dp, tint = tint ?: accent) {
+        Column {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 if (icon != null) {
-                    Icon(icon, contentDescription = null, tint = Palette.textSecondary, modifier = Modifier.size(16.dp))
+                    Icon(icon, contentDescription = null, tint = if (accent == Palette.textPrimary) Palette.textTertiary else accent,
+                        modifier = Modifier.size(14.dp))
                 }
-                Text(label, style = NoopType.subhead, color = Palette.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Overline(label)
             }
-            Spacer(Modifier.height(Metrics.space8))
+            Spacer(Modifier.weight(1f))
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.Bottom,
+                verticalAlignment = Alignment.CenterVertically,
             ) {
-                // Value takes priority width and SHRINKS to fit (down to 0.45x) rather than truncating to
-                // "1…", matching the Swift tile's minimumScaleFactor (#319/#332).
-                AutoSizeValue(
-                    value,
-                    style = NoopType.number(24f, weight = FontWeight.Bold),
-                    color = accent,
-                    minScale = 0.45f,
-                    modifier = Modifier.weight(1f, fill = false),
-                )
-                if (unit != null) {
-                    Text(
-                        unit, style = NoopType.subhead, color = Palette.textTertiary, maxLines = 1,
-                        modifier = Modifier.padding(start = Metrics.space4, bottom = Metrics.space4),
+                // Value takes priority width and SHRINKS to fit (down to 0.6×) rather than
+                // truncating to "1…", matching the Swift tile's minimumScaleFactor (#319/#332).
+                // The chip keeps its intrinsic size at the end.
+                Row(modifier = Modifier.weight(1f), verticalAlignment = Alignment.Bottom) {
+                    // The value keeps its caller's accent (it carries state on many tiles); 0.45× floor keeps
+                    // the pre-refresh absolute minimum so the larger numeral shrinks rather than ellipsizes.
+                    AutoSizeValue(
+                        value,
+                        style = NoopType.number(34f),
+                        color = accent,
+                        minScale = 0.45f,
+                        modifier = Modifier.weight(1f, fill = false),
                     )
+                    if (unit != null) {
+                        Text(
+                            unit, style = NoopType.subhead, color = Palette.textTertiary, maxLines = 1,
+                            modifier = Modifier.padding(start = 3.dp, bottom = 6.dp),
+                        )
+                    }
                 }
                 if (delta != null) {
-                    Spacer(Modifier.weight(1f, fill = !compactDelta).widthIn(min = Metrics.space8))
+                    Spacer(Modifier.width(8.dp))
+                    // In compact mode the chip shares the row's remaining space (fill = false, so it
+                    // never grows past its content) — this guarantees the weighted value column keeps
+                    // its half and the primary reading remains intact beside a wide chip (#332/#492).
                     TrendChip(
                         text = delta,
                         color = deltaColor,
-                        modifier = Modifier.padding(bottom = Metrics.space6),
+                        modifier = if (compactDelta) Modifier.weight(1f, fill = false) else Modifier,
                     )
                 }
             }
             if (statusText != null && status != null) {
-                RangeStatusPill(statusText, status, modifier = Modifier.padding(top = Metrics.space6))
+                RangeStatusPill(statusText, status, modifier = Modifier.padding(top = 6.dp))
+            }
+            if (sparkline != null && sparkline.size > 1) {
+                Sparkline(sparkline, modifier = Modifier.fillMaxWidth().height(22.dp).padding(top = 4.dp), color = accent)
             }
             if (caption != null) {
                 Text(
-                    caption, style = NoopType.footnote, color = Palette.textSecondary,
-                    maxLines = 2, overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.padding(top = Metrics.space4),
+                    caption, style = NoopType.footnote, color = Palette.textTertiary,
+                    maxLines = 1, overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.padding(top = 2.dp),
                 )
-            }
-            Spacer(Modifier.weight(1f))
-            if (sparkline != null && sparkline.size > 1) {
-                AreaSparkline(sparkline, modifier = Modifier.fillMaxWidth().height(28.dp), color = graphColor)
             }
         }
     }
@@ -655,7 +673,7 @@ fun InsightCard(
     tint: Color? = null,
 ) {
     NoopCard(modifier = modifier, padding = 18.dp, tint = tint ?: statusColor) {
-        Column(verticalArrangement = Arrangement.spacedBy(Metrics.space8)) {
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Overline(category)
             Text(status, style = NoopType.title1, color = statusColor)
             Text(detail, style = NoopType.subhead, color = Palette.textSecondary)
@@ -708,8 +726,8 @@ fun <T> SegmentedPillControl(
             .clip(outerShape)
             .background(Palette.surfaceInset)
             .border(1.dp, Palette.hairline, outerShape)
-            .padding(Metrics.space4),
-        horizontalArrangement = Arrangement.spacedBy(Metrics.space4),
+            .padding(4.dp),
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         items.forEach { item ->
@@ -981,7 +999,7 @@ fun BevelGauge(
                             fontWeight = FontWeight.Bold,
                         ),
                         color = Palette.gold,
-                        modifier = Modifier.padding(bottom = Metrics.space2),
+                        modifier = Modifier.padding(bottom = 1.dp),
                     )
                 }
                 Text(
@@ -1009,10 +1027,10 @@ fun BevelGauge(
                         text = stateText,
                         style = NoopType.overline.copy(
                             fontSize = stateSize.sp,
-                            letterSpacing = NoopType.overlineTracking.em,
+                            letterSpacing = (NoopType.overlineTracking * stateSize / 11f).sp,
                         ),
                         color = tipColor,
-                        modifier = Modifier.padding(top = Metrics.space2),
+                        modifier = Modifier.padding(top = 2.dp),
                     )
                 }
                 if (supporting != null) {
@@ -1021,7 +1039,7 @@ fun BevelGauge(
                         style = NoopType.footnote,
                         color = Palette.textSecondary,
                         textAlign = TextAlign.Center,
-                        modifier = Modifier.padding(top = Metrics.space4),
+                        modifier = Modifier.padding(top = 4.dp),
                     )
                 }
             }
@@ -1298,7 +1316,7 @@ fun ScenicHeroBackground(
             }
 
             // Deterministic starfield — fixed positions/sizes so it can't flicker. A night-sky field
-            // only belongs on the dark hero; on the light field it reads as dirt, so it's
+            // only belongs on the dark hero; on the warm-paper light field it reads as dirt, so it's
             // suppressed there (the radial + domain bloom carry the light hero alone).
             if (!Palette.isLight) {
                 val wi = maxOf(1, w.toInt())
@@ -1387,8 +1405,8 @@ fun ScreenScaffold(
                 // backdrop paints behind and around the glass, while the scrolling content still stops
                 // clear of the bar. Zero when the overlay is off, so the slot layout is untouched.
                 .padding(
-                    start = Metrics.screenPadding,
-                    end = Metrics.screenPadding,
+                    start = 28.dp,
+                    end = 28.dp,
                     top = topPadding,
                     bottom = 28.dp + BottomBarStyleStore.barHeightForContent(),
                 ),
@@ -1406,11 +1424,11 @@ fun ScreenScaffold(
                 Row(verticalAlignment = Alignment.Top) {
                     if (leading != null) {
                         leading()
-                        Spacer(Modifier.width(Metrics.space12))
+                        Spacer(Modifier.width(12.dp))
                     }
                     Column(
                         modifier = Modifier.weight(1f),
-                        verticalArrangement = Arrangement.spacedBy(Metrics.space2),
+                        verticalArrangement = Arrangement.spacedBy(2.dp),
                     ) {
                         if (title != null) {
                             Text(title, style = NoopType.title1, color = Palette.textPrimary)
@@ -1519,11 +1537,11 @@ fun LazyScreenScaffold(
                 Row(verticalAlignment = Alignment.Top) {
                     if (leading != null) {
                         leading()
-                        Spacer(Modifier.width(Metrics.space12))
+                        Spacer(Modifier.width(12.dp))
                     }
                     Column(
                         modifier = Modifier.weight(1f),
-                        verticalArrangement = Arrangement.spacedBy(Metrics.space2),
+                        verticalArrangement = Arrangement.spacedBy(2.dp),
                     ) {
                         if (title != null) {
                             Text(title, style = NoopType.title1, color = Palette.textPrimary)
@@ -1553,7 +1571,7 @@ fun LazyScreenScaffold(
         LazyColumn(
             modifier = listModifier.scrollEdgeFade(),
             state = listState,
-            contentPadding = PaddingValues(start = Metrics.screenPadding, top = topPadding, end = Metrics.screenPadding, bottom = Metrics.sectionGap),
+            contentPadding = PaddingValues(start = 28.dp, top = topPadding, end = 28.dp, bottom = 28.dp),
             // #765: the shared inter-card spacing token by default (Today/Explore + the eager screens share
             // one uniform card rhythm); a caller may pass a tighter [rowSpacing] (the liquid Today does, for
             // the iOS-compact section rhythm).
@@ -1615,7 +1633,7 @@ fun StepperField(
 ) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(Metrics.space8),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
         modifier = Modifier
             .semantics { contentDescription = accessibility }
             .alpha(if (enabled) 1f else Palette.disabledOpacity),

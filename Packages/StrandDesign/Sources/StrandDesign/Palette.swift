@@ -134,10 +134,6 @@ public enum StrandPalette {
     public static var accent: Color { accentChoice.accent }
     public static var accentHover: Color { accentChoice.accentHover }
     public static var accentMuted: Color { accentChoice.accentMuted }
-    /// The accent fill while pressed. Pair with `onAccent` labels.
-    public static var accentPressed: Color { accentChoice.accentPressed }
-    /// Text and glyphs on an accent fill: white in light, near-black in dark, whichever the fill passes with.
-    public static let onAccent = Color(light: "#FFFFFF", dark: "#17181C")
     /// Focus ring color — the same accent, on both schemes.
     public static var focusRing: Color { accentChoice.focusRing }
     /// Opacity for dimmed/disabled sections (shared so screens don't invent their own value).
@@ -294,10 +290,10 @@ public enum StrandPalette {
     public static var effortGradient: Gradient { Gradient(colors: [effortDeep, effortBright]) }
 
     /// Rest (sleep) — blue world / Classic indigo.
-    public static var restColor: Color     { isClassic ? Color(light: "#6974D7", dark: "#919EEA") : Color(light: "#5E7896", dark: "#83A0B8") }
+    public static var restColor: Color     { isClassic ? Color(light: "#3A80D6", dark: "#6FA8E8") : Color(light: "#5E7896", dark: "#83A0B8") }
     public static var restDeep: Color      { isClassic ? Color(light: "#203E73", dark: "#2A4C8F") : Color(light: "#234F9E", dark: "#2F6FCB") }
     public static var restBright: Color    { isClassic ? Color(light: "#6A4FC0", dark: "#8E6FD6") : Color(light: "#5790DA", dark: "#6FA8E8") }
-    public static var restGlow: Color      { isClassic ? Color(light: "#6974D7", dark: "#919EEA") : Color(light: "#3A80D6", dark: "#4A90E2") }
+    public static var restGlow: Color      { isClassic ? Color(light: "#3A80D6", dark: "#6FA8E8") : Color(light: "#3A80D6", dark: "#4A90E2") }
     /// The Rest family's most legible LINE colour — for strokes that must read on a busy or translucent
     /// surface, such as the body-clock dial's arcs over a custom background image.
     ///
@@ -631,7 +627,7 @@ extension Color {
 #if DEBUG
 #Preview("Palette") {
     ScrollView {
-        VStack(alignment: .leading, spacing: NoopMetrics.space6) {
+        VStack(alignment: .leading, spacing: 24) {
             swatchRow("Surfaces", [
                 ("base", StrandPalette.surfaceBase),
                 ("raised", StrandPalette.surfaceRaised),
@@ -663,12 +659,12 @@ extension Color {
                 ("low", StrandPalette.titaniumLow),
                 ("deep", StrandPalette.titaniumDeep),
             ])
-            VStack(alignment: .leading, spacing: NoopMetrics.space2) {
+            VStack(alignment: .leading, spacing: 8) {
                 Text("RECOVERY GRADIENT").font(.caption).foregroundStyle(StrandPalette.textTertiary)
                 LinearGradient(gradient: StrandPalette.recoveryGradient, startPoint: .leading, endPoint: .trailing)
                     .frame(height: 36).clipShape(RoundedRectangle(cornerRadius: NoopMetrics.chipRadius))
             }
-            VStack(alignment: .leading, spacing: NoopMetrics.space2) {
+            VStack(alignment: .leading, spacing: 8) {
                 Text("STRAIN RAMP").font(.caption).foregroundStyle(StrandPalette.textTertiary)
                 LinearGradient(gradient: StrandPalette.strainGradient, startPoint: .leading, endPoint: .trailing)
                     .frame(height: 36).clipShape(RoundedRectangle(cornerRadius: NoopMetrics.chipRadius))
@@ -685,7 +681,7 @@ extension Color {
                 ("Z5", StrandPalette.zone5),
             ])
         }
-        .padding(NoopMetrics.space6)
+        .padding(24)
     }
     .frame(width: 520, height: 760)
     .background(StrandPalette.surfaceBase)
@@ -694,18 +690,18 @@ extension Color {
 
 @ViewBuilder
 private func swatchRow(_ title: String, _ items: [(String, Color)]) -> some View {
-    VStack(alignment: .leading, spacing: NoopMetrics.space2) {
-        Text(title)
+    VStack(alignment: .leading, spacing: 8) {
+        Text(title.uppercased())
             .font(.caption)
             .foregroundStyle(StrandPalette.textTertiary)
-        HStack(spacing: NoopMetrics.space2_5) {
+        HStack(spacing: 10) {
             ForEach(items, id: \.0) { name, color in
-                VStack(spacing: NoopMetrics.space1_5) {
+                VStack(spacing: 6) {
                     RoundedRectangle(cornerRadius: NoopMetrics.chipRadius)
                         .fill(color)
                         .frame(width: 64, height: 48)
                         .overlay(RoundedRectangle(cornerRadius: NoopMetrics.chipRadius).stroke(StrandPalette.hairline, lineWidth: 1))
-                    Text(name).font(StrandFont.caption2).foregroundStyle(StrandPalette.textSecondary)
+                    Text(name).font(.system(size: 9)).foregroundStyle(StrandPalette.textSecondary)
                 }
             }
         }

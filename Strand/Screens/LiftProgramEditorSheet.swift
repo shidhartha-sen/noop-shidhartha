@@ -78,7 +78,7 @@ struct LiftProgramEditorSheet: View {
         VStack(alignment: .leading, spacing: NoopMetrics.gap) {
             SectionHeader("Program", overline: "Details")
             NoopCard {
-                VStack(alignment: .leading, spacing: NoopMetrics.space3_5) {
+                VStack(alignment: .leading, spacing: 14) {
                     field("Name") {
                         TextField("Upper A", text: $name)
                             .textFieldStyle(.plain)
@@ -139,7 +139,7 @@ struct LiftProgramEditorSheet: View {
                 Button {
                     editingItem = ItemEditTarget(id: item.id, item: item)
                 } label: {
-                    VStack(alignment: .leading, spacing: NoopMetrics.space1) {
+                    VStack(alignment: .leading, spacing: 3) {
                         Text(item.exercise)
                             .font(StrandFont.headline)
                             .foregroundStyle(StrandPalette.textPrimary)
@@ -214,7 +214,7 @@ struct LiftProgramEditorSheet: View {
     // MARK: - Delete
 
     private var deleteSection: some View {
-        VStack(alignment: .leading, spacing: NoopMetrics.space2) {
+        VStack(alignment: .leading, spacing: 8) {
             Button(role: .destructive) {
                 confirmingDelete = true
             } label: {
@@ -254,7 +254,7 @@ struct LiftProgramEditorSheet: View {
 
     private func field<Content: View>(_ label: LocalizedStringKey,
                                       @ViewBuilder _ content: () -> Content) -> some View {
-        VStack(alignment: .leading, spacing: NoopMetrics.space1_5) {
+        VStack(alignment: .leading, spacing: 6) {
             Text(label).strandOverline()
             content()
         }

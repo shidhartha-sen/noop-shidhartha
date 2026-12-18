@@ -408,7 +408,7 @@ struct CompareView: View {
                 }
             }
         } label: {
-            HStack(spacing: NoopMetrics.space1_5) {
+            HStack(spacing: 6) {
                 Image(systemName: "plus.circle.fill")
                 Text(selected.count >= maxSelection ? "Max 4" : "Add metric")
                     .font(StrandFont.subhead)
@@ -469,13 +469,13 @@ struct CompareView: View {
     private func legend(_ series: [CompareSeries]) -> some View {
         VStack(spacing: 0) {
             ForEach(Array(series.enumerated()), id: \.element.id) { idx, s in
-                HStack(spacing: NoopMetrics.space2_5) {
+                HStack(spacing: 10) {
                     // A small liquid vessel posed at this series' LATEST value within its own min–max
                     // window (the same 0–1 position the overlay's "now" end-cap sits at) — the liquid
                     // accent tying the legend to the real series. Static, decorative (the min/max text
                     // + colour swatch carry the meaning for VoiceOver).
-                    FlatProgressRing(value: s.rows.last.map { s.normalized($0.value) },
-                                 tint: s.color, lineWidth: 3)
+                    LiquidVessel(value: s.rows.last.map { s.normalized($0.value) },
+                                 tint: s.color, animated: false)
                         .frame(width: 22, height: 22)
                         .accessibilityHidden(true)
                     RoundedRectangle(cornerRadius: NoopMetrics.hairlineRadius, style: .continuous)
@@ -490,7 +490,7 @@ struct CompareView: View {
                         .font(StrandFont.captionNumber)
                         .foregroundStyle(StrandPalette.textSecondary)
                 }
-                .padding(.vertical, NoopMetrics.space2)
+                .padding(.vertical, 7)
                 .accessibilityElement(children: .combine)
                 .accessibilityLabel("\(s.metric.title), range \(s.metric.format(s.realMin, effortScale: effortScale)) to \(s.metric.format(s.realMax, effortScale: effortScale))")
                 if idx < series.count - 1 {
@@ -590,17 +590,17 @@ struct CompareView: View {
         // Frosted card washed by the relationship's own colour (green positive / rose negative), with a
         // TrendChip surfacing the signed direction at a glance — the Today delta idiom, applied to r.
         return NoopCard(tint: tint) {
-            VStack(alignment: .leading, spacing: NoopMetrics.space2) {
-                HStack(spacing: NoopMetrics.space2_5) {
+            VStack(alignment: .leading, spacing: 8) {
+                HStack(spacing: 10) {
                     // A small liquid vessel filled to the correlation STRENGTH (|r|, a neutral 0–1
                     // magnitude — not a health value), tinted by the relationship's own colour. Static
                     // (posed) so a page of pair cards costs one cached frame each, matching Today's small
                     // vessels. Decorative — the r read-out + sentence carry the meaning for VoiceOver.
-                    FlatProgressRing(value: min(abs(p.r), 1), tint: tint, lineWidth: 4)
+                    LiquidVessel(value: min(abs(p.r), 1), tint: tint, animated: false)
                         .frame(width: 30, height: 30)
                         .accessibilityHidden(true)
                     // Two color swatches for the pair.
-                    HStack(spacing: NoopMetrics.space1) {
+                    HStack(spacing: 3) {
                         Circle().fill(p.a.color).frame(width: 8, height: 8)
                         Circle().fill(p.b.color).frame(width: 8, height: 8)
                     }
@@ -683,19 +683,19 @@ private struct FlowChips: View {
     let colorFor: (MetricDescriptor) -> Color
     let onRemove: (MetricDescriptor) -> Void
 
-    private let columns = [GridItem(.adaptive(minimum: 150), spacing: NoopMetrics.space2, alignment: .leading)]
+    private let columns = [GridItem(.adaptive(minimum: 150), spacing: 8, alignment: .leading)]
 
     var body: some View {
-        LazyVGrid(columns: columns, alignment: .leading, spacing: NoopMetrics.space2) {
+        LazyVGrid(columns: columns, alignment: .leading, spacing: 8) {
             ForEach(metrics) { metric in
                 let color = colorFor(metric)
-                HStack(spacing: NoopMetrics.space2) {
+                HStack(spacing: 7) {
                     Circle().fill(color).frame(width: 8, height: 8)
                     Text(metric.title)
                         .font(StrandFont.subhead)
                         .foregroundStyle(StrandPalette.textPrimary)
                         .lineLimit(1)
-                    Spacer(minLength: NoopMetrics.spaceHalf)
+                    Spacer(minLength: 2)
                     Button {
                         onRemove(metric)
                     } label: {
@@ -706,8 +706,8 @@ private struct FlowChips: View {
                     .tapButtonStyle(.plain)
                     .accessibilityLabel("Remove \(metric.title)")
                 }
-                .padding(.horizontal, NoopMetrics.space2_5)
-                .padding(.vertical, NoopMetrics.space2)
+                .padding(.horizontal, 11)
+                .padding(.vertical, 8)
                 .background(
                     Capsule(style: .continuous).fill(StrandPalette.surfaceOverlay)
                 )
@@ -1102,24 +1102,24 @@ private struct MultiTooltip: View {
     private var dateLabel: String { Self.dateLabelFormatter.string(from: date) }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: NoopMetrics.space1) {
+        VStack(alignment: .leading, spacing: 5) {
             Text(dateLabel)
                 .font(StrandFont.footnote)
                 .foregroundStyle(StrandPalette.textTertiary)
             ForEach(series) { s in
-                HStack(spacing: NoopMetrics.space2) {
+                HStack(spacing: 7) {
                     Circle().fill(s.color).frame(width: 7, height: 7)
                     Text(s.metric.title)
                         .font(StrandFont.caption)
                         .foregroundStyle(StrandPalette.textSecondary)
-                    Spacer(minLength: NoopMetrics.space3)
+                    Spacer(minLength: 12)
                     Text(values[s.id].map { s.metric.format($0, effortScale: effortScale) } ?? "—")
                         .font(StrandFont.captionNumber)
                         .foregroundStyle(StrandPalette.textPrimary)
                 }
             }
         }
-        .padding(NoopMetrics.space2_5)
+        .padding(10)
         .background(NoopPanelSurface(cornerRadius: NoopMetrics.tileRadius, elevated: true))
         .frame(width: tooltipWidth, alignment: .leading)
         .position(x: clampedX, y: tooltipHeight / 2 + 8)

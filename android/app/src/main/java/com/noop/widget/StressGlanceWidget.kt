@@ -1,7 +1,5 @@
 package com.noop.widget
 
-import com.noop.ui.Metrics
-
 import android.content.Context
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
@@ -130,7 +128,7 @@ private fun StressWidgetContent(snap: WidgetSnapshot, dark: Boolean) {
             .fillMaxSize()
             .background(stressSurface(dark))
             .cornerRadius(16.dp)
-            .padding(Metrics.space14)
+            .padding(14.dp)
             .clickable(actionStartActivity<MainActivity>()),
     ) {
         Text(
@@ -196,7 +194,7 @@ private fun StressWidgetContent(snap: WidgetSnapshot, dark: Boolean) {
                     modifier = GlanceModifier
                         .background(ColorProvider(stressTense(dark).copy(alpha = 0.18f)))
                         .cornerRadius(10.dp)
-                        .padding(horizontal = Metrics.space8, vertical = Metrics.space4),
+                        .padding(horizontal = 8.dp, vertical = 3.dp),
                 )
             }
         }
@@ -224,7 +222,7 @@ private fun StressWidgetContent(snap: WidgetSnapshot, dark: Boolean) {
                     } else {
                         uiString(R.string.l10n_hr_glance_widget_updated_time_1b5feedb, time)
                     },
-                    style = TextStyle(color = stressTextSecondary(dark), fontSize = 11.sp),
+                    style = TextStyle(color = stressTextSecondary(dark), fontSize = 10.sp),
                 )
             }
         }
@@ -300,7 +298,7 @@ private fun StressTraceImage(
             ticks.forEachIndexed { i, tick ->
                 Text(
                     text = tick.toString(),
-                    style = TextStyle(color = stressTextSecondary(dark), fontSize = 11.sp),
+                    style = TextStyle(color = stressTextSecondary(dark), fontSize = 10.sp),
                 )
                 if (i < ticks.size - 1) Spacer(GlanceModifier.defaultWeight())
             }
@@ -342,7 +340,7 @@ private fun StressTimeAxis(snap: WidgetSnapshot, dark: Boolean) {
         ticks.forEachIndexed { i, ts ->
             Text(
                 text = fmt.format(Date(ts * 1000)),
-                style = TextStyle(color = stressTextSecondary(dark), fontSize = 11.sp),
+                style = TextStyle(color = stressTextSecondary(dark), fontSize = 9.sp),
             )
             if (i < ticks.size - 1) Spacer(GlanceModifier.defaultWeight())
         }

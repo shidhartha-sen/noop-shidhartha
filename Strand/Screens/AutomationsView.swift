@@ -140,7 +140,7 @@ struct AutomationsView: View {
         Section2(icon: "hand.tap.fill", title: String(localized: "Double-tap"),
                  blurb: String(localized: "Double-tap the strap to trigger an action on \(Platform.deviceNounPhrase). (The strap exposes a single double-tap gesture.)"),
                  active: behavior.doubleTapAction != .none) {
-            VStack(alignment: .leading, spacing: NoopMetrics.space3_5) {
+            VStack(alignment: .leading, spacing: 14) {
                 HStack {
                     Text("When I double-tap").font(StrandFont.body).foregroundStyle(StrandPalette.textPrimary)
                     Spacer()
@@ -173,9 +173,9 @@ struct AutomationsView: View {
     }
 
     private var momentsView: some View {
-        VStack(alignment: .leading, spacing: NoopMetrics.space1_5) {
+        VStack(alignment: .leading, spacing: 6) {
             HStack {
-                Text("Recent moments").settingsLabel()
+                Text("Recent moments").strandOverline()
                 Spacer()
                 Button("Clear") {
                     model.moments.removeAll()
@@ -273,7 +273,7 @@ struct AutomationsView: View {
                             .font(StrandFont.footnote)
                             .foregroundStyle(StrandPalette.statusWarning)
                             .frame(maxWidth: .infinity, alignment: .leading)
-                            .padding(.top, NoopMetrics.space1_5)
+                            .padding(.top, 6)
                     }
                     rowDivider
                     stepperRow(label: String(localized: "Sitting for"), help: String(localized: "Minutes seated before the first nudge."),
@@ -290,7 +290,7 @@ struct AutomationsView: View {
                               isOn: $inactivity.activeHoursEnabled)
                     if inactivity.activeHoursEnabled {
                         rowDivider
-                        HStack(spacing: NoopMetrics.space3) {
+                        HStack(spacing: 12) {
                             Text("From").font(StrandFont.body).foregroundStyle(StrandPalette.textPrimary)
                             DatePicker("", selection: activeStartBinding, displayedComponents: .hourAndMinute)
                                 .labelsHidden().datePickerStyle(.compact)
@@ -301,7 +301,7 @@ struct AutomationsView: View {
                                 .accessibilityLabel("Active hours end")
                             Spacer(minLength: 0)
                         }
-                        .frame(minHeight: 42).padding(.vertical, NoopMetrics.space1)
+                        .frame(minHeight: 42).padding(.vertical, 4)
                     }
                 }
             }
@@ -325,8 +325,8 @@ struct AutomationsView: View {
     /// A label/help row with a native −[value]+ stepper, clamped to `range` and moved by `step`.
     private func stepperRow(label: String, help: String, value: Binding<Int>,
                             suffix: String, range: ClosedRange<Int>, step: Int) -> some View {
-        HStack(alignment: .center, spacing: NoopMetrics.space4) {
-            VStack(alignment: .leading, spacing: NoopMetrics.spaceHalf) {
+        HStack(alignment: .center, spacing: 16) {
+            VStack(alignment: .leading, spacing: 2) {
                 Text(label).font(StrandFont.body).foregroundStyle(StrandPalette.textPrimary)
                 Text(help).font(StrandFont.footnote).foregroundStyle(StrandPalette.textTertiary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -337,7 +337,7 @@ struct AutomationsView: View {
             Stepper("", value: value, in: range, step: step).labelsHidden()
                 .accessibilityLabel(label)
         }
-        .frame(minHeight: 42).padding(.vertical, NoopMetrics.space1)
+        .frame(minHeight: 42).padding(.vertical, 4)
     }
 
     // MARK: - Illness early-warning
@@ -407,7 +407,7 @@ struct AutomationsView: View {
                         } label: { Label("Open", systemImage: "waveform.path") }
                         .tapButtonStyle(.bordered).tint(StrandPalette.accent)
                     }
-                    .frame(minHeight: 42).padding(.vertical, NoopMetrics.space1)
+                    .frame(minHeight: 42).padding(.vertical, 4)
                 }
             }
         }
@@ -505,8 +505,8 @@ struct AutomationsView: View {
     }
 
     private func shortcutFieldRow(_ label: String, help: String, text: Binding<String>) -> some View {
-        HStack(alignment: .center, spacing: NoopMetrics.space4) {
-            VStack(alignment: .leading, spacing: NoopMetrics.spaceHalf) {
+        HStack(alignment: .center, spacing: 16) {
+            VStack(alignment: .leading, spacing: 2) {
                 Text(label).font(StrandFont.body).foregroundStyle(StrandPalette.textPrimary)
                 Text(help).font(StrandFont.footnote).foregroundStyle(StrandPalette.textTertiary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -514,11 +514,11 @@ struct AutomationsView: View {
             Spacer()
             shortcutField(String(localized: "Shortcut name"), text: text)
         }
-        .frame(minHeight: 42).padding(.vertical, NoopMetrics.space1)
+        .frame(minHeight: 42).padding(.vertical, 4)
     }
 
     private var rowDivider: some View {
-        Rectangle().fill(StrandPalette.hairline).frame(height: 1).padding(.vertical, NoopMetrics.space1)
+        Rectangle().fill(StrandPalette.hairline).frame(height: 1).padding(.vertical, 4)
     }
 }
 
@@ -545,17 +545,18 @@ private struct Section2<Content: View>: View {
     var active: Bool = false
     @ViewBuilder var content: () -> Content
     var body: some View {
-        StrandCard(padding: NoopMetrics.cardPadding) {
-            VStack(alignment: .leading, spacing: NoopMetrics.space4) {
-                VStack(alignment: .leading, spacing: NoopMetrics.spaceHalf) {
-                    HStack(spacing: NoopMetrics.space2) {
-                        Text("Automation").settingsLabel()
+        StrandCard(padding: 20, tint: StrandPalette.accent) {
+            VStack(alignment: .leading, spacing: 16) {
+                VStack(alignment: .leading, spacing: 2) {
+                    HStack(spacing: 8) {
+                        Text("Automation").strandOverline()
                         if active {
-                            Text("On").font(StrandFont.subhead)
+                            Text("ON").font(StrandFont.overline)
+                                .tracking(StrandFont.overlineTracking)
                                 .foregroundStyle(StrandPalette.accent)
                         }
                     }
-                    HStack(spacing: NoopMetrics.space2_5) {
+                    HStack(spacing: 10) {
                         Image(systemName: icon)
                             .foregroundStyle(active ? StrandPalette.accent : StrandPalette.textSecondary)
                             .accessibilityHidden(true)
@@ -575,8 +576,8 @@ private struct Section2<Content: View>: View {
 private struct ToggleRow: View {
     let label: String; let help: String; @Binding var isOn: Bool
     var body: some View {
-        HStack(alignment: .center, spacing: NoopMetrics.space4) {
-            VStack(alignment: .leading, spacing: NoopMetrics.spaceHalf) {
+        HStack(alignment: .center, spacing: 16) {
+            VStack(alignment: .leading, spacing: 2) {
                 Text(label).font(StrandFont.body).foregroundStyle(StrandPalette.textPrimary)
                 Text(help).font(StrandFont.footnote).foregroundStyle(StrandPalette.textTertiary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -585,6 +586,6 @@ private struct ToggleRow: View {
             Toggle("", isOn: $isOn).labelsHidden().toggleStyle(.switch).tint(StrandPalette.accent)
                 .accessibilityLabel(label)
         }
-        .frame(minHeight: 42).padding(.vertical, NoopMetrics.space1)
+        .frame(minHeight: 42).padding(.vertical, 4)
     }
 }

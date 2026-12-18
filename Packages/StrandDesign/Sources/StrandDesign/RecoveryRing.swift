@@ -203,25 +203,25 @@ public struct RecoveryArc: Shape {
 
 #if DEBUG && !os(watchOS)
 #Preview("RecoveryRing — scores") {
-    VStack(spacing: NoopMetrics.space4) {
-        HStack(spacing: NoopMetrics.sectionSpacing) {
+    VStack(spacing: 16) {
+        HStack(spacing: 28) {
             RecoveryRing(score: 22, supporting: "HRV 38ms · RHR 58 · take it easy", diameter: 220)
             RecoveryRing(score: 55, supporting: "HRV 49ms · RHR 54 · moderate ok", diameter: 220)
         }
         Text("Hover a ring for a recovery + state-word tooltip.")
             .font(StrandFont.footnote).foregroundStyle(StrandPalette.textTertiary)
     }
-    .padding(NoopMetrics.space10)
+    .padding(40)
     .background(StrandPalette.surfaceBase)
     .preferredColorScheme(.dark)
 }
 
 #Preview("RecoveryRing — primed/peak") {
-    HStack(spacing: NoopMetrics.sectionSpacing) {
+    HStack(spacing: 28) {
         RecoveryRing(score: 78, supporting: "HRV 62ms · RHR 51 · ready for moderate strain", diameter: 220)
         RecoveryRing(score: 91, supporting: "HRV 74ms · RHR 47 · primed to push", diameter: 220)
     }
-    .padding(NoopMetrics.space10)
+    .padding(40)
     .background(StrandPalette.surfaceBase)
     .preferredColorScheme(.dark)
 }
@@ -229,12 +229,12 @@ public struct RecoveryArc: Shape {
 private struct RecoveryRingLive: View {
     @State private var score: Double = 64
     var body: some View {
-        VStack(spacing: NoopMetrics.space6) {
+        VStack(spacing: 24) {
             RecoveryRing(score: score, supporting: "drag to feel the draw-in", diameter: 260)
             Slider(value: $score, in: 0...100)
                 .frame(width: 280)
         }
-        .padding(NoopMetrics.space10)
+        .padding(40)
         .background(StrandPalette.surfaceBase)
         .preferredColorScheme(.dark)
     }

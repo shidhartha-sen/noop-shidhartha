@@ -261,9 +261,7 @@ struct SettingsView: View {
                        topBackground: liquidScaffoldSky()) {
             // Settings reads airier than the dashboards: cards further apart, rows at Apple Settings text
             // size (17 pt body) with roomier ~60 pt rows and hairline dividers.
-            VStack(alignment: .leading, spacing: NoopMetrics.sectionSpacing) {
-                // Profile header (2026-12 revamp): the avatar and the day streak on one flat card first.
-                streakCard.staggeredAppear(index: 0)
+            VStack(alignment: .leading, spacing: NoopMetrics.sectionSpacing + NoopMetrics.space4) {
                 // Everyday sections stay expanded (S3): the ones a first-run user actually needs.
                 profileCard.staggeredAppear(index: 0)
                 unitsCard.staggeredAppear(index: 1)
@@ -272,6 +270,7 @@ struct SettingsView: View {
                 #if os(iOS)
                 liveNotificationsCard.staggeredAppear(index: 3)
                 #endif
+                streakCard.staggeredAppear(index: 4)
                 featuresCard.staggeredAppear(index: 5)
                 #if os(iOS)
                 syncCard.staggeredAppear(index: 6)
@@ -372,8 +371,8 @@ struct SettingsView: View {
             VStack(spacing: 0) {
                 profilePhotoRow
                 rowDivider
-                FormRow(label: "Date of birth", icon: "birthday.cake") {
-                    HStack(spacing: NoopMetrics.space3) {
+                FormRow(label: "Date of birth") {
+                    HStack(spacing: 12) {
                         Text("\(profile.age)")
                             .font(StrandFont.bodyNumber)
                             .foregroundStyle(StrandPalette.textPrimary)
@@ -389,7 +388,7 @@ struct SettingsView: View {
                     }
                 }
                 rowDivider
-                FormRow(label: "Sex", icon: "person") {
+                FormRow(label: "Sex") {
                     Picker("Sex", selection: $profile.sex) {
                         Text("Male").tag("male")
                         Text("Female").tag("female")
@@ -405,7 +404,7 @@ struct SettingsView: View {
                     .accessibilityLabel("Sex")
                 }
                 rowDivider
-                FormRow(label: "Weight", icon: "scalemass") {
+                FormRow(label: "Weight") {
                     // Imperial mode steps in pounds and stores the kg equivalent; metric steps in kg.
                     if unitSystem == .imperial {
                         poundsField(weightKg: $profile.weightKg)
@@ -416,7 +415,7 @@ struct SettingsView: View {
                     }
                 }
                 rowDivider
-                FormRow(label: "Height", icon: "ruler") {
+                FormRow(label: "Height") {
                     // Imperial mode steps in whole inches and stores the cm equivalent; metric steps in cm.
                     if unitSystem == .imperial {
                         feetInchesField(heightCm: $profile.heightCm)
@@ -432,7 +431,7 @@ struct SettingsView: View {
                 // upgrades it to the more accurate Nes waist-based estimate. It does NOT sharpen the Fitness
                 // Age itself (the body term cancels in the Nes model), so the note says it makes VO₂max more
                 // accurate rather than implying it tunes the age.
-                FormRow(label: "Waist (optional)", icon: "ruler") {
+                FormRow(label: "Waist (optional)") {
                     // Imperial mode steps in whole inches and stores the cm equivalent; metric steps in cm.
                     if unitSystem == .imperial {
                         waistInchesField(waistCm: $profile.waistCm)
@@ -445,8 +444,8 @@ struct SettingsView: View {
                     .foregroundStyle(StrandPalette.textTertiary)
                     .fixedSize(horizontal: false, vertical: true)
                 rowDivider
-                FormRow(label: "Max heart rate", icon: "heart") {
-                    VStack(alignment: .trailing, spacing: NoopMetrics.space1_5) {
+                FormRow(label: "Max heart rate") {
+                    VStack(alignment: .trailing, spacing: 6) {
                         hrMaxField
                         Text(profile.hrMaxOverride > 0
                              ? "Manual override"
@@ -460,7 +459,7 @@ struct SettingsView: View {
                 rowDivider
                 // Custom HR zones (#531, @kavemang): replace the conventional %HRmax bands with five
                 // personalized inclusive BPM lower bounds. Off = the effective set stays conventional.
-                FormRow(label: "Custom HR zones", icon: "slider.horizontal.3") {
+                FormRow(label: "Custom HR zones") {
                     Toggle("Custom HR zones", isOn: Binding(
                         get: { profile.hasCustomHRZones },
                         set: { profile.setCustomHRZonesEnabled($0) }
@@ -481,7 +480,7 @@ struct SettingsView: View {
                     }
                 }
                 rowDivider
-                FormRow(label: "Day cycle", icon: "clock") {
+                FormRow(label: "Day cycle") {
                     Picker("Day starts", selection: Binding(
                         get: { DayCycleMode.persisted(dayCycleModeRaw) },
                         set: { mode in
@@ -506,8 +505,8 @@ struct SettingsView: View {
                 // 1.0 = raw pass-through until the true 5/MG tick rate is known. The divisor goes
                 // up to 30 because a 5/MG motion counter can overcount by ~24×; the stepper uses a
                 // variable increment (fine near 1.0, coarse up top) so high values stay reachable.
-                FormRow(label: "Step calibration", icon: "figure.walk") {
-                    HStack(spacing: NoopMetrics.space2_5) {
+                FormRow(label: "Step calibration") {
+                    HStack(spacing: 10) {
                         Text(String(format: "%.1f", profile.stepTicksPerStep))
                             .font(StrandFont.bodyNumber)
                             .foregroundStyle(StrandPalette.textPrimary)
@@ -533,8 +532,8 @@ struct SettingsView: View {
                 Button {
                     showStepsCalibration = true
                 } label: {
-                    FormRow(label: "Steps estimate", icon: "figure.walk") {
-                        HStack(spacing: NoopMetrics.space2) {
+                    FormRow(label: "Steps estimate") {
+                        HStack(spacing: 8) {
                             Text(stepsCalibrationSummary)
                                 .font(StrandFont.footnote)
                                 .foregroundStyle(profile.stepsManualCoefficient > 0
@@ -611,7 +610,7 @@ struct SettingsView: View {
                                        action: @escaping () -> Void) -> some View {
         let shape = RoundedRectangle(cornerRadius: NoopMetrics.tileRadius, style: .continuous)
         Button(action: action) {
-            VStack(spacing: NoopMetrics.space1) {
+            VStack(spacing: 3) {
                 Group {
                     if let thumb { thumb.resizable().scaledToFill() } else { StrandPalette.surfaceInset }
                 }
@@ -654,11 +653,11 @@ struct SettingsView: View {
                 // Recent presets: tap a thumbnail to re-apply that image + the scaling it was last shown
                 // with. The first (accent-ringed) one is the active background.
                 if !backgroundStore.recents.isEmpty {
-                    VStack(alignment: .leading, spacing: NoopMetrics.space1_5) {
+                    VStack(alignment: .leading, spacing: 6) {
                         Text("Recent")
                             .font(StrandFont.footnote)
                             .foregroundStyle(StrandPalette.textSecondary)
-                        HStack(spacing: NoopMetrics.space2_5) {
+                        HStack(spacing: 10) {
                             ForEach(backgroundStore.recents.indices, id: \.self) { index in
                                 backgroundRecentThumb(
                                     thumb: backgroundStore.thumbnails.indices.contains(index)
@@ -672,17 +671,14 @@ struct SettingsView: View {
                 }
 
                 Toggle(isOn: $backgroundStore.enabled) {
-                    HStack(spacing: NoopMetrics.space3) {
-                        SettingsIconBadge(systemName: "photo")
-                        Text("Show custom background")
-                            .font(StrandFont.body)
-                            .foregroundStyle(StrandPalette.textPrimary)
-                    }
+                    Text("Show custom background")
+                        .font(StrandFont.subhead)
+                        .foregroundStyle(StrandPalette.textPrimary)
                 }
                 .toggleStyle(.switch)
                 .tint(StrandPalette.accent)
 
-                FormRow(label: "Scaling", icon: "arrow.up.left.and.arrow.down.right") {
+                FormRow(label: "Scaling") {
                     Picker("Scaling", selection: Binding(
                         get: { backgroundStore.fillMode },
                         set: { backgroundStore.setFillMode($0) })) {
@@ -938,7 +934,7 @@ struct SettingsView: View {
             blurb: "Choose body measurements and exercise distance separately. Your data is always stored the same way; these settings only change its display."
         ) {
             VStack(spacing: 0) {
-                FormRow(label: "Body measurements", icon: "ruler") {
+                FormRow(label: "Body measurements") {
                     Picker("Body measurements", selection: $unitSystemRaw) {
                         Text("Metric").tag(UnitSystem.metric.rawValue)
                         Text("Imperial").tag(UnitSystem.imperial.rawValue)
@@ -949,7 +945,7 @@ struct SettingsView: View {
                     .accessibilityLabel("Body measurement units")
                 }
                 rowDivider
-                FormRow(label: "Exercise distance & pace", icon: "speedometer") {
+                FormRow(label: "Exercise distance & pace") {
                     Picker("Exercise distance & pace", selection: distanceSystemBinding) {
                         Text("Kilometres").tag(UnitSystem.metric.rawValue)
                         Text("Miles").tag(UnitSystem.imperial.rawValue)
@@ -960,7 +956,7 @@ struct SettingsView: View {
                     .accessibilityLabel("Exercise distance and pace units")
                 }
                 rowDivider
-                FormRow(label: "Temperature", icon: "thermometer") {
+                FormRow(label: "Temperature") {
                     // Three-way: "Follow body" follows body measurements; °C / °F pin it explicitly.
                     Picker("Temperature", selection: $temperatureRaw) {
                         Text("Follow body").tag("")
@@ -973,7 +969,7 @@ struct SettingsView: View {
                     .accessibilityLabel("Temperature unit")
                 }
                 rowDivider
-                FormRow(label: "Skin temperature", icon: "thermometer") {
+                FormRow(label: "Skin temperature") {
                     // #1846: lead with a temperature ("33.5 °C") or with the move from your own baseline
                     // ("-0.1 Δ°C"). Only a PREFERENCE — a night that measured just one of the two still
                     // shows that one, so the choice can never blank a card.
@@ -989,7 +985,7 @@ struct SettingsView: View {
                 rowDivider
                 // Effort scale (#268) — show NOOP's native 0–100 Effort or WHOOP's 0–21 Day Strain axis.
                 // Display-only; the stored value never changes, so a flip just re-labels every Effort read-out.
-                FormRow(label: "Effort scale", icon: "bolt") {
+                FormRow(label: "Effort scale") {
                     Picker("Effort scale", selection: $effortScaleRaw) {
                         Text("0-100").tag(EffortScale.hundred.rawValue)
                         Text("0-21").tag(EffortScale.whoop.rawValue)
@@ -1009,12 +1005,9 @@ struct SettingsView: View {
                 Divider().overlay(StrandPalette.hairline)
 
                 Toggle(isOn: $banisterEffortEnabled) {
-                    HStack(spacing: NoopMetrics.space3) {
-                        SettingsIconBadge(systemName: "bolt")
-                        Text("Effort: exponential intensity scale")
-                            .font(StrandFont.body)
-                            .foregroundStyle(StrandPalette.textPrimary)
-                    }
+                    Text("Effort: exponential intensity scale")
+                        .font(StrandFont.subhead)
+                        .foregroundStyle(StrandPalette.textPrimary)
                 }
                 .toggleStyle(.switch)
                 .tint(StrandPalette.accent)
@@ -1049,28 +1042,20 @@ struct SettingsView: View {
         let s = StreakCalculator.streaks(dayKeys: days.map { $0.day },
                                          qualified: days.map { $0.recovery != nil },
                                          today: today)
-        return NoopCard() {
-            HStack(alignment: .center, spacing: NoopMetrics.space4) {
-                ProfileAvatarView(
-                    imageData: profile.avatarImageData,
-                    size: NoopMetrics.profileAvatarDiameter
-                )
-                .accessibilityHidden(true)
-                VStack(alignment: .leading, spacing: NoopMetrics.spaceHalf) {
-                    Text("Streak").settingsLabel()
-                    HStack(alignment: .firstTextBaseline, spacing: NoopMetrics.space2) {
-                        Text(verbatim: "\(s.current)")
-                            .font(StrandFont.number(30, weight: .bold))
-                            .foregroundStyle(StrandPalette.textPrimary)
-                        Text(s.current == 1 ? "day in a row" : "days in a row")
-                            .font(StrandFont.subhead)
-                            .foregroundStyle(StrandPalette.textTertiary)
-                    }
-                    Text(s.longest == 1 ? "Longest: 1 day" : "Longest: \(s.longest) days")
+        return NoopCard(tint: StrandPalette.accent) {
+            VStack(alignment: .leading, spacing: 12) {
+                Text("Streak").strandOverline()
+                HStack(alignment: .firstTextBaseline, spacing: 8) {
+                    Text(verbatim: "\(s.current)")
+                        .font(StrandFont.number(30))
+                        .foregroundStyle(StrandPalette.accent)
+                    Text(s.current == 1 ? "day in a row" : "days in a row")
                         .font(StrandFont.footnote)
-                        .foregroundStyle(StrandPalette.textSecondary)
+                        .foregroundStyle(StrandPalette.textTertiary)
                 }
-                Spacer(minLength: 0)
+                Text(s.longest == 1 ? "Longest: 1 day" : "Longest: \(s.longest) days")
+                    .font(StrandFont.footnote)
+                    .foregroundStyle(StrandPalette.textSecondary)
             }
         }
     }
@@ -1114,7 +1099,7 @@ struct SettingsView: View {
                 // App-owned copy language. Apple binds a bundle localization at process launch, so this
                 // takes effect after the user reopens NOOP (the note below says so). Sits above the theme
                 // controls because it re-words everything under it.
-                FormRow(label: "Language", icon: "globe") {
+                FormRow(label: "Language") {
                     Picker("Language", selection: $appLanguageRaw) {
                         ForEach(AppLanguage.allCases) { language in
                             Text(language == .system ? String(localized: "System default") : language.autonym)
@@ -1137,7 +1122,7 @@ struct SettingsView: View {
                 // CONVENTION, not a unit of measurement — and like Language it offers "System default",
                 // which here means the device's own 24-Hour Time switch rather than the region default.
                 // Unlike Language this needs no relaunch: the formatter caches per resolved template.
-                FormRow(label: "Clock", icon: "clock") {
+                FormRow(label: "Clock") {
                     Picker("Clock", selection: $clockFormatRaw) {
                         Text("System default").tag(ClockFormatPreference.system.rawValue)
                         Text("12-hour").tag(ClockFormatPreference.twelveHour.rawValue)
@@ -1158,7 +1143,7 @@ struct SettingsView: View {
                 // the daily brief is cancelled -- the brief being the surface that would otherwise keep
                 // calling a provider from the background with no UI to reveal it. The saved provider key is
                 // kept, so this is a flip rather than a re-setup.
-                FormRow(label: "AI Coach", icon: "sparkles") {
+                FormRow(label: "AI Coach") {
                     Toggle("", isOn: $coachEnabled)
                         .labelsHidden()
                         .tint(StrandPalette.accent)
@@ -1178,7 +1163,7 @@ struct SettingsView: View {
                 // than reproducing ours. Below iOS 26 the modifier is inert and the row simply does
                 // nothing, which is why it is not offered there.
                 if #available(iOS 26.0, *) {
-                    FormRow(label: "Hide bar when scrolling", icon: "eye.slash") {
+                    FormRow(label: "Hide bar when scrolling") {
                         Toggle("", isOn: $bottomBarAutoHide)
                             .labelsHidden()
                             .tint(StrandPalette.accent)
@@ -1189,7 +1174,7 @@ struct SettingsView: View {
                 rowDivider
                 // Theme presets — one-tap bundles coordinating accent + chart world + backdrop + card
                 // opacity. Derived (no stored value): tweaking any control below flips this to Custom.
-                FormRow(label: "Preset", icon: "paintpalette") {
+                FormRow(label: "Preset") {
                     Picker("Preset", selection: themePresetBinding) {
                         ForEach(ThemePreset.allCases) { p in
                             Text(p.label).tag(p)
@@ -1201,7 +1186,7 @@ struct SettingsView: View {
                     .accessibilityLabel("Theme preset")
                 }
                 rowDivider
-                FormRow(label: "Theme", icon: "circle.lefthalf.filled") {
+                FormRow(label: "Theme") {
                     Picker("Theme", selection: $appearanceRaw) {
                         ForEach(AppearanceMode.allCases) { mode in
                             Text(mode.label).tag(mode.rawValue)
@@ -1213,7 +1198,7 @@ struct SettingsView: View {
                     .accessibilityLabel("Theme")
                 }
                 rowDivider   // #79: the segmented rows sat flush against each other (missing separator)
-                FormRow(label: "Chart colours", icon: "chart.bar") {
+                FormRow(label: "Chart colours") {
                     // Default = NOOP's clean metric ramps; Classic = the throwback red→amber→green
                     // readiness scale (cool→hot zones, green→red stress). Both schemes.
                     Picker("Chart colours", selection: $chartStyleRaw) {
@@ -1227,7 +1212,7 @@ struct SettingsView: View {
                     .accessibilityLabel("Chart colours")
                 }
                 rowDivider
-                FormRow(label: "Sleep chart", icon: "moon") {
+                FormRow(label: "Sleep chart") {
                     // Classic = the per-stage timeline rows (default). Filled/Ribbon = the WHOOP-style
                     // single stepped hypnogram, filled to the baseline or as a slim band. Display-only —
                     // same stages either way; falls back to Classic on a night with no timestamped segments.
@@ -1244,7 +1229,7 @@ struct SettingsView: View {
                 rowDivider
                 // Chrome accent colour — the links/buttons/selection tint only. The recovery/strain/sleep
                 // DATA colours follow "Chart colours" above, never this. Custom reveals a colour well.
-                FormRow(label: "Accent", icon: "paintbrush") {
+                FormRow(label: "Accent") {
                     Picker("Accent", selection: $accentRaw) {
                         ForEach(AccentColor.allCases) { c in
                             Text(c.label).tag(c.rawValue)
@@ -1257,7 +1242,7 @@ struct SettingsView: View {
                 }
                 if AccentColor.resolve(accentRaw) == .custom {
                     rowDivider
-                    FormRow(label: "Custom colour", icon: "eyedropper") {
+                    FormRow(label: "Custom colour") {
                         ColorPicker("Custom colour", selection: customAccentBinding, supportsOpacity: false)
                             .labelsHidden()
                             .accessibilityLabel("Custom accent colour")
@@ -1266,7 +1251,7 @@ struct SettingsView: View {
                 rowDivider
                 // Trend chart style (line vs bar). Display-only: flips the Trends tab's charts between the
                 // gradient line + area and value-ramp bars. The plotted data is identical either way.
-                FormRow(label: "Trend charts", icon: "chart.xyaxis.line") {
+                FormRow(label: "Trend charts") {
                     Picker("Trend charts", selection: $trendChartStyleRaw) {
                         ForEach(TrendChartStyle.allCases) { style in
                             Text(style.label).tag(style.rawValue)
@@ -1279,7 +1264,7 @@ struct SettingsView: View {
                 }
                 #if os(iOS)
                 rowDivider   // #79: separator before App icon (inside #if so macOS keeps a single divider)
-                FormRow(label: "App icon", icon: "app") {
+                FormRow(label: "App icon") {
                     Picker("App icon", selection: $appIconName) {
                         Text("Default").tag("")
                         Text("Navy").tag("AppIcon-Navy")
@@ -1299,12 +1284,9 @@ struct SettingsView: View {
                 // sensor, WITHOUT requiring system Low Power Mode. Off by default; system Reduce Motion
                 // and Low Power Mode already force the same behaviour, this is the third, in-app signal.
                 Toggle(isOn: $quietMotion) {
-                    HStack(spacing: NoopMetrics.space3) {
-                        SettingsIconBadge(systemName: "figure.walk.motion")
-                        Text("Reduce motion in NOOP")
-                            .font(StrandFont.body)
-                            .foregroundStyle(StrandPalette.textPrimary)
-                    }
+                    Text("Reduce motion in NOOP")
+                        .font(StrandFont.subhead)
+                        .foregroundStyle(StrandPalette.textPrimary)
                 }
                 .toggleStyle(.switch)
                 .tint(StrandPalette.accent)
@@ -1318,12 +1300,9 @@ struct SettingsView: View {
                 // MARK: Day-cycle background — the time-of-day scene behind Today (#698). On by default.
                 // Off swaps it for the plain dark canvas for people who find the moving scene distracting.
                 Toggle(isOn: $showDayCycleBackground) {
-                    HStack(spacing: NoopMetrics.space3) {
-                        SettingsIconBadge(systemName: "sun.horizon")
-                        Text("Day-cycle background")
-                            .font(StrandFont.body)
-                            .foregroundStyle(StrandPalette.textPrimary)
-                    }
+                    Text("Day-cycle background")
+                        .font(StrandFont.subhead)
+                        .foregroundStyle(StrandPalette.textPrimary)
                 }
                 .toggleStyle(.switch)
                 .tint(StrandPalette.accent)
@@ -1433,8 +1412,8 @@ struct SettingsView: View {
             title: "Strap",
             blurb: "NOOP pairs directly with your WHOOP over Bluetooth: no WHOOP app, no cloud."
         ) {
-            VStack(alignment: .leading, spacing: NoopMetrics.space4) {
-                HStack(spacing: NoopMetrics.space3) {
+            VStack(alignment: .leading, spacing: 16) {
+                HStack(spacing: 12) {
                     StatePill("\(strapStatusTitle)", tone: strapTone, pulsing: live.connected)
                     if let pct = live.batteryPct {
                         StatePill(live.charging == true
@@ -1461,8 +1440,8 @@ struct SettingsView: View {
                 rowDivider
                 // MARK: Strap log — a Settings shortcut so people don't have to hunt for it on the Live
                 // screen (#507: couldn't find it on Mac; #509: same on iPhone). Same text as the Live card.
-                HStack(spacing: NoopMetrics.space3) {
-                    Text("Strap log").font(StrandFont.subhead)
+                HStack(spacing: 12) {
+                    Text("STRAP LOG").font(StrandFont.overline).tracking(StrandFont.overlineTracking)
                         .foregroundStyle(StrandPalette.textSecondary)
                     Spacer()
                     Button("Copy") { PlatformPasteboard.copy(live.exportableLogText()) }
@@ -1500,8 +1479,8 @@ struct SettingsView: View {
     /// the connect handshake → `LiveState.advertisingName`) and writes a new one via `renameStrap`. The
     /// strap reboots to apply, so the new name lands on the next connect. WHOOP 4.0 only (Harvard).
     @ViewBuilder private var strapNameControl: some View {
-        VStack(alignment: .leading, spacing: NoopMetrics.space1_5) {
-            Text("Strap name").settingsLabel()
+        VStack(alignment: .leading, spacing: 6) {
+            Text("Strap name").strandOverline()
             Text("Current: \(live.advertisingName ?? "—")")
                 .font(StrandFont.subhead)
                 .foregroundStyle(StrandPalette.textSecondary)
@@ -1511,7 +1490,7 @@ struct SettingsView: View {
                     .font(StrandFont.body)
                     .foregroundStyle(StrandPalette.textPrimary)
                     .padding(.horizontal, NoopMetrics.space3)
-                    .padding(.vertical, NoopMetrics.space2)
+                    .padding(.vertical, 9)
                     .background(StrandPalette.surfaceInset, in: RoundedRectangle(cornerRadius: NoopMetrics.tileRadius, style: .continuous))
                     .overlay(RoundedRectangle(cornerRadius: NoopMetrics.tileRadius, style: .continuous)
                         .strokeBorder(StrandPalette.hairline, lineWidth: 1))
@@ -1701,12 +1680,9 @@ struct SettingsView: View {
         ) {
             VStack(alignment: .leading, spacing: NoopMetrics.space2 + 2) {
                 Toggle(isOn: $hydrationEnabled) {
-                    HStack(spacing: NoopMetrics.space3) {
-                        SettingsIconBadge(systemName: "drop")
-                        Text("Hydration tracking")
-                            .font(StrandFont.body)
-                            .foregroundStyle(StrandPalette.textPrimary)
-                    }
+                    Text("Hydration tracking")
+                        .font(StrandFont.subhead)
+                        .foregroundStyle(StrandPalette.textPrimary)
                 }
                 .toggleStyle(.switch)
                 .tint(StrandPalette.accent)
@@ -1727,12 +1703,9 @@ struct SettingsView: View {
                 rowDivider
 
                 Toggle(isOn: $autoDetectWorkoutsEnabled) {
-                    HStack(spacing: NoopMetrics.space3) {
-                        SettingsIconBadge(systemName: "figure.run")
-                        Text("Auto-detect workouts")
-                            .font(StrandFont.body)
-                            .foregroundStyle(StrandPalette.textPrimary)
-                    }
+                    Text("Auto-detect workouts")
+                        .font(StrandFont.subhead)
+                        .foregroundStyle(StrandPalette.textPrimary)
                 }
                 .toggleStyle(.switch)
                 .tint(StrandPalette.accent)
@@ -1751,12 +1724,9 @@ struct SettingsView: View {
                 rowDivider
 
                 Toggle(isOn: $journalReminderEnabled) {
-                    HStack(spacing: NoopMetrics.space3) {
-                        SettingsIconBadge(systemName: "square.and.pencil")
-                        Text("Journal reminder")
-                            .font(StrandFont.body)
-                            .foregroundStyle(StrandPalette.textPrimary)
-                    }
+                    Text("Journal reminder")
+                        .font(StrandFont.subhead)
+                        .foregroundStyle(StrandPalette.textPrimary)
                 }
                 .toggleStyle(.switch)
                 .tint(StrandPalette.accent)
@@ -1770,12 +1740,9 @@ struct SettingsView: View {
                 rowDivider
 
                 Toggle(isOn: $workoutKeepScreenOn) {
-                    HStack(spacing: NoopMetrics.space3) {
-                        SettingsIconBadge(systemName: "sun.max")
-                        Text("Keep screen on during a workout")
-                            .font(StrandFont.body)
-                            .foregroundStyle(StrandPalette.textPrimary)
-                    }
+                    Text("Keep screen on during a workout")
+                        .font(StrandFont.subhead)
+                        .foregroundStyle(StrandPalette.textPrimary)
                 }
                 .toggleStyle(.switch)
                 .tint(StrandPalette.accent)
@@ -1802,12 +1769,9 @@ struct SettingsView: View {
         ) {
             VStack(alignment: .leading, spacing: NoopMetrics.space2 + 2) {
                 Toggle(isOn: $syncKeepScreenOn) {
-                    HStack(spacing: NoopMetrics.space3) {
-                        SettingsIconBadge(systemName: "arrow.triangle.2.circlepath")
-                        Text("Keep screen on while syncing")
-                            .font(StrandFont.body)
-                            .foregroundStyle(StrandPalette.textPrimary)
-                    }
+                    Text("Keep screen on while syncing")
+                        .font(StrandFont.subhead)
+                        .foregroundStyle(StrandPalette.textPrimary)
                 }
                 .toggleStyle(.switch)
                 .tint(StrandPalette.accent)
@@ -1837,12 +1801,9 @@ struct SettingsView: View {
             VStack(alignment: .leading, spacing: NoopMetrics.rowSpacing) {
                 // MARK: Continuous HRV capture — keep the dense beat-to-beat (R-R) stream armed 24/7.
                 Toggle(isOn: $continuousHrvEnabled) {
-                    HStack(spacing: NoopMetrics.space3) {
-                        SettingsIconBadge(systemName: "waveform.path.ecg")
-                        Text("Continuous HRV capture")
-                            .font(StrandFont.body)
-                            .foregroundStyle(StrandPalette.textPrimary)
-                    }
+                    Text("Continuous HRV capture")
+                        .font(StrandFont.subhead)
+                        .foregroundStyle(StrandPalette.textPrimary)
                 }
                 .toggleStyle(.switch)
                 .tint(StrandPalette.accent)
@@ -1864,7 +1825,7 @@ struct SettingsView: View {
                     .onChangeCompat(of: continuousHrvOvernightOnly) { _ in
                         model.ble.setKeepRealtimeForData(PuffinExperiment.keepRealtimeForDataEnabled)
                     }
-                    Text("Runs the continuous HRV stream only during your quiet hours window (22:00–07:00 by default), roughly halving the battery cost. Daytime Stress readings will be sparser. Note: continuous background HRV capture (including daytime naps) is paused outside this window. For on-demand daytime HRV readings (including naps), use the “Take an HRV reading” button on the Live screen.")
+                    Text("Runs the continuous HRV stream only during your quiet hours window (22:00–07:00 by default), roughly halving the battery cost. Daytime Stress readings will be sparser. Note: continuous background HRV capture (including daytime naps) is paused outside this window. For on-demand daytime HRV readings (including naps), use the \"Take an HRV reading\" button on the Live screen.")
                         .font(StrandFont.caption)
                         .foregroundStyle(StrandPalette.textTertiary)
                         .fixedSize(horizontal: false, vertical: true)
@@ -1873,7 +1834,7 @@ struct SettingsView: View {
                 // HRV window (#141) — Whole night (NOOP's long-standing value) or DEEP sleep only
                 // (WHOOP-style, reads lower). Unlike the Effort scale this CHANGES the number, so a switch
                 // re-scores + re-baselines (like a sleep edit).
-                FormRow(label: "HRV window", icon: "waveform.path.ecg") {
+                FormRow(label: "HRV window") {
                     Picker("HRV window", selection: $hrvWindowRaw) {
                         // #153: "Night" (not "Whole night") — a single short word so the two-segment control
                         // doesn't truncate once it sizes to the row.
@@ -1925,12 +1886,9 @@ struct SettingsView: View {
         ) {
             VStack(alignment: .leading, spacing: NoopMetrics.rowSpacing) {
                 Toggle(isOn: $liquidTodayEnabled) {
-                    HStack(spacing: NoopMetrics.space3) {
-                        SettingsIconBadge(systemName: "drop.halffull")
-                        Text("Liquid Today (prototype)")
-                            .font(StrandFont.body)
-                            .foregroundStyle(StrandPalette.textPrimary)
-                    }
+                    Text("Liquid Today (prototype)")
+                        .font(StrandFont.subhead)
+                        .foregroundStyle(StrandPalette.textPrimary)
                 }
                 .toggleStyle(.switch)
                 .tint(StrandPalette.accent)
@@ -1954,12 +1912,9 @@ struct SettingsView: View {
         ) {
             VStack(alignment: .leading, spacing: NoopMetrics.rowSpacing) {
                 Toggle(isOn: $liveSessionsBeta) {
-                    HStack(spacing: NoopMetrics.space3) {
-                        SettingsIconBadge(systemName: "dot.radiowaves.left.and.right")
-                        Text("Live Sessions (beta)")
-                            .font(StrandFont.body)
-                            .foregroundStyle(StrandPalette.textPrimary)
-                    }
+                    Text("Live Sessions (beta)")
+                        .font(StrandFont.subhead)
+                        .foregroundStyle(StrandPalette.textPrimary)
                 }
                 .toggleStyle(.switch)
                 .tint(StrandPalette.accent)
@@ -1983,12 +1938,9 @@ struct SettingsView: View {
         ) {
             VStack(alignment: .leading, spacing: NoopMetrics.rowSpacing) {
                 Toggle(isOn: $experimentalSleepV2Enabled) {
-                    HStack(spacing: NoopMetrics.space3) {
-                        SettingsIconBadge(systemName: "bed.double")
-                        Text("Sleep staging (V2)")
-                            .font(StrandFont.body)
-                            .foregroundStyle(StrandPalette.textPrimary)
-                    }
+                    Text("Sleep staging (V2)")
+                        .font(StrandFont.subhead)
+                        .foregroundStyle(StrandPalette.textPrimary)
                 }
                 .toggleStyle(.switch)
                 .tint(StrandPalette.accent)
@@ -2001,12 +1953,9 @@ struct SettingsView: View {
 
                 // MARK: Motion-aware wake refinement (#364 follow-up) — default OFF.
                 Toggle(isOn: $motionAwareWakeEnabled) {
-                    HStack(spacing: NoopMetrics.space3) {
-                        SettingsIconBadge(systemName: "alarm")
-                        Text("Motion-aware wake refinement")
-                            .font(StrandFont.body)
-                            .foregroundStyle(StrandPalette.textPrimary)
-                    }
+                    Text("Motion-aware wake refinement")
+                        .font(StrandFont.subhead)
+                        .foregroundStyle(StrandPalette.textPrimary)
                 }
                 .toggleStyle(.switch)
                 .tint(StrandPalette.accent)
@@ -2035,12 +1984,9 @@ struct SettingsView: View {
         ) {
             VStack(alignment: .leading, spacing: NoopMetrics.rowSpacing) {
                 Toggle(isOn: $spo2CandidateDisplayEnabled) {
-                    HStack(spacing: NoopMetrics.space3) {
-                        SettingsIconBadge(systemName: "lungs")
-                        Text("Blood Oxygen: strap estimate (WHOOP 5/MG, Oura)")
-                            .font(StrandFont.body)
-                            .foregroundStyle(StrandPalette.textPrimary)
-                    }
+                    Text("Blood Oxygen: strap estimate (WHOOP 5/MG, Oura)")
+                        .font(StrandFont.subhead)
+                        .foregroundStyle(StrandPalette.textPrimary)
                 }
                 .toggleStyle(.switch)
                 .tint(StrandPalette.accent)
@@ -2071,12 +2017,9 @@ struct SettingsView: View {
         ) {
             VStack(alignment: .leading, spacing: NoopMetrics.rowSpacing) {
                 Toggle(isOn: $ouraAllDayLiveHREnabled) {
-                    HStack(spacing: NoopMetrics.space3) {
-                        SettingsIconBadge(systemName: "circle.circle")
-                        Text("Oura ring: all-day heart rate & HRV")
-                            .font(StrandFont.body)
-                            .foregroundStyle(StrandPalette.textPrimary)
-                    }
+                    Text("Oura ring: all-day heart rate & HRV")
+                        .font(StrandFont.subhead)
+                        .foregroundStyle(StrandPalette.textPrimary)
                 }
                 .toggleStyle(.switch)
                 .tint(StrandPalette.accent)
@@ -2254,7 +2197,7 @@ struct SettingsView: View {
                     }
                 }
 
-                HStack(alignment: .top, spacing: NoopMetrics.space2_5) {
+                HStack(alignment: .top, spacing: 10) {
                     Image(systemName: "info.circle.fill")
                         .foregroundStyle(StrandPalette.textTertiary)
                         .font(.system(size: 13))
@@ -2269,7 +2212,7 @@ struct SettingsView: View {
                 // can open it in any archive tool. Say so plainly next to the Export button, rather than
                 // let people assume the file itself is protected once it leaves the device (e.g. dropped
                 // into a cloud-synced folder).
-                HStack(alignment: .top, spacing: NoopMetrics.space2_5) {
+                HStack(alignment: .top, spacing: 10) {
                     Image(systemName: "exclamationmark.triangle.fill")
                         .foregroundStyle(StrandPalette.statusWarning)
                         .font(.system(size: 13))
@@ -2285,7 +2228,7 @@ struct SettingsView: View {
                 NavigationLink {
                     BackupSyncView()
                 } label: {
-                    HStack(spacing: NoopMetrics.space2) {
+                    HStack(spacing: 8) {
                         Image(systemName: "externaldrive.fill.badge.icloud")
                             .accessibilityHidden(true)
                         Text("Backup & Sync to a folder…")
@@ -2403,8 +2346,8 @@ struct SettingsView: View {
             title: "About",
             blurb: "NOOP: all your data, none of the cloud."
         ) {
-            VStack(alignment: .leading, spacing: NoopMetrics.space4) {
-                HStack(spacing: NoopMetrics.space2_5) {
+            VStack(alignment: .leading, spacing: 16) {
+                HStack(spacing: 10) {
                     Text("NOOP")
                         .font(StrandFont.title2)
                         .foregroundStyle(StrandPalette.textPrimary)
@@ -2423,11 +2366,11 @@ struct SettingsView: View {
                 Button {
                     showHowNoopWorks = true
                 } label: {
-                    HStack(spacing: NoopMetrics.space2_5) {
+                    HStack(spacing: 10) {
                         Image(systemName: "questionmark.circle")
                             .foregroundStyle(StrandPalette.accent)
                             .accessibilityHidden(true)
-                        VStack(alignment: .leading, spacing: NoopMetrics.spaceHalf) {
+                        VStack(alignment: .leading, spacing: 1) {
                             Text("How NOOP works")
                                 .font(StrandFont.body)
                                 .foregroundStyle(StrandPalette.textPrimary)
@@ -2452,11 +2395,11 @@ struct SettingsView: View {
                 Button {
                     showScoringGuide = true
                 } label: {
-                    HStack(spacing: NoopMetrics.space2_5) {
+                    HStack(spacing: 10) {
                         Image(systemName: "questionmark.circle")
                             .foregroundStyle(StrandPalette.accent)
                             .accessibilityHidden(true)
-                        VStack(alignment: .leading, spacing: NoopMetrics.spaceHalf) {
+                        VStack(alignment: .leading, spacing: 1) {
                             Text("How your scores work")
                                 .font(StrandFont.body)
                                 .foregroundStyle(StrandPalette.textPrimary)
@@ -2484,11 +2427,11 @@ struct SettingsView: View {
                 NavigationLink {
                     AppleWatchAboutView(onStartSetup: { showAppleWatchSetup = true })
                 } label: {
-                    HStack(spacing: NoopMetrics.space2_5) {
+                    HStack(spacing: 10) {
                         Image(systemName: "applewatch")
                             .foregroundStyle(StrandPalette.accent)
                             .accessibilityHidden(true)
-                        VStack(alignment: .leading, spacing: NoopMetrics.spaceHalf) {
+                        VStack(alignment: .leading, spacing: 1) {
                             Text("About Apple Watch data")
                                 .font(StrandFont.body)
                                 .foregroundStyle(StrandPalette.textPrimary)
@@ -2514,11 +2457,11 @@ struct SettingsView: View {
                 NavigationLink {
                     StorageView()
                 } label: {
-                    HStack(spacing: NoopMetrics.space2_5) {
+                    HStack(spacing: 10) {
                         Image(systemName: "internaldrive")
                             .foregroundStyle(StrandPalette.accent)
                             .accessibilityHidden(true)
-                        VStack(alignment: .leading, spacing: NoopMetrics.spaceHalf) {
+                        VStack(alignment: .leading, spacing: 1) {
                             Text("Storage")
                                 .font(StrandFont.body)
                                 .foregroundStyle(StrandPalette.textPrimary)
@@ -2586,7 +2529,7 @@ struct SettingsView: View {
                     // user anything and a setting nobody finds is the feature not existing; switching it
                     // off here stops the request entirely. See UpdateAvailability.defaultEnabled.
                     Toggle(isOn: $autoCheckUpdates) {
-                        VStack(alignment: .leading, spacing: NoopMetrics.spaceHalf) {
+                        VStack(alignment: .leading, spacing: 2) {
                             Text("Check automatically")
                                 .font(StrandFont.subhead)
                                 .foregroundStyle(StrandPalette.textPrimary)
@@ -2599,7 +2542,7 @@ struct SettingsView: View {
 
                     // Update available: show what's new, with a download straight to the release.
                     if case .available(let v, let url, let notes) = updateChecker.state {
-                        VStack(alignment: .leading, spacing: NoopMetrics.space2) {
+                        VStack(alignment: .leading, spacing: 8) {
                             HStack {
                                 Text("Version \(v) is available")
                                     .font(StrandFont.subhead)
@@ -2623,7 +2566,7 @@ struct SettingsView: View {
                                 .frame(maxHeight: 150)
                             }
                         }
-                        .padding(NoopMetrics.space3)
+                        .padding(12)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .background(StrandPalette.surfaceInset,
                                     in: RoundedRectangle(cornerRadius: NoopMetrics.tileRadius, style: .continuous))
@@ -2640,11 +2583,11 @@ struct SettingsView: View {
 
                 // Project home — NOOP's code, releases, issues and wiki live on GitHub.
                 Link(destination: URL(string: "https://github.com/ryanbr/noop")!) {
-                    HStack(spacing: NoopMetrics.space2_5) {
+                    HStack(spacing: 10) {
                         Image(systemName: "chevron.left.forwardslash.chevron.right")
                             .foregroundStyle(StrandPalette.accent)
                             .accessibilityHidden(true)
-                        VStack(alignment: .leading, spacing: NoopMetrics.spaceHalf) {
+                        VStack(alignment: .leading, spacing: 1) {
                             Text("Project home & source")
                                 .font(StrandFont.body)
                                 .foregroundStyle(StrandPalette.textPrimary)
@@ -2669,7 +2612,7 @@ struct SettingsView: View {
                     .fixedSize(horizontal: false, vertical: true)
 
                 // Medical disclaimer
-                HStack(alignment: .top, spacing: NoopMetrics.space2_5) {
+                HStack(alignment: .top, spacing: 10) {
                     Image(systemName: "exclamationmark.triangle.fill")
                         .foregroundStyle(StrandPalette.statusWarning)
                         .font(.system(size: 13))
@@ -2679,7 +2622,7 @@ struct SettingsView: View {
                         .foregroundStyle(StrandPalette.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
-                .padding(NoopMetrics.space3)
+                .padding(12)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .background(StrandPalette.surfaceInset,
                             in: RoundedRectangle(cornerRadius: NoopMetrics.tileRadius, style: .continuous))
@@ -2690,8 +2633,8 @@ struct SettingsView: View {
 
                 rowDivider
 
-                VStack(alignment: .leading, spacing: NoopMetrics.space1_5) {
-                    Text("Built on").settingsLabel()
+                VStack(alignment: .leading, spacing: 6) {
+                    Text("Built on").strandOverline()
                     attribution(repo: "johnmiddleton12/my-whoop", note: String(localized: "WHOOP 4.0 protocol"))
                     attribution(repo: "b-nnett/goose", note: String(localized: "WHOOP 5.0 protocol"))
                 }
@@ -2704,7 +2647,7 @@ struct SettingsView: View {
     }
 
     private func attribution(repo: String, note: String) -> some View {
-        HStack(spacing: NoopMetrics.space2) {
+        HStack(spacing: 8) {
             Image(systemName: "chevron.right")
                 .font(.system(size: 9, weight: .semibold))
                 .foregroundStyle(StrandPalette.accent)
@@ -2727,11 +2670,11 @@ struct SettingsView: View {
         Button {
             showDiagnostics = true
         } label: {
-            HStack(spacing: NoopMetrics.space2_5) {
+            HStack(spacing: 10) {
                 Image(systemName: "stethoscope")
                     .foregroundStyle(StrandPalette.accent)
                     .accessibilityHidden(true)
-                VStack(alignment: .leading, spacing: NoopMetrics.spaceHalf) {
+                VStack(alignment: .leading, spacing: 1) {
                     Text("Diagnostics")
                         .font(StrandFont.body)
                         .foregroundStyle(StrandPalette.textPrimary)
@@ -2758,8 +2701,8 @@ struct SettingsView: View {
     private var iphoneExpectations: some View {
         let diag = IOSDiagnostics.capture()
         let expiry = diag.expiryDaysRemaining()
-        return VStack(alignment: .leading, spacing: NoopMetrics.space2_5) {
-            HStack(spacing: NoopMetrics.space2) {
+        return VStack(alignment: .leading, spacing: 10) {
+            HStack(spacing: 8) {
                 Image(systemName: "iphone.gen3")
                     .foregroundStyle(StrandPalette.accent)
                     .accessibilityHidden(true)
@@ -2775,7 +2718,7 @@ struct SettingsView: View {
 
             if let days = expiry {
                 let warning = days <= 3
-                HStack(alignment: .top, spacing: NoopMetrics.space2) {
+                HStack(alignment: .top, spacing: 8) {
                     Image(systemName: warning ? "exclamationmark.triangle.fill" : "clock.badge.checkmark")
                         .font(.system(size: 13))
                         .foregroundStyle(warning ? StrandPalette.statusWarning : StrandPalette.textTertiary)
@@ -2785,10 +2728,10 @@ struct SettingsView: View {
                         .foregroundStyle(warning ? StrandPalette.statusWarning : StrandPalette.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
-                .padding(.top, NoopMetrics.spaceHalf)
+                .padding(.top, 2)
             }
         }
-        .padding(NoopMetrics.space3)
+        .padding(12)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(StrandPalette.surfaceInset,
                     in: RoundedRectangle(cornerRadius: NoopMetrics.tileRadius, style: .continuous))
@@ -2811,11 +2754,11 @@ struct SettingsView: View {
     }
 
     private func iphoneExpectationLine(_ text: String) -> some View {
-        HStack(alignment: .top, spacing: NoopMetrics.space2) {
+        HStack(alignment: .top, spacing: 8) {
             Image(systemName: "circle.fill")
                 .font(.system(size: 4))
                 .foregroundStyle(StrandPalette.textTertiary)
-                .padding(.top, NoopMetrics.space1_5)
+                .padding(.top, 6)
                 .accessibilityHidden(true)
             Text(text)
                 .font(StrandFont.footnote)
@@ -2863,9 +2806,9 @@ private struct SettingsDisclosureGroup<Content: View>: View {
                 withAnimation(.easeInOut(duration: 0.2)) { isExpanded.toggle() }
             } label: {
                 HStack(alignment: .center, spacing: NoopMetrics.space3) {
-                    VStack(alignment: .leading, spacing: NoopMetrics.spaceHalf) {
+                    VStack(alignment: .leading, spacing: 2) {
                         Text(title)
-                            .font(StrandFont.headline)
+                            .font(StrandFont.title2)
                             .foregroundStyle(StrandPalette.textPrimary)
                         Text(subtitle)
                             .font(StrandFont.subhead)
@@ -2897,9 +2840,8 @@ private struct SettingsDisclosureGroup<Content: View>: View {
 
 // MARK: - Section card
 
-/// A grouped settings section: a sentence-case heading (a small tinted icon square + the title) sits on
-/// the page, and the blurb plus the section's rows sit inside one flat card below it. Colour lives in the
-/// icon only; the card itself carries no tint, wash or overline. Twin of Android `SettingsCard`.
+/// A grouped settings card: a "Settings" overline + icon + title header, an explanatory blurb,
+/// then content. The surface stays neutral; accent blue is reserved for the icon and controls.
 private struct SettingsSection<Content: View>: View {
     let icon: String
     let title: LocalizedStringKey
@@ -2907,22 +2849,25 @@ private struct SettingsSection<Content: View>: View {
     @ViewBuilder var content: () -> Content
 
     var body: some View {
-        VStack(alignment: .leading, spacing: NoopMetrics.space2 + 2) {
-            HStack(spacing: NoopMetrics.space2 + 2) {
-                SettingsIconBadge(systemName: icon)
-                Text(title)
-                    .font(StrandFont.headline)
-                    .foregroundStyle(StrandPalette.textPrimary)
-            }
-            .padding(.horizontal, NoopMetrics.space1)
-            StrandCard(padding: NoopMetrics.cardPadding) {
-                VStack(alignment: .leading, spacing: NoopMetrics.space3) {
-                    Text(blurb)
-                        .font(StrandFont.subhead)
-                        .foregroundStyle(StrandPalette.textSecondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                    content()
+        StrandCard(padding: NoopMetrics.space6) {
+            VStack(alignment: .leading, spacing: NoopMetrics.space5) {
+                VStack(alignment: .leading, spacing: NoopMetrics.space1) {
+                    Text("Settings").strandOverline()
+                    HStack(spacing: NoopMetrics.space2 + 2) {
+                        Image(systemName: icon)
+                            .font(.title2)
+                            .foregroundStyle(StrandPalette.accent)
+                            .accessibilityHidden(true)
+                        Text(title)
+                            .font(StrandFont.title2)
+                            .foregroundStyle(StrandPalette.textPrimary)
+                    }
                 }
+                Text(blurb)
+                    .font(StrandFont.subhead)
+                    .foregroundStyle(StrandPalette.textSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                content()
             }
         }
     }
@@ -2941,8 +2886,8 @@ private struct DiagnosticsSheet: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            HStack(spacing: NoopMetrics.space3) {
-                VStack(alignment: .leading, spacing: NoopMetrics.spaceHalf) {
+            HStack(spacing: 12) {
+                VStack(alignment: .leading, spacing: 2) {
                     Text("Diagnostics").font(StrandFont.title2)
                         .foregroundStyle(StrandPalette.textPrimary)
                     Text("Attach this to a bug report.").font(StrandFont.caption)
@@ -2957,12 +2902,12 @@ private struct DiagnosticsSheet: View {
                 .tapButtonStyle(.plain)
                 .accessibilityLabel("Close")
             }
-            .padding(NoopMetrics.space5)
+            .padding(20)
 
             Divider().overlay(StrandPalette.hairline)
 
             ScrollView {
-                VStack(alignment: .leading, spacing: NoopMetrics.space2) {
+                VStack(alignment: .leading, spacing: 8) {
                     if lines.isEmpty {
                         Text("No iOS diagnostics available.")
                             .font(StrandFont.subhead)
@@ -2977,11 +2922,11 @@ private struct DiagnosticsSheet: View {
                         }
                     }
                 }
-                .padding(NoopMetrics.space4)
+                .padding(16)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .background(StrandPalette.surfaceInset,
                             in: RoundedRectangle(cornerRadius: NoopMetrics.tileRadius, style: .continuous))
-                .padding(NoopMetrics.space5)
+                .padding(20)
             }
             #if os(iOS)
             // #697/#horizontal-swipe parity, see ScreenScaffold.
@@ -3002,7 +2947,7 @@ private struct DiagnosticsSheet: View {
                 .tapButtonStyle(NoopButtonStyle(.primary))
                 .disabled(lines.isEmpty)
             }
-            .padding(NoopMetrics.space4)
+            .padding(16)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(StrandPalette.surfaceBase)
@@ -3092,7 +3037,7 @@ struct StepsCalibrationSheet: View {
                     comparisonCard
                     manualAdjustCard
                 }
-                .padding(NoopMetrics.space5)
+                .padding(20)
             }
             #if os(iOS)
             // #697/#horizontal-swipe parity, see ScreenScaffold.
@@ -3114,9 +3059,10 @@ struct StepsCalibrationSheet: View {
     // MARK: Header / footer
 
     private var header: some View {
-        HStack(spacing: NoopMetrics.space3) {
-            VStack(alignment: .leading, spacing: NoopMetrics.space1) {
-                Text("Steps estimate").font(StrandFont.subhead)
+        HStack(spacing: 12) {
+            VStack(alignment: .leading, spacing: 4) {
+                Text("STEPS ESTIMATE").font(StrandFont.overline)
+                    .tracking(StrandFont.overlineTracking)
                     .foregroundStyle(StrandPalette.textTertiary)
                 Text("Calibrate your steps").font(StrandFont.rounded(26, weight: .bold))
                     .foregroundStyle(StrandPalette.textPrimary)
@@ -3132,7 +3078,7 @@ struct StepsCalibrationSheet: View {
             .tapButtonStyle(.plain)
             .accessibilityLabel("Close")
         }
-        .padding(NoopMetrics.space5)
+        .padding(20)
     }
 
     private var footerBar: some View {
@@ -3152,7 +3098,7 @@ struct StepsCalibrationSheet: View {
     /// The honest "it's an estimate, not a step counter" framing — reused verbatim from the engine doc.
     private var explainerCard: some View {
         NoopCard {
-            VStack(alignment: .leading, spacing: NoopMetrics.space2_5) {
+            VStack(alignment: .leading, spacing: 10) {
                 Label("How this works", systemImage: "figure.walk.motion")
                     .font(StrandFont.headline)
                     .foregroundStyle(StrandPalette.textPrimary)
@@ -3178,8 +3124,8 @@ struct StepsCalibrationSheet: View {
     /// motion once the experimental deep-data unlock is ON — so on a 5/MG the honest advice is "turn that on
     /// and reconnect", not "wait for a sync" (which never comes). Imports don't supply strap motion either.
     private var noMotionNote: some View {
-        NoopCard() {
-            VStack(alignment: .leading, spacing: NoopMetrics.space2_5) {
+        NoopCard(tint: StrandPalette.metricAmber) {
+            VStack(alignment: .leading, spacing: 10) {
                 Label("No motion synced yet", systemImage: "antenna.radiowaves.left.and.right.slash")
                     .font(StrandFont.headline)
                     .foregroundStyle(StrandPalette.textPrimary)
@@ -3217,13 +3163,13 @@ struct StepsCalibrationSheet: View {
     /// The current calibration read-out: coefficient, sample days, and a Low/Medium/High confidence —
     /// or, if nothing's fit yet and no manual value is set, an honest "what we still need" prompt.
     private var currentFitCard: some View {
-        NoopCard() {
-            VStack(alignment: .leading, spacing: NoopMetrics.space3) {
-                Text("Current calibration").settingsLabel()
+        NoopCard(tint: StrandPalette.accent) {
+            VStack(alignment: .leading, spacing: 12) {
+                Text("Current calibration").strandOverline()
                 if profile.stepsCalibrationCoefficient > 0 || profile.stepsManualCoefficient > 0 {
                     let coeff = profile.stepsManualCoefficient > 0
                         ? profile.stepsManualCoefficient : profile.stepsCalibrationCoefficient
-                    HStack(alignment: .firstTextBaseline, spacing: NoopMetrics.space2) {
+                    HStack(alignment: .firstTextBaseline, spacing: 8) {
                         Text(String(format: "%.1f", coeff))
                             .font(StrandFont.number(30))
                             .foregroundStyle(StrandPalette.accent)
@@ -3283,8 +3229,8 @@ struct StepsCalibrationSheet: View {
     /// user can SEE how close the estimate runs. Empty until enough both-have days exist.
     private var comparisonCard: some View {
         NoopCard {
-            VStack(alignment: .leading, spacing: NoopMetrics.space3) {
-                Text("Estimated vs your phone").settingsLabel()
+            VStack(alignment: .leading, spacing: 12) {
+                Text("Estimated vs your phone").strandOverline()
                 if comparison.isEmpty {
                     Text("No days yet where both NOOP and your phone counted steps. Once your phone logs a few days alongside the strap, they'll appear here so you can see how close the estimate is.")
                         .font(StrandFont.footnote)
@@ -3326,7 +3272,7 @@ struct StepsCalibrationSheet: View {
                         .font(StrandFont.caption)
                         .foregroundStyle(StrandPalette.textTertiary)
                         .fixedSize(horizontal: false, vertical: true)
-                        .padding(.top, NoopMetrics.spaceHalf)
+                        .padding(.top, 2)
                 }
             }
         }
@@ -3336,14 +3282,14 @@ struct StepsCalibrationSheet: View {
     /// typical recent day would estimate at the chosen coefficient. 0 returns to auto-fit.
     private var manualAdjustCard: some View {
         NoopCard {
-            VStack(alignment: .leading, spacing: NoopMetrics.space3) {
-                Text("Adjust manually").settingsLabel()
+            VStack(alignment: .leading, spacing: 12) {
+                Text("Adjust manually").strandOverline()
                 Text("Override the automatic fit with your own steps-per-motion value. Useful if your phone has no step history to learn from, or the estimate runs consistently high or low. Set it back to auto by dragging to the far left.")
                     .font(StrandFont.footnote)
                     .foregroundStyle(StrandPalette.textTertiary)
                     .fixedSize(horizontal: false, vertical: true)
 
-                HStack(alignment: .firstTextBaseline, spacing: NoopMetrics.space2) {
+                HStack(alignment: .firstTextBaseline, spacing: 8) {
                     Text(draftManual > 0 ? String(format: "%.1f", draftManual) : String(localized: "Auto"))
                         .font(StrandFont.number(24))
                         .foregroundStyle(draftManual > 0 ? StrandPalette.accent : StrandPalette.textSecondary)
@@ -3392,7 +3338,7 @@ struct StepsCalibrationSheet: View {
     private func statLine(_ label: String, _ value: String) -> some View {
         HStack(alignment: .firstTextBaseline) {
             Text(label).font(StrandFont.footnote).foregroundStyle(StrandPalette.textTertiary)
-            Spacer(minLength: NoopMetrics.space3)
+            Spacer(minLength: 12)
             Text(value).font(StrandFont.footnote).foregroundStyle(StrandPalette.textSecondary)
                 .multilineTextAlignment(.trailing)
         }
@@ -3481,13 +3427,10 @@ struct StepsCalibrationSheet: View {
 /// Label on the left, control on the right — the two-column form feel.
 private struct FormRow<Control: View>: View {
     let label: LocalizedStringKey
-    /// The SF Symbol for the leading tinted icon square; nil draws the row without one.
-    var icon: String? = nil
     @ViewBuilder var control: () -> Control
 
     var body: some View {
-        HStack(alignment: .center, spacing: NoopMetrics.space3) {
-            if let icon { SettingsIconBadge(systemName: icon) }
+        HStack(alignment: .center, spacing: NoopMetrics.space4) {
             Text(label)
                 .font(StrandFont.body)
                 .foregroundStyle(StrandPalette.textPrimary)

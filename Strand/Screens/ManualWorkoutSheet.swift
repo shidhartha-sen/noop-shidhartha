@@ -170,7 +170,7 @@ struct ManualWorkoutSheet: View {
                         .accessibilityLabel("End date and time")
                 }
                 field(String(localized: "Duration")) {
-                    HStack(spacing: NoopMetrics.space3) {
+                    HStack(spacing: 12) {
                         Stepper(value: durationBinding, in: 1...(24 * 60), step: 5) {
                             Text(durationLabel)
                                 .font(StrandFont.number(16))
@@ -183,7 +183,7 @@ struct ManualWorkoutSheet: View {
                     numberInput(String(localized: "optional"), text: $distanceText, unit: distanceUnit, field: .distance)
                         .accessibilityLabel("Distance, optional")
                 }
-                HStack(spacing: NoopMetrics.space3_5) {
+                HStack(spacing: 14) {
                     field(String(localized: "Avg HR")) {
                         numberInput(String(localized: "optional"), text: $avgHrText, unit: "bpm", field: .avgHr)
                             .accessibilityLabel("Average heart rate in beats per minute, optional")
@@ -233,7 +233,7 @@ struct ManualWorkoutSheet: View {
             .font(StrandFont.body)
             .foregroundStyle(StrandPalette.textPrimary)
             .focused($sportFocused)
-            .padding(.horizontal, NoopMetrics.space3).padding(.vertical, NoopMetrics.space2)
+            .padding(.horizontal, 12).padding(.vertical, 9)
             .background(StrandPalette.surfaceInset, in: inputShape)
             .overlay(inputShape.strokeBorder(StrandPalette.hairline, lineWidth: 1))
             .accessibilityLabel("Sport")
@@ -263,12 +263,12 @@ struct ManualWorkoutSheet: View {
             VStack(alignment: .leading, spacing: 0) {
                 if showRecentSports {
                     Text("Recent").strandOverline()
-                        .padding(.horizontal, NoopMetrics.space3).padding(.top, NoopMetrics.space2)
+                        .padding(.horizontal, 12).padding(.top, 8)
                     ForEach(recentSports, id: \.self) { name in
                         suggestionRow(name, isDistance: WorkoutCatalog.sport(named: name)?.isDistanceSport == true)
                     }
                     Text("All activities").strandOverline()
-                        .padding(.horizontal, NoopMetrics.space3).padding(.top, NoopMetrics.space2)
+                        .padding(.horizontal, 12).padding(.top, 8)
                 }
                 ForEach(sportSuggestions) { sp in
                     suggestionRow(sp.name, isDistance: sp.isDistanceSport)
@@ -298,7 +298,7 @@ struct ManualWorkoutSheet: View {
             sport = name
             sportFocused = false
         } label: {
-            HStack(spacing: NoopMetrics.space1_5) {
+            HStack(spacing: 6) {
                 Text(name)
                     .font(StrandFont.body)
                     .foregroundStyle(StrandPalette.textPrimary)
@@ -310,7 +310,7 @@ struct ManualWorkoutSheet: View {
                 Spacer(minLength: 0)
             }
             .contentShape(Rectangle())
-            .padding(.horizontal, NoopMetrics.space3).padding(.vertical, NoopMetrics.space2)
+            .padding(.horizontal, 12).padding(.vertical, 8)
         }
         .tapButtonStyle(.plain)
         .accessibilityLabel("Pick \(name)")
@@ -319,7 +319,7 @@ struct ManualWorkoutSheet: View {
     // MARK: - Sections
 
     private var header: some View {
-        HStack(alignment: .top, spacing: NoopMetrics.space3) {
+        HStack(alignment: .top, spacing: 12) {
             // A small Effort-world glyph so the sheet reads as part of the workouts (amber) world.
             Image(systemName: "figure.run")
                 .font(.system(size: 18, weight: .semibold))
@@ -327,7 +327,7 @@ struct ManualWorkoutSheet: View {
                 .frame(width: 30, height: 30)
                 .background(StrandPalette.effortColor.opacity(0.14), in: RoundedRectangle(cornerRadius: NoopMetrics.chipRadius, style: .continuous))
                 .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: NoopMetrics.spaceHalf) {
+            VStack(alignment: .leading, spacing: 2) {
                 Text(editing == nil ? "Add Workout" : "Edit Workout")
                     .font(StrandFont.title2)
                     .foregroundStyle(StrandPalette.textPrimary)
@@ -354,7 +354,7 @@ struct ManualWorkoutSheet: View {
     }
 
     private func field<Content: View>(_ label: String, @ViewBuilder _ content: () -> Content) -> some View {
-        VStack(alignment: .leading, spacing: NoopMetrics.space1_5) {
+        VStack(alignment: .leading, spacing: 6) {
             Text(label).strandOverline()
             content()
         }
@@ -362,7 +362,7 @@ struct ManualWorkoutSheet: View {
     }
 
     private func numberInput(_ placeholder: String, text: Binding<String>, unit: String, field: NumberField) -> some View {
-        HStack(spacing: NoopMetrics.space1_5) {
+        HStack(spacing: 6) {
             TextField(placeholder, text: text)
                 .textFieldStyle(.plain)
                 .font(StrandFont.bodyNumber)
@@ -372,7 +372,7 @@ struct ManualWorkoutSheet: View {
                 .focused($focusedField, equals: field)
             Text(unit).font(StrandFont.footnote).foregroundStyle(StrandPalette.textTertiary)
         }
-        .padding(.horizontal, NoopMetrics.space3).padding(.vertical, NoopMetrics.space2)
+        .padding(.horizontal, 12).padding(.vertical, 9)
         // Fill the field column so the Avg HR / Calories boxes share an identical width — left to
         // their intrinsic size the two boxes rendered unequal (the "bpm"/"kcal" units differ in
         // length), so the side-by-side row read as lopsided (#234).

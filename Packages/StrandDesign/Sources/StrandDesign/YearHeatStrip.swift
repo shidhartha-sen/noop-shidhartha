@@ -324,13 +324,13 @@ private func sampleYear() -> [RecoveryDay] {
 }
 
 #Preview("YearHeatStrip") {
-    VStack(alignment: .leading, spacing: NoopMetrics.space3) {
+    VStack(alignment: .leading, spacing: 12) {
         Text("Recovery — past year").strandOverline()
         Text("Hover a cell: ring + date, score and recovery-state tooltip.")
             .font(StrandFont.footnote).foregroundStyle(StrandPalette.textTertiary)
         YearHeatStrip(days: sampleYear())
     }
-    .padding(NoopMetrics.sectionSpacing)
+    .padding(28)
     .frame(width: 900, height: 240)
     .background(StrandPalette.surfaceBase)
     .preferredColorScheme(.dark)

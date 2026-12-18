@@ -43,9 +43,10 @@ struct UpdatesInboxView: View {
     // MARK: Header
 
     private var header: some View {
-        HStack(spacing: NoopMetrics.space3) {
-            VStack(alignment: .leading, spacing: NoopMetrics.space1) {
-                Text("Inbox").font(StrandFont.subhead)
+        HStack(spacing: 12) {
+            VStack(alignment: .leading, spacing: 4) {
+                Text("INBOX").font(StrandFont.overline)
+                    .tracking(StrandFont.overlineTracking)
                     .foregroundStyle(StrandPalette.textTertiary)
                 Text("Updates")
                     .font(StrandFont.rounded(26, weight: .bold))
@@ -62,7 +63,7 @@ struct UpdatesInboxView: View {
             .tapButtonStyle(.plain)
             .accessibilityLabel("Close")
         }
-        .padding(NoopMetrics.space5)
+        .padding(20)
     }
 
     private var subtitle: String {
@@ -83,10 +84,10 @@ struct UpdatesInboxView: View {
                         section("NEW", items: unread)
                     }
                     if !read.isEmpty {
-                        section("Earlier", items: read)
+                        section("EARLIER", items: read)
                     }
                 }
-                .padding(NoopMetrics.space5)
+                .padding(20)
             }
             #if os(iOS)
             // #697/#horizontal-swipe parity, see ScreenScaffold.
@@ -97,7 +98,8 @@ struct UpdatesInboxView: View {
 
     private func section(_ label: LocalizedStringKey, items: [UpdateItem]) -> some View {
         VStack(alignment: .leading, spacing: NoopMetrics.gap) {
-            Text(label).font(StrandFont.subhead)
+            Text(label).font(StrandFont.overline)
+                .tracking(StrandFont.overlineTracking)
                 .foregroundStyle(StrandPalette.textTertiary)
             ForEach(items) { item in
                 UpdateRow(item: item, onTap: { handleTap(item) }, onRestore: { restore(item) })
@@ -106,8 +108,8 @@ struct UpdatesInboxView: View {
     }
 
     private var emptyState: some View {
-        VStack(spacing: NoopMetrics.space3) {
-            Spacer(minLength: NoopMetrics.space10)
+        VStack(spacing: 12) {
+            Spacer(minLength: 40)
             Image(systemName: "bell.slash")
                 .font(.system(size: 34, weight: .light))
                 .foregroundStyle(StrandPalette.textTertiary)
@@ -120,10 +122,10 @@ struct UpdatesInboxView: View {
                 .foregroundStyle(StrandPalette.textSecondary)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
-            Spacer(minLength: NoopMetrics.space10)
+            Spacer(minLength: 40)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .padding(.horizontal, NoopMetrics.space8)
+        .padding(.horizontal, 32)
     }
 
     // MARK: Footer
@@ -147,13 +149,13 @@ struct UpdatesInboxView: View {
                 StrandHaptic.selection.play()
                 withAnimation(StrandMotion.interactive) { updateStore.markAllRead() }
             } label: {
-                Text("Mark all read").frame(minWidth: 120).padding(.vertical, NoopMetrics.space1)
+                Text("Mark all read").frame(minWidth: 120).padding(.vertical, 4)
             }
             .tapButtonStyle(.borderedProminent)
             .tint(StrandPalette.accent)
             .disabled(updateStore.unreadCount == 0)
         }
-        .padding(NoopMetrics.space4)
+        .padding(16)
     }
 
     // MARK: Actions
@@ -190,16 +192,16 @@ private struct UpdateRow: View {
     let onRestore: () -> Void
 
     var body: some View {
-        NoopCard() {
-            VStack(alignment: .leading, spacing: NoopMetrics.space2_5) {
-                HStack(alignment: .top, spacing: NoopMetrics.space3) {
+        NoopCard(tint: item.read ? nil : tint) {
+            VStack(alignment: .leading, spacing: 10) {
+                HStack(alignment: .top, spacing: 12) {
                     Image(systemName: symbol)
                         .font(StrandFont.headline)
                         .foregroundStyle(tint)
                         .frame(width: 24)
-                        .padding(.top, NoopMetrics.spaceHalf)
+                        .padding(.top, 1)
                         .accessibilityHidden(true)
-                    VStack(alignment: .leading, spacing: NoopMetrics.space1) {
+                    VStack(alignment: .leading, spacing: 3) {
                         Text(item.title)
                             .font(StrandFont.headline.weight(.semibold))
                             .foregroundStyle(StrandPalette.textPrimary)
@@ -212,13 +214,13 @@ private struct UpdateRow: View {
                         Text(relativeDate)
                             .font(StrandFont.footnote)
                             .foregroundStyle(StrandPalette.textTertiary)
-                            .padding(.top, NoopMetrics.spaceHalf)
+                            .padding(.top, 1)
                     }
                     Spacer(minLength: 0)
                     if !item.read {
                         Circle().fill(StrandPalette.statusCritical)
                             .frame(width: 8, height: 8)
-                            .padding(.top, NoopMetrics.space1)
+                            .padding(.top, 5)
                             .accessibilityHidden(true)
                     }
                 }

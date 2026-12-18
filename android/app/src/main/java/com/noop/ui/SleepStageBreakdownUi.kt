@@ -76,8 +76,8 @@ private fun StageBreakdownRow(stage: String, minutes: Double, total: Double, col
             },
     ) {
         Text(
-            stage,
-            style = NoopType.subhead,
+            stage.uppercase(Locale.getDefault()),
+            style = NoopType.overline,
             color = Palette.textPrimary,
             maxLines = 1,
             modifier = Modifier.width(56.dp),
@@ -89,12 +89,16 @@ private fun StageBreakdownRow(stage: String, minutes: Double, total: Double, col
             maxLines = 1,
             modifier = Modifier.width(38.dp),
         )
-        // The stage's share-of-night as a flat bar in the stage colour (minutes / total). Same fraction
-        // the % and the duration carry, so all three agree.
-        FlatBar(
+        // The stage's share-of-night as a liquid TUBE tinted in the stage colour — a genuine single-value
+        // progress bar (minutes / total), so it liquid-ifies cleanly. Posed static (animated = false): a
+        // hero card carries many stage rows, so a per-frame slosh per row isn't worth the cost — the tube
+        // reads as a filled liquid level, matching the pilot's non-hero tubes. Same fraction the % + the
+        // duration carry, so all three agree.
+        LiquidTube(
             frac = fraction,
             tint = color,
-            height = Metrics.space8,
+            animated = false,
+            height = 16.dp,
             modifier = Modifier.weight(1f),
         )
         Text(
@@ -374,7 +378,7 @@ internal fun FilledHypnogram(
                 ),
             ) {
                 Text(
-                    hit.stage,
+                    hit.stage.uppercase(),
                     style = NoopType.footnote,
                     color = Palette.textSecondary,
                     maxLines = 1,
@@ -404,13 +408,13 @@ internal fun FilledHypnogram(
 @Composable
 internal fun SleepStageLegend(palette: SleepStagePalette) {
     Row(
-        horizontalArrangement = Arrangement.spacedBy(Metrics.space14),
+        horizontalArrangement = Arrangement.spacedBy(14.dp),
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier.fillMaxWidth(),
     ) {
         for (label in listOf("Awake", "REM", "Light", "Deep")) {
             Row(
-                horizontalArrangement = Arrangement.spacedBy(Metrics.space4),
+                horizontalArrangement = Arrangement.spacedBy(5.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Box(modifier = Modifier.size(8.dp).clip(CircleShape).background(stageColorForRamp(label, palette)))
@@ -541,7 +545,7 @@ internal fun ClockLabelRow(onsetTs: Long, wakeTs: Long) {
  *  rather than repeating the trim/lowercase/"wake"-fold, so a new alias added there is picked up
  *  here automatically instead of needing a matching edit. Unknown stages fall back to the Light
  *  tone, as they did before. */
-internal fun stageColorFor(name: String): Color = when (canonicalStage(name)) {
+private fun stageColorFor(name: String): Color = when (canonicalStage(name)) {
     "deep" -> Palette.sleepDeep
     "rem" -> Palette.sleepREM
     "light" -> Palette.sleepLight

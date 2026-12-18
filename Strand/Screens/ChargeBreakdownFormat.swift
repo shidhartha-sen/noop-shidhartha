@@ -81,7 +81,7 @@ enum ChargeBreakdownFormat {
     /// solid -> REL. (reliable). Unit-tested.
     static func tierTag(_ confidence: ScoreConfidence) -> String {
         switch confidence {
-        case .calibrating: return String(localized: "Calibrating")
+        case .calibrating: return String(localized: "CALIBRATING")
         case .building:    return String(localized: "EST.")
         case .solid:       return String(localized: "REL.")
         }
@@ -225,12 +225,12 @@ enum ChargeBreakdownFormat {
 struct ChargeLegacyRRGapNote: View {
     var body: some View {
         NoopCard(padding: 14, tint: StrandPalette.chargeColor) {
-            HStack(alignment: .top, spacing: NoopMetrics.space3) {
+            HStack(alignment: .top, spacing: 12) {
                 Image(systemName: "waveform.path.ecg")
                     .font(.system(size: 16, weight: .semibold))
                     .foregroundStyle(StrandPalette.chargeColor)
                     .accessibilityHidden(true)
-                VStack(alignment: .leading, spacing: NoopMetrics.space1) {
+                VStack(alignment: .leading, spacing: 3) {
                     Text(ChargeBreakdownFormat.chargeLegacyRRGapTitle)
                         .font(StrandFont.headline)
                         .foregroundStyle(StrandPalette.textPrimary)
@@ -259,7 +259,7 @@ struct ConfidenceTierChip: View {
     private var hue: Color { ChargeBreakdownFormat.confidenceDotColor(confidence) }
 
     var body: some View {
-        HStack(spacing: NoopMetrics.space1_5) {
+        HStack(spacing: 6) {
             Circle()
                 .fill(hue)
                 .frame(width: 7, height: 7)
@@ -270,8 +270,8 @@ struct ConfidenceTierChip: View {
                 .tracking(0.4)
                 .foregroundStyle(hue)
         }
-        .padding(.horizontal, NoopMetrics.space2_5)
-        .padding(.vertical, NoopMetrics.space1)
+        .padding(.horizontal, 10)
+        .padding(.vertical, 5)
         .background(Capsule(style: .continuous).fill(hue.opacity(0.12)))
         .overlay(Capsule(style: .continuous).stroke(hue.opacity(0.32), lineWidth: 1))
         .accessibilityElement(children: .ignore)
@@ -339,20 +339,20 @@ struct ChargeDriverRow: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: NoopMetrics.space2) {
-            HStack(alignment: .firstTextBaseline, spacing: NoopMetrics.space2) {
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
                 Text(LocalizedStringKey(driver.label))
                     .font(StrandFont.subhead)
                     .foregroundStyle(StrandPalette.textPrimary)
-                Spacer(minLength: NoopMetrics.space2)
+                Spacer(minLength: 8)
                 // The signed point-delta chip , green for a supporting term, red for a limiting one.
                 Text(chipText)
                     .font(StrandFont.captionNumber)
                     .foregroundStyle(chipHue)
-                    .padding(.horizontal, NoopMetrics.space2).padding(.vertical, NoopMetrics.spaceHalf)
+                    .padding(.horizontal, 8).padding(.vertical, 2)
                     .background(chipHue.opacity(0.14), in: Capsule(style: .continuous))
             }
             // value vs baseline , the baseline line is omitted for terms with no learned baseline.
-            HStack(spacing: NoopMetrics.space1_5) {
+            HStack(spacing: 6) {
                 Text(driver.valueText)
                     .font(StrandFont.captionNumber)
                     .foregroundStyle(StrandPalette.textSecondary)
@@ -387,13 +387,13 @@ struct SkinTempDeviationRow: View {
     private var tierWord: String { ChargeBreakdownFormat.skinTempTierWord(rel.tier) }
 
     var body: some View {
-        HStack(alignment: .firstTextBaseline, spacing: NoopMetrics.space2) {
+        HStack(alignment: .firstTextBaseline, spacing: 8) {
             Image(systemName: "thermometer.medium")
                 .font(.system(size: 12, weight: .regular))
                 .foregroundStyle(StrandPalette.metricAmber)
                 .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: NoopMetrics.spaceHalf) {
-                HStack(spacing: NoopMetrics.space2) {
+            VStack(alignment: .leading, spacing: 2) {
+                HStack(spacing: 8) {
                     Text("Skin temperature")
                         .font(StrandFont.subhead)
                         .foregroundStyle(StrandPalette.textPrimary)
@@ -418,7 +418,7 @@ struct SkinTempDeviationRow: View {
 #Preview("Recovery breakdown") {
     ScrollView {
         VStack(alignment: .leading, spacing: NoopMetrics.sectionGap) {
-            HStack(spacing: NoopMetrics.space2_5) {
+            HStack(spacing: 10) {
                 ConfidenceTierChip(confidence: .calibrating)
                 ConfidenceTierChip(confidence: .building)
                 ConfidenceTierChip(confidence: .solid)

@@ -165,12 +165,12 @@ struct AppleHealthView: View {
         }
         var caption: String {
             switch self {
-            case .week:    return String(localized: "7 days")
-            case .month:   return String(localized: "30 days")
-            case .quarter: return String(localized: "90 days")
-            case .half:    return String(localized: "180 days")
-            case .year:    return String(localized: "365 days")
-            case .all:     return String(localized: "All time")
+            case .week:    return String(localized: "7 DAYS")
+            case .month:   return String(localized: "30 DAYS")
+            case .quarter: return String(localized: "90 DAYS")
+            case .half:    return String(localized: "180 DAYS")
+            case .year:    return String(localized: "365 DAYS")
+            case .all:     return String(localized: "ALL TIME")
             }
         }
         var name: String {
@@ -289,11 +289,11 @@ struct AppleHealthView: View {
     // MARK: - Range control + header span
 
     private var rangeControl: some View {
-        VStack(alignment: .leading, spacing: NoopMetrics.space2) {
-            HStack(spacing: NoopMetrics.space2) {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(spacing: 8) {
                 SegmentedPillControl(RangeWindow.allCases, selection: $range) { $0.label }
                 Spacer()
-                Text(range.caption).settingsLabel()
+                Text(range.caption).strandOverline()
             }
             Text(rangeSummaryCaption)
                 .font(StrandFont.footnote)
@@ -351,8 +351,8 @@ struct AppleHealthView: View {
     }
 
     private var loadingState: some View {
-        NoopCard() {
-            HStack(spacing: NoopMetrics.space2_5) {
+        NoopCard(tint: StrandPalette.metricCyan) {
+            HStack(spacing: 10) {
                 ConnectionDot(tone: .accent, pulsing: true)
                 Text("Reading your Apple Health history…")
                     .font(StrandFont.subhead).foregroundStyle(StrandPalette.textSecondary)
@@ -370,9 +370,9 @@ struct AppleHealthView: View {
     #if os(iOS)
     @ViewBuilder
     private var liveSyncCard: some View {
-        StrandCard(padding: NoopMetrics.cardPadding) {
-            VStack(alignment: .leading, spacing: NoopMetrics.space3) {
-                HStack(spacing: NoopMetrics.space2_5) {
+        StrandCard(padding: 20, tint: StrandPalette.metricCyan) {
+            VStack(alignment: .leading, spacing: 12) {
+                HStack(spacing: 10) {
                     Image(systemName: "heart.text.square.fill")
                         .font(.system(size: 16, weight: .semibold))
                         .foregroundStyle(StrandPalette.metricCyan)
@@ -673,8 +673,8 @@ struct AppleHealthView: View {
 
     /// Lone-reading body for series with exactly one point in range.
     private func singlePoint(_ value: Double, fmt: (Double) -> String, accent: Color) -> some View {
-        VStack(alignment: .leading, spacing: NoopMetrics.space1_5) {
-            Text("Latest reading").settingsLabel()
+        VStack(alignment: .leading, spacing: 6) {
+            Text("Latest reading").strandOverline()
             Text(fmt(value)).font(StrandFont.number(34)).foregroundStyle(accent)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
