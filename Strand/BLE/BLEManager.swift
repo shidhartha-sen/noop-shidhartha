@@ -2527,6 +2527,40 @@ public final class BLEManager: NSObject, ObservableObject {
         }
     }
 
+    /// One-shot, user-requested experiment on a diagnostic branch. A 50.43.2.0 strap reports its read
+    /// cursor a few pages past its acknowledged/trim boundary (a chunk sent around the night sync stopped
+    /// and never confirmed), and answers every SEND_HISTORICAL_DATA with state 11 and no delivery. This
+    /// sends HISTORICAL_DATA_RESULT ONCE per install, built from the data-range reply: read cursor B as
+    /// the trim word and the write-wrap field as the second word. That is a RECONSTRUCTED ack, which the
+    /// transport notes warn against: it lets the strap discard pages B-D. The owner accepted that risk
+    /// (at most the few pages between D and B). Guarded to a small B-D gap so a misread field can never
+    /// release more than that. Field offsets follow PROTOCOL_TRANSPORT.md "Data range — command 34".
+    private func diagMaybeConfirmStuckChunk(_ frame: [UInt8]) {
+        let flagKey = "diagWhoop5StuckChunkConfirmSentV1"
+        guard selectedModel.deviceFamily == .whoop5, backfilling,
+              frame.count >= 13 + 33, frame[12] == 0x01, frame[13] == 0x01 else { return }
+        func u32(_ off: Int) -> UInt32 {
+            UInt32(frame[off]) | UInt32(frame[off + 1]) << 8 | UInt32(frame[off + 2]) << 16 | UInt32(frame[off + 3]) << 24
+        }
+        let body = 14  // first u32 after the revision byte
+        let read = u32(body + 4), write = u32(body + 8), trim = u32(body + 12), wrap = u32(body + 16)
+        let gap = read &- trim
+        log("diag: range cursors read=\(read) write=\(write) trim=\(trim) wrap=\(wrap) read-trim=\(gap)")
+        if UserDefaults.standard.bool(forKey: flagKey) {
+            log("diag: stuck-chunk confirm already sent once on this install - not sending again")
+            return
+        }
+        guard gap >= 1, gap <= 64, wrap < 1024, write &- read < 1_000_000 else {
+            log("diag: stuck-chunk confirm NOT sent - cursors outside the guarded range")
+            return
+        }
+        UserDefaults.standard.set(true, forKey: flagKey)
+        func le(_ v: UInt32) -> [UInt8] { [UInt8(v & 0xff), UInt8(v >> 8 & 0xff), UInt8(v >> 16 & 0xff), UInt8(v >> 24 & 0xff)] }
+        let block = le(read) + le(wrap)
+        log("diag: sending ONE reconstructed HISTORICAL_DATA_RESULT for the stuck chunk (trim \(trim) -> \(read), wrap \(wrap)) block=\(block.map { String(format: "%02x", $0) }.joined())")
+        send(.historicalDataResult, payload: [0x01] + block, writeType: .withResponse)
+    }
+
     /// Ack one HISTORY_END chunk so the strap may trim it. Confirmed write — the strap forgets
     /// the chunk once this lands (link-layer half of safe-trim; decoded + raw already persisted).
     ///
@@ -7242,6 +7276,7 @@ extension BLEManager: @preconcurrency CBPeripheralDelegate {
     /// UNCHANGED, so 5/MG behaviour is byte-identical to before + the new diagnostic lines. Flip the 5/MG call
     /// to `feedsSync: true` once a real 5.0/MG strap confirms the newest/oldest decode is correct.
     private func handleDataRangeResponse(_ frame: [UInt8], cmdOff: Int, feedsSync: Bool) {
+        if cmdOff == 10 { diagMaybeConfirmStuckChunk(frame) }
         // #451: the decoded "newest" can latch a stale/wrong-epoch field (claypilat saw 2024 when the real
         // newest was 2026). To tell a genuinely-stale strap apart from a frame-alignment bug in
         // dataRangeNewestUnix WITHOUT guessing, dump the raw GET_DATA_RANGE response bytes (logged
@@ -7596,6 +7631,10 @@ extension BLEManager: @preconcurrency CBPeripheralDelegate {
                     && frame[10] == WhoopCommand.sendHistoricalData.rawValue {
                     // PROTOCOL_COMMANDS.md: command 22 returns state plus two zero bytes.
                     log("diag: SEND_HISTORICAL_DATA ack result=\(frame[12]) state=\(frame[13])")
+                }
+                for frame in completedFrames where frame.count > 13 && frame[8] == 0x24
+                    && frame[10] == WhoopCommand.historicalDataResult.rawValue {
+                    log("diag: HISTORICAL_DATA_RESULT ack result=\(frame[12]) body=\(frame.dropFirst(13).prefix(8).map { String(format: "%02x", $0) }.joined())")
                 }
                 for frame in completedFrames where frame.count > 13 && frame[8] == 0x24
                     && frame[10] == WhoopCommand.abortHistoricalTransmits.rawValue {
