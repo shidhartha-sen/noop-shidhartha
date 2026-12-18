@@ -2619,6 +2619,12 @@ public final class BLEManager: NSObject, ObservableObject {
             // Range before history (see the GET_DATA_RANGE allowlist clause). The range reply is pending
             // then final, so give it a moment before the history request goes out. Re-check that this
             // session is still the live one, since a disconnect in between ends it.
+            // A 50.43.2.0 strap with a 3-day backlog acks SEND_HISTORICAL_DATA with state 11 and then
+            // delivers nothing, range or no range. Test whether a transfer left open by an earlier
+            // session is what holds it: ABORT_HISTORICAL_TRANSMITS first. Abort is a stop request,
+            // not a trim (PROTOCOL_TRANSPORT.md), so nothing on the strap is released by it.
+            send(.abortHistoricalTransmits, payload: [0x00], writeType: .withResponse)
+            log("diag: ABORT_HISTORICAL_TRANSMITS sent to clear any transfer left open")
             send(.getDataRange)
             log("diag: GET_DATA_RANGE sent ahead of SEND_HISTORICAL_DATA (5/MG range-before-history)")
             armBackfillTimeout()
@@ -7590,6 +7596,10 @@ extension BLEManager: @preconcurrency CBPeripheralDelegate {
                     && frame[10] == WhoopCommand.sendHistoricalData.rawValue {
                     // PROTOCOL_COMMANDS.md: command 22 returns state plus two zero bytes.
                     log("diag: SEND_HISTORICAL_DATA ack result=\(frame[12]) state=\(frame[13])")
+                }
+                for frame in completedFrames where frame.count > 13 && frame[8] == 0x24
+                    && frame[10] == WhoopCommand.abortHistoricalTransmits.rawValue {
+                    log("diag: ABORT_HISTORICAL_TRANSMITS ack result=\(frame[12]) body=\(frame.dropFirst(13).prefix(4).map { String(format: "%02x", $0) }.joined())")
                 }
                 for frame in completedFrames {
                     let isOffload = backfilling && BLEManager.isOffloadFrame(frame, family: .whoop5)
