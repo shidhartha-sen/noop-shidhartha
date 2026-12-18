@@ -741,6 +741,14 @@ public final class BLEManager: NSObject, ObservableObject {
     private var inboundFrames = 0
     private var inboundBytes = 0
     private var cmdChannelFrames = 0
+    /// Diagnostic for a 5/MG that connects and answers clock reads but never answers GET_DATA_RANGE or
+    /// SEND_HISTORICAL_DATA: log every raw notification on the puffin characteristics, before
+    /// reassembly, so a strap log shows whether the strap sends nothing or sends something the
+    /// reassembler drops. Armed per connect and per offload start; capped so a working strap's
+    /// offload flood cannot swamp the log.
+    private var whoop5RawDiagRemaining = 0
+    private var whoop5RawDiagDrops: (Int, Int) = (0, 0)
+    static let whoop5RawDiagBudget = 300
     /// #1635: rows ACCEPTED on this link, split by PATH. The realtime decoder yields only hr/rr/events/
     /// battery; gravity, resp, skinTemp, SpO2 and steps arrive solely through the offload, so counting one
     /// path and naming streams from the other prints a constant rather than a finding. Cleared with the
@@ -2603,6 +2611,10 @@ public final class BLEManager: NSObject, ObservableObject {
         send(.sendHistoricalData, payload: [0x00], writeType: .withResponse)
         armBackfillTimeout()
         log("Backfill: session started — historical offload requested")
+        if selectedModel.deviceFamily == .whoop5 {
+            whoop5RawDiagRemaining = BLEManager.whoop5RawDiagBudget
+            log("diag: raw puffin notify logging armed for the next \(BLEManager.whoop5RawDiagBudget) notifications (offload)")
+        }
         return true
     }
 
@@ -6980,6 +6992,8 @@ extension BLEManager: @preconcurrency CBPeripheralDelegate {
                 connectHandshakeDone = true     // unblocks beginBackfill()'s guard
                 state.historyReady = true       // and the sync controls, which must not offer what it declines
                 log("WHOOP 5/MG: connect handshake done — backfill unblocked")
+                whoop5RawDiagRemaining = BLEManager.whoop5RawDiagBudget
+                log("diag: raw puffin notify logging armed for the next \(BLEManager.whoop5RawDiagBudget) notifications (connect)")
                 noteRebootReconnectIfNeeded()
                 // Re-apply the Broadcast-HR device-config flag if the user opted in (#181).
                 if PuffinExperiment.broadcastHrEnabled { setBroadcastHr(true) }
@@ -7542,6 +7556,18 @@ extension BLEManager: @preconcurrency CBPeripheralDelegate {
                 let completedFrames = reassembler.feed(bytes)
                 router.noteReassemblerDrops(reassembler.belowMinimumLengthDrops)
                 router.noteReassemblerHeaderDrops(reassembler.headerChecksumDrops)
+                if whoop5RawDiagRemaining > 0 {
+                    whoop5RawDiagRemaining -= 1
+                    let charTag = String(characteristic.uuid.uuidString.prefix(8)).lowercased()
+                    let shown = bytes.prefix(96).map { String(format: "%02x", $0) }.joined()
+                    let more = bytes.count > 96 ? "…(+\(bytes.count - 96)B)" : ""
+                    let drops = (reassembler.belowMinimumLengthDrops, reassembler.headerChecksumDrops)
+                    let dropNote = drops != whoop5RawDiagDrops
+                        ? " reassemblerDrops floor=\(drops.0) header=\(drops.1)" : ""
+                    whoop5RawDiagDrops = drops
+                    log("diag rx \(charTag) len=\(bytes.count) frames=\(completedFrames.count) backfilling=\(backfilling)\(dropNote) hex=\(shown)\(more)")
+                    if whoop5RawDiagRemaining == 0 { log("diag: raw puffin notify budget used up") }
+                }
                 for frame in completedFrames {
                     let isOffload = backfilling && BLEManager.isOffloadFrame(frame, family: .whoop5)
                     noteWhoop5R22Telemetry(frame, duringOffload: isOffload)   // #174 deep-data telemetry
