@@ -2657,12 +2657,27 @@ public final class BLEManager: NSObject, ObservableObject {
             // delivers nothing, range or no range. Test whether a transfer left open by an earlier
             // session is what holds it: ABORT_HISTORICAL_TRANSMITS first. Abort is a stop request,
             // not a trim (PROTOCOL_TRANSPORT.md), so nothing on the strap is released by it.
+            // Five logs show history never arriving on fd4b0005 while the strap's own read cursor advances
+            // after SEND_HISTORICAL_DATA, i.e. the strap sends pages NOOP never receives. #613 records that
+            // an inherited subscription can report active and deliver nothing. Log each puffin notify
+            // char's state, then force a real off->on re-subscribe of all of them before asking again.
+            if let p = peripheral {
+                let chars = (p.services ?? []).flatMap { $0.characteristics ?? [] }
+                    .filter { BLEManager.whoop5NotifyChars.contains($0.uuid) }
+                let seen = chars.map { "\(String($0.uuid.uuidString.prefix(8)).lowercased())=\($0.isNotifying)" }
+                log("diag: puffin notify chars before offload: \(seen.joined(separator: " ")) (found \(chars.count) of \(BLEManager.whoop5NotifyChars.count))")
+                for c in chars {
+                    p.setNotifyValue(false, for: c)
+                    p.setNotifyValue(true, for: c)
+                }
+                log("diag: forced off->on re-subscribe of \(chars.count) puffin notify chars")
+            }
             send(.abortHistoricalTransmits, payload: [0x00], writeType: .withResponse)
             log("diag: ABORT_HISTORICAL_TRANSMITS sent to clear any transfer left open")
             send(.getDataRange)
             log("diag: GET_DATA_RANGE sent ahead of SEND_HISTORICAL_DATA (5/MG range-before-history)")
             armBackfillTimeout()
-            DispatchQueue.main.asyncAfter(deadline: .now() + 3.0) { [weak self] in
+            DispatchQueue.main.asyncAfter(deadline: .now() + 4.0) { [weak self] in
                 guard let self, self.backfilling, self.connectHandshakeDone else { return }
                 self.send(.sendHistoricalData, payload: [0x00], writeType: .withResponse)
                 self.armBackfillTimeout()
@@ -7760,8 +7775,12 @@ extension BLEManager: @preconcurrency CBPeripheralDelegate {
                            error: Error?) {
         if let error = error {
             log("Notify enable failed for \(characteristic.uuid): \(error.localizedDescription)")
+            log("diag: notify FAILED \(String(characteristic.uuid.uuidString.prefix(8)).lowercased()): \(error.localizedDescription)")
         } else {
             log("Notify \(characteristic.isNotifying ? "active" : "off") \(characteristic.uuid)")
+            if BLEManager.whoop5NotifyChars.contains(characteristic.uuid) {
+                log("diag: notify \(String(characteristic.uuid.uuidString.prefix(8)).lowercased()) isNotifying=\(characteristic.isNotifying)")
+            }
             // #34: the cmd-notify channel carries GET_ALARM_TIME's (and every other COMMAND_RESPONSE's)
             // reply. Once IT confirms subscribed, check whether the handshake side of connectSettled is
             // also done — this is the "notify confirmed" half arriving AFTER the handshake body, the
