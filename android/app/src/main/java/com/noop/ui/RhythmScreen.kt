@@ -141,22 +141,22 @@ fun RhythmConsentGate(
 ) {
     var checked by remember { mutableStateOf(false) }
     Surface(modifier = Modifier.fillMaxSize(), color = Palette.surfaceBase) {
-        Column(modifier = Modifier.fillMaxSize().padding(horizontal = Metrics.screenPadding)) {
-            Spacer(Modifier.height(Metrics.space40))
+        Column(modifier = Modifier.fillMaxSize().padding(horizontal = 24.dp)) {
+            Spacer(Modifier.height(40.dp))
             Text(uiString(R.string.l10n_rhythm_screen_before_you_turn_on_rhythm_e85a832c), style = NoopType.title1, color = Palette.textPrimary)
-            Spacer(Modifier.height(Metrics.space4))
+            Spacer(Modifier.height(4.dp))
             Text(
                 uiString(R.string.l10n_rhythm_screen_an_experimental_picture_of_your_beat_966289c6),
                 style = NoopType.subhead, color = Palette.textSecondary,
             )
-            Spacer(Modifier.height(Metrics.space20))
+            Spacer(Modifier.height(20.dp))
 
             Column(
                 modifier = Modifier.weight(1f).verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(Metrics.space16),
+                verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
                 RhythmConsent.points.forEach { (head, body) ->
-                    Column(verticalArrangement = Arrangement.spacedBy(Metrics.space4)) {
+                    Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
                         Text(head, style = NoopType.headline, color = Palette.textPrimary)
                         Text(body, style = NoopType.footnote, color = Palette.textSecondary)
                     }
@@ -167,21 +167,21 @@ fun RhythmConsentGate(
                 )
             }
 
-            Spacer(Modifier.height(Metrics.space12))
+            Spacer(Modifier.height(12.dp))
             Row(verticalAlignment = Alignment.Top) {
                 Checkbox(
                     checked = checked,
                     onCheckedChange = { checked = it },
                     colors = CheckboxDefaults.colors(checkedColor = Palette.accent),
                 )
-                Spacer(Modifier.width(Metrics.space8))
+                Spacer(Modifier.width(8.dp))
                 Text(
                     uiString(R.string.l10n_rhythm_screen_i_understand_this_is_an_experimental_3dab06e6),
                     style = NoopType.footnote, color = Palette.textPrimary,
-                    modifier = Modifier.padding(top = Metrics.space14),
+                    modifier = Modifier.padding(top = 14.dp),
                 )
             }
-            Spacer(Modifier.height(Metrics.space12))
+            Spacer(Modifier.height(12.dp))
             Button(
                 onClick = onAccept,
                 enabled = checked,
@@ -198,7 +198,7 @@ fun RhythmConsentGate(
                     Text(uiString(R.string.l10n_rhythm_screen_not_now_e4571490), style = NoopType.body, color = Palette.gold)
                 }
             }
-            Spacer(Modifier.height(Metrics.space24))
+            Spacer(Modifier.height(24.dp))
         }
     }
 }
@@ -321,7 +321,7 @@ private fun SummaryCard(
 ) {
     val label = night?.overall ?: headline?.label ?: RhythmRegularity.UNREADABLE
     NoopCard(padding = 18.dp, tint = Palette.restColor) {
-        Column(verticalArrangement = Arrangement.spacedBy(Metrics.space10)) {
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Overline("Last night", modifier = Modifier.weight(1f))
                 ConfidencePill(headline = headline, readable = night?.readableWindows)
@@ -350,12 +350,12 @@ private fun StatusChip(label: RhythmRegularity) {
     }
     Row(
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(Metrics.space6),
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
         modifier = Modifier
             .clip(shape)
-            .background(Palette.surfaceInset)
-            .border(1.dp, Palette.hairline, shape)
-            .padding(horizontal = Metrics.space12, vertical = Metrics.space8),
+            .background(Palette.restColor.copy(alpha = 0.14f))
+            .border(1.dp, Palette.restColor.copy(alpha = 0.30f), shape)
+            .padding(horizontal = Metrics.space12, vertical = 7.dp),
     ) {
         Icon(icon, contentDescription = null, tint = Palette.restBright, modifier = Modifier.size(16.dp))
         Text(chipLabel(label), style = NoopType.subhead, color = Palette.restBright)
@@ -386,7 +386,7 @@ private fun ConfidencePill(headline: RhythmScreener.WindowResult?, readable: Int
 @Composable
 private fun PlotCard(points: List<RhythmScreener.PoincarePoint>) {
     NoopCard(padding = 18.dp, tint = Palette.restColor) {
-        Column(verticalArrangement = Arrangement.spacedBy(Metrics.space12)) {
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Overline("Beat-to-beat scatter")
             Box(
                 modifier = Modifier
@@ -394,9 +394,14 @@ private fun PlotCard(points: List<RhythmScreener.PoincarePoint>) {
                     .height(Metrics.chartHeight + 24.dp)
                     .clip(androidx.compose.foundation.shape.RoundedCornerShape(Metrics.cornerSm)),
             ) {
+                ScenicHeroBackground(
+                    modifier = Modifier.fillMaxSize(),
+                    domain = DomainTheme.Rest,
+                    starCount = 36,
+                )
                 PoincarePlot(
                     points = points,
-                    modifier = Modifier.fillMaxSize().padding(Metrics.space8),
+                    modifier = Modifier.fillMaxSize().padding(8.dp),
                 )
             }
             Text(
@@ -512,7 +517,7 @@ private fun StatsCard(headline: RhythmScreener.WindowResult?) {
 @Composable
 private fun MethodologyCard() {
     NoopCard {
-        Column(verticalArrangement = Arrangement.spacedBy(Metrics.space8)) {
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Overline("How this is measured")
             Text(
                 uiString(R.string.l10n_rhythm_screen_during_quiet_still_resting_windows_noop_45488969),
@@ -530,7 +535,7 @@ private fun MethodologyCard() {
 private fun RhythmDisclaimerNote() {
     NoopCard(padding = 16.dp) {
         Row(
-            horizontalArrangement = Arrangement.spacedBy(Metrics.space12),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalAlignment = Alignment.Top,
         ) {
             Icon(

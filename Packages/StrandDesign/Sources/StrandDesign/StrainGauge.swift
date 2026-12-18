@@ -139,8 +139,8 @@ public struct StrainGauge: View {
 
 #if DEBUG
 #Preview("StrainGauge") {
-    VStack(spacing: NoopMetrics.space4) {
-        HStack(spacing: NoopMetrics.sectionSpacing) {
+    VStack(spacing: 16) {
+        HStack(spacing: 28) {
             StrainGauge(strain: 4.2, supporting: "light day", diameter: 190)
             StrainGauge(strain: 11.5, supporting: "moderate load", diameter: 190)
             StrainGauge(strain: 18.7, supporting: "all-out effort", diameter: 190)
@@ -148,7 +148,7 @@ public struct StrainGauge: View {
         Text("Hover a gauge for a strain + load-word tooltip.")
             .font(StrandFont.footnote).foregroundStyle(StrandPalette.textTertiary)
     }
-    .padding(NoopMetrics.space10)
+    .padding(40)
     .background(StrandPalette.surfaceBase)
     .preferredColorScheme(.dark)
 }

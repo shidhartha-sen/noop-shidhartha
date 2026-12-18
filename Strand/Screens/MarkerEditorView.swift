@@ -80,7 +80,7 @@ struct MarkerEditorView: View {
         VStack(alignment: .leading, spacing: NoopMetrics.gap) {
             SectionHeader("Marker", overline: "what are you logging?")
             NoopCard {
-                VStack(alignment: .leading, spacing: NoopMetrics.space3) {
+                VStack(alignment: .leading, spacing: 12) {
                     if addingCustom {
                         customMarkerFields
                     } else if let selection {
@@ -124,8 +124,8 @@ struct MarkerEditorView: View {
                 Button {
                     choose(def)
                 } label: {
-                    HStack(spacing: NoopMetrics.space2_5) {
-                        VStack(alignment: .leading, spacing: NoopMetrics.spaceHalf) {
+                    HStack(spacing: 10) {
+                        VStack(alignment: .leading, spacing: 1) {
                             Text(def.displayName)
                                 .font(StrandFont.subhead)
                                 .foregroundStyle(StrandPalette.textPrimary)
@@ -138,7 +138,7 @@ struct MarkerEditorView: View {
                             .font(StrandFont.captionNumber)
                             .foregroundStyle(StrandPalette.textSecondary)
                     }
-                    .padding(.vertical, NoopMetrics.space2)
+                    .padding(.vertical, 9)
                     .contentShape(Rectangle())
                 }
                     .tapButtonStyle(.plain)
@@ -151,7 +151,7 @@ struct MarkerEditorView: View {
                     Text("No match. Add it as a custom marker below.")
                         .font(StrandFont.footnote)
                         .foregroundStyle(StrandPalette.textTertiary)
-                        .padding(.vertical, NoopMetrics.space2)
+                        .padding(.vertical, 8)
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }
             }
@@ -163,8 +163,8 @@ struct MarkerEditorView: View {
     }
 
     private func chosenMarkerRow(_ def: MarkerDefinition) -> some View {
-        HStack(spacing: NoopMetrics.space2_5) {
-            VStack(alignment: .leading, spacing: NoopMetrics.spaceHalf) {
+        HStack(spacing: 10) {
+            VStack(alignment: .leading, spacing: 2) {
                 Text(def.displayName).font(StrandFont.headline).foregroundStyle(StrandPalette.textPrimary)
                 Text(def.category.displayName).font(StrandFont.footnote).foregroundStyle(StrandPalette.textTertiary)
             }
@@ -178,14 +178,14 @@ struct MarkerEditorView: View {
     }
 
     private var customMarkerFields: some View {
-        VStack(alignment: .leading, spacing: NoopMetrics.space3) {
+        VStack(alignment: .leading, spacing: 12) {
             field(String(localized: "Name")) {
                 TextField("e.g. Magnesium", text: $customName)
                     .textFieldStyle(.plain)
                     .font(StrandFont.body)
                     .foregroundStyle(StrandPalette.textPrimary)
                     .focused($focused, equals: .customName)
-                    .padding(.horizontal, NoopMetrics.space3).padding(.vertical, NoopMetrics.space2)
+                    .padding(.horizontal, 12).padding(.vertical, 9)
                     .background(StrandPalette.surfaceInset, in: inputShape)
                     .overlay(inputShape.strokeBorder(StrandPalette.hairline, lineWidth: 1))
                     .accessibilityLabel("Custom marker name")
@@ -196,7 +196,7 @@ struct MarkerEditorView: View {
                     .font(StrandFont.body)
                     .foregroundStyle(StrandPalette.textPrimary)
                     .focused($focused, equals: .customUnit)
-                    .padding(.horizontal, NoopMetrics.space3).padding(.vertical, NoopMetrics.space2)
+                    .padding(.horizontal, 12).padding(.vertical, 9)
                     .background(StrandPalette.surfaceInset, in: inputShape)
                     .overlay(inputShape.strokeBorder(StrandPalette.hairline, lineWidth: 1))
                     .accessibilityLabel("Custom marker unit")
@@ -214,7 +214,7 @@ struct MarkerEditorView: View {
         VStack(alignment: .leading, spacing: NoopMetrics.gap) {
             SectionHeader("Reading", overline: "your number, date and any note")
             NoopCard {
-                VStack(alignment: .leading, spacing: NoopMetrics.space3_5) {
+                VStack(alignment: .leading, spacing: 14) {
                     if isBloodPressure {
                         bloodPressureFields
                     } else {
@@ -232,7 +232,7 @@ struct MarkerEditorView: View {
                             .font(StrandFont.body)
                             .foregroundStyle(StrandPalette.textPrimary)
                             .focused($focused, equals: .note)
-                            .padding(.horizontal, NoopMetrics.space3).padding(.vertical, NoopMetrics.space2)
+                            .padding(.horizontal, 12).padding(.vertical, 9)
                             .background(StrandPalette.surfaceInset, in: inputShape)
                             .overlay(inputShape.strokeBorder(StrandPalette.hairline, lineWidth: 1))
                             .accessibilityLabel("Optional note")
@@ -243,7 +243,7 @@ struct MarkerEditorView: View {
                             .font(StrandFont.body)
                             .foregroundStyle(StrandPalette.textPrimary)
                             .focused($focused, equals: .reference)
-                            .padding(.horizontal, NoopMetrics.space3).padding(.vertical, NoopMetrics.space2)
+                            .padding(.horizontal, 12).padding(.vertical, 9)
                             .background(StrandPalette.surfaceInset, in: inputShape)
                             .overlay(inputShape.strokeBorder(StrandPalette.hairline, lineWidth: 1))
                             .accessibilityLabel("Reference range from your own report, optional")
@@ -258,9 +258,9 @@ struct MarkerEditorView: View {
     }
 
     private var valueField: some View {
-        VStack(alignment: .leading, spacing: NoopMetrics.space1_5) {
+        VStack(alignment: .leading, spacing: 6) {
             HStack {
-                Text("Value").settingsLabel()
+                Text("Value").strandOverline()
                 Spacer()
                 if unitOptions.count > 1 {
                     // The transparent unit switcher (e.g. mmol/L ↔ mg/dL).
@@ -268,7 +268,7 @@ struct MarkerEditorView: View {
                         .accessibilityLabel("Unit")
                 }
             }
-            HStack(spacing: NoopMetrics.space2) {
+            HStack(spacing: 8) {
                 TextField("e.g. 3.1", text: $valueText)
                     .textFieldStyle(.plain)
                     .font(StrandFont.bodyNumber)
@@ -277,7 +277,7 @@ struct MarkerEditorView: View {
                     .focused($focused, equals: .value)
                 Text(activeUnit).font(StrandFont.footnote).foregroundStyle(StrandPalette.textTertiary)
             }
-            .padding(.horizontal, NoopMetrics.space3).padding(.vertical, NoopMetrics.space2)
+            .padding(.horizontal, 12).padding(.vertical, 9)
             .background(StrandPalette.surfaceInset, in: inputShape)
             .overlay(inputShape.strokeBorder(StrandPalette.hairline, lineWidth: 1))
             if unitOptions.count > 1 {
@@ -289,8 +289,8 @@ struct MarkerEditorView: View {
     }
 
     private var bloodPressureFields: some View {
-        VStack(alignment: .leading, spacing: NoopMetrics.space3) {
-            HStack(spacing: NoopMetrics.space3_5) {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack(spacing: 14) {
                 field(String(localized: "Systolic")) {
                     numberBox(placeholder: String(localized: "e.g. 120"), text: $valueText, unit: "mmHg", field: .value)
                         .accessibilityLabel("Systolic blood pressure in mmHg")
@@ -307,7 +307,7 @@ struct MarkerEditorView: View {
     }
 
     private func numberBox(placeholder: String, text: Binding<String>, unit: String, field: Field) -> some View {
-        HStack(spacing: NoopMetrics.space1_5) {
+        HStack(spacing: 6) {
             TextField(placeholder, text: text)
                 .textFieldStyle(.plain)
                 .font(StrandFont.bodyNumber)
@@ -316,7 +316,7 @@ struct MarkerEditorView: View {
                 .focused($focused, equals: field)
             Text(unit).font(StrandFont.footnote).foregroundStyle(StrandPalette.textTertiary)
         }
-        .padding(.horizontal, NoopMetrics.space3).padding(.vertical, NoopMetrics.space2)
+        .padding(.horizontal, 12).padding(.vertical, 9)
         .frame(maxWidth: .infinity)
         .background(StrandPalette.surfaceInset, in: inputShape)
         .overlay(inputShape.strokeBorder(StrandPalette.hairline, lineWidth: 1))
@@ -461,8 +461,8 @@ struct MarkerEditorView: View {
     private var inputShape: RoundedRectangle { RoundedRectangle(cornerRadius: NoopMetrics.tileRadius, style: .continuous) }
 
     private func field<Content: View>(_ label: String, @ViewBuilder _ content: () -> Content) -> some View {
-        VStack(alignment: .leading, spacing: NoopMetrics.space1_5) {
-            Text(label).settingsLabel()
+        VStack(alignment: .leading, spacing: 6) {
+            Text(label).strandOverline()
             content()
         }
         .frame(maxWidth: .infinity, alignment: .leading)

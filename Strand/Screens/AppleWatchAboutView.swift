@@ -119,8 +119,8 @@ struct AppleWatchAboutView: View {
 
     private var introCard: some View {
         NoopCard(tint: StrandPalette.accent) {
-            VStack(alignment: .leading, spacing: NoopMetrics.space3) {
-                HStack(spacing: NoopMetrics.space2_5) {
+            VStack(alignment: .leading, spacing: 12) {
+                HStack(spacing: 10) {
                     Image(systemName: "applewatch")
                         .font(.system(size: 18, weight: .semibold))
                         .foregroundStyle(StrandPalette.accent)
@@ -137,12 +137,10 @@ struct AppleWatchAboutView: View {
                     .font(StrandFont.subhead)
                     .foregroundStyle(StrandPalette.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
-                    .strandLongform()
                 Text("The honest catch: a watch isn't a chest strap. It's brilliant at sleep, steps, workouts and fitness, and lighter on the dense heart-rate-variability a strap measures all night. So recovery takes about a week to calibrate, and a couple of metrics depend on your watch model. NOOP is upfront about all of it. Every watch-derived number carries a confidence, and where the watch can't be honest, NOOP shows nothing instead of a made-up figure.")
                     .font(StrandFont.subhead)
                     .foregroundStyle(StrandPalette.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
-                    .strandLongform()
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
@@ -152,21 +150,20 @@ struct AppleWatchAboutView: View {
 
     private var capabilityCard: some View {
         NoopCard {
-            VStack(alignment: .leading, spacing: NoopMetrics.space3_5) {
-                Text("What the watch can do").font(StrandFont.overline)
+            VStack(alignment: .leading, spacing: 14) {
+                Text("WHAT THE WATCH CAN DO").font(StrandFont.overline)
                     .tracking(StrandFont.overlineTracking)
                     .foregroundStyle(StrandPalette.textSecondary)
                 Text("Each metric, where your Apple Watch sits on it, and why.")
                     .font(StrandFont.footnote)
                     .foregroundStyle(StrandPalette.textTertiary)
                     .fixedSize(horizontal: false, vertical: true)
-                    .strandLongform()
 
                 VStack(alignment: .leading, spacing: 0) {
                     ForEach(Array(metrics.enumerated()), id: \.element.id) { index, item in
                         if index > 0 {
                             Divider().overlay(StrandPalette.hairline)
-                                .padding(.vertical, NoopMetrics.space3)
+                                .padding(.vertical, 12)
                         }
                         metricRow(item)
                     }
@@ -177,8 +174,8 @@ struct AppleWatchAboutView: View {
     }
 
     private func metricRow(_ item: WatchMetric) -> some View {
-        VStack(alignment: .leading, spacing: NoopMetrics.space1_5) {
-            HStack(spacing: NoopMetrics.space2_5) {
+        VStack(alignment: .leading, spacing: 6) {
+            HStack(spacing: 10) {
                 Image(systemName: item.icon)
                     .font(.system(size: 15, weight: .semibold))
                     .foregroundStyle(item.confidence.accent)
@@ -187,7 +184,7 @@ struct AppleWatchAboutView: View {
                 Text(item.metric)
                     .font(StrandFont.headline)
                     .foregroundStyle(StrandPalette.textPrimary)
-                Spacer(minLength: NoopMetrics.space2)
+                Spacer(minLength: 8)
                 StatePill(LocalizedStringKey(item.confidence.pillLabel),
                           tone: item.confidence.tone, showsDot: true)
             }
@@ -195,7 +192,6 @@ struct AppleWatchAboutView: View {
                 .font(StrandFont.footnote)
                 .foregroundStyle(StrandPalette.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
-                .strandLongform()
         }
         // One accessible element per metric: the screen reader hears the metric, its confidence,
         // and the plain explanation as a single, honest unit instead of three loose fragments.
@@ -207,8 +203,8 @@ struct AppleWatchAboutView: View {
 
     private var hrvCard: some View {
         NoopCard(tint: StrandPalette.chargeColor) {
-            VStack(alignment: .leading, spacing: NoopMetrics.space3) {
-                HStack(spacing: NoopMetrics.space2_5) {
+            VStack(alignment: .leading, spacing: 12) {
+                HStack(spacing: 10) {
                     Image(systemName: "waveform.path.ecg")
                         .font(.system(size: 16, weight: .semibold))
                         .foregroundStyle(StrandPalette.chargeColor)
@@ -217,18 +213,15 @@ struct AppleWatchAboutView: View {
                         .font(StrandFont.headline)
                         .foregroundStyle(StrandPalette.textPrimary)
                         .fixedSize(horizontal: false, vertical: true)
-                        .strandLongform()
                 }
                 Text("Recovery, NOOP's Charge score, is led by your heart-rate variability measured against your own personal baseline. A chest strap streams beat-to-beat data densely all night, so it can learn that baseline fast. An Apple Watch instead samples HRV, a handful of readings through the day plus overnight, so the signal is real but sparser.")
                     .font(StrandFont.subhead)
                     .foregroundStyle(StrandPalette.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
-                    .strandLongform()
-                Text("That's why a watch-only Charge starts out \u{201C}Calibrating\u{201D}. NOOP needs about seven nights of your HRV to learn what normal looks like for you. Until it has them it withholds the score rather than guess. Once the baseline is set, your Charge appears with its confidence, on the same 0–100 scale as a strap's.")
+                Text("That's why a watch-only Charge starts out \u{201C}Calibrating\u{201D}. NOOP needs about seven nights of your HRV to learn what normal looks like for you. Until it has them it withholds the score rather than guess. Once the baseline is set, your Charge appears with its confidence, on the same 0-100 scale as a strap's.")
                     .font(StrandFont.subhead)
                     .foregroundStyle(StrandPalette.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
-                    .strandLongform()
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
@@ -238,8 +231,8 @@ struct AppleWatchAboutView: View {
 
     private var spo2Card: some View {
         NoopCard {
-            VStack(alignment: .leading, spacing: NoopMetrics.space3) {
-                HStack(spacing: NoopMetrics.space2_5) {
+            VStack(alignment: .leading, spacing: 12) {
+                HStack(spacing: 10) {
                     Image(systemName: "drop.degreesign")
                         .font(.system(size: 16, weight: .semibold))
                         .foregroundStyle(StrandPalette.metricCyan)
@@ -248,18 +241,15 @@ struct AppleWatchAboutView: View {
                         .font(StrandFont.headline)
                         .foregroundStyle(StrandPalette.textPrimary)
                         .fixedSize(horizontal: false, vertical: true)
-                        .strandLongform()
                 }
                 Text("A couple of metrics depend on which Apple Watch you wear. Wrist temperature, which feeds skin temp, arrived with Series 8, so older watches don't report it. Blood oxygen is the bigger one: Apple removed the SpO₂ sensor from the newest US units over a patent dispute, so those simply don't measure it.")
                     .font(StrandFont.subhead)
                     .foregroundStyle(StrandPalette.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
-                    .strandLongform()
                 Text("Where a sensor isn't on your watch, NOOP reads \u{201C}not available\u{201D} for that metric, never a zero, never an invented number. Everything else keeps working.")
                     .font(StrandFont.subhead)
                     .foregroundStyle(StrandPalette.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
-                    .strandLongform()
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
@@ -269,7 +259,7 @@ struct AppleWatchAboutView: View {
 
     private func startCard(_ start: @escaping () -> Void) -> some View {
         NoopCard(tint: StrandPalette.accent) {
-            VStack(alignment: .leading, spacing: NoopMetrics.space3) {
+            VStack(alignment: .leading, spacing: 12) {
                 Text("Ready to connect your watch?")
                     .font(StrandFont.headline)
                     .foregroundStyle(StrandPalette.textPrimary)
@@ -277,7 +267,6 @@ struct AppleWatchAboutView: View {
                     .font(StrandFont.footnote)
                     .foregroundStyle(StrandPalette.textTertiary)
                     .fixedSize(horizontal: false, vertical: true)
-                    .strandLongform()
                 Button(action: start) {
                     Label("Set up Apple Watch", systemImage: "applewatch")
                 }
@@ -293,9 +282,8 @@ struct AppleWatchAboutView: View {
             .font(StrandFont.footnote)
             .foregroundStyle(StrandPalette.textTertiary)
             .fixedSize(horizontal: false, vertical: true)
-            .strandLongform()
             .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.horizontal, NoopMetrics.space1)
+            .padding(.horizontal, 4)
     }
 }
 

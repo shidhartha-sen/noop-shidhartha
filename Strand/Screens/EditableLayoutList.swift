@@ -48,7 +48,7 @@ where Item: Identifiable & Equatable, Options: View {
                 .onMove(perform: moveVisible)
             } header: {
                 Text(shownTitle)
-                    .settingsLabel()
+                    .strandOverline()
             } footer: {
                 Text("Drag to reorder. Move an item to Hidden to remove it from Today without deleting it.")
                     .font(StrandFont.footnote)
@@ -61,7 +61,7 @@ where Item: Identifiable & Equatable, Options: View {
                         .foregroundStyle(StrandPalette.textTertiary)
                 } header: {
                     Text(hiddenTitle)
-                        .settingsLabel()
+                        .strandOverline()
                 } footer: {
                     Text("Hidden items remain available here and can be restored at any time.")
                         .font(StrandFont.footnote)
@@ -76,7 +76,7 @@ where Item: Identifiable & Equatable, Options: View {
                         ForEach(groups[i].items) { item in hiddenRow(item) }
                     } header: {
                         Text(groups[i].name)
-                            .settingsLabel()
+                            .strandOverline()
                     } footer: {
                         if i == groups.count - 1 {
                             Text("Hidden items remain available here and can be restored at any time.")
@@ -90,7 +90,7 @@ where Item: Identifiable & Equatable, Options: View {
                     ForEach(draft.hidden) { item in hiddenRow(item) }
                 } header: {
                     Text(hiddenTitle)
-                        .settingsLabel()
+                        .strandOverline()
                 } footer: {
                     Text("Hidden items remain available here and can be restored at any time.")
                         .font(StrandFont.footnote)

@@ -109,7 +109,7 @@ struct LiftSessionEditSheet: View {
                 Text(group.name)
                     .font(StrandFont.headline)
                     .foregroundStyle(StrandPalette.textPrimary)
-                HStack(spacing: NoopMetrics.space2) {
+                HStack(spacing: 8) {
                     Text("Set").strandOverline()
                         .frame(width: LiftSessionView.setColumnWidth, alignment: .center)
                     Text(weightHeading).strandOverline().frame(maxWidth: .infinity, alignment: .leading)
@@ -130,7 +130,7 @@ struct LiftSessionEditSheet: View {
     /// set renumbers the ones after it.
     private func setRow(exercise: Int, position: Int, entry: Entry) -> some View {
         let warmup = entry.form.isWarmup
-        return HStack(spacing: NoopMetrics.space2) {
+        return HStack(spacing: 8) {
             Button { update(exercise, entry.id) { $0.form.isWarmup.toggle() } } label: {
                 Text(warmup ? String(localized: "W") : "\(position + 1)")
                     .font(StrandFont.captionNumber)
@@ -146,7 +146,7 @@ struct LiftSessionEditSheet: View {
             field(.reps(entry.id), text: binding(exercise, entry.id, \.reps))
             field(.rpe(entry.id), text: binding(exercise, entry.id, \.rpe))
         }
-        .padding(.vertical, NoopMetrics.space1_5)
+        .padding(.vertical, 6)
     }
 
     /// Add a set at the end of an exercise, or drop its last one — the same control as the session
@@ -155,9 +155,9 @@ struct LiftSessionEditSheet: View {
         let group = exercises[index]
         let canAdd = group.entries.count < LiftSessionEngine.maxSetsPerExercise
         let canRemove = group.entries.count > 1
-        return HStack(spacing: NoopMetrics.space2) {
+        return HStack(spacing: 8) {
             Button { addSet(index) } label: {
-                HStack(spacing: NoopMetrics.space1_5) {
+                HStack(spacing: 6) {
                     Image(systemName: "plus.circle")
                         .font(.system(size: 17, weight: .regular))
                     Text("Add set").font(StrandFont.caption)
@@ -181,7 +181,7 @@ struct LiftSessionEditSheet: View {
             .disabled(!canRemove)
             .accessibilityLabel(String(localized: "Remove the last set from \(group.name)"))
         }
-        .padding(.top, NoopMetrics.spaceHalf)
+        .padding(.top, 2)
     }
 
     private func field(_ target: Field, text: Binding<String>) -> some View {

@@ -77,7 +77,7 @@ fun WhatsNewSheet(onClose: () -> Unit) {
                 modifier = Modifier
                     .weight(1f)
                     .fillMaxWidth(),
-                contentPadding = PaddingValues(Metrics.space20),
+                contentPadding = PaddingValues(20.dp),
                 verticalArrangement = Arrangement.spacedBy(Metrics.sectionGap),
             ) {
                 item { ExpectationsCard() }
@@ -111,15 +111,15 @@ private fun Header(onClose: () -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(Metrics.space20),
+            .padding(20.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(Metrics.space12),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Column(
             modifier = Modifier.weight(1f),
-            verticalArrangement = Arrangement.spacedBy(Metrics.space4),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
-            SettingsLabel(uiString(R.string.l10n_settings_screen_what_s_new_4d8dc5fe), color = Palette.textTertiary)
+            Overline("What's new", color = Palette.textTertiary)
             Text(uiString(R.string.l10n_whats_new_sheet_noop_appchangelog_current_version_05dae27c, AppChangelog.CURRENT_VERSION), style = NoopType.display(26f), color = Palette.textPrimary)
             Text(uiString(R.string.l10n_whats_new_sheet_release_notes_cd5af734), style = NoopType.caption, color = Palette.textSecondary)
         }
@@ -138,13 +138,13 @@ private fun Header(onClose: () -> Unit) {
 
 @Composable
 private fun ExpectationsCard() {
-    NoopCard() {
-        Column(verticalArrangement = Arrangement.spacedBy(Metrics.space14)) {
-            SettingsLabel(uiString(R.string.l10n_onboarding_screen_what_to_expect_ed98f851))
+    NoopCard(padding = 20.dp, tint = Palette.accent) {
+        Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+            Overline("What to expect")
             AppChangelog.expectations.forEach { e ->
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(Metrics.space12),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
                     verticalAlignment = Alignment.Top,
                 ) {
                     Icon(
@@ -152,15 +152,15 @@ private fun ExpectationsCard() {
                         contentDescription = null,
                         tint = Palette.accent,
                         modifier = Modifier
-                            .padding(top = Metrics.space2)
+                            .padding(top = 2.dp)
                             .size(22.dp),
                     )
                     Column(
                         modifier = Modifier.weight(1f),
-                        verticalArrangement = Arrangement.spacedBy(Metrics.space4),
+                        verticalArrangement = Arrangement.spacedBy(3.dp),
                     ) {
                         Text(e.title, style = NoopType.headline, color = Palette.textPrimary)
-                        Text(e.body, style = NoopType.subheadLong, color = Palette.textSecondary)
+                        Text(e.body, style = NoopType.subhead, color = Palette.textSecondary)
                     }
                 }
             }
@@ -172,12 +172,12 @@ private fun ExpectationsCard() {
 
 @Composable
 private fun ReleaseCard(release: AppChangelog.Release, isLatest: Boolean = false) {
-    NoopCard() {
-        Column(verticalArrangement = Arrangement.spacedBy(Metrics.space10)) {
+    NoopCard(padding = 20.dp, tint = if (isLatest) Palette.accent else null) {
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(Metrics.space8),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 SourceBadge("v${release.version}")
                 Text(
@@ -191,19 +191,19 @@ private fun ReleaseCard(release: AppChangelog.Release, isLatest: Boolean = false
             release.items.forEach { item ->
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(Metrics.space8),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalAlignment = Alignment.Top,
                 ) {
                     Box(
                         modifier = Modifier
-                            .padding(top = Metrics.space8)
+                            .padding(top = 7.dp)
                             .size(5.dp)
                             .clip(CircleShape)
                             .background(Palette.accent),
                     )
                     Text(
                         item,
-                        style = NoopType.subheadLong,
+                        style = NoopType.subhead,
                         color = Palette.textSecondary,
                         modifier = Modifier.weight(1f),
                     )
@@ -220,14 +220,14 @@ private fun Footer(onClose: () -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(Metrics.space16),
+            .padding(16.dp),
         horizontalArrangement = Arrangement.End,
     ) {
         Button(
             onClick = onClose,
             colors = ButtonDefaults.buttonColors(
                 containerColor = Palette.accent,
-                contentColor = Palette.onAccent,
+                contentColor = Palette.surfaceBase,
             ),
         ) {
             Text(uiString(R.string.l10n_whats_new_sheet_got_it_5b8027fa), style = NoopType.captionNumber)

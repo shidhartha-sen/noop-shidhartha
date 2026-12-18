@@ -119,9 +119,9 @@ public struct BrandMark: View {
 
 #if DEBUG
 #Preview("BrandMark — sizes") {
-    VStack(spacing: NoopMetrics.space10) {
+    VStack(spacing: 40) {
         BrandMark(size: 120)
-        HStack(spacing: NoopMetrics.sectionSpacing) {
+        HStack(spacing: 28) {
             BrandMark(size: 72)
             BrandMark(size: 44)
             BrandMark(size: 28)

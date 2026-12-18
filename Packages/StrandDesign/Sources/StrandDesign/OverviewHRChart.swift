@@ -652,8 +652,8 @@ private struct MarkerLabel: View {
             .font(StrandFont.footnote)
             .fontWeight(.semibold)
             .foregroundStyle(color)
-            .padding(.horizontal, NoopMetrics.space1_5)
-            .padding(.vertical, NoopMetrics.space1)
+            .padding(.horizontal, 6)
+            .padding(.vertical, 3)
             .background(NoopPanelSurface(cornerRadius: NoopMetrics.chipRadius, elevated: true, surfaceOpacity: 0.92))
             .fixedSize()
             .allowsHitTesting(false)
@@ -664,13 +664,13 @@ private struct MarkerLabel: View {
 private struct SleepBandLabel: View {
     let text: String
     var body: some View {
-        HStack(spacing: NoopMetrics.space1) {
+        HStack(spacing: 4) {
             Image(systemName: "moon.fill").font(.system(size: 9))
             Text(text).font(StrandFont.footnote).fontWeight(.semibold)
         }
         .foregroundStyle(StrandPalette.sleepLight)
-        .padding(.horizontal, NoopMetrics.space1_5)
-        .padding(.vertical, NoopMetrics.space1)
+        .padding(.horizontal, 6)
+        .padding(.vertical, 3)
         .background(NoopPanelSurface(cornerRadius: NoopMetrics.chipRadius, elevated: true, surfaceOpacity: 0.92))
         .fixedSize()
         .allowsHitTesting(false)
@@ -767,7 +767,7 @@ private struct ZoomPanModifier: ViewModifier {
         let spike = (i > 200 && i < 215) ? 75.0 : 0
         return TrendPoint(date: t, value: base + spike)
     }
-    return VStack(alignment: .leading, spacing: NoopMetrics.space3) {
+    return VStack(alignment: .leading, spacing: 12) {
         Text("Overview HR").strandOverline()
         OverviewHRChart(
             points: pts,
@@ -778,7 +778,7 @@ private struct ZoomPanModifier: ViewModifier {
             valueRange: 45...140
         )
     }
-    .padding(NoopMetrics.sectionSpacing)
+    .padding(28)
     .frame(width: 760, height: 360)
     .background(StrandPalette.surfaceBase)
     .preferredColorScheme(.dark)

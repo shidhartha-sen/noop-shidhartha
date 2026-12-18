@@ -146,15 +146,16 @@ public struct PipBarRow: View {
     }
 
     public var body: some View {
-        VStack(alignment: .leading, spacing: NoopMetrics.space2) {
+        VStack(alignment: .leading, spacing: 8) {
             // UPPERCASE label.
             Text(label)
                 .font(StrandFont.overline)
                 .tracking(StrandFont.overlineTracking)
+                .textCase(.uppercase)
                 .foregroundStyle(StrandPalette.textSecondary)
 
             // Big white value + smaller-weight unit suffix.
-            HStack(alignment: .firstTextBaseline, spacing: NoopMetrics.space1) {
+            HStack(alignment: .firstTextBaseline, spacing: 4) {
                 Text(valueText)
                     .font(StrandFont.number(30, weight: .bold))
                     .foregroundStyle(StrandPalette.textPrimary)
@@ -178,7 +179,7 @@ public struct PipBarRow: View {
 #if DEBUG
 #Preview("PipBar") {
     ScrollView {
-        VStack(alignment: .leading, spacing: NoopMetrics.space6) {
+        VStack(alignment: .leading, spacing: 24) {
             Group {
                 Text("Values").strandOverline()
                 labelled("0%",   PipBar(value: 0,   tint: StrandPalette.chargeColor))
@@ -189,16 +190,16 @@ public struct PipBarRow: View {
             }
 
             Group {
-                Text("Segment counts & heights").strandOverline().padding(.top, NoopMetrics.space2)
+                Text("Segment counts & heights").strandOverline().padding(.top, 8)
                 labelled("12 seg", PipBar(value: 70, segments: 12, tint: StrandPalette.effortColor))
                 labelled("36 seg", PipBar(value: 70, segments: 36, tint: StrandPalette.effortColor))
                 labelled("tall",   PipBar(value: 45, tint: StrandPalette.statusWarning, height: 14))
             }
 
             // Card-ready rows.
-            Text("In a card").strandOverline().padding(.top, NoopMetrics.space2)
+            Text("In a card").strandOverline().padding(.top, 8)
             StrandCard(tint: StrandPalette.chargeColor) {
-                VStack(alignment: .leading, spacing: NoopMetrics.space4_5) {
+                VStack(alignment: .leading, spacing: 18) {
                     PipBarRow(label: "Charge", value: 74, tint: StrandPalette.chargeColor,
                               valueText: "74", unit: "%")
                     PipBarRow(label: "Effort", value: 9.0, range: 0...21, tint: StrandPalette.effortColor,
@@ -211,7 +212,7 @@ public struct PipBarRow: View {
             Text("Reduce Motion renders static at the final frame.")
                 .font(StrandFont.footnote).foregroundStyle(StrandPalette.textTertiary)
         }
-        .padding(NoopMetrics.sectionSpacing)
+        .padding(28)
         .frame(maxWidth: .infinity, alignment: .leading)
     }
     .frame(width: 460, height: 720)
@@ -221,7 +222,7 @@ public struct PipBarRow: View {
 
 @ViewBuilder
 private func labelled(_ name: String, _ bar: PipBar) -> some View {
-    HStack(spacing: NoopMetrics.space3_5) {
+    HStack(spacing: 14) {
         Text(name)
             .font(StrandFont.captionNumber)
             .foregroundStyle(StrandPalette.textTertiary)

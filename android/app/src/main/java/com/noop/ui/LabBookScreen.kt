@@ -167,14 +167,14 @@ fun LabBookScreen(vm: AppViewModel) {
     ) {
         // Header card: count + scope + add action.
         item {
-        NoopCard() {
-            Column(verticalArrangement = Arrangement.spacedBy(Metrics.space12)) {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Metrics.space10)) {
+        NoopCard(padding = 18.dp, tint = Palette.metricCyan) {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     Box(
                         modifier = Modifier
                             .size(30.dp)
                             .clip(RoundedCornerShape(Metrics.cornerChip))
-                            .background(Palette.metricCyan.copy(alpha = StrandAlpha.selectedFill)),
+                            .background(Palette.metricCyan.copy(alpha = 0.14f)),
                         contentAlignment = Alignment.Center,
                     ) {
                         Icon(Icons.AutoMirrored.Filled.MenuBook, contentDescription = null, tint = Palette.metricCyan, modifier = Modifier.size(16.dp))
@@ -212,14 +212,14 @@ fun LabBookScreen(vm: AppViewModel) {
         // value, unit) rows with tolerant headers, catalog + custom marker mapping, and
         // skip-and-count on anything unreadable. Twin of LabBookView's importCard.
         item {
-        NoopCard() {
-            Column(verticalArrangement = Arrangement.spacedBy(Metrics.space10)) {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Metrics.space10)) {
+        NoopCard(padding = 18.dp, tint = Palette.metricAmber) {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     Box(
                         modifier = Modifier
                             .size(30.dp)
                             .clip(RoundedCornerShape(Metrics.cornerChip))
-                            .background(Palette.metricAmber.copy(alpha = StrandAlpha.selectedFill)),
+                            .background(Palette.metricAmber.copy(alpha = 0.14f)),
                         contentAlignment = Alignment.Center,
                     ) {
                         Icon(Icons.Filled.FileUpload, contentDescription = null, tint = Palette.metricAmber, modifier = Modifier.size(16.dp))
@@ -231,9 +231,8 @@ fun LabBookScreen(vm: AppViewModel) {
                     style = NoopType.subhead,
                     color = Palette.textSecondary,
                 )
-                // Secondary, so "Add a reading" stays the screen's one primary action.
-                SecondaryActionButton(
-                    if (csvImporting) uiString(R.string.onboarding_importing) else uiString(R.string.revamp_choose_csv),
+                PrimaryActionButton(
+                    if (csvImporting) "Importing…" else "Choose CSV…",
                     Icons.Filled.FileUpload,
                     enabled = !csvImporting,
                 ) { csvImportLauncher.launch(arrayOf("*/*")) }
@@ -255,7 +254,7 @@ fun LabBookScreen(vm: AppViewModel) {
             }
             markers.isEmpty() -> {
                 NoopCard {
-                    Column(verticalArrangement = Arrangement.spacedBy(Metrics.space10)) {
+                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         Text(uiString(R.string.l10n_lab_book_screen_keep_your_own_numbers_here_1ca6c8ed), style = NoopType.headline, color = Palette.textPrimary)
                         Text(
                             uiString(R.string.l10n_lab_book_screen_type_in_a_blood_pressure_reading_c276d418),
@@ -282,7 +281,7 @@ fun LabBookScreen(vm: AppViewModel) {
 
         // Always-visible disclaimer footnote + link.
         item {
-        Column(verticalArrangement = Arrangement.spacedBy(Metrics.space6)) {
+        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(
                 uiString(R.string.l10n_lab_book_screen_lab_book_is_a_private_notebook_d07380ca),
                 style = NoopType.footnote,
@@ -341,7 +340,7 @@ private fun MarkerRow(key: String, readings: List<LabMarkerRow>, onClick: () -> 
     val numeric = readings.mapNotNull { it.value }
     val latest = readings.lastOrNull()
     NoopCard(modifier = Modifier.clickable(onClick = onClick)) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Metrics.space12)) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(displayName(key), style = NoopType.headline, color = Palette.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Text(lastTakenCaption(latest), style = NoopType.footnote, color = Palette.textTertiary)
@@ -407,15 +406,15 @@ private fun MarkerDetailSheet(
 
             // Trend (descriptive arithmetic, never interpretation).
             SectionHeader("Trend", overline = "your readings over time")
-            NoopCard() {
-                Column(verticalArrangement = Arrangement.spacedBy(Metrics.space10)) {
+            NoopCard(tint = Palette.metricCyan) {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     val nums = numeric.mapNotNull { it.value }
                     if (nums.size > 1) {
                         MiniSpark(values = nums, color = Palette.metricCyan, modifier = Modifier.fillMaxWidth().height(64.dp))
                     }
                     Text(trendSentence(markerKey, numeric, unit), style = NoopType.subhead, color = Palette.textSecondary)
                     latestReferenceText(readings)?.let { ref ->
-                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Metrics.space6)) {
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                             SourceBadge("from your report", tint = Palette.textTertiary)
                             Text(ref, style = NoopType.footnote, color = Palette.textSecondary)
                         }
@@ -427,7 +426,7 @@ private fun MarkerDetailSheet(
             if (numeric.isNotEmpty()) {
                 SectionHeader("Compare with a signal", overline = "side by side · ${window.phrase} before each reading")
                 NoopCard {
-                    Column(verticalArrangement = Arrangement.spacedBy(Metrics.space12)) {
+                    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             SignalPicker(selected = signal) { signal = it }
                             Spacer(Modifier.weight(1f))
@@ -504,11 +503,11 @@ private fun CorrelationResult(
         correlation != null -> {
             val r = correlation.r
             val tint = correlationColor(r)
-            Column(verticalArrangement = Arrangement.spacedBy(Metrics.space8)) {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(uiString(R.string.l10n_lab_book_screen_markername_signal_title_e9c07909, markerName, signal.title), style = NoopType.headline, color = Palette.textPrimary, modifier = Modifier.weight(1f), maxLines = 2)
                     TrendChip(text = signedR(r), color = tint)
-                    Spacer(Modifier.width(Metrics.space8))
+                    Spacer(Modifier.width(8.dp))
                     Text(uiString(R.string.l10n_lab_book_screen_r_signedr_r_fb21be90, signedR(r)), style = NoopType.number(18f), color = tint)
                 }
                 Text(insightSentence(markerName, signal.title, r), style = NoopType.subhead, color = Palette.textSecondary)
@@ -536,7 +535,7 @@ private fun SignalPicker(selected: LabSignal?, onSelect: (LabSignal?) -> Unit) {
                 .clickable { expanded = true }
                 .semantics { contentDescription = uiString(R.string.l10n_lab_book_screen_choose_a_wearable_signal_to_compare_05a4b2bc) },
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(Metrics.space6),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
         ) {
             Icon(Icons.Filled.Add, contentDescription = null, tint = Palette.accent, modifier = Modifier.size(16.dp))
             Text(selected?.title ?: "Choose a signal", style = NoopType.subhead, color = Palette.accent)
@@ -564,9 +563,9 @@ private fun SignalPicker(selected: LabSignal?, onSelect: (LabSignal?) -> Unit) {
 @Composable
 private fun HistoryRow(markerKey: String, row: LabMarkerRow, onDelete: (String) -> Unit) {
     Row(
-        modifier = Modifier.fillMaxWidth().padding(vertical = Metrics.space8),
+        modifier = Modifier.fillMaxWidth().padding(vertical = 9.dp),
         verticalAlignment = Alignment.Top,
-        horizontalArrangement = Arrangement.spacedBy(Metrics.space12),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Column(modifier = Modifier.weight(1f)) {
             Text(valueLabel(markerKey, row), style = NoopType.number(16f), color = Palette.textPrimary)
@@ -593,7 +592,7 @@ private fun HistoryRow(markerKey: String, row: LabMarkerRow, onDelete: (String) 
 @Composable
 private fun LabBookDisclaimerSheet(onDismiss: () -> Unit) {
     NoopBottomSheet(onDismiss = onDismiss) {
-        Column(verticalArrangement = Arrangement.spacedBy(Metrics.space12)) {
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(uiString(R.string.l10n_lab_book_screen_about_lab_book_37bf2691), style = NoopType.title2, color = Palette.textPrimary)
             Text(uiString(R.string.l10n_lab_book_screen_a_private_notebook_not_a_medical_f63242cb), style = NoopType.subhead, color = Palette.textSecondary)
             DisclaimerBullet("NOOP stores and lines up the numbers you enter yourself. It does not test you, read your results, give medical advice, or diagnose anything.")
@@ -608,10 +607,10 @@ private fun LabBookDisclaimerSheet(onDismiss: () -> Unit) {
 
 @Composable
 private fun DisclaimerBullet(text: String) {
-    Row(horizontalArrangement = Arrangement.spacedBy(Metrics.space10), verticalAlignment = Alignment.Top) {
+    Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.Top) {
         Box(
             modifier = Modifier
-                .padding(top = Metrics.space6)
+                .padding(top = 6.dp)
                 .size(6.dp)
                 .clip(RoundedCornerShape(50))
                 .background(Palette.metricCyan),
@@ -803,30 +802,12 @@ internal fun NoopBottomSheet(onDismiss: () -> Unit, content: @Composable () -> U
             modifier = Modifier
                 .fillMaxWidth()
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = Metrics.space20)
-                .padding(bottom = Metrics.space32),
+                .padding(horizontal = 20.dp)
+                .padding(bottom = 32.dp),
         ) {
             content()
         }
     }
-}
-
-/** A full-width secondary action: the raised NoopButton, so a card's primary stays the only accent fill. */
-@Composable
-private fun SecondaryActionButton(
-    label: String,
-    icon: androidx.compose.ui.graphics.vector.ImageVector,
-    enabled: Boolean = true,
-    onClick: () -> Unit,
-) {
-    NoopButton(
-        text = label,
-        leadingIcon = icon,
-        kind = NoopButtonKind.Secondary,
-        fullWidth = true,
-        enabled = enabled,
-        onClick = onClick,
-    )
 }
 
 /** The accent primary CTA, matching the .noopPrimary button style on Apple. */
@@ -843,17 +824,19 @@ internal fun PrimaryActionButton(
         modifier = Modifier
             .fillMaxWidth()
             .height(46.dp)
-            // Flat (2026-12 revamp): no elevation or cast shadow; the accent fill alone marks the action.
+            // A crisp, subtle NEUTRAL elevation (soft dark lift, no bloom) — matching the iOS
+            // .noopPrimary refresh, which trades any cast-glow for a clean neutral shadow.
+            .let { if (enabled) it.shadow(elevation = 4.dp, shape = shape, clip = false) else it }
             .clip(shape)
             .background(container)
             .let { if (enabled) it.clickable(onClick = onClick) else it }
-            .padding(horizontal = Metrics.space16)
+            .padding(horizontal = 16.dp)
             .semantics { contentDescription = label },
         horizontalArrangement = Arrangement.Center,
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(icon, contentDescription = null, tint = Palette.surfaceBase, modifier = Modifier.size(18.dp))
-        Spacer(Modifier.width(Metrics.space8))
+        Spacer(Modifier.width(8.dp))
         Text(label, style = NoopType.body, color = Palette.surfaceBase)
     }
 }

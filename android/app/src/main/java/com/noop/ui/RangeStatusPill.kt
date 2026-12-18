@@ -37,9 +37,9 @@ fun RangeStatusPill(text: String, status: RangeStatus, modifier: Modifier = Modi
         modifier = modifier
             // The app-wide pill style: solid green inside the range, amber outside, white icon + text.
             .background(rangeStatusIconTint(status), RoundedCornerShape(50))
-            .padding(horizontal = Metrics.space8, vertical = Metrics.space4)
+            .padding(horizontal = 9.dp, vertical = 4.dp)
             .semantics(mergeDescendants = true) { contentDescription = text },
-        horizontalArrangement = Arrangement.spacedBy(Metrics.space4),
+        horizontalArrangement = Arrangement.spacedBy(5.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(

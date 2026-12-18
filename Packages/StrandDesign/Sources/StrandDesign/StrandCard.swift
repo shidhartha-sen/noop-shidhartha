@@ -2,15 +2,16 @@ import SwiftUI
 
 // MARK: - Frosted card surface (Titanium & Gold) + StrandCard
 //
-// The card surface: the cardTop -> cardFlat -> cardBottom ramp, continuous rounded corners,
-// the `cardEdge` line and a soft light-mode resting shadow (see NoopPanelSurface).
+// The card surface: a flat `surfaceRaised` fill, continuous rounded corners and a
+// single 1px `hairline` border, plus a soft resting drop shadow under the highlight rim. The TINTED variant deepens into a navy bevel
+// (150° #15243C → #0B1424) under a faint per-domain hue wash + a hue-biased border.
 // `.frostedCardSurface(tint:…)` is the one place the look lives so StrandCard /
-// NoopCard / ad-hoc surfaces all share it. `tint` is accepted but ignored: cards are
-// never tinted.
+// NoopCard / ad-hoc surfaces all share it. Pass a domain tint (or nil for the neutral
+// flat raised surface).
 
 public extension View {
-    /// Apply the frosted-card surface as a background. `tint` and `washStrength` are
-    /// accepted but ignored: every card draws the same neutral surface.
+    /// Apply the frosted-card surface as a background. `tint` colours the diagonal
+    /// wash + border bias; nil uses the flat raised surface with no wash.
     func frostedCardSurface(
         tint: Color? = nil,
         cornerRadius: CGFloat = NoopVisualStyle.cardRadius,
@@ -51,8 +52,8 @@ public struct FrostedCardSurface: View {
 // MARK: - StrandCard (§9.4 Cards)
 //
 // The card container — now the Bevel frosted surface, but the PUBLIC API is
-// unchanged (padding, cornerRadius, content). The optional `tint` is accepted but
-// ignored: every card draws the same neutral surface.
+// unchanged (padding, cornerRadius, content). Adds an optional `tint` (defaulted)
+// so callers can opt into a domain wash without breaking existing call sites.
 // Keeps the mandated hover lift via `.strandCardHover()`.
 
 public struct StrandCard<Content: View>: View {
@@ -208,11 +209,11 @@ public extension View {
 
 #if DEBUG && !os(watchOS)
 #Preview("StrandCard") {
-    VStack(spacing: NoopMetrics.space4) {
+    VStack(spacing: 16) {
         StrandCard {
-            VStack(alignment: .leading, spacing: NoopMetrics.space2) {
+            VStack(alignment: .leading, spacing: 8) {
                 Text("Sleep performance").strandOverline()
-                HStack(alignment: .firstTextBaseline, spacing: NoopMetrics.space1_5) {
+                HStack(alignment: .firstTextBaseline, spacing: 6) {
                     Text("87").font(StrandFont.number(34)).foregroundStyle(StrandPalette.textPrimary)
                     Text("%").font(StrandFont.headline).foregroundStyle(StrandPalette.textTertiary)
                 }
@@ -222,7 +223,7 @@ public extension View {
         }
         StrandCard {
             HStack {
-                VStack(alignment: .leading, spacing: NoopMetrics.space1_5) {
+                VStack(alignment: .leading, spacing: 6) {
                     Text("Resting HR").strandOverline()
                     Text("51 bpm").font(StrandFont.title2).foregroundStyle(StrandPalette.textPrimary)
                 }
@@ -234,7 +235,7 @@ public extension View {
         Text("Hover the cards to see the lift.")
             .font(StrandFont.footnote).foregroundStyle(StrandPalette.textTertiary)
     }
-    .padding(NoopMetrics.sectionSpacing)
+    .padding(28)
     .frame(width: 420, height: 360)
     .background(StrandPalette.surfaceBase)
     .preferredColorScheme(.dark)

@@ -103,7 +103,7 @@ struct ScoringGuideView: View {
                         confidenceCard
                         footerNote
                     }
-                    .padding(NoopMetrics.space5)
+                    .padding(20)
                 }
                 #if os(iOS)
                 // #697/#horizontal-swipe parity, see ScreenScaffold.
@@ -129,9 +129,10 @@ struct ScoringGuideView: View {
     // MARK: - Header / footer
 
     private var header: some View {
-        HStack(spacing: NoopMetrics.space3) {
-            VStack(alignment: .leading, spacing: NoopMetrics.space1) {
-                Text("Your daily scores").font(StrandFont.subhead)
+        HStack(spacing: 12) {
+            VStack(alignment: .leading, spacing: 4) {
+                Text("YOUR DAILY SCORES").font(StrandFont.overline)
+                    .tracking(StrandFont.overlineTracking)
                     .foregroundStyle(StrandPalette.textTertiary)
                 Text("How your scores work").font(StrandFont.rounded(26, weight: .bold))
                     .foregroundStyle(StrandPalette.textPrimary)
@@ -147,48 +148,48 @@ struct ScoringGuideView: View {
             .tapButtonStyle(.plain)
             .accessibilityLabel("Close")
         }
-        .padding(NoopMetrics.space5)
+        .padding(20)
     }
 
     private var footerBar: some View {
         HStack {
             Spacer()
             Button(action: onClose) {
-                Text("Got it").frame(minWidth: 120).padding(.vertical, NoopMetrics.space1)
+                Text("Got it").frame(minWidth: 120).padding(.vertical, 4)
             }
             .tapButtonStyle(.borderedProminent)
             .tint(StrandPalette.accent)
             .keyboardShortcut(.defaultAction)
         }
-        .padding(NoopMetrics.space4)
+        .padding(16)
     }
 
     // MARK: - Cards
 
     private var introCard: some View {
         NoopCard {
-            VStack(alignment: .leading, spacing: NoopMetrics.space3_5) {
-                Text("The three scores").font(StrandFont.subhead)
+            VStack(alignment: .leading, spacing: 14) {
+                Text("THE THREE SCORES").font(StrandFont.overline)
+                    .tracking(StrandFont.overlineTracking)
                     .foregroundStyle(StrandPalette.textSecondary)
-                Text("NOOP gives you three daily scores (Charge, Effort and Rest), each on a 0–100 scale. They're built from your strap's raw signals using published, peer-reviewed sport science, and computed entirely on your device. They are NOT WHOOP's scores: we don't have WHOOP's private algorithms and don't pretend to. They aim at the same three questions using open science, so they'll usually track WHOOP's in direction, but won't match number-for-number. And that's the point.")
+                Text("NOOP gives you three daily scores (Charge, Effort and Rest), each on a 0-100 scale. They're built from your strap's raw signals using published, peer-reviewed sport science, and computed entirely on your device. They are NOT WHOOP's scores: we don't have WHOOP's private algorithms and don't pretend to. They aim at the same three questions using open science, so they'll usually track WHOOP's in direction, but won't match number-for-number. And that's the point.")
                     .font(StrandFont.subhead)
                     .foregroundStyle(StrandPalette.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
-                    .strandLongform()
                 // The three accents as a quick legend, echoing the section colours below.
-                HStack(spacing: NoopMetrics.space4) {
+                HStack(spacing: 16) {
                     legendDot(.charge, String(localized: "Charge"))
                     legendDot(.effort, String(localized: "Effort"))
                     legendDot(.rest, String(localized: "Rest"))
                 }
-                .padding(.top, NoopMetrics.spaceHalf)
+                .padding(.top, 2)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
     }
 
     private func legendDot(_ section: ScoreSection, _ label: String) -> some View {
-        HStack(spacing: NoopMetrics.space1_5) {
+        HStack(spacing: 6) {
             Circle().fill(section.accent).frame(width: 8, height: 8)
             Text(label).font(StrandFont.caption).foregroundStyle(StrandPalette.textSecondary)
         }
@@ -203,26 +204,27 @@ struct ScoringGuideView: View {
     /// Design Reset: a flat GlowRing (no bloom) replaces the old BevelGauge; the accent is a Reset score
     /// token, never gold / strain / sleep-purple.
     private func scoreCard(_ section: ScoreSection, headline: String, body: String, vsWhoop: String) -> some View {
-        NoopCard() {
-            VStack(alignment: .leading, spacing: NoopMetrics.space3_5) {
+        NoopCard(tint: section.accent) {
+            VStack(alignment: .leading, spacing: 14) {
                 // Header row — the flat sample ring sits beside the accent icon + headline.
-                HStack(alignment: .center, spacing: NoopMetrics.space3_5) {
+                HStack(alignment: .center, spacing: 14) {
                     sampleRing(section)
                         .accessibilityHidden(true)
-                    VStack(alignment: .leading, spacing: NoopMetrics.space2) {
-                        HStack(spacing: NoopMetrics.space2) {
+                    VStack(alignment: .leading, spacing: 8) {
+                        HStack(spacing: 8) {
                             Image(systemName: section.icon)
                                 .font(.system(size: 16))
                                 .foregroundStyle(section.accent)
                                 .accessibilityHidden(true)
                             Text(section.displayName)
-                                .font(StrandFont.subhead)
+                                .font(StrandFont.overline)
+                                .tracking(StrandFont.overlineTracking)
+                                .textCase(.uppercase)
                                 .foregroundStyle(section.accent)
                         }
                         Text(headline).font(StrandFont.headline)
                             .foregroundStyle(StrandPalette.textPrimary)
                             .fixedSize(horizontal: false, vertical: true)
-                            .strandLongform()
                     }
                     Spacer(minLength: 0)
                 }
@@ -230,18 +232,18 @@ struct ScoringGuideView: View {
                     .font(StrandFont.subhead)
                     .foregroundStyle(StrandPalette.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
-                    .strandLongform()
                 Divider().overlay(StrandPalette.hairline)
-                HStack(alignment: .top, spacing: NoopMetrics.space2) {
-                    Text("vs WHOOP").font(StrandFont.subhead)
+                HStack(alignment: .top, spacing: 8) {
+                    Text("vs WHOOP").font(StrandFont.overline)
+                        .tracking(StrandFont.overlineTracking)
+                        .textCase(.uppercase)
                         .foregroundStyle(section.accent)
-                        .padding(.top, NoopMetrics.spaceHalf)
+                        .padding(.top, 1)
                     Text(vsWhoop)
                         .font(StrandFont.footnote)
                         .italic()
                         .foregroundStyle(StrandPalette.textTertiary)
                         .fixedSize(horizontal: false, vertical: true)
-                        .strandLongform()
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -261,7 +263,7 @@ struct ScoringGuideView: View {
     /// Today hero rings. Decorative ("what a strong day looks like"), so it's hidden from VoiceOver by the
     /// caller. Replaces the old per-section BevelGauge(bloomActive: true).
     private func sampleRing(_ section: ScoreSection) -> some View {
-        VStack(spacing: NoopMetrics.space1) {
+        VStack(spacing: 5) {
             GlowRing(
                 fraction: section.sampleFraction,
                 value: section.sampleFraction * 100,
@@ -271,21 +273,22 @@ struct ScoringGuideView: View {
                 lineWidth: 8
             )
             Text(section.displayName)
-                .font(StrandFont.subhead)
+                .font(StrandFont.overline)
+                .tracking(StrandFont.overlineTracking)
+                .textCase(.uppercase)
                 .foregroundStyle(StrandPalette.textTertiary)
         }
     }
 
     private var confidenceCard: some View {
         NoopCard {
-            VStack(alignment: .leading, spacing: NoopMetrics.space3) {
+            VStack(alignment: .leading, spacing: 12) {
                 Text("How sure is NOOP?  ·  Solid · Building · Calibrating")
                     .font(StrandFont.headline)
                     .foregroundStyle(StrandPalette.textPrimary)
                     .fixedSize(horizontal: false, vertical: true)
-                    .strandLongform()
                 // The three labels as the same pills used elsewhere, in their honest order.
-                HStack(spacing: NoopMetrics.space2) {
+                HStack(spacing: 8) {
                     StatePill("Solid", tone: .positive, showsDot: true)
                     StatePill("Building", tone: .warning, showsDot: true)
                     StatePill("Calibrating", tone: .neutral, showsDot: true)
@@ -294,7 +297,6 @@ struct ScoringGuideView: View {
                     .font(StrandFont.subhead)
                     .foregroundStyle(StrandPalette.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
-                    .strandLongform()
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
@@ -305,9 +307,8 @@ struct ScoringGuideView: View {
             .font(StrandFont.footnote)
             .foregroundStyle(StrandPalette.textTertiary)
             .fixedSize(horizontal: false, vertical: true)
-            .strandLongform()
             .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.horizontal, NoopMetrics.space1)
+            .padding(.horizontal, 4)
     }
 
     // MARK: - Deep-link

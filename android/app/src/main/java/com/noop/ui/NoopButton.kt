@@ -32,7 +32,6 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.clickable
@@ -84,10 +83,13 @@ private object NoopButtonMetrics {
     const val disabledOpacity = 0.4f
 }
 
-// MARK: - Labels on fills
+// MARK: - Design-reset accent (WHOOP blue) — pinned to the iOS values, never gold
 
-/** Crisp white label/icon on the critical fill (iOS `goldDeepText` = #FFFFFF). Accent fills use
- *  [Palette.onAccent], which flips to near-black in dark so the label passes on the brand blue. */
+/** The reset accent blue (iOS `StrandPalette.accent`: #234F9E light / #60A0E0 dark). */
+private val noopAccentBlue: Color
+    @Composable get() = if (Palette.isLight) Color(0xFF234F9E) else Color(0xFF60A0E0)
+
+/** Crisp white label/icon on accent + critical fills (iOS `goldDeepText` = #FFFFFF post-reset). */
 private val noopOnFill: Color = Color(0xFFFFFFFF)
 
 /** Resolves a [NoopButtonKind] to its concrete fill / label / border tokens. */
@@ -100,13 +102,13 @@ private data class NoopButtonAppearance(
 @Composable
 private fun appearanceFor(kind: NoopButtonKind): NoopButtonAppearance = when (kind) {
     NoopButtonKind.Primary -> NoopButtonAppearance(
-        fill = Palette.accent, label = Palette.onAccent, border = null,
+        fill = noopAccentBlue, label = noopOnFill, border = null,
     )
     NoopButtonKind.Secondary -> NoopButtonAppearance(
         fill = Palette.surfaceRaised, label = Palette.textPrimary, border = Palette.hairline,
     )
     NoopButtonKind.Tertiary -> NoopButtonAppearance(
-        fill = null, label = Palette.accent, border = null,
+        fill = null, label = noopAccentBlue, border = null,
     )
     NoopButtonKind.Destructive -> NoopButtonAppearance(
         fill = Palette.statusCritical, label = noopOnFill, border = null,
@@ -204,7 +206,7 @@ fun NoopButton(
             text = text,
             style = NoopType.subhead.copy(
                 fontWeight = FontWeight.SemiBold,
-                letterSpacing = 0.013.em, // a hair of openness on the semibold face (iOS tracking 0.2 at 15pt)
+                letterSpacing = 0.2.sp, // a hair of openness on the semibold face (iOS tracking 0.2)
             ),
             color = appearance.label,
             maxLines = 1,
@@ -226,7 +228,7 @@ fun NoopButton(
 fun NoopBusyRow() {
     Row(
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(Metrics.space8),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         CircularProgressIndicator(
             color = Palette.accent,

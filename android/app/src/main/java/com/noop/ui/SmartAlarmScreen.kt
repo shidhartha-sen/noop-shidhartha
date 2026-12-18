@@ -168,11 +168,11 @@ fun SmartAlarmScreen(vm: AppViewModel) {
             if (enabled) {
                 RowDividerLocal()
                 Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Metrics.space2)) {
+                    Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                         Text(uiString(R.string.l10n_smart_alarm_screen_wake_me_no_earlier_than_67411622), style = NoopType.body, color = Palette.textPrimary)
                         Text(uiString(R.string.l10n_smart_alarm_screen_the_earliest_noop_will_wake_you_b641a2d4), style = NoopType.footnote, color = Palette.textTertiary)
                     }
-                    Spacer(Modifier.width(Metrics.space16))
+                    Spacer(Modifier.width(16.dp))
                     TimeChip(
                         minutes = targetMinutes,
                         accessibilityLabel = "Earliest wake time",
@@ -182,14 +182,14 @@ fun SmartAlarmScreen(vm: AppViewModel) {
 
                 RowDividerLocal()
                 Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Metrics.space2)) {
+                    Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                         Text(uiString(R.string.l10n_smart_alarm_screen_window_length_46179fcb), style = NoopType.body, color = Palette.textPrimary)
                         Text(
                             uiString(R.string.l10n_smart_alarm_screen_the_guaranteed_alarm_fires_this_long_b0c51052),
                             style = NoopType.footnote, color = Palette.textTertiary,
                         )
                     }
-                    Spacer(Modifier.width(Metrics.space16))
+                    Spacer(Modifier.width(16.dp))
                     WindowStepper(
                         windowMinutes = windowMinutes,
                         onChange = { vm.setPhoneAlarmWindowMinutes(it) },
@@ -272,12 +272,12 @@ private fun StrapAlarmCard(vm: AppViewModel) {
     val protocolProbesOn = PuffinExperiment.from(context).isEnabled
 
     NoopCard(padding = 20.dp, tint = if (smartAlarm) Palette.accent else null) {
-        Column(verticalArrangement = Arrangement.spacedBy(Metrics.space16)) {
-            Column(verticalArrangement = Arrangement.spacedBy(Metrics.space2)) {
+        Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Overline("Morning")
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Filled.Alarm, contentDescription = null, tint = Palette.accent)
-                    Spacer(Modifier.width(Metrics.space10))
+                    Spacer(Modifier.width(10.dp))
                     Text(uiString(R.string.l10n_smart_alarm_screen_strap_wake_alarm_1828fff3), style = NoopType.title2, color = Palette.textPrimary)
                 }
             }
@@ -382,16 +382,16 @@ private fun WindowCard(
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(Metrics.cardRadius))
-            .frostedCardSurface(cornerRadius = Metrics.cardRadius),
+            .clip(RoundedCornerShape(Metrics.cardRadius)),
     ) {
-        Row(modifier = Modifier.padding(Metrics.space20), verticalAlignment = Alignment.CenterVertically) {
+        ScenicHeroBackground(modifier = Modifier.matchParentSize(), domain = DomainTheme.Rest)
+        Row(modifier = Modifier.padding(20.dp), verticalAlignment = Alignment.CenterVertically) {
             Icon(Icons.Filled.Shield, contentDescription = null, tint = DomainTheme.Rest.color)
-            Spacer(Modifier.width(Metrics.space12))
-            Column(verticalArrangement = Arrangement.spacedBy(Metrics.space4)) {
+            Spacer(Modifier.width(12.dp))
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Overline("Guaranteed wake")
                 if (enabled) {
-                    Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(Metrics.space8)) {
+                    Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text(hhmm(targetMinutes), style = NoopType.number(28f), color = DomainTheme.Rest.color)
                         Text("→", style = NoopType.title2, color = Palette.textTertiary)
                         Text(hhmm(deadline), style = NoopType.number(28f), color = DomainTheme.Rest.bright)
@@ -486,10 +486,10 @@ private fun alarmCountdown(
 @Composable
 private fun AlarmSettingsCard(content: @Composable () -> Unit) {
     NoopCard(padding = 20.dp) {
-        Column(verticalArrangement = Arrangement.spacedBy(Metrics.space16)) {
+        Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Filled.Alarm, contentDescription = null, tint = Palette.accent)
-                Spacer(Modifier.width(Metrics.space10))
+                Spacer(Modifier.width(10.dp))
                 Text(uiString(R.string.l10n_smart_alarm_screen_wake_alarm_37af3ecf), style = NoopType.headline, color = Palette.textPrimary)
             }
             content()
@@ -502,12 +502,12 @@ private fun AlarmSettingsCard(content: @Composable () -> Unit) {
 private fun WindDownCard(vm: AppViewModel) {
     val enabled by vm.windDownEnabled.collectAsStateWithLifecycle()
     NoopCard(padding = 20.dp, tint = if (enabled) DomainTheme.Rest.color else null) {
-        Column(verticalArrangement = Arrangement.spacedBy(Metrics.space16)) {
-            Column(verticalArrangement = Arrangement.spacedBy(Metrics.space2)) {
+        Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Overline("Evening")
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Filled.Bedtime, contentDescription = null, tint = DomainTheme.Rest.color)
-                    Spacer(Modifier.width(Metrics.space10))
+                    Spacer(Modifier.width(10.dp))
                     Text(uiString(R.string.l10n_smart_alarm_screen_wind_down_nudge_5ca87a0f), style = NoopType.title2, color = Palette.textPrimary)
                 }
             }
@@ -524,10 +524,10 @@ private fun WindDownCard(vm: AppViewModel) {
 @Composable
 private fun ExplanationCard() {
     NoopCard(padding = 20.dp) {
-        Column(verticalArrangement = Arrangement.spacedBy(Metrics.space10)) {
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Filled.Bedtime, contentDescription = null, tint = Palette.accent)
-                Spacer(Modifier.width(Metrics.space10))
+                Spacer(Modifier.width(10.dp))
                 Text(uiString(R.string.l10n_smart_alarm_screen_how_the_smart_wake_works_8cf34930), style = NoopType.headline, color = Palette.textPrimary)
             }
             Text(
@@ -548,7 +548,7 @@ private fun ExplanationCard() {
 private fun WindowStepper(windowMinutes: Int, onChange: (Int) -> Unit) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(Metrics.space8),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         StepperButton(symbol = "−", onClick = { onChange((windowMinutes - 5).coerceAtLeast(5)) }, label = uiString(R.string.l10n_smart_alarm_screen_shorten_window_5bf5b37d))
         Text(uiString(R.string.l10n_smart_alarm_screen_windowminutes_min_bd89fd82, windowMinutes), style = NoopType.bodyNumber, color = Palette.textPrimary)
@@ -561,11 +561,11 @@ private fun WindowStepper(windowMinutes: Int, onChange: (Int) -> Unit) {
 @Composable
 private fun ToggleRowLocal(label: String, help: String, checked: Boolean, onChange: (Boolean) -> Unit) {
     Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Metrics.space2)) {
+        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(label, style = NoopType.body, color = Palette.textPrimary)
             Text(help, style = NoopType.footnote, color = Palette.textTertiary)
         }
-        Spacer(Modifier.width(Metrics.space16))
+        Spacer(Modifier.width(16.dp))
         HapticSwitch(
             checked = checked,
             onCheckedChange = onChange,

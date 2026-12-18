@@ -1842,7 +1842,7 @@ public final class OuraLiveSource: NSObject, ObservableObject {
     }
 
     /// Send one `2f 03 22 <id> <mode>` feature-mode write. EXPERIMENT ONLY — reachable exclusively from
-    /// the Test Centre "Oura" section; nothing in the connect flow or `OuraDriver` calls it, and it is
+    /// the Test Centre "OURA" section; nothing in the connect flow or `OuraDriver` calls it, and it is
     /// never sent automatically. UNVALIDATED per OURA_PROTOCOL.md s7.5.
     ///
     /// Clears any already-logged status for this feature first, so the read-status probe this method

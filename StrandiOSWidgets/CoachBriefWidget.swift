@@ -73,7 +73,7 @@ struct CoachBriefWidgetView: View {
         VStack(alignment: .leading, spacing: 2) {
             HStack(spacing: 4) {
                 Image(systemName: "sparkles")
-                    .font(.system(size: 11, weight: .bold))
+                    .font(.system(size: 10, weight: .bold))
                     .foregroundStyle(StrandPalette.accent)
                 Text("Coach")
                     .font(.system(size: 11, weight: .bold))

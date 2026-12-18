@@ -56,7 +56,7 @@ struct JournalReminderCard: View {
         // and nested SwiftUI buttons don't work — so header + subtitle carry their own onTapGesture (→
         // today) and the bars carry theirs. The regions are non-overlapping in the VStack, so a tap lands
         // on exactly one. Tapping a bar does NOT set today, so a bar's day always wins.
-        return NoopCard {
+        return NoopCard(tint: StrandPalette.accent) {
             VStack(alignment: .leading, spacing: NoopMetrics.space3) {
                 HStack(spacing: NoopMetrics.space2) {
                     Image(systemName: "book.closed")
@@ -80,7 +80,7 @@ struct JournalReminderCard: View {
                 .accessibilityHint(Text(String(localized: "Open journal")))
                 // The last-N-days strip: one equal-width bar per day, each its own tap target. Filled =
                 // logged; today is ringed. Tapping a bar deep-links the journal to that day (#656).
-                HStack(spacing: NoopMetrics.space1_5) {
+                HStack(spacing: 6) {
                     ForEach(keys.indices, id: \.self) { i in
                         let key = keys[i]
                         let off = Self.stripDays - 1 - i          // keys[0] = 6 days ago … last = today

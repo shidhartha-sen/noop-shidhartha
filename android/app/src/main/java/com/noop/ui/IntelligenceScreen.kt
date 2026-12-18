@@ -184,7 +184,7 @@ private fun ForecastCard(f: RecoveryForecast) {
             Column(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(Metrics.space14),
+                verticalArrangement = Arrangement.spacedBy(14.dp),
             ) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     GlowRing(
@@ -198,18 +198,18 @@ private fun ForecastCard(f: RecoveryForecast) {
                         uiString(R.string.l10n_intelligence_screen_band_ec8a8993, band),
                         style = NoopType.captionNumber,
                         color = Palette.textTertiary,
-                        modifier = Modifier.padding(top = Metrics.space4),
+                        modifier = Modifier.padding(top = 4.dp),
                     )
                     Text(
                         Palette.recoveryState(f.charge),
                         style = NoopType.overline,
                         color = Palette.recoveryColor(f.charge),
-                        modifier = Modifier.padding(top = Metrics.space2),
+                        modifier = Modifier.padding(top = 2.dp),
                     )
                 }
                 Column(
                     modifier = Modifier.fillMaxWidth(),
-                    verticalArrangement = Arrangement.spacedBy(Metrics.space10),
+                    verticalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
                     Text(
                         uiString(R.string.l10n_intelligence_screen_you_ll_likely_wake_around_charge_ed3abe2e, charge, band, sleepHoursLabel(f.plannedSleepHours)),
@@ -239,10 +239,10 @@ private fun sleepHoursLabel(hours: Double): String {
 
 @Composable
 private fun ExplainerCard(effortScale: EffortScale) {
-    NoopCard {
-        Column(verticalArrangement = Arrangement.spacedBy(Metrics.space10)) {
+    NoopCard(padding = 20.dp, tint = Palette.chargeColor) {
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Row(
-                horizontalArrangement = Arrangement.spacedBy(Metrics.space10),
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Icon(
@@ -266,9 +266,9 @@ private fun ExplainerCard(effortScale: EffortScale) {
 
 @Composable
 private fun EmptyNote() {
-    NoopCard {
+    NoopCard(padding = 20.dp, tint = Palette.chargeColor) {
         Row(
-            horizontalArrangement = Arrangement.spacedBy(Metrics.space10),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
             verticalAlignment = Alignment.Top,
         ) {
             Icon(
@@ -294,8 +294,8 @@ private fun EmptyNote() {
 
 @Composable
 private fun ModelBreakdownCard(effortScale: EffortScale) {
-    NoopCard {
-        Column(verticalArrangement = Arrangement.spacedBy(Metrics.space14)) {
+    NoopCard(padding = 20.dp, tint = Palette.chargeColor) {
+        Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
             Overline("Recovery model")
             WeightRow("Heart-rate variability", "~55%", 0.55f, Palette.metricPurple)
             WeightRow("Resting heart rate", "~20%", 0.20f, Palette.metricRose)
@@ -304,7 +304,7 @@ private fun ModelBreakdownCard(effortScale: EffortScale) {
             WeightRow("Skin-temperature deviation", "~5%", 0.05f, Palette.metricAmber)
 
             Row(
-                modifier = Modifier.fillMaxWidth().padding(top = Metrics.space2),
+                modifier = Modifier.fillMaxWidth().padding(top = 2.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
@@ -325,7 +325,7 @@ private fun ModelBreakdownCard(effortScale: EffortScale) {
 
 @Composable
 private fun WeightRow(label: String, percent: String, fraction: Float, color: Color) {
-    Column(verticalArrangement = Arrangement.spacedBy(Metrics.space6)) {
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
                 label,
@@ -368,8 +368,8 @@ private fun Meter(fraction: Float, color: Color) {
 
 @Composable
 private fun DayCard(d: DailyMetric, effortScale: EffortScale) {
-    NoopCard {
-        Column(verticalArrangement = Arrangement.spacedBy(Metrics.space12)) {
+    NoopCard(padding = 18.dp, tint = Palette.chargeColor) {
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     prettyDay(d.day),
@@ -432,9 +432,9 @@ private fun DayCard(d: DailyMetric, effortScale: EffortScale) {
 
 @Composable
 private fun DayStat(label: String, value: String, color: Color, modifier: Modifier = Modifier) {
-    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(Metrics.space4)) {
+    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(3.dp)) {
         Text(
-            label,
+            label.uppercase(),
             style = NoopType.footnote,
             color = Palette.textTertiary,
             maxLines = 1,

@@ -61,7 +61,7 @@ APPLE_SHELL_FILE = "StrandiOS/App/RootTabView.swift"
 # Today tab label, the sheet opened from Today's + button, and that sheet's close
 # affordance instead of treating every future RootTabView string as Home copy.
 APPLE_HOME_SHELL_CATALOG_KEYS = {
-    "Today", "Done", "Quick actions", "Live HR", "Start workout", "Log journal", "Breathe",
+    "Today", "Done", "QUICK ACTIONS", "Live HR", "Start workout", "Log journal", "Breathe",
 }
 
 # These helpers return display strings through variables, which scan_android cannot
@@ -266,7 +266,7 @@ class HomeLocalizationTest(unittest.TestCase):
         source = (ROOT / "android/app/src/main/java/com/noop/ui/Components.kt").read_text(encoding="utf-8")
         section_header = source.split("fun SectionHeader(", 1)[1].split("// MARK: - StrandTone", 1)[0]
         self.assertIn("if (overline != null || trailing != null)", section_header)
-        self.assertIn("Text(title, style = NoopType.headline", section_header)
+        self.assertIn("Text(title, style = NoopType.title2", section_header)
         self.assertLess(section_header.index("if (trailing != null)"), section_header.index("Text(title"))
 
     def test_android_today_source_counts_use_two_plural_resources(self) -> None:
@@ -291,11 +291,11 @@ class HomeLocalizationTest(unittest.TestCase):
             "today_card_respiratory": "Respiratory", "today_card_respiratory_subtitle": "Breaths per minute",
             "today_card_steps": "Steps", "today_card_steps_subtitle": "Today",
             "today_card_stress": "Stress", "today_card_stress_subtitle": "Autonomic load",
-            "today_card_fitness_age": "Fitness age", "today_card_fitness_age_subtitle": "Updated weekly",
-            "today_card_vo2max": "VO₂ max", "today_card_vo2max_subtitle": "Estimated, updated weekly",
+            "today_card_fitness_age": "Fitness Age", "today_card_fitness_age_subtitle": "Updated weekly",
+            "today_card_vo2max": "VO₂ Max", "today_card_vo2max_subtitle": "Estimated, updated weekly",
             "today_card_vitality": "Vitality", "today_card_vitality_subtitle": "Wellness score",
-            "today_card_blood_oxygen": "Blood oxygen", "today_card_blood_oxygen_subtitle": "Blood oxygen",
-            "today_card_skin_temp": "Skin temp", "today_card_skin_temp_subtitle": "Skin temperature",
+            "today_card_blood_oxygen": "Blood Oxygen", "today_card_blood_oxygen_subtitle": "Blood oxygen",
+            "today_card_skin_temp": "Skin Temp", "today_card_skin_temp_subtitle": "Skin temperature",
             "today_card_sleep": "Sleep", "today_card_sleep_subtitle": "Last night",
             "today_card_calories": "Calories", "today_card_calories_subtitle": "Active energy",
             "today_card_hydration": "Hydration", "today_card_hydration_subtitle": "Today's fluid",
@@ -392,7 +392,7 @@ class HomeLocalizationTest(unittest.TestCase):
                 "l10n_today_screen_no_new_nights_from_your_strap_for_stale_days_8863bcfe":
                     "你的手环已有 %1$d 天没有记录到新的夜间数据。请检查它是否已连接并正在保存数据。",
             },
-            "pt-rPT": {"l10n_today_screen_synthesis_876bc749": "Síntese"},
+            "pt-rPT": {"l10n_today_screen_synthesis_876bc749": "SÍNTESE"},
             "es": {"l10n_today_screen_unitformatter_effortdisplay_strain_effortscale_effort_53dbd951": "%1$s Esfuerzo"},
         }
         mismatches = {}
@@ -495,7 +495,7 @@ class HomeLocalizationTest(unittest.TestCase):
         strings = audit.load_catalog(ROOT / "Strand/Resources/Localizable.xcstrings")["strings"]
         expected = {
             "Push": "Avançar",
-            "Synthesis": "Síntese",
+            "SYNTHESIS": "SÍNTESE",
             "Still": "Parado",
         }
         for key, value in expected.items():

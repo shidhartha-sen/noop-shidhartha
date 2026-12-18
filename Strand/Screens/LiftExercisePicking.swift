@@ -53,11 +53,11 @@ struct LiftExerciseSuggestionLabel: View {
     let row: LiftExerciseRow
 
     var body: some View {
-        HStack(spacing: NoopMetrics.space2) {
+        HStack(spacing: 8) {
             Image(systemName: "arrow.up.left")
                 .font(.system(size: 10, weight: .regular))
                 .foregroundStyle(StrandPalette.textTertiary)
-            VStack(alignment: .leading, spacing: NoopMetrics.spaceHalf) {
+            VStack(alignment: .leading, spacing: 1) {
                 Text(row.name)
                     .font(StrandFont.body)
                     .foregroundStyle(StrandPalette.textPrimary)
@@ -83,8 +83,8 @@ struct LiftMusclePicker: View {
         VStack(alignment: .leading, spacing: NoopMetrics.gap) {
             SectionHeader("Muscles", overline: "Counted once per exercise")
             NoopCard {
-                VStack(alignment: .leading, spacing: NoopMetrics.space3_5) {
-                    VStack(alignment: .leading, spacing: NoopMetrics.space1_5) {
+                VStack(alignment: .leading, spacing: 14) {
+                    VStack(alignment: .leading, spacing: 6) {
                         Text("Primary").strandOverline()
                         Menu {
                             Button("Not classified") { primary = nil }
@@ -112,10 +112,10 @@ struct LiftMusclePicker: View {
                         .accessibilityLabel("Primary muscle")
                     }
 
-                    VStack(alignment: .leading, spacing: NoopMetrics.space1_5) {
+                    VStack(alignment: .leading, spacing: 6) {
                         Text("Also works (counted as half a set)").strandOverline()
-                        LazyVGrid(columns: [GridItem(.adaptive(minimum: 104), spacing: NoopMetrics.space2)],
-                                  alignment: .leading, spacing: NoopMetrics.space2) {
+                        LazyVGrid(columns: [GridItem(.adaptive(minimum: 104), spacing: 8)],
+                                  alignment: .leading, spacing: 8) {
                             ForEach(LiftMuscle.allCases, id: \.self) { muscle in
                                 if muscle != primary {
                                     secondaryChip(muscle)
@@ -141,8 +141,8 @@ struct LiftMusclePicker: View {
             Text(muscle.displayName)
                 .font(StrandFont.caption)
                 .foregroundStyle(on ? StrandPalette.effortColor : StrandPalette.textSecondary)
-                .padding(.horizontal, NoopMetrics.space2_5)
-                .padding(.vertical, NoopMetrics.space1_5)
+                .padding(.horizontal, 10)
+                .padding(.vertical, 6)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .background(
                     RoundedRectangle(cornerRadius: NoopMetrics.chipRadius, style: .continuous)

@@ -184,7 +184,7 @@ fun ScoringGuideScreen(
                         if (viewportTop == null) viewportTop = it.positionInRoot().y.toInt()
                     }
                     .verticalScroll(scroll)
-                    .padding(Metrics.space20),
+                    .padding(20.dp),
                 verticalArrangement = Arrangement.spacedBy(Metrics.sectionGap),
             ) {
                 IntroCard()
@@ -229,15 +229,15 @@ private fun Header(onClose: () -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(Metrics.space20),
+            .padding(20.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(Metrics.space12),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Column(
             modifier = Modifier.weight(1f),
-            verticalArrangement = Arrangement.spacedBy(Metrics.space4),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
-            SettingsLabel(uiString(R.string.scoring_guide_daily_scores), color = Palette.textTertiary)
+            Overline(uiString(R.string.scoring_guide_daily_scores), color = Palette.textTertiary)
             Text(uiString(R.string.l10n_scoring_guide_screen_how_your_scores_work_21a0e2be), style = NoopType.display(26f), color = Palette.textPrimary)
             Text(
                 uiString(R.string.l10n_scoring_guide_screen_charge_effort_rest_f396a530),
@@ -260,15 +260,15 @@ private fun Header(onClose: () -> Unit) {
 
 @Composable
 private fun IntroCard() {
-    NoopCard() {
-        Column(verticalArrangement = Arrangement.spacedBy(Metrics.space14)) {
-            SettingsLabel(uiString(R.string.scoring_guide_three_scores))
+    NoopCard(padding = 20.dp) {
+        Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+            Overline(uiString(R.string.scoring_guide_three_scores))
             Text(
                 uiString(R.string.scoring_guide_intro_body),
-                style = NoopType.subheadLong,
+                style = NoopType.subhead,
                 color = Palette.textSecondary,
             )
-            Row(horizontalArrangement = Arrangement.spacedBy(Metrics.space16)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                 LegendDot(ScoreSection.CHARGE)
                 LegendDot(ScoreSection.EFFORT)
                 LegendDot(ScoreSection.REST)
@@ -281,7 +281,7 @@ private fun IntroCard() {
 private fun LegendDot(section: ScoreSection) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(Metrics.space6),
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         Box(
             modifier = Modifier
@@ -317,24 +317,24 @@ private fun ScoreCard(
             .clip(shape)
             // Design Reset: a FLAT neutral frosted surface (no domain-colour navy bevel), faintly washed
             // with the section's Reset accent so a glance still maps a card to its Today ring.
-            .frostedCardSurface(cornerRadius = Metrics.cardRadius)
+            .frostedCardSurface(tint = section.accent, cornerRadius = Metrics.cardRadius)
             .border(if (highlighted) 2.dp else 1.dp, ringColor, shape)
-            .padding(Metrics.space20),
+            .padding(20.dp),
     ) {
-        Column(verticalArrangement = Arrangement.spacedBy(Metrics.space14)) {
+        Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
             // Header row — a clean flat sample ring (no bloom) of the section's accent beside the headline.
             Row(
-                horizontalArrangement = Arrangement.spacedBy(Metrics.space14),
+                horizontalArrangement = Arrangement.spacedBy(14.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 SampleRing(section)
                 Column(
-                    verticalArrangement = Arrangement.spacedBy(Metrics.space8),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
                     modifier = Modifier.weight(1f),
                 ) {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(Metrics.space8),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
                         Icon(
                             section.icon,
@@ -343,25 +343,25 @@ private fun ScoreCard(
                             modifier = Modifier.size(16.dp),
                         )
                         Text(
-                            stringResource(section.labelRes),
-                            style = NoopType.subhead,
+                            stringResource(section.labelRes).uppercase(),
+                            style = NoopType.overline,
                             color = section.accent,
                         )
                     }
                     Text(stringResource(headlineRes), style = NoopType.headline, color = Palette.textPrimary)
                 }
             }
-            Text(stringResource(bodyRes), style = NoopType.subheadLong, color = Palette.textSecondary)
+            Text(stringResource(bodyRes), style = NoopType.subhead, color = Palette.textSecondary)
             Hairline()
             Row(
-                horizontalArrangement = Arrangement.spacedBy(Metrics.space8),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.Top,
             ) {
                 Text(
                     uiString(R.string.l10n_scoring_guide_screen_vs_whoop_9a8126a7),
-                    style = NoopType.subhead,
+                    style = NoopType.overline,
                     color = section.accent,
-                    modifier = Modifier.padding(top = Metrics.space2),
+                    modifier = Modifier.padding(top = 1.dp),
                 )
                 Text(
                     stringResource(vsWhoopRes),
@@ -383,7 +383,7 @@ private fun ScoreCard(
 private fun SampleRing(section: ScoreSection) {
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(Metrics.space4),
+        verticalArrangement = Arrangement.spacedBy(5.dp),
     ) {
         GlowRing(
             fraction = section.sampleFraction.toFloat(),
@@ -393,8 +393,8 @@ private fun SampleRing(section: ScoreSection) {
             lineWidth = 8.dp,
         )
         Text(
-            stringResource(section.labelRes),
-            style = NoopType.subhead,
+            stringResource(section.labelRes).uppercase(),
+            style = NoopType.overline,
             color = Palette.textTertiary,
         )
     }
@@ -404,21 +404,21 @@ private fun SampleRing(section: ScoreSection) {
 
 @Composable
 private fun ConfidenceCard() {
-    NoopCard() {
-        Column(verticalArrangement = Arrangement.spacedBy(Metrics.space12)) {
+    NoopCard(padding = 20.dp) {
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(
                 uiString(R.string.l10n_scoring_guide_screen_how_sure_is_noop_solid_building_c21d86d7),
                 style = NoopType.headline,
                 color = Palette.textPrimary,
             )
-            Row(horizontalArrangement = Arrangement.spacedBy(Metrics.space8)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 StatePill(uiString(R.string.scoring_guide_solid), tone = StrandTone.Positive, showsDot = true)
                 StatePill(uiString(R.string.scoring_guide_building), tone = StrandTone.Warning, showsDot = true)
                 StatePill(uiString(R.string.today_calibrating), tone = StrandTone.Neutral, showsDot = true)
             }
             Text(
                 uiString(R.string.scoring_guide_confidence_body),
-                style = NoopType.subheadLong,
+                style = NoopType.subhead,
                 color = Palette.textSecondary,
             )
         }
@@ -435,7 +435,7 @@ private fun FooterNote() {
         color = Palette.textTertiary,
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = Metrics.space4),
+            .padding(horizontal = 4.dp),
     )
 }
 
@@ -444,14 +444,14 @@ private fun Footer(onClose: () -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(Metrics.space16),
+            .padding(16.dp),
         horizontalArrangement = Arrangement.End,
     ) {
         Button(
             onClick = onClose,
             colors = ButtonDefaults.buttonColors(
                 containerColor = Palette.accent,
-                contentColor = Palette.onAccent,
+                contentColor = Palette.surfaceBase,
             ),
         ) {
             Text(uiString(R.string.l10n_scoring_guide_screen_got_it_5b8027fa), style = NoopType.captionNumber)

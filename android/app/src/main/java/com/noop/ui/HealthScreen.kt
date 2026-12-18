@@ -60,8 +60,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.foundation.layout.IntrinsicSize
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
@@ -303,7 +301,7 @@ private fun SyncStatusSection(vm: AppViewModel, onSyncNow: () -> Unit) {
         )
 
         NoopCard(tint = Palette.chargeColor) {
-            Column(verticalArrangement = Arrangement.spacedBy(Metrics.space14)) {
+            Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
                 // Status line: an in-progress note while syncing (with the live chunk count), an honest
                 // "not connected" pill, a last-synced read-out, else a "ready to sync"/"pairing" pill.
                 when {
@@ -448,7 +446,9 @@ private fun RecordRow(
         ) {
             Box(
                 modifier = Modifier
-                    .size(34.dp),
+                    .size(34.dp)
+                    .clip(RoundedCornerShape(Metrics.cornerSm))
+                    .background(tint.copy(alpha = 0.14f)),
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(18.dp))
@@ -841,7 +841,7 @@ private fun VitalityHero(
     val worst = sorted.lastOrNull()
     // The frosted liquid hero-card wrapper floats the vessel + white count-up over the sky (the pilot).
     LiquidHeroCard {
-        Column(verticalArrangement = Arrangement.spacedBy(Metrics.space12)) {
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
                 Column(modifier = Modifier.weight(1f)) {
                     Overline("Vitality")
@@ -887,15 +887,28 @@ private fun VitalityHero(
     }
 }
 
-// MARK: - Hero-card wrapper + hero ring (reference card)
+// MARK: - Liquid hero-card wrapper + hero vessel (the pilot idiom)
+//
+// The frosted translucent-black hero-card wrapper (mock rgba(13,14,20,.80), radius 26, white@0.11
+// hairline) that floats the hero over the day-of-sky so the vessel + white count-up stay crisp — the
+// card does the contrast work, not a muted sky. Byte-matched to the Today pilot's LIQUID_HERO_* values.
+private val HEALTH_HERO_RADIUS: Dp = 26.dp
 
 /** Wrap a hero's content in the frosted liquid glass surface so it floats over the sky backdrop. Applied
  *  to the HERO cards only (Fitness Age, Vitality), matching the pilot's heroCard: the content sits DIRECTLY
  *  in the translucent box (no inner NoopCard surface to double up on the glass), padded like a card. */
 @Composable
 private fun LiquidHeroCard(content: @Composable () -> Unit) {
-    // Now the flat reference card: one surface, a hairline edge, no translucent glass or glow.
-    NoopCard { content() }
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(HEALTH_HERO_RADIUS))
+            .background(Palette.heroFill.copy(alpha = Palette.heroFill.alpha * CardAppearance.opacity))
+            .border(1.dp, Palette.heroBorder.copy(alpha = Palette.heroBorder.alpha * CardAppearance.opacity), RoundedCornerShape(HEALTH_HERO_RADIUS))
+            .padding(Metrics.cardPadding),
+    ) {
+        content()
+    }
 }
 
 /**
@@ -916,25 +929,20 @@ private fun HealthHeroVessel(
     animated: Boolean = true,
     format: (Double) -> String = { it.roundToInt().toString() },
 ) {
-    // A flat ring: an inset track and one arc in [tint] to [fraction], with the number in primary ink.
-    val track = Palette.surfaceInset
-    val frac = fraction.coerceIn(0.0, 1.0).toFloat()
     Box(modifier = modifier.size(diameter), contentAlignment = Alignment.Center) {
-        Canvas(Modifier.size(diameter)) {
-            val stroke = 8.dp.toPx()
-            val inset = stroke / 2f
-            val arcSize = androidx.compose.ui.geometry.Size(size.width - stroke, size.height - stroke)
-            drawArc(track, -90f, 360f, false, Offset(inset, inset), arcSize, style = Stroke(stroke, cap = StrokeCap.Round))
-            if (frac > 0f) {
-                drawArc(tint, -90f, 360f * frac, false, Offset(inset, inset), arcSize, style = Stroke(stroke, cap = StrokeCap.Round))
-            }
-        }
+        LiquidVessel(
+            value = fraction.coerceIn(0.0, 1.0),
+            tint = tint,
+            animated = animated,
+            modifier = Modifier.size(diameter),
+        )
         val numberSp = (diameter.value * 0.27f).coerceIn(20f, 30f)
         CountUpText(
             value = value,
             format = format,
-            style = NoopType.number(numberSp, weight = FontWeight.Bold),
-            color = Palette.textPrimary,
+            style = NoopType.number(numberSp, weight = FontWeight.Bold)
+                .copy(shadow = Shadow(color = Color.Black.copy(alpha = 0.5f), offset = Offset(0f, 1f), blurRadius = 6f)),
+            color = Color.White,
             modifier = Modifier.clearAndSetSemantics {},
         )
     }
@@ -1005,7 +1013,7 @@ private fun FitnessAgeHero(
 
     // The frosted liquid hero-card wrapper floats the vessel + white count-up over the sky (the pilot).
     LiquidHeroCard {
-        Column(verticalArrangement = Arrangement.spacedBy(Metrics.space12)) {
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
                 Column(modifier = Modifier.weight(1f)) {
                     Overline("Fitness Age")
@@ -1370,7 +1378,7 @@ private fun HeartRateSection(vm: AppViewModel, hrMax: Int) {
                 .timeOfDayBackground(),
         ) {
             NoopCard(padding = Metrics.space18, tint = Palette.metricRose) {
-            Column(verticalArrangement = Arrangement.spacedBy(Metrics.space12)) {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 // Card header: title + subtitle on the left, live bpm read-out right.
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -1633,7 +1641,7 @@ private fun VitalsSection(
         // adaptive(min: 168); on phones two columns is the faithful equivalent.
         vitals.chunked(2).forEach { rowVitals ->
             Row(
-                modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Max),
+                modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(Metrics.gap),
             ) {
                 rowVitals.forEach { v ->
@@ -1645,7 +1653,6 @@ private fun VitalsSection(
                     VitalTile(
                         modifier = Modifier
                             .weight(1f)
-                            .fillMaxHeight()
                             .liquidPress(tileInteraction)
                             .clickable(
                                 interactionSource = tileInteraction,
@@ -1709,89 +1716,133 @@ private fun VitalTile(
     caption: String = vital.stateCaption,
     accent: Color = vital.accent,
 ) {
-    // The reference metric card: an icon tinted with the vital's colour and a plain label, a large value
-    // with a small grey unit, the change against the vital's own recent average (green / amber where a
-    // direction is good news), the caption as a range pill (check / warning from the vital's own banding),
-    // and the recent series as an area graph pinned to the foot. The card itself stays neutral.
+    // 2026-11-28 reference metric card: grey icon + label, a large white value with a small grey unit,
+    // and the caption carried as a range pill (check / warning from the vital's own banding). The
+    // accent now tints only the icon and the sparkline. When there is no banded value the caption stays
+    // a plain footnote, so an empty tile still says why.
     val pill = vitalPillStatus(vital.key, vital.banding, vital.caveat)
-    val polarity = when (vital.key) {
-        "rhr" -> DeltaPolarity.LOWER_IS_BETTER
-        "hrv" -> DeltaPolarity.HIGHER_IS_BETTER
-        else -> DeltaPolarity.NEUTRAL
-    }
-    val decimals = if (vital.key == "resp" || vital.key == "skin") 1 else 0
-    val delta = if (vital.key == "spo2raw") null else tileDeltaFor(vital.value, vital.sparkline, polarity, decimals)
-    Column(
-        modifier = modifier
-            .heightIn(min = Metrics.tileHeight)
-            .clip(RoundedCornerShape(Metrics.cardRadius))
-            .frostedCardSurface(cornerRadius = Metrics.cardRadius)
-            .padding(Metrics.cardPadding),
-    ) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Metrics.space6)) {
-            vitalIcon(vital.key)?.let {
-                Icon(it, contentDescription = null, tint = vital.metricColor, modifier = Modifier.size(16.dp))
+    // heightIn, not height: the pill and sparkline must grow the tile at larger font scales, not clip.
+    NoopCard(modifier = modifier.heightIn(min = Metrics.tileHeight), padding = Metrics.space14, tint = accent) {
+        Column {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                vitalIcon(vital.key)?.let {
+                    Icon(it, contentDescription = null, tint = Palette.textTertiary, modifier = Modifier.size(14.dp))
+                }
+                Overline(vital.label)
             }
-            Text(vital.label, style = NoopType.subhead, color = Palette.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        }
-        Spacer(Modifier.height(Metrics.space8))
-        // Split "15.4 rpm" into number + unit only when the tile is showing the vital's own formatted
-        // value; any other caller-supplied string renders whole.
-        val number = vital.value?.let(vital.format)
-        Row(verticalAlignment = Alignment.Bottom) {
-            AutoSizeValue(
-                text = if (number != null && value == vital.formattedValue) number else value,
-                style = NoopType.number(26f, FontWeight.Bold),
-                color = if (vital.value == null) Palette.textTertiary else Palette.textPrimary,
-                minScale = 0.45f,
-                modifier = Modifier.weight(1f, fill = false),
-            )
-            if (number != null && value == vital.formattedValue) {
-                Text(
-                    vital.unit, style = NoopType.subhead, color = Palette.textTertiary, maxLines = 1,
-                    modifier = Modifier.padding(start = Metrics.space4, bottom = 3.dp),
+            Spacer(Modifier.weight(1f))
+            // Split "15.4 rpm" into number + unit only when the tile is showing the vital's own formatted
+            // value; any other caller-supplied string renders whole.
+            val number = vital.value?.let(vital.format)
+            Row(verticalAlignment = Alignment.Bottom) {
+                // Shrinks to fit (0.45× floor keeps the pre-refresh absolute minimum) instead of ellipsizing.
+                AutoSizeValue(
+                    text = if (number != null && value == vital.formattedValue) number else value,
+                    style = NoopType.tileValueLarge,
+                    color = if (vital.value == null) Palette.textTertiary else Palette.textPrimary,
+                    minScale = 0.45f,
+                    modifier = Modifier.weight(1f, fill = false),
+                )
+                if (number != null && value == vital.formattedValue) {
+                    Text(
+                        vital.unit, style = NoopType.subhead, color = Palette.textTertiary, maxLines = 1,
+                        modifier = Modifier.padding(start = 3.dp, bottom = 6.dp),
+                    )
+                }
+            }
+            // A metric-tinted sparkline trail with a glowing "now" end-cap, mirroring Today's tiles.
+            // Hidden below two points so a sparse vital shows the caption with no flat trail.
+            if (vital.sparkline.size > 1) {
+                TileSparkline(
+                    values = vital.sparkline,
+                    color = vital.metricColor,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(20.dp)
+                        .padding(top = Metrics.space4),
                 )
             }
-        }
-        if (delta != null) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(Metrics.space4),
-                modifier = Modifier.padding(top = Metrics.space2),
-            ) {
+            if (pill != null) {
+                RangeStatusPill(caption, pill, modifier = Modifier.padding(top = Metrics.space4))
+            } else {
                 Text(
-                    (if (delta.value > 0) "+" else if (delta.value < 0) "−" else "") + delta.text,
-                    style = NoopType.footnote.copy(fontWeight = FontWeight.SemiBold),
-                    color = delta.color,
+                    text = caption,
+                    style = NoopType.footnote,
+                    color = Palette.textTertiary,
                     maxLines = 1,
-                )
-                Text(
-                    uiString(R.string.today_tile_vs_window_avg, vital.sparkline.size),
-                    style = NoopType.footnote, color = Palette.textTertiary,
-                    maxLines = 1, overflow = TextOverflow.Ellipsis,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.padding(top = Metrics.space2),
                 )
             }
         }
-        if (pill != null) {
-            RangeStatusPill(caption, pill, modifier = Modifier.padding(top = Metrics.space6))
-        } else {
-            Text(
-                text = caption,
-                style = NoopType.footnote,
-                color = Palette.textTertiary,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.padding(top = Metrics.space2),
-            )
+    }
+}
+
+/**
+ * A compact metric-tinted sparkline for a tile trail: a soft gradient fill under a coloured line,
+ * capped with a glowing end-cap (a halo + white core) at the latest point so it reads as "now".
+ * Built locally with Canvas + Palette colours (there is no shared tile-spark composable), mirroring
+ * the Bevel chart end-cap used on the macOS sparkline and the Today HR chart. Decorative — the tile
+ * already carries a combined contentDescription, so the spark is not separately announced.
+ */
+@Composable
+private fun TileSparkline(values: List<Double>, color: Color, modifier: Modifier = Modifier) {
+    Canvas(modifier = modifier.clipToBounds()) {
+        if (values.size < 2 || size.width <= 0f || size.height <= 0f) return@Canvas
+        val strokePx = 2f
+        val pad = strokePx + 2f
+        val usableH = (size.height - pad * 2).coerceAtLeast(1f)
+        val lo = values.min()
+        val hi = values.max()
+        val span = (hi - lo).takeIf { it > 0.0 } ?: 1.0
+        val n = values.size
+        fun xFor(i: Int): Float = if (n > 1) size.width * i / (n - 1) else 0f
+        fun yFor(v: Double): Float {
+            val norm = ((v - lo) / span).toFloat().coerceIn(0f, 1f)
+            return pad + (1f - norm) * usableH
         }
-        Spacer(Modifier.weight(1f).heightIn(min = Metrics.space10))
-        if (vital.sparkline.size > 1) {
-            AreaSparkline(
-                values = vital.sparkline,
-                color = vital.metricColor,
-                modifier = Modifier.fillMaxWidth().height(32.dp),
-            )
+        val pts = values.mapIndexed { i, v -> Offset(xFor(i), yFor(v)) }
+
+        // Soft gradient fill under the curve.
+        val fillPath = Path().apply {
+            moveTo(pts.first().x, size.height)
+            lineTo(pts.first().x, pts.first().y)
+            for (i in 1 until pts.size) lineTo(pts[i].x, pts[i].y)
+            lineTo(pts.last().x, size.height)
+            close()
         }
+        drawPath(
+            path = fillPath,
+            brush = Brush.verticalGradient(
+                colors = listOf(
+                    color.copy(alpha = StrandAlpha.chartFillSoft),
+                    Color.Transparent,
+                ),
+                startY = 0f,
+                endY = size.height,
+            ),
+        )
+
+        // The line, tinted lighter → full at the leading edge so it reads as building toward "now".
+        val linePath = Path().apply {
+            moveTo(pts.first().x, pts.first().y)
+            for (i in 1 until pts.size) lineTo(pts[i].x, pts[i].y)
+        }
+        drawPath(
+            path = linePath,
+            brush = Brush.horizontalGradient(
+                colors = listOf(color.copy(alpha = 0.5f), color),
+                startX = 0f,
+                endX = size.width,
+            ),
+            style = Stroke(width = strokePx, cap = StrokeCap.Round, join = StrokeJoin.Round),
+        )
+
+        // Glowing "now" end-cap at the latest point: a soft halo + white core.
+        val end = pts.last()
+        drawCircle(color = color.copy(alpha = 0.30f), radius = 6f, center = end)
+        drawCircle(color = color.copy(alpha = 0.65f), radius = 3.5f, center = end)
+        drawCircle(color = Palette.tipCore, radius = 1.6f, center = end)
     }
 }
 
@@ -2062,7 +2113,7 @@ fun VitalDetailScreen(vm: AppViewModel, key: String, embedded: Boolean = false) 
             if (!isStepsDetail && detail != null && detail.points.size == 1) {
                 val one = detail.points.last()   // size 1: the single reading (last == the latest)
                 NoopCard {
-                    Column(verticalArrangement = Arrangement.spacedBy(Metrics.space8)) {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Overline("Latest")
                         Text(
                             text = uiString(R.string.l10n_health_screen_detail_format_one_second_detail_unit_6fde90d3, detail.format(one.second), detail.unit).trim(),
@@ -2153,7 +2204,7 @@ fun VitalDetailScreen(vm: AppViewModel, key: String, embedded: Boolean = false) 
             trailing = stepsSeries?.let { "${it.buckets.size} bars" } ?: "${filteredReadings.size} readings",
         )
         NoopCard {
-            Column(verticalArrangement = Arrangement.spacedBy(Metrics.space12)) {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 if (!scoreHero) Row(verticalAlignment = Alignment.Top) {
                     Column(modifier = Modifier.weight(1f)) {
                         Overline(uiString(R.string.steps_latest))
@@ -2172,7 +2223,7 @@ fun VitalDetailScreen(vm: AppViewModel, key: String, embedded: Boolean = false) 
                                 text = note,
                                 style = NoopType.footnote,
                                 color = Palette.textTertiary,
-                                modifier = Modifier.padding(top = Metrics.space6),
+                                modifier = Modifier.padding(top = 6.dp),
                             )
                         }
                     }
@@ -2393,7 +2444,7 @@ private fun VitalReadingsTable(rows: List<VitalReadingRow>) {
     NoopCard {
         Column(
             modifier = Modifier.animateContentSize(),
-            verticalArrangement = Arrangement.spacedBy(Metrics.space10),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Overline(uiString(R.string.steps_readings), modifier = Modifier.weight(1f))

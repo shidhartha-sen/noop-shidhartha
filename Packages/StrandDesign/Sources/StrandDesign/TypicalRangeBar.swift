@@ -97,7 +97,7 @@ public struct TypicalRangeBar: View {
                 if let t = clampedTypical, t.upperBound > t.lowerBound {
                     let x = w * CGFloat(t.lowerBound)
                     let segWidth = w * CGFloat(t.upperBound - t.lowerBound)
-                    DiagonalHatch(spacing: NoopMetrics.space1)
+                    DiagonalHatch(spacing: 5)
                         .stroke(StrandPalette.textTertiary.opacity(0.55), lineWidth: 1)
                         .frame(width: segWidth, height: h)
                         .clipShape(RoundedRectangle(cornerRadius: min(radius, segWidth / 2), style: .continuous))
@@ -166,7 +166,7 @@ public struct TypicalRangeRow: View {
     }
 
     public var body: some View {
-        HStack(spacing: NoopMetrics.space2_5) {
+        HStack(spacing: 10) {
             // Colour swatch.
             RoundedRectangle(cornerRadius: NoopMetrics.hairlineRadius, style: .continuous)
                 .fill(color)
@@ -174,8 +174,8 @@ public struct TypicalRangeRow: View {
                 .accessibilityHidden(true)
 
             // Label + coloured value.
-            HStack(spacing: NoopMetrics.space1_5) {
-                Text(label)
+            HStack(spacing: 6) {
+                Text(label.uppercased())
                     .font(StrandFont.overline)
                     .tracking(StrandFont.overlineTracking)
                     .foregroundStyle(StrandPalette.textPrimary)
@@ -216,9 +216,9 @@ public struct TypicalRangeRow: View {
 
 #if DEBUG
 #Preview("TypicalRangeBar / Row") {
-    VStack(alignment: .leading, spacing: NoopMetrics.space4) {
+    VStack(alignment: .leading, spacing: 16) {
         Text("Sleep stages").strandOverline()
-        VStack(spacing: NoopMetrics.space2_5) {
+        VStack(spacing: 10) {
             TypicalRangeRow(label: "Awake", valueText: "4%", trailingText: "0:18",
                             value: 0.04, typical: 0.02...0.10, color: StrandPalette.sleepAwake)
             TypicalRangeRow(label: "Light", valueText: "52%", trailingText: "4:02",
@@ -229,13 +229,13 @@ public struct TypicalRangeRow: View {
                             value: 0.26, typical: 0.18...0.25, color: StrandPalette.sleepREM)
         }
 
-        Text("Bar only").strandOverline().padding(.top, NoopMetrics.space2)
+        Text("Bar only").strandOverline().padding(.top, 8)
         TypicalRangeBar(value: 0.72, typical: 0.40...0.65, color: StrandPalette.statusPositive)
             .frame(width: 240)
         TypicalRangeBar(value: 0.30, color: StrandPalette.accent)
             .frame(width: 240)
     }
-    .padding(NoopMetrics.sectionSpacing)
+    .padding(28)
     .frame(width: 520, height: 360)
     .background(StrandPalette.surfaceBase)
     .preferredColorScheme(.dark)

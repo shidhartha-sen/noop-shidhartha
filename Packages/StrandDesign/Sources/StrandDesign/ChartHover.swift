@@ -34,14 +34,14 @@ public struct ChartTooltip: View {
     }
 
     public var body: some View {
-        HStack(alignment: .center, spacing: NoopMetrics.space2) {
+        HStack(alignment: .center, spacing: 8) {
             if let accent {
                 Circle()
                     .fill(accent)
                     .frame(width: 7, height: 7)
                     .shadow(color: accent.opacity(0.8), radius: 3)
             }
-            VStack(alignment: .leading, spacing: NoopMetrics.spaceHalf) {
+            VStack(alignment: .leading, spacing: 1) {
                 Text(value)
                     .font(StrandFont.captionNumber)
                     .fontWeight(.semibold)
@@ -53,8 +53,8 @@ public struct ChartTooltip: View {
                 }
             }
         }
-        .padding(.horizontal, NoopMetrics.space2)
-        .padding(.vertical, NoopMetrics.space1_5)
+        .padding(.horizontal, 9)
+        .padding(.vertical, 6)
         .background(NoopPanelSurface(cornerRadius: NoopMetrics.chipRadius, elevated: true))
         .fixedSize()
         .accessibilityElement(children: .ignore)
@@ -240,12 +240,12 @@ public struct PositionedTooltip: View {
 
 #if DEBUG
 #Preview("ChartTooltip") {
-    VStack(spacing: NoopMetrics.space6) {
+    VStack(spacing: 24) {
         ChartTooltip(value: "Recovery 88", label: "Tue 3 Jun", accent: StrandPalette.recoveryColor(88))
         ChartTooltip(value: "62 ms", label: "HRV · sample 14")
         ChartTooltip(value: "18.7", label: "STRAIN · all-out", accent: StrandPalette.strainColor(18.7))
     }
-    .padding(NoopMetrics.space10)
+    .padding(40)
     .frame(width: 320, height: 240)
     .background(StrandPalette.surfaceBase)
     .preferredColorScheme(.dark)

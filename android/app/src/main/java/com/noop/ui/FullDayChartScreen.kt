@@ -242,13 +242,13 @@ fun FullDayChartScreen(vm: AppViewModel, onBack: () -> Unit) {
         // DAY STEPPER — move the whole timeline back/forward a day (#597). Forward clamps at today.
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.fillMaxWidth().padding(horizontal = Metrics.space4),
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp),
         ) {
             Text(
                 "‹", style = NoopType.title2, color = Palette.accent,
                 modifier = Modifier
                     .clickable { dayStartSec -= 86_400; window = null }
-                    .padding(horizontal = Metrics.space12, vertical = Metrics.space2),
+                    .padding(horizontal = 12.dp, vertical = 2.dp),
             )
             Spacer(Modifier.weight(1f))
             Text(dayLabel(dayStartSec, todayStart), style = NoopType.headline, color = Palette.textPrimary)
@@ -258,28 +258,28 @@ fun FullDayChartScreen(vm: AppViewModel, onBack: () -> Unit) {
                 "›", style = NoopType.title2, color = if (onLatest) Palette.textTertiary else Palette.accent,
                 modifier = Modifier
                     .then(if (onLatest) Modifier else Modifier.clickable { dayStartSec += 86_400; window = null })
-                    .padding(horizontal = Metrics.space12, vertical = Metrics.space2),
+                    .padding(horizontal = 12.dp, vertical = 2.dp),
             )
         }
 
-        NoopCard {
-            Column(verticalArrangement = Arrangement.spacedBy(Metrics.space12)) {
+        NoopCard(tint = Palette.metricRose) {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Row(verticalAlignment = Alignment.Top) {
-                    Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Metrics.space4)) {
-                        Text(metric.title, style = NoopType.subhead, color = Palette.textSecondary)
-                        displayPoints.lastOrNull()?.let {
-                            Text(formatValue(metric, it.value) + unitSuffix(metric, tempUnit),
-                                style = NoopType.number(30f, weight = androidx.compose.ui.text.font.FontWeight.Bold), color = Palette.textPrimary)
-                        }
+                    Column(modifier = Modifier.weight(1f)) {
+                        Overline(metric.title)
                         Text(resolutionSubtitle(points, isRaw, bucketSeconds),
                             style = NoopType.footnote, color = Palette.textTertiary)
+                    }
+                    displayPoints.lastOrNull()?.let {
+                        Text(formatValue(metric, it.value) + unitSuffix(metric, tempUnit),
+                            style = NoopType.bodyNumber, color = Palette.textPrimary)
                     }
                 }
 
                 // Chart + X-axis label strip: the chart and its axis-label strip share this Column
                 // so both span exactly the plot width. The chart receives the same timeTicks so its
                 // gridlines align with the labels below.
-                Column(verticalArrangement = Arrangement.spacedBy(Metrics.space4)) {
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Box(modifier = Modifier.fillMaxWidth().height(280.dp), contentAlignment = Alignment.Center) {
                         when {
                             loading && points.isEmpty() ->
@@ -351,8 +351,8 @@ fun FullDayChartScreen(vm: AppViewModel, onBack: () -> Unit) {
 private fun EmptyTimelineState(metric: TimelineMetric, ownedOnly: Boolean, metricUnsupported: Boolean) {
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(Metrics.space6),
-        modifier = Modifier.padding(horizontal = Metrics.space24),
+        verticalArrangement = Arrangement.spacedBy(6.dp),
+        modifier = Modifier.padding(horizontal = 24.dp),
     ) {
         Text(stringResource(R.string.timeline_empty_metric, metric.title.lowercase(Locale.US)),
             style = NoopType.body, color = Palette.textSecondary)

@@ -24,9 +24,9 @@ struct IntervalTimerView: View {
     private enum Phase { case work, rest, done
         var label: String {
             switch self {
-            case .work: return String(localized: "Work")
-            case .rest: return String(localized: "Rest")
-            case .done: return String(localized: "Done")
+            case .work: return String(localized: "WORK")
+            case .rest: return String(localized: "REST")
+            case .done: return String(localized: "DONE")
             }
         }
     }
@@ -136,7 +136,7 @@ struct IntervalTimerView: View {
     // MARK: Status row
 
     private var statusRow: some View {
-        HStack(spacing: NoopMetrics.space2_5) {
+        HStack(spacing: 10) {
             if !live.bonded {
                 StatePill("Connect strap for buzz cues", tone: .warning)
             }
@@ -157,7 +157,7 @@ struct IntervalTimerView: View {
     /// the active phase's reset token tints only the arc + chip, the card stays WHOOP-grey.
     private var stageCard: some View {
         StrandCard(padding: 24) {
-            VStack(spacing: NoopMetrics.space4_5) {
+            VStack(spacing: 18) {
                 // Phase chip + round chip line.
                 HStack {
                     phaseChip
@@ -202,7 +202,7 @@ struct IntervalTimerView: View {
                 .stroke(phaseColor, style: StrokeStyle(lineWidth: lineWidth, lineCap: .round))
                 .animation(.snappy, value: fraction)
             // Centred countdown number + caption.
-            VStack(spacing: NoopMetrics.space1) {
+            VStack(spacing: 4) {
                 Text(isFinished ? "✓" : "\(remaining)")
                     .font(GlowRing.centerFont(diameter: diameter))
                     .foregroundStyle(StrandPalette.textPrimary)
@@ -210,8 +210,9 @@ struct IntervalTimerView: View {
                     .lineLimit(1)
                     .minimumScaleFactor(0.5)
                     .contentTransition(.numericText())
-                Text(isFinished ? "Session done" : "Seconds")
+                Text(isFinished ? "SESSION DONE" : "SECONDS")
                     .font(StrandFont.footnote)
+                    .tracking(1.5)
                     .foregroundStyle(StrandPalette.textTertiary)
             }
             .padding(.horizontal, lineWidth + 4)
@@ -225,17 +226,18 @@ struct IntervalTimerView: View {
     private var phaseChip: some View {
         Text(phase.label)
             .font(StrandFont.rounded(15, weight: .heavy))
+            .tracking(2)
             .foregroundStyle(phaseColor)
-            .padding(.horizontal, NoopMetrics.space3)
-            .padding(.vertical, NoopMetrics.space1_5)
+            .padding(.horizontal, 12)
+            .padding(.vertical, 6)
             .background(phaseColor.opacity(0.16), in: Capsule(style: .continuous))
             .overlay(Capsule(style: .continuous).strokeBorder(phaseColor.opacity(0.35), lineWidth: 1))
     }
 
     /// Frosted round chip — "ROUND n / N".
     private var roundChip: some View {
-        HStack(spacing: NoopMetrics.space1_5) {
-            Text("Round").strandOverline()
+        HStack(spacing: 6) {
+            Text("ROUND").strandOverline()
             Text("\(min(currentRound, rounds))")
                 .font(StrandFont.number(18))
                 .foregroundStyle(StrandPalette.textPrimary)
@@ -243,8 +245,8 @@ struct IntervalTimerView: View {
                 .font(StrandFont.number(18))
                 .foregroundStyle(StrandPalette.textTertiary)
         }
-        .padding(.horizontal, NoopMetrics.space3)
-        .padding(.vertical, NoopMetrics.space2)
+        .padding(.horizontal, 12)
+        .padding(.vertical, 7)
         .background(StrandPalette.surfaceInset, in: Capsule(style: .continuous))
         .overlay(Capsule(style: .continuous).strokeBorder(StrandPalette.hairline, lineWidth: 1))
     }
@@ -270,7 +272,7 @@ struct IntervalTimerView: View {
 
     private var overviewCard: some View {
         StrandCard {
-            VStack(alignment: .leading, spacing: NoopMetrics.space3) {
+            VStack(alignment: .leading, spacing: 12) {
                 HStack(alignment: .firstTextBaseline) {
                     Text("Session").strandOverline()
                     Spacer()
@@ -302,7 +304,7 @@ struct IntervalTimerView: View {
     }
 
     private func overviewStat(_ label: String, _ value: String, _ color: Color) -> some View {
-        VStack(alignment: .leading, spacing: NoopMetrics.space1) {
+        VStack(alignment: .leading, spacing: 3) {
             // Same shape, and the same hazard, as IntelligenceView's day-row stat: four equal columns
             // with NO gap (`HStack(spacing: 0)` above), so a label wide enough to fill its column runs
             // into the next. "REMAINING" is the longest label on either screen at nine characters, and
@@ -311,7 +313,7 @@ struct IntervalTimerView: View {
             //
             // Not yet reported here; found by sweeping for the shape after the Intelligence card was
             // seen rendering "CHARGEEFFORT" on a device. Larger Dynamic Type is where either bites.
-            Text(label)
+            Text(label.uppercased())
                 .font(StrandFont.footnote)
                 .foregroundStyle(StrandPalette.textTertiary)
                 .lineLimit(1)
@@ -329,7 +331,7 @@ struct IntervalTimerView: View {
 
     private var configCard: some View {
         StrandCard {
-            VStack(alignment: .leading, spacing: NoopMetrics.space3_5) {
+            VStack(alignment: .leading, spacing: 14) {
                 Text("Configure").strandOverline()
                 configStepper(title: String(localized: "Work"), unit: String(localized: "sec"), value: $workSeconds,
                               range: 5...600, step: 5, tint: StrandPalette.effortColor)
@@ -348,13 +350,13 @@ struct IntervalTimerView: View {
     private func configStepper(title: String, unit: String?, value: Binding<Int>,
                                range: ClosedRange<Int>, step: Int, tint: Color) -> some View {
         HStack {
-            VStack(alignment: .leading, spacing: NoopMetrics.spaceHalf) {
+            VStack(alignment: .leading, spacing: 2) {
                 Text(title).font(StrandFont.headline).foregroundStyle(StrandPalette.textPrimary)
                 Text("\(range.lowerBound)-\(range.upperBound)\(unit.map { " \($0)" } ?? "") · step \(step)")
                     .font(StrandFont.footnote).foregroundStyle(StrandPalette.textTertiary)
             }
             Spacer()
-            HStack(alignment: .firstTextBaseline, spacing: NoopMetrics.space1) {
+            HStack(alignment: .firstTextBaseline, spacing: 4) {
                 Text("\(value.wrappedValue)")
                     .font(StrandFont.number(24))
                     .foregroundStyle(tint)

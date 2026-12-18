@@ -296,49 +296,6 @@ fun Sparkline(
     )
 }
 
-// MARK: - AreaSparkline
-
-/**
- * A small area graph for a metric tile: the series as a 2dp line over a fill that fades from the tint to
- * clear. Decorative (the tile states the value), so it carries one collapsed trend summary for
- * accessibility. Fewer than two points draws nothing. Mirrors StrandDesign's AreaSparkline.
- */
-@Composable
-fun AreaSparkline(
-    values: List<Double>,
-    modifier: Modifier = Modifier,
-    color: Color = Palette.accent,
-) {
-    if (values.size < 2) return
-    val axSummary = seriesSummary(values, "Trend")
-    Box(
-        modifier = modifier
-            .clearAndSetSemantics { contentDescription = axSummary }
-            .drawWithCache {
-                val strokePx = 2.dp.toPx()
-                val pts = pointsFor(values, size.width, size.height, strokePx, strokePx)
-                val line = Path().apply {
-                    moveTo(pts.first().x, pts.first().y)
-                    for (i in 1 until pts.size) lineTo(pts[i].x, pts[i].y)
-                }
-                val area = Path().apply {
-                    addPath(line)
-                    lineTo(pts.last().x, size.height)
-                    lineTo(pts.first().x, size.height)
-                    close()
-                }
-                val fill = androidx.compose.ui.graphics.Brush.verticalGradient(
-                    0f to color.copy(alpha = 0.28f), 1f to color.copy(alpha = 0f),
-                )
-                val stroke = Stroke(width = strokePx, cap = StrokeCap.Round, join = StrokeJoin.Round)
-                onDrawBehind {
-                    drawPath(path = area, brush = fill)
-                    drawPath(path = line, color = color, style = stroke)
-                }
-            },
-    )
-}
-
 // MARK: - LineChart
 
 /**

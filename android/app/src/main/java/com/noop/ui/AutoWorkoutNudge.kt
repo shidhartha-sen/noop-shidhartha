@@ -165,7 +165,7 @@ fun AutoWorkoutNudgeCard(
     }
 
     NoopCard(tint = Palette.accent) {
-        Column(verticalArrangement = Arrangement.spacedBy(Metrics.space8)) {
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Box(modifier = Modifier.fillMaxWidth()) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(
@@ -174,7 +174,7 @@ fun AutoWorkoutNudgeCard(
                         tint = Palette.accent,
                         modifier = Modifier.size(18.dp),
                     )
-                    Spacer(Modifier.width(Metrics.space8))
+                    Spacer(Modifier.width(8.dp))
                     Text(uiString(R.string.l10n_auto_workout_nudge_looks_like_a_workout_e745e403), style = NoopType.headline, color = Palette.textPrimary)
                 }
                 // Standard × dismiss → record the window durably so it never re-prompts.
@@ -204,7 +204,7 @@ fun AutoWorkoutNudgeCard(
             )
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(Metrics.space12),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Button(
@@ -234,7 +234,7 @@ fun AutoWorkoutNudgeCard(
                         candidate = null
                     },
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = Palette.accent, contentColor = Palette.onAccent,
+                        containerColor = Palette.accent, contentColor = Palette.surfaceBase,
                     ),
                 ) { Text(uiString(R.string.l10n_auto_workout_nudge_save_it_01d23661)) }
 

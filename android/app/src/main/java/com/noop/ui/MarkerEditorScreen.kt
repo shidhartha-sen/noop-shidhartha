@@ -158,7 +158,7 @@ fun MarkerEditorScreen(
             // --- Marker picker ---
             SectionHeader("Marker", overline = "what are you logging?")
             NoopCard {
-                Column(verticalArrangement = Arrangement.spacedBy(Metrics.space12)) {
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     when {
                         addingCustom -> {
                             EditorField("Name") {
@@ -203,9 +203,9 @@ fun MarkerEditorScreen(
             if (selection != null || addingCustom) {
                 SectionHeader("Reading", overline = "your number, date and any note")
                 NoopCard {
-                    Column(verticalArrangement = Arrangement.spacedBy(Metrics.space14)) {
+                    Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
                         if (isBloodPressure) {
-                            Row(horizontalArrangement = Arrangement.spacedBy(Metrics.space14)) {
+                            Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                                 EditorField("Systolic", modifier = Modifier.weight(1f)) {
                                     NumberBox(valueText, { valueText = it }, "e.g. 120", "mmHg")
                                 }
@@ -220,7 +220,7 @@ fun MarkerEditorScreen(
                             )
                         } else {
                             EditorField("Value") {
-                                Column(verticalArrangement = Arrangement.spacedBy(Metrics.space6)) {
+                                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                                     if (unitOptions.size > 1) {
                                         SegmentedPillControl(
                                             items = unitOptions.indices.toList(),
@@ -294,7 +294,7 @@ private fun CatalogList(search: String, onPick: (MarkerDefinition) -> Unit) {
                 modifier = Modifier
                     .fillMaxWidth()
                     .clickable { onPick(def) }
-                    .padding(vertical = Metrics.space8)
+                    .padding(vertical = 9.dp)
                     .semantics { contentDescription = uiString(R.string.l10n_marker_editor_screen_def_displayname_def_canonicalunit_e86ef8de, def.displayName, def.canonicalUnit) },
                 verticalAlignment = Alignment.CenterVertically,
             ) {
@@ -309,7 +309,7 @@ private fun CatalogList(search: String, onPick: (MarkerDefinition) -> Unit) {
             }
         }
         if (filtered.isEmpty()) {
-            Text(uiString(R.string.l10n_marker_editor_screen_no_match_add_it_as_a_ad5c59ec), style = NoopType.footnote, color = Palette.textTertiary, modifier = Modifier.padding(vertical = Metrics.space8))
+            Text(uiString(R.string.l10n_marker_editor_screen_no_match_add_it_as_a_ad5c59ec), style = NoopType.footnote, color = Palette.textTertiary, modifier = Modifier.padding(vertical = 8.dp))
         }
     }
 }
@@ -340,10 +340,10 @@ private fun DateRow(millis: Long, onPick: (Long) -> Unit) {
                     cal.get(Calendar.YEAR), cal.get(Calendar.MONTH), cal.get(Calendar.DAY_OF_MONTH),
                 ).apply { datePicker.maxDate = System.currentTimeMillis() }.show()
             }
-            .padding(horizontal = Metrics.space12, vertical = Metrics.space10)
+            .padding(horizontal = 12.dp, vertical = 11.dp)
             .semantics { contentDescription = uiString(R.string.l10n_marker_editor_screen_date_taken_76edfcab) },
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(Metrics.space8),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Icon(Icons.Filled.CalendarMonth, contentDescription = null, tint = Palette.textTertiary, modifier = Modifier.width(16.dp))
         Text(label, style = NoopType.body, color = Palette.textPrimary)
@@ -354,8 +354,8 @@ private fun DateRow(millis: Long, onPick: (Long) -> Unit) {
 
 @Composable
 private fun EditorField(label: String, modifier: Modifier = Modifier, content: @Composable () -> Unit) {
-    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(Metrics.space6)) {
-        SettingsLabel(label)
+    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Overline(label)
         content()
     }
 }
@@ -378,7 +378,7 @@ private fun NumberBox(value: String, onChange: (String) -> Unit, placeholder: St
         value = value,
         onValueChange = onChange,
         placeholder = { Text(placeholder, style = NoopType.body, color = Palette.textTertiary) },
-        trailingIcon = { Text(unit, style = NoopType.footnote, color = Palette.textTertiary, modifier = Modifier.padding(end = Metrics.space10)) },
+        trailingIcon = { Text(unit, style = NoopType.footnote, color = Palette.textTertiary, modifier = Modifier.padding(end = 10.dp)) },
         singleLine = true,
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
         colors = editorFieldColors(),

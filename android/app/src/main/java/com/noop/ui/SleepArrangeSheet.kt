@@ -49,10 +49,10 @@ fun SleepArrangeSheet(
     Dialog(onDismissRequest = onDismiss) {
         Surface(color = Palette.surfaceOverlay, shape = RoundedCornerShape(Metrics.cardRadius)) {
             Column(
-                modifier = Modifier.padding(Metrics.space20),
-                verticalArrangement = Arrangement.spacedBy(Metrics.space16),
+                modifier = Modifier.padding(20.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
-                Column(verticalArrangement = Arrangement.spacedBy(Metrics.space2)) {
+                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Text(stringResource(R.string.sleep_customize_title), style = NoopType.title2, color = Palette.textPrimary)
                     Text(
                         stringResource(R.string.sleep_customize_description),
@@ -86,7 +86,7 @@ fun SleepArrangeSheet(
                         enabled = shown.isNotEmpty(),
                         colors = ButtonDefaults.buttonColors(
                             containerColor = Palette.accent,
-                            contentColor = Palette.onAccent,
+                            contentColor = Palette.surfaceBase,
                         ),
                     ) { Text(uiString(R.string.l10n_today_screen_done_e9b450d1), style = NoopType.captionNumber) }
                 }

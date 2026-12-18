@@ -80,7 +80,7 @@ struct LiftLogView: View {
                         .background(StrandPalette.effortColor.opacity(0.14),
                                     in: RoundedRectangle(cornerRadius: NoopMetrics.chipRadius, style: .continuous))
                         .accessibilityHidden(true)
-                    VStack(alignment: .leading, spacing: NoopMetrics.spaceHalf) {
+                    VStack(alignment: .leading, spacing: 2) {
                         Text("Your log book")
                             .font(StrandFont.headline)
                             .foregroundStyle(StrandPalette.textPrimary)
@@ -136,7 +136,7 @@ struct LiftLogView: View {
 
     private var emptyState: some View {
         NoopCard {
-            VStack(alignment: .leading, spacing: NoopMetrics.space2) {
+            VStack(alignment: .leading, spacing: 8) {
                 Text("No programs yet")
                     .font(StrandFont.headline)
                     .foregroundStyle(StrandPalette.textPrimary)
@@ -154,7 +154,7 @@ struct LiftLogView: View {
                 Button {
                     editing = ProgramEditTarget(id: program.id, program: program)
                 } label: {
-                    VStack(alignment: .leading, spacing: NoopMetrics.space1) {
+                    VStack(alignment: .leading, spacing: 3) {
                         Text(program.name)
                             .font(StrandFont.headline)
                             .foregroundStyle(StrandPalette.textPrimary)
@@ -239,11 +239,11 @@ struct LiftLogView: View {
                         }
                         // The band is named and sourced, never phrased as a target NOOP sets for
                         // anyone: this is not a medical device and does not prescribe.
-                        Text("Counted from the muscles you assigned each exercise: direct sets count once, indirect ones half. The tick is about 4 sets a week — below that, studies across GROUPS of people stop reliably detecting growth. It is a research reference, not a target for you, and above it gains continue with strongly diminishing returns and no clear ceiling, so the bar has no “full”.")
+                        Text("Counted from the muscles you assigned each exercise: direct sets count once, indirect ones half. The tick is about 4 sets a week — below that, studies across GROUPS of people stop reliably detecting growth. It is a research reference, not a target for you, and above it gains continue with strongly diminishing returns and no clear ceiling, so the bar has no \"full\".")
                             .font(StrandFont.footnote)
                             .foregroundStyle(StrandPalette.textTertiary)
                             .fixedSize(horizontal: false, vertical: true)
-                            .padding(.top, NoopMetrics.spaceHalf)
+                            .padding(.top, 2)
                     }
                 }
             }
@@ -275,8 +275,8 @@ struct LiftLogView: View {
         let fill = min(1.0, sets / Self.weeklySetsBarSpan)
         let tick = min(1.0, floor / Self.weeklySetsBarSpan)
 
-        return VStack(alignment: .leading, spacing: NoopMetrics.space1) {
-            HStack(spacing: NoopMetrics.space2) {
+        return VStack(alignment: .leading, spacing: 4) {
+            HStack(spacing: 8) {
                 Text(muscle.displayName)
                     .font(StrandFont.caption)
                     .foregroundStyle(StrandPalette.textSecondary)
@@ -338,7 +338,7 @@ struct LiftLogView: View {
     private func historyRow(_ session: LiftSessionRow) -> some View {
         NoopCard {
             HStack(spacing: NoopMetrics.gap) {
-                VStack(alignment: .leading, spacing: NoopMetrics.space1) {
+                VStack(alignment: .leading, spacing: 3) {
                     Text(session.programName ?? String(localized: "Session"))
                         .font(StrandFont.headline)
                         .foregroundStyle(StrandPalette.textPrimary)

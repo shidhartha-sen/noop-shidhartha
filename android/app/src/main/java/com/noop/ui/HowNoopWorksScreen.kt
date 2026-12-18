@@ -145,7 +145,7 @@ fun HowNoopWorksScreen(onClose: () -> Unit) {
                     .weight(1f)
                     .fillMaxWidth()
                     .verticalScroll(scroll)
-                    .padding(Metrics.space20),
+                    .padding(20.dp),
                 verticalArrangement = Arrangement.spacedBy(Metrics.sectionGap),
             ) {
                 IntroCard()
@@ -168,15 +168,15 @@ private fun Header(onClose: () -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(Metrics.space20),
+            .padding(20.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(Metrics.space12),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Column(
             modifier = Modifier.weight(1f),
-            verticalArrangement = Arrangement.spacedBy(Metrics.space4),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
-            SettingsLabel(uiString(R.string.revamp_the_basics), color = Palette.textTertiary)
+            Overline("The basics", color = Palette.textTertiary)
             Text(uiString(R.string.l10n_how_noop_works_screen_how_noop_works_3396b27a), style = NoopType.display(26f), color = Palette.textPrimary)
             Text(
                 uiString(R.string.l10n_how_noop_works_screen_sleep_scores_recording_where_your_numbers_1b3e981f),
@@ -199,15 +199,15 @@ private fun Header(onClose: () -> Unit) {
 
 @Composable
 private fun IntroCard() {
-    NoopCard() {
-        Column(verticalArrangement = Arrangement.spacedBy(Metrics.space14)) {
-            SettingsLabel(uiString(R.string.revamp_the_one_rule))
+    NoopCard(padding = 20.dp) {
+        Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+            Overline("The one rule")
             Text(
                 uiString(R.string.l10n_how_noop_works_screen_noop_never_shows_you_a_number_d1db9958),
-                style = NoopType.subheadLong,
+                style = NoopType.subhead,
                 color = Palette.textSecondary,
             )
-            Row(horizontalArrangement = Arrangement.spacedBy(Metrics.space16)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                 PrimerSection.values().forEach { LegendDot(it) }
             }
         }
@@ -228,16 +228,16 @@ private fun LegendDot(section: PrimerSection) {
 
 @Composable
 private fun PrimerCard(section: PrimerSection) {
-    NoopCard() {
+    NoopCard(padding = 20.dp, tint = section.accent) {
         Column(
             modifier = Modifier.semantics {
                 contentDescription = uiString(R.string.l10n_how_noop_works_screen_section_title_section_body_efb1a999, section.title, section.body)
             },
-            verticalArrangement = Arrangement.spacedBy(Metrics.space12),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(Metrics.space10),
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 Icon(
                     section.icon,
@@ -247,7 +247,7 @@ private fun PrimerCard(section: PrimerSection) {
                 )
                 Text(section.title, style = NoopType.headline, color = Palette.textPrimary)
             }
-            Text(section.body, style = NoopType.subheadLong, color = Palette.textSecondary)
+            Text(section.body, style = NoopType.subhead, color = Palette.textSecondary)
         }
     }
 }
@@ -262,7 +262,7 @@ private fun FooterNote() {
         color = Palette.textTertiary,
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = Metrics.space4),
+            .padding(horizontal = 4.dp),
     )
 }
 
@@ -271,14 +271,14 @@ private fun Footer(onClose: () -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(Metrics.space16),
+            .padding(16.dp),
         horizontalArrangement = Arrangement.End,
     ) {
         Button(
             onClick = onClose,
             colors = ButtonDefaults.buttonColors(
                 containerColor = Palette.accent,
-                contentColor = Palette.onAccent,
+                contentColor = Palette.surfaceBase,
             ),
         ) {
             Text(uiString(R.string.l10n_how_noop_works_screen_got_it_5b8027fa), style = NoopType.captionNumber)

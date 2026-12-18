@@ -82,10 +82,11 @@ struct SmartAlarmView: View {
     // sleep, so it reads in the Rest world (indigo) rather than the brand-green chrome below.
     private var windowHero: some View {
         ZStack {
-            NoopPanelSurface(cornerRadius: NoopMetrics.cardRadius)
-            VStack(alignment: .leading, spacing: NoopMetrics.space3) {
+            ScenicHeroBackground(domain: .rest)
+                .clipShape(RoundedRectangle(cornerRadius: NoopMetrics.cardRadius, style: .continuous))
+            VStack(alignment: .leading, spacing: 12) {
                 Text("Tonight").strandOverline()
-                HStack(alignment: .firstTextBaseline, spacing: NoopMetrics.space3_5) {
+                HStack(alignment: .firstTextBaseline, spacing: 14) {
                     heroTime(label: "Wind down",
                              time: windDownOn ? timeLabel(WindDownNudge.nudgeMinuteOfDay()) : "—",
                              tint: StrandPalette.restColor)
@@ -119,7 +120,7 @@ struct SmartAlarmView: View {
                 // ONLY this line, so the 60s tick cannot re-render the rest of the screen.
                 TimelineView(.periodic(from: .now, by: 60)) { tick in
                     if let countdown = strapAlarmCountdown(from: tick.date) {
-                        VStack(alignment: .leading, spacing: NoopMetrics.spaceHalf) {
+                        VStack(alignment: .leading, spacing: 2) {
                             Text(countdown)
                                 .font(StrandFont.number(22))
                                 .foregroundStyle(StrandPalette.accent)
@@ -144,13 +145,13 @@ struct SmartAlarmView: View {
                     .foregroundStyle(StrandPalette.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            .padding(NoopMetrics.space5)
+            .padding(20)
         }
         .accessibilityElement(children: .combine)
     }
 
     private func heroTime(label: LocalizedStringKey, time: String, tint: Color) -> some View {
-        VStack(alignment: .leading, spacing: NoopMetrics.spaceHalf) {
+        VStack(alignment: .leading, spacing: 2) {
             Text(label).strandOverline()
             Text(time)
                 .font(StrandFont.number(28))
@@ -165,11 +166,11 @@ struct SmartAlarmView: View {
     @ViewBuilder private var strapRejectedCard: some View {
         if behavior.smartAlarmEnabled && alarmRejectStreak >= 2 {
             StrandCard(padding: 20) {
-                HStack(alignment: .top, spacing: NoopMetrics.space3) {
+                HStack(alignment: .top, spacing: 12) {
                     Image(systemName: "exclamationmark.triangle.fill")
                         .foregroundStyle(StrandPalette.statusWarning)
                         .accessibilityHidden(true)
-                    VStack(alignment: .leading, spacing: NoopMetrics.space1_5) {
+                    VStack(alignment: .leading, spacing: 6) {
                         Text("Your strap isn't accepting the alarm")
                             .font(StrandFont.headline)
                             .foregroundStyle(StrandPalette.textPrimary)
@@ -188,11 +189,11 @@ struct SmartAlarmView: View {
     // to keep a backup, and that the louder smart wake lives on Android.
     private var honestyCard: some View {
         StrandCard(padding: 20) {
-            HStack(alignment: .top, spacing: NoopMetrics.space3) {
+            HStack(alignment: .top, spacing: 12) {
                 Image(systemName: "bell.slash")
                     .foregroundStyle(StrandPalette.statusWarning)
                     .accessibilityHidden(true)
-                VStack(alignment: .leading, spacing: NoopMetrics.space1_5) {
+                VStack(alignment: .leading, spacing: 6) {
                     Text("The strap alarm is a silent buzz, not a sound")
                         .font(StrandFont.headline)
                         .foregroundStyle(StrandPalette.textPrimary)
@@ -212,10 +213,10 @@ struct SmartAlarmView: View {
     // AutomationsView.alarmCard so users stop conflating it with the wind-down reminder below.
     private var strapAlarmCard: some View {
         StrandCard(padding: 20, tint: behavior.smartAlarmEnabled ? StrandPalette.accent : nil) {
-            VStack(alignment: .leading, spacing: NoopMetrics.space4) {
-                VStack(alignment: .leading, spacing: NoopMetrics.spaceHalf) {
+            VStack(alignment: .leading, spacing: 16) {
+                VStack(alignment: .leading, spacing: 2) {
                     Text("Morning").strandOverline()
-                    HStack(spacing: NoopMetrics.space2_5) {
+                    HStack(spacing: 10) {
                         Image(systemName: "alarm.fill")
                             .foregroundStyle(StrandPalette.accent)
                             .accessibilityHidden(true)
@@ -225,8 +226,8 @@ struct SmartAlarmView: View {
                     }
                 }
 
-                HStack(alignment: .center, spacing: NoopMetrics.space4) {
-                    VStack(alignment: .leading, spacing: NoopMetrics.spaceHalf) {
+                HStack(alignment: .center, spacing: 16) {
+                    VStack(alignment: .leading, spacing: 2) {
                         Text("Wake me with a strap buzz")
                             .font(StrandFont.body)
                             .foregroundStyle(StrandPalette.textPrimary)
@@ -328,10 +329,10 @@ struct SmartAlarmView: View {
     private var windDownCard: some View {
         // Rest-tinted when armed so the active state reads in the sleep world; neutral when off.
         StrandCard(padding: 20, tint: windDownOn ? StrandPalette.restColor : nil) {
-            VStack(alignment: .leading, spacing: NoopMetrics.space4) {
-                VStack(alignment: .leading, spacing: NoopMetrics.spaceHalf) {
+            VStack(alignment: .leading, spacing: 16) {
+                VStack(alignment: .leading, spacing: 2) {
                     Text("Evening").strandOverline()
-                    HStack(spacing: NoopMetrics.space2_5) {
+                    HStack(spacing: 10) {
                         Image(systemName: "moon.zzz.fill")
                             .foregroundStyle(StrandPalette.restColor)
                             .accessibilityHidden(true)
@@ -341,8 +342,8 @@ struct SmartAlarmView: View {
                     }
                 }
 
-                HStack(alignment: .center, spacing: NoopMetrics.space4) {
-                    VStack(alignment: .leading, spacing: NoopMetrics.spaceHalf) {
+                HStack(alignment: .center, spacing: 16) {
+                    VStack(alignment: .leading, spacing: 2) {
                         Text("Remind me to wind down")
                             .font(StrandFont.body)
                             .foregroundStyle(StrandPalette.textPrimary)
@@ -371,7 +372,7 @@ struct SmartAlarmView: View {
                 if windDownOn {
                     Divider().overlay(StrandPalette.hairline)
                     HStack {
-                        VStack(alignment: .leading, spacing: NoopMetrics.spaceHalf) {
+                        VStack(alignment: .leading, spacing: 2) {
                             // Was "Wake time", the same words the strap alarm's own picker uses one card
                             // up. Two pickers called the same thing, holding different times, and only
                             // one of them wakes anybody: a reporter asked outright which time would wake
@@ -416,8 +417,8 @@ struct SmartAlarmView: View {
     // override set) every evening uses the single wake time above. Each weekday row shows the effective wake
     // (override or the default) and lets the user set or clear that day's time.
     @ViewBuilder private var perDaySection: some View {
-        HStack(alignment: .center, spacing: NoopMetrics.space4) {
-            VStack(alignment: .leading, spacing: NoopMetrics.spaceHalf) {
+        HStack(alignment: .center, spacing: 16) {
+            VStack(alignment: .leading, spacing: 2) {
                 Text("Different wake time per day")
                     .font(StrandFont.body)
                     .foregroundStyle(StrandPalette.textPrimary)
@@ -449,12 +450,12 @@ struct SmartAlarmView: View {
         .frame(minHeight: 42)
 
         if perDayOn {
-            VStack(spacing: NoopMetrics.space2) {
+            VStack(spacing: 8) {
                 ForEach(Self.weekdayOrder, id: \.self) { weekday in
                     weekdayOverrideRow(weekday)
                 }
             }
-            .padding(.top, NoopMetrics.space1)
+            .padding(.top, 4)
             Text(untouchedDayExplainer)
                 .font(StrandFont.footnote)
                 .foregroundStyle(StrandPalette.textTertiary)
@@ -592,8 +593,8 @@ struct SmartAlarmView: View {
     private func weekdayOverrideRow(_ weekday: Int) -> some View {
         let effective = overrides[weekday] ?? wakeMinutes
         let hasOverride = overrides[weekday] != nil
-        return HStack(spacing: NoopMetrics.space3) {
-            VStack(alignment: .leading, spacing: NoopMetrics.spaceHalf) {
+        return HStack(spacing: 12) {
+            VStack(alignment: .leading, spacing: 1) {
                 Text(Self.weekdayName(weekday))
                     .font(StrandFont.subhead)
                     .foregroundStyle(hasOverride ? StrandPalette.textPrimary : StrandPalette.textSecondary)
@@ -619,7 +620,7 @@ struct SmartAlarmView: View {
                     Image(systemName: "arrow.uturn.backward")
                         .font(.system(size: 12, weight: .semibold))
                         .foregroundStyle(StrandPalette.textTertiary)
-                        .padding(NoopMetrics.space1_5)
+                        .padding(6)
                         .contentShape(Rectangle())
                 }
                 .tapButtonStyle(.plain)
@@ -688,8 +689,8 @@ struct SmartAlarmView: View {
     // MARK: - Strap alarm weekday picker (#766, moved here from Automations, behaviour intact)
 
     private var alarmWeekdayPicker: some View {
-        VStack(alignment: .leading, spacing: NoopMetrics.space1_5) {
-            HStack(spacing: NoopMetrics.space1_5) {
+        VStack(alignment: .leading, spacing: 6) {
+            HStack(spacing: 6) {
                 ForEach(Self.weekdayOrder, id: \.self) { dow in
                     let selected = Self.alarmWeekdayIsSelected(dow, in: behavior.smartAlarmWeekdays)
                     Text(Self.alarmWeekdayInitial(dow))

@@ -843,7 +843,7 @@ fun AppRoot(viewModel: AppViewModel = viewModel()) {
             QuickActionPanel(
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
-                    .padding(bottom = barHeight + Metrics.space8, start = Metrics.space12, end = Metrics.space12),
+                    .padding(bottom = barHeight + Metrics.space8, start = 12.dp, end = 12.dp),
                 unreadUpdates = updateStore.unreadCount,
                 onPick = { route ->
                     showQuickActions = false
@@ -987,7 +987,7 @@ private fun MoreScreen(onNavigate: (String) -> Unit) {
         // chevron) and separated by inset hairlines (NOT loose NavigationDrawerItems on the bare surface).
         drawerGroups.forEach { group ->
             val isOpen = expanded[group.header] ?: group.defaultExpanded
-            Column(verticalArrangement = Arrangement.spacedBy(Metrics.space10)) {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 MoreGroupHeader(
                     title = stringResource(group.headerRes),
                     expanded = isOpen,
@@ -1040,7 +1040,7 @@ private fun MoreGroupHeader(title: String, expanded: Boolean, onToggle: () -> Un
             },
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(title, style = NoopType.subhead, color = Palette.textSecondary, modifier = Modifier.weight(1f))
+        Overline(title, modifier = Modifier.weight(1f), color = Palette.textTertiary)
         Icon(
             Icons.Filled.ChevronRight,
             contentDescription = null,
@@ -1062,12 +1062,12 @@ private fun MoreRow(dest: Destination, onClick: () -> Unit) {
             .clickable(onClick = onClick)
             // Roomy rows, matching Settings: about 60dp tall with a wider inset from the card edge.
             .heightIn(min = 60.dp)
-            .padding(horizontal = Metrics.space20, vertical = Metrics.space8),
+            .padding(horizontal = 20.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(dest.icon, contentDescription = null, tint = Palette.accent, modifier = Modifier.size(18.dp))
-        Spacer(Modifier.width(Metrics.space14))
-        Text(stringResource(dest.titleRes), style = NoopType.body, color = Palette.textPrimary, modifier = Modifier.weight(1f))
+        Spacer(Modifier.width(14.dp))
+        Text(stringResource(dest.titleRes), style = NoopType.subhead, color = Palette.textPrimary, modifier = Modifier.weight(1f))
         Icon(
             Icons.Filled.ChevronRight,
             contentDescription = null,
@@ -1143,8 +1143,8 @@ private fun GlassBottomBar(
             // floats free of the bottom edge rather than jamming against it — iOS clears the home-indicator
             // safe area + 4pt; here navigationBarsPadding + 12dp gives the same lift.
             .navigationBarsPadding()
-            .padding(horizontal = Metrics.space20)
-            .padding(top = Metrics.space4, bottom = Metrics.space12),
+            .padding(horizontal = 22.dp)
+            .padding(top = 4.dp, bottom = Metrics.space12),
         contentAlignment = Alignment.Center,
     ) {
       // The main capsule, and Coach as its own round island at the far right (the iOS 26 layout, where
@@ -1162,15 +1162,19 @@ private fun GlassBottomBar(
             // the default (step 6), so an untouched install is unchanged.
             // 2026-11-28 reference look: the bar is the lit glass card's top tone (charcoal in dark, white in
             // light), untinted by Material's tonal elevation so it matches the cards it floats over.
-            // 2026-12 reference look: a FLAT pill, the cards' own surface and hairline edge, no shadow.
-            color = Palette.cardFlat.copy(alpha = BottomBarStyleStore.barAlpha),
+            color = Palette.cardTop.copy(alpha = BottomBarStyleStore.barAlpha),
             tonalElevation = 0.dp,
-            shadowElevation = 0.dp,
+            shadowElevation = 4.dp,
             modifier = Modifier
                 // Takes the row's width beside the Coach island; the row caps it on tablets so the pill
                 // stays a centred floating island, not a full-bleed bar.
                 .weight(1f)
-                .border(Metrics.divider, Palette.cardEdge, barShape),
+                // Dark: the cards' soft lit edge; light keeps the hairline rim (its highlight token is clear).
+                .border(
+                    if (Palette.isLight) 0.5.dp else 1.dp,
+                    if (Palette.isLight) Palette.hairline.copy(alpha = 0.6f) else Palette.cardHighlight,
+                    barShape,
+                ),
         ) {
             Row(
                 modifier = Modifier
@@ -1179,9 +1183,9 @@ private fun GlassBottomBar(
                     // targets grow with it, and `barHeight` is measured afterwards so screens keep
                     // clearing the bar at any size. A graphics scale would blur it and leave the hit
                     // areas behind.
-                    .padding(horizontal = Metrics.space8, vertical = Metrics.space8 * BottomBarStyleStore.scale),
+                    .padding(horizontal = 8.dp, vertical = 7.dp * BottomBarStyleStore.scale),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(Metrics.space2),
+                horizontalArrangement = Arrangement.spacedBy(2.dp),
             ) {
                 barLeadingTabs.forEach { tab ->
                     BarSlot(
@@ -1222,16 +1226,20 @@ private fun GlassBottomBar(
             Spacer(Modifier.width(Metrics.space10))
             Surface(
                 shape = CircleShape,
-                color = Palette.cardFlat.copy(alpha = BottomBarStyleStore.barAlpha),
+                color = Palette.cardTop.copy(alpha = BottomBarStyleStore.barAlpha),
                 tonalElevation = 0.dp,
-                shadowElevation = 0.dp,
-                modifier = Modifier.border(Metrics.divider, Palette.cardEdge, CircleShape),
+                shadowElevation = 4.dp,
+                modifier = Modifier.border(
+                    if (Palette.isLight) 0.5.dp else 1.dp,
+                    if (Palette.isLight) Palette.hairline.copy(alpha = 0.6f) else Palette.cardHighlight,
+                    CircleShape,
+                ),
             ) {
                 BarSlot(
                     icon = coach.icon,
                     label = stringResource(coach.labelRes),
                     active = current == coach.dest,
-                    modifier = Modifier.padding(horizontal = Metrics.space14, vertical = Metrics.space8 * BottomBarStyleStore.scale),
+                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 7.dp * BottomBarStyleStore.scale),
                     onClick = { onTabSelected(coach.dest) },
                 )
             }
@@ -1241,12 +1249,16 @@ private fun GlassBottomBar(
         Spacer(Modifier.width(Metrics.space10))
         Surface(
             shape = CircleShape,
-            color = Palette.cardFlat.copy(alpha = BottomBarStyleStore.barAlpha),
+            color = Palette.cardTop.copy(alpha = BottomBarStyleStore.barAlpha),
             tonalElevation = 0.dp,
-            shadowElevation = 0.dp,
+            shadowElevation = 4.dp,
             modifier = Modifier
                 .size(56.dp * BottomBarStyleStore.scale)
-                .border(Metrics.divider, Palette.cardEdge, CircleShape),
+                .border(
+                    if (Palette.isLight) 0.5.dp else 1.dp,
+                    if (Palette.isLight) Palette.hairline.copy(alpha = 0.6f) else Palette.cardHighlight,
+                    CircleShape,
+                ),
         ) {
             val haptic = LocalHapticFeedback.current
             val label = if (quickActionsOpen) {
@@ -1277,8 +1289,8 @@ private fun GlassBottomBar(
     }
 }
 
-/** One nav slot: an icon over a small label. Active = textPrimary on a subtle filled capsule (the
- *  reference look), inactive = textTertiary. No glow, no accent colour. */
+/** One nav slot: an icon over a small label. Active = gold accent (semibold), inactive = textSecondary.
+ *  No selection pill, no glow — just the colour swap, matching the iOS bar. */
 @Composable
 private fun BarSlot(
     icon: ImageVector,
@@ -1287,13 +1299,12 @@ private fun BarSlot(
     modifier: Modifier = Modifier,
     onClick: () -> Unit,
 ) {
-    val tint = if (active) Palette.textPrimary else Palette.textTertiary
+    val tint = if (active) Palette.accent else Palette.textSecondary
     // A selection tick when the tab actually changes; re-tapping the current tab stays silent.
     val haptic = LocalHapticFeedback.current
     Column(
         modifier = modifier
-            .clip(RoundedCornerShape(Metrics.cornerPill))
-            .background(if (active) Palette.pillFill else Color.Transparent)
+            .clip(RoundedCornerShape(Metrics.cornerSm))
             .clickable(
                 interactionSource = remember { MutableInteractionSource() },
                 indication = null,
@@ -1302,10 +1313,10 @@ private fun BarSlot(
                     onClick()
                 },
             )
-            .padding(vertical = Metrics.space4 * BottomBarStyleStore.scale)
+            .padding(vertical = 3.dp * BottomBarStyleStore.scale)
             .semantics { contentDescription = label },
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(Metrics.space4),
+        verticalArrangement = Arrangement.spacedBy(3.dp),
     ) {
         // Icon and label scale together with the padding above, so the slot grows as one piece rather
         // than a bigger box around the same small glyph.
@@ -1356,19 +1367,23 @@ private fun QuickActionPanel(
     val shape = RoundedCornerShape(Metrics.cardRadius)
     Surface(
         shape = shape,
-        color = Palette.cardFlat.copy(alpha = BottomBarStyleStore.barAlpha),
+        color = Palette.cardTop.copy(alpha = BottomBarStyleStore.barAlpha),
         tonalElevation = 0.dp,
-        shadowElevation = 0.dp,
+        shadowElevation = 8.dp,
         modifier = modifier
             .widthIn(max = 520.dp)
             .fillMaxWidth()
-            .border(Metrics.divider, Palette.cardEdge, shape),
+            .border(
+                if (Palette.isLight) 0.5.dp else 1.dp,
+                if (Palette.isLight) Palette.hairline.copy(alpha = 0.6f) else Palette.cardHighlight,
+                shape,
+            ),
     ) {
         val entries: List<Triple<String, ImageVector, String?>> =
             quickActions.map { Triple(stringResource(it.titleRes), it.icon, it.route) } +
                 Triple(uiString(R.string.l10n_app_root_updates_c76d1807), Icons.Filled.Notifications, null)
         Column(
-            modifier = Modifier.padding(vertical = Metrics.space24, horizontal = Metrics.space12),
+            modifier = Modifier.padding(vertical = Metrics.space24, horizontal = 12.dp),
             verticalArrangement = Arrangement.spacedBy(Metrics.space18),
         ) {
             entries.chunked(3).forEach { row ->
@@ -1540,7 +1555,7 @@ fun ComingSoon(text: String, modifier: Modifier = Modifier) {
     Column(
         modifier = modifier
             .fillMaxSize()
-            .padding(Metrics.sectionGap),
+            .padding(28.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
@@ -1548,14 +1563,14 @@ fun ComingSoon(text: String, modifier: Modifier = Modifier) {
             Column(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(Metrics.space8),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 Icon(
                     Icons.Filled.Sensors,
                     contentDescription = null,
                     tint = Palette.textTertiary,
                 )
-                Spacer(Modifier.height(Metrics.space4))
+                Spacer(Modifier.height(4.dp))
                 Text(text, style = NoopType.title2, color = Palette.textPrimary, textAlign = TextAlign.Center)
                 Overline("Coming soon", color = Palette.textSecondary)
                 Text(

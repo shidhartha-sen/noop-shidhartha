@@ -211,7 +211,7 @@ struct StageDetailView: View {
     private func motionStrip(_ night: Night) -> some View {
         // Label above the trace, plot inset 10pt to line up with the stage-timeline rows' strips
         // (the old 44+12 gutter matched the removed Hypnogram's y-axis column). (ryanAtriumAi #988)
-        VStack(alignment: .leading, spacing: NoopMetrics.spaceHalf) {
+        VStack(alignment: .leading, spacing: 2) {
             // Same label as `SleepView.motionStrip`, which this is a byte-identical copy of. The trace is
             // normalised to THIS night's peak, so the tallest spike is full height whatever its absolute
             // size and heights do not compare between nights; the strap calibrates no absolute magnitude.
@@ -222,7 +222,7 @@ struct StageDetailView: View {
                 .foregroundStyle(StrandPalette.textTertiary)
             if night.motionEpochs.count >= 2 {
                 MotionTrace(epochs: night.motionEpochs, height: 40, tint: StrandPalette.restColor)
-                    .padding(.horizontal, NoopMetrics.space2_5)
+                    .padding(.horizontal, 10)
             } else {
                 Text("No movement detail for this night")
                     .font(StrandFont.footnote)
@@ -275,14 +275,14 @@ struct StageDetailView: View {
     /// one-line honest explanation. No faked stages, no tanked score; just a clear "treat this split with
     /// care" so a user doesn't read a likely staging miss as a real deep/REM drought. (#H9)
     private var stageLowConfidenceNote: some View {
-        HStack(alignment: .top, spacing: NoopMetrics.space2) {
+        HStack(alignment: .top, spacing: 8) {
             SourceBadge("Low confidence", tint: StrandPalette.statusWarning)
             Text("This night scored high efficiency but very little deep or REM, more likely a staging estimate miss than a real restorative shortfall. The totals are kept as-is; read the split with care.")
                 .font(StrandFont.footnote)
                 .foregroundStyle(StrandPalette.textTertiary)
                 .fixedSize(horizontal: false, vertical: true)
         }
-        .padding(.horizontal, NoopMetrics.spaceHalf)
+        .padding(.horizontal, 2)
         .accessibilityElement(children: .combine)
         .accessibilityLabel("Low confidence staging. This night scored high efficiency but very little deep or REM, more likely an estimate miss than a real restorative shortfall.")
     }
@@ -291,14 +291,14 @@ struct StageDetailView: View {
     /// night to a fraction ("slept 8h, shows 1h"). Honest + actionable — tells the user to make sure the
     /// strap fully synced. Distinct from the H9 note (an off deep/REM split, not a short total). (#345)
     private var stageIncompleteNote: some View {
-        HStack(alignment: .top, spacing: NoopMetrics.space2) {
+        HStack(alignment: .top, spacing: 8) {
             SourceBadge("May be incomplete", tint: StrandPalette.statusWarning)
             Text("Your strap recorded little movement overnight (common on WHOOP 4.0), so this night may be under-detected and the sleep total can read short. Make sure the strap fully synced; the numbers are kept as-is.")
                 .font(StrandFont.footnote)
                 .foregroundStyle(StrandPalette.textTertiary)
                 .fixedSize(horizontal: false, vertical: true)
         }
-        .padding(.horizontal, NoopMetrics.spaceHalf)
+        .padding(.horizontal, 2)
         // `.combine` builds the a11y label from the badge + body Text (no separate localized string).
         .accessibilityElement(children: .combine)
     }
@@ -308,14 +308,14 @@ struct StageDetailView: View {
     /// notes above (a doubted split, and a night staged on thin motion). Changes no number.
     private func stagePartialNote(_ coverage: Double) -> some View {
         let pct = Int((coverage * 100).rounded(.down))
-        return HStack(alignment: .top, spacing: NoopMetrics.space2) {
+        return HStack(alignment: .top, spacing: 8) {
             SourceBadge("Partly recorded", tint: StrandPalette.statusWarning)
             Text("Only \(pct)% of this night's window has stage data. The stage totals cover only that part of the night.")
                 .font(StrandFont.footnote)
                 .foregroundStyle(StrandPalette.textTertiary)
                 .fixedSize(horizontal: false, vertical: true)
         }
-        .padding(.horizontal, NoopMetrics.spaceHalf)
+        .padding(.horizontal, 2)
         .accessibilityElement(children: .combine)
     }
 
@@ -324,14 +324,14 @@ struct StageDetailView: View {
     /// app displays. The app post-processes the same night, so its Deep/REM run higher and its Awake lower;
     /// cross-checks put our Awake well above the app's. Surfaced so the breakdown isn't taken for the app's.
     private var ouraRawStagesNote: some View {
-        HStack(alignment: .top, spacing: NoopMetrics.space2) {
+        HStack(alignment: .top, spacing: 8) {
             SourceBadge("Raw on-device stages", tint: StrandPalette.restColor)
             Text("This split is the ring's raw on-device classification read over Bluetooth, not the adjusted stages the Oura app shows. Expect more Awake and less Deep/REM here than in the Oura app for the same night.")
                 .font(StrandFont.footnote)
                 .foregroundStyle(StrandPalette.textTertiary)
                 .fixedSize(horizontal: false, vertical: true)
         }
-        .padding(.horizontal, NoopMetrics.spaceHalf)
+        .padding(.horizontal, 2)
         .accessibilityElement(children: .combine)
         .accessibilityLabel("Raw on-device stages. This split is the ring's raw on-device classification read over Bluetooth, not the adjusted stages the Oura app shows. Expect more awake and less deep or REM here than in the Oura app for the same night.")
     }
@@ -340,10 +340,10 @@ struct StageDetailView: View {
     @ViewBuilder
     private func stageBar(_ s: Stages) -> some View {
         let total = max(1, s.total)
-        VStack(alignment: .leading, spacing: NoopMetrics.space2_5) {
+        VStack(alignment: .leading, spacing: 10) {
             Spacer(minLength: 0)
             GeometryReader { geo in
-                HStack(spacing: NoopMetrics.spaceHalf) {
+                HStack(spacing: 2) {
                     segment(.deep, s.deep, total, geo.size.width)
                     segment(.light, s.light, total, geo.size.width)
                     segment(.rem, s.rem, total, geo.size.width)
@@ -354,7 +354,7 @@ struct StageDetailView: View {
             .clipShape(RoundedRectangle(cornerRadius: NoopMetrics.chipRadius, style: .continuous))
             .accessibilityElement(children: .ignore)
             .accessibilityLabel("Sleep stage breakdown: deep \(stageSharePercent(.deep, s)) percent, light \(stageSharePercent(.light, s)) percent, REM \(stageSharePercent(.rem, s)) percent, awake \(stageSharePercent(.awake, s)) percent")
-            HStack(spacing: NoopMetrics.space4) {
+            HStack(spacing: 16) {
                 legend(.deep, String(localized: "Deep"))
                 legend(.light, String(localized: "Light"))
                 legend(.rem, String(localized: "REM"))
@@ -374,7 +374,7 @@ struct StageDetailView: View {
 
     @ViewBuilder
     private func legend(_ stage: SleepStage, _ label: String) -> some View {
-        HStack(spacing: NoopMetrics.space1) {
+        HStack(spacing: 5) {
             RoundedRectangle(cornerRadius: NoopMetrics.hairlineRadius, style: .continuous)
                 .fill(StrandPalette.sleepStageColor(stage))
                 .frame(width: 9, height: 9)
@@ -421,13 +421,14 @@ struct StageDetailView: View {
         let fraction = total > 0 ? min(1, max(0, minutes / total)) : 0
         let isSelected = selectedStage == stage
         let othersSelected = selectedStage != nil && !isSelected
-        HStack(spacing: NoopMetrics.space2_5) {
+        HStack(spacing: 10) {
             RoundedRectangle(cornerRadius: NoopMetrics.hairlineRadius, style: .continuous)
                 .fill(color)
                 .frame(width: 12, height: 12)
                 .accessibilityHidden(true)
-            Text(stage.label)
+            Text(stage.label.uppercased())
                 .font(StrandFont.overline)
+                .tracking(StrandFont.overlineTracking)
                 .foregroundStyle(StrandPalette.textPrimary)
                 .frame(width: 56, alignment: .leading)
             Text("\(percent)%")
@@ -442,8 +443,8 @@ struct StageDetailView: View {
                 .foregroundStyle(StrandPalette.textPrimary)
                 .frame(width: 60, alignment: .trailing)
         }
-        .padding(.vertical, NoopMetrics.space1)
-        .padding(.horizontal, NoopMetrics.space1_5)
+        .padding(.vertical, 4)
+        .padding(.horizontal, 6)
         .background(
             RoundedRectangle(cornerRadius: NoopMetrics.chipRadius, style: .continuous)
                 .fill(color.opacity(isSelected ? 0.14 : 0))
@@ -486,8 +487,8 @@ struct StageDetailView: View {
             SleepHRChart(nightHR: nightHR, intervals: smoothed, origin: origin, span: span, night: night,
                          selectedStage: selectedStage, timeFormatter: Self.stageAxisFormatter)
                 .frame(height: 124)
-                .padding(.horizontal, NoopMetrics.space2_5)
-                .padding(.bottom, NoopMetrics.spaceHalf)
+                .padding(.horizontal, 10)
+                .padding(.bottom, 2)
             stageTimelineRow(.awake, minutes: s.awake, percent: stageSharePercent(.awake, s), intervals: smoothed, origin: origin, span: span)
             stageTimelineRow(.rem,   minutes: s.rem,   percent: stageSharePercent(.rem, s), intervals: smoothed, origin: origin, span: span)
             stageTimelineRow(.light, minutes: s.light, percent: stageSharePercent(.light, s), intervals: smoothed, origin: origin, span: span)
@@ -502,14 +503,14 @@ struct StageDetailView: View {
             }
             .font(StrandFont.footnote)
             .foregroundStyle(StrandPalette.textTertiary)
-            .padding(.horizontal, NoopMetrics.space2_5)
+            .padding(.horizontal, 10)
             .accessibilityHidden(true)
             // WHOOP's per-stage insight: with a stage selected, tonight vs the 30-day typical
             // range; otherwise a quiet hint that the rows are tappable. It grows only when a
             // selected-stage comparison needs a second line, avoiding a permanent empty footer.
             stageInsight(s)
                 .frame(minHeight: NoopMetrics.compactHintMinHeight, alignment: .topLeading)
-                .padding(.horizontal, NoopMetrics.spaceHalf)
+                .padding(.horizontal, 2)
         }
     }
 
@@ -520,12 +521,13 @@ struct StageDetailView: View {
     private func sleepHeadline(_ s: Stages) -> some View {
         let restorative = s.deep + s.rem
         HStack(alignment: .top, spacing: NoopMetrics.space6) {
-            VStack(alignment: .leading, spacing: NoopMetrics.spaceHalf) {
+            VStack(alignment: .leading, spacing: 2) {
                 Text(durationText(s.asleep))
                     .font(StrandFont.number(26))
                     .foregroundStyle(StrandPalette.textPrimary)
-                Text("Hours of sleep")
+                Text("HOURS OF SLEEP")
                     .font(StrandFont.overline)
+                    .tracking(StrandFont.overlineTracking)
                     .foregroundStyle(StrandPalette.textTertiary)
                 if let t = stageTypical(nil) {
                     Text("typically \(durationText(t.mean))")
@@ -533,12 +535,13 @@ struct StageDetailView: View {
                         .foregroundStyle(StrandPalette.textTertiary)
                 }
             }
-            VStack(alignment: .leading, spacing: NoopMetrics.spaceHalf) {
+            VStack(alignment: .leading, spacing: 2) {
                 Text(durationText(restorative))
                     .font(StrandFont.number(26))
                     .foregroundStyle(StrandPalette.sleepREM)
-                Text("Restorative sleep")
+                Text("RESTORATIVE SLEEP")
                     .font(StrandFont.overline)
+                    .tracking(StrandFont.overlineTracking)
                     .foregroundStyle(StrandPalette.textTertiary)
                 if let t = restorativeTypical() {
                     Text("typically \(durationText(t))")
@@ -638,10 +641,11 @@ struct StageDetailView: View {
         let color = StrandPalette.sleepStageColor(stage)
         let isSelected = selectedStage == stage
         let dimmed = selectedStage != nil && !isSelected
-        VStack(alignment: .leading, spacing: NoopMetrics.space1_5) {
-            HStack(spacing: NoopMetrics.space2) {
-                Text(stage.label)
+        VStack(alignment: .leading, spacing: 6) {
+            HStack(spacing: 8) {
+                Text(stage.label.uppercased())
                     .font(StrandFont.overline)
+                    .tracking(StrandFont.overlineTracking)
                     .foregroundStyle(StrandPalette.textPrimary)
                 Text("\(percent)%")
                     .font(StrandFont.captionNumber)
@@ -667,11 +671,11 @@ struct StageDetailView: View {
             }
             .frame(height: 20)
         }
-        .padding(.vertical, NoopMetrics.space2)
-        .padding(.horizontal, NoopMetrics.space2_5)
+        .padding(.vertical, 8)
+        .padding(.horizontal, 10)
         .background(
             RoundedRectangle(cornerRadius: NoopMetrics.tileRadius, style: .continuous)
-                .fill(Color.clear)
+                .fill(StrandPalette.textPrimary.opacity(0.045))
         )
         .overlay(
             RoundedRectangle(cornerRadius: NoopMetrics.tileRadius, style: .continuous)

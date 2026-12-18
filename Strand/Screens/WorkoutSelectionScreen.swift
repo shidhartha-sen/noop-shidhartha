@@ -235,7 +235,7 @@ struct WorkoutSelectionCard: View {
 
                 Image(systemName: "play.fill")
                     .font(.system(size: 18, weight: .bold))
-                    .foregroundStyle(StrandPalette.onAccent)
+                    .foregroundStyle(StrandPalette.goldDeepText)
                     .frame(width: 52, height: 52)
                     .background(Circle().fill(StrandPalette.accent))
                     .accessibilityHidden(true)
@@ -302,7 +302,7 @@ struct WorkoutActivityMetadataView: View {
     var body: some View {
         HStack(spacing: NoopMetrics.space3) {
             ForEach(Array(items.enumerated()), id: \.offset) { _, item in
-                HStack(spacing: NoopMetrics.space1) {
+                HStack(spacing: 4) {
                     if let symbol = item.symbol {
                         Image(systemName: symbol)
                             .font(StrandFont.footnote)

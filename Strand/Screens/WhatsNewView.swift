@@ -29,7 +29,7 @@ struct WhatsNewView: View {
                         releaseCard(release, isLatest: index == 0)
                     }
                 }
-                .padding(NoopMetrics.space5)
+                .padding(20)
             }
             #if os(iOS)
             // #697/#horizontal-swipe parity: every other screen (ScreenScaffold, Liquid Today) already
@@ -54,9 +54,10 @@ struct WhatsNewView: View {
     }
 
     private var header: some View {
-        HStack(spacing: NoopMetrics.space3) {
-            VStack(alignment: .leading, spacing: NoopMetrics.space1) {
-                Text("What's new").font(StrandFont.subhead)
+        HStack(spacing: 12) {
+            VStack(alignment: .leading, spacing: 4) {
+                Text("WHAT'S NEW").font(StrandFont.overline)
+                    .tracking(StrandFont.overlineTracking)
                     .foregroundStyle(StrandPalette.textTertiary)
                 Text("NOOP \(AppChangelog.currentVersion)")
                     .font(StrandFont.rounded(26, weight: .bold))
@@ -73,27 +74,27 @@ struct WhatsNewView: View {
             .tapButtonStyle(.plain)
             .accessibilityLabel("Close")
         }
-        .padding(NoopMetrics.space5)
+        .padding(20)
     }
 
     private var expectationsCard: some View {
-        NoopCard() {
-            VStack(alignment: .leading, spacing: NoopMetrics.space3_5) {
-                Text("What to expect").font(StrandFont.subhead)
+        NoopCard(tint: StrandPalette.accent) {
+            VStack(alignment: .leading, spacing: 14) {
+                Text("WHAT TO EXPECT").font(StrandFont.overline)
+                    .tracking(StrandFont.overlineTracking)
                     .foregroundStyle(StrandPalette.textSecondary)
                 ForEach(AppChangelog.expectations) { e in
-                    HStack(alignment: .top, spacing: NoopMetrics.space3) {
+                    HStack(alignment: .top, spacing: 12) {
                         Image(systemName: e.icon)
                             .foregroundStyle(StrandPalette.accent)
                             .frame(width: 22)
-                            .padding(.top, NoopMetrics.spaceHalf)
-                        VStack(alignment: .leading, spacing: NoopMetrics.space1) {
+                            .padding(.top, 2)
+                        VStack(alignment: .leading, spacing: 3) {
                             Text(e.title).font(StrandFont.headline)
                                 .foregroundStyle(StrandPalette.textPrimary)
                             Text(e.body).font(StrandFont.subhead)
                                 .foregroundStyle(StrandPalette.textSecondary)
                                 .fixedSize(horizontal: false, vertical: true)
-                                .strandLongform()
                         }
                     }
                 }
@@ -103,9 +104,9 @@ struct WhatsNewView: View {
     }
 
     private func releaseCard(_ release: AppChangelog.Release, isLatest: Bool = false) -> some View {
-        NoopCard() {
-            VStack(alignment: .leading, spacing: NoopMetrics.space2_5) {
-                HStack(spacing: NoopMetrics.space2) {
+        NoopCard(tint: isLatest ? StrandPalette.accent : nil) {
+            VStack(alignment: .leading, spacing: 10) {
+                HStack(spacing: 8) {
                     SourceBadge("v\(release.version)")
                     Text(release.title).font(StrandFont.headline)
                         .foregroundStyle(StrandPalette.textPrimary)
@@ -114,13 +115,12 @@ struct WhatsNewView: View {
                         .foregroundStyle(StrandPalette.textTertiary)
                 }
                 ForEach(Array(release.items.enumerated()), id: \.offset) { _, item in
-                    HStack(alignment: .top, spacing: NoopMetrics.space2) {
+                    HStack(alignment: .top, spacing: 8) {
                         Circle().fill(StrandPalette.accent).frame(width: 5, height: 5)
-                            .padding(.top, NoopMetrics.space2)
+                            .padding(.top, 7)
                         Text(item).font(StrandFont.subhead)
                             .foregroundStyle(StrandPalette.textSecondary)
                             .fixedSize(horizontal: false, vertical: true)
-                            .strandLongform()
                     }
                 }
             }
@@ -132,12 +132,12 @@ struct WhatsNewView: View {
         HStack {
             Spacer()
             Button(action: onClose) {
-                Text("Got it").frame(minWidth: 120).padding(.vertical, NoopMetrics.space1)
+                Text("Got it").frame(minWidth: 120).padding(.vertical, 4)
             }
             .tapButtonStyle(.borderedProminent)
             .tint(StrandPalette.accent)
             .keyboardShortcut(.defaultAction)
         }
-        .padding(NoopMetrics.space4)
+        .padding(16)
     }
 }

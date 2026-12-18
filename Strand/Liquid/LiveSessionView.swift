@@ -109,8 +109,8 @@ struct LiveSessionView: View {
     // MARK: - Header
 
     private var header: some View {
-        VStack(alignment: .leading, spacing: NoopMetrics.spaceHalf) {
-            Text("Silent guardian")
+        VStack(alignment: .leading, spacing: 2) {
+            Text("SILENT GUARDIAN")
                 .font(StrandFont.overline).tracking(StrandFont.overlineTracking)
                 .foregroundStyle(StrandPalette.metricCyan)
             HStack(spacing: NoopMetrics.space2) {
@@ -123,10 +123,10 @@ struct LiveSessionView: View {
     }
 
     private var betaPill: some View {
-        Text("Beta")
-            .font(StrandFont.overlineScaled(8.5))
+        Text("BETA")
+            .font(StrandFont.overlineScaled(8.5)).tracking(1.2)
             .foregroundStyle(StrandPalette.textSecondary)
-            .padding(.horizontal, NoopMetrics.space2).padding(.vertical, NoopMetrics.spaceHalf)
+            .padding(.horizontal, 8).padding(.vertical, 2.5)
             .background(Capsule().fill(StrandPalette.surfaceInset)
                 .overlay(Capsule().strokeBorder(StrandPalette.hairline, lineWidth: 1)))
             .accessibilityLabel("Beta feature")
@@ -304,8 +304,8 @@ struct LiveSessionSummarySheet: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: NoopMetrics.sectionSpacing) {
-            VStack(alignment: .leading, spacing: NoopMetrics.spaceHalf) {
-                Text("Live session")
+            VStack(alignment: .leading, spacing: 2) {
+                Text("LIVE SESSION")
                     .font(StrandFont.overline).tracking(StrandFont.overlineTracking)
                     .foregroundStyle(StrandPalette.metricCyan)
                 Text("Session summary")
@@ -373,7 +373,7 @@ struct LiveSessionSummarySheet: View {
 
     private func summaryCard<V: View>(@ViewBuilder _ content: () -> V) -> some View {
         VStack(alignment: .leading, spacing: NoopMetrics.rowSpacing) { content() }
-            .padding(NoopMetrics.space4)
+            .padding(16)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(NoopPanelSurface(cornerRadius: NoopMetrics.cardRadius, surfaceOpacity: cardOpacity))
     }
