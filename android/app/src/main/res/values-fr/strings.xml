@@ -2924,4 +2924,18 @@
     <string name="sleep_trends_title">Tendances</string>
     <string name="metric_info_charge_body">Votre niveau de récupération. Il repose surtout sur la VFC de la nuit dernière par rapport à votre propre référence, ainsi que sur la fréquence cardiaque au repos, le sommeil, la fréquence respiratoire et la température cutanée. NOOP a besoin de quelques nuits pour apprendre votre référence.</string>
     <string name="metric_info_effort_body">L\'effort fourni par votre cœur aujourd\'hui. Le temps passé dans les zones de fréquence cardiaque élevées compte davantage, sur une échelle logarithmique de 0 à 100 : les journées calmes restent basses et une journée à fond approche 100. Les pas et l\'énergie active comptent l\'activité longue et douce.</string>
+    <string name="settings_hub_screen_subtitle">Vos chiffres, votre bracelet et le fonctionnement de NOOP. Tout sur ce téléphone.</string>
+    <string name="settings_hub_back">Retour</string>
+    <string name="settings_hub_features">Fonctionnalités</string>
+    <string name="settings_hub_experimental">Expérimental</string>
+    <string name="settings_hub_profile_subtitle">Corps, âge et zones de fréquence cardiaque</string>
+    <string name="settings_hub_units_subtitle">Distance, taille, poids, etc.</string>
+    <string name="settings_hub_appearance_subtitle">Thème, couleurs et icône de l’app</string>
+    <string name="settings_hub_features_subtitle">Hydratation, journal et entraînements</string>
+    <string name="settings_hub_strap_subtitle">Nom, connexion et journal du bracelet</string>
+    <string name="settings_hub_recovery_subtitle">Réapprendre votre référence de récupération</string>
+    <string name="settings_hub_backup_subtitle">Exporter ou importer toutes vos données</string>
+    <string name="settings_hub_test_centre_subtitle">Tests, journal du bracelet et sondes</string>
+    <string name="settings_hub_experimental_subtitle">Fonctions précoces et diagnostics</string>
+    <string name="settings_hub_about_subtitle">Version, aide et crédits</string>
 </resources>

@@ -2893,4 +2893,18 @@
     <string name="sleep_trends_title">Tendenze</string>
     <string name="metric_info_charge_body">Quanto sei recuperato. Si basa soprattutto sull\'HRV della notte scorsa rispetto alla tua linea di base, più frequenza cardiaca a riposo, sonno, frequenza respiratoria e temperatura cutanea. NOOP ha bisogno di alcune notti per imparare la tua linea di base.</string>
     <string name="metric_info_effort_body">Quanto ha lavorato il tuo cuore oggi. Il tempo nelle zone di frequenza cardiaca più alte conta di più, su una scala logaritmica 0–100, quindi i giorni leggeri restano bassi e un giorno al massimo si avvicina a 100. Passi ed energia attiva contano l\'attività lunga e leggera.</string>
+    <string name="settings_hub_screen_subtitle">I tuoi numeri, il tuo bracciale e come funziona NOOP. Tutto su questo telefono.</string>
+    <string name="settings_hub_back">Indietro</string>
+    <string name="settings_hub_features">Funzionalità</string>
+    <string name="settings_hub_experimental">Sperimentale</string>
+    <string name="settings_hub_profile_subtitle">Corpo, età e zone di frequenza cardiaca</string>
+    <string name="settings_hub_units_subtitle">Distanza, altezza, peso, ecc.</string>
+    <string name="settings_hub_appearance_subtitle">Tema, colori e icona dell’app</string>
+    <string name="settings_hub_features_subtitle">Idratazione, diario e allenamenti</string>
+    <string name="settings_hub_strap_subtitle">Nome, connessione e log del bracciale</string>
+    <string name="settings_hub_recovery_subtitle">Riapprendi il tuo riferimento di recupero</string>
+    <string name="settings_hub_backup_subtitle">Esporta o importa tutti i tuoi dati</string>
+    <string name="settings_hub_test_centre_subtitle">Test, log del bracciale e sonde</string>
+    <string name="settings_hub_experimental_subtitle">Funzioni in anteprima e diagnostica</string>
+    <string name="settings_hub_about_subtitle">Versione, aiuto e riconoscimenti</string>
 </resources>

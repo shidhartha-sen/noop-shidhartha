@@ -37,7 +37,15 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.text.font.FontFamily
+import androidx.annotation.StringRes
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.GridView
+import androidx.compose.material.icons.filled.Brush
+import androidx.compose.material.icons.filled.Biotech
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.activity.compose.BackHandler
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Autorenew
 import androidx.compose.material.icons.filled.Bolt
@@ -72,6 +80,7 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
@@ -639,14 +648,12 @@ fun SettingsScreen(
     var showStepsCalibration by remember { mutableStateOf(false) }
     var dayCycleMode by remember { mutableStateOf(NoopPrefs.dayCycleMode(context)) }
 
-    // Whether the "Advanced" disclosure (experimental probes, diagnostics, raw-sensor export, Trends
-    // report) is expanded. Default FALSE so a first-run user lands on the everyday sections instead of
-    // the full wall of cards (S3); nothing is removed, every section stays one tap away by expanding.
-    // Persisted to the same key the iOS @AppStorage uses ("noop.settingsAdvancedOpen"); SharedPreferences
-    // isn't reactive, so the Switch-style toggle drives a local state that writes straight through.
-    var advancedOpen by remember {
-        mutableStateOf(SettingsDisclosurePrefs.read(NoopPrefs.of(context)))
-    }
+    // Which Settings page is open. Null is the landing list, a grouped card of rows that each open one
+    // page; nothing was removed from Settings, every section moved one tap down. Saved across rotation,
+    // and system Back returns to the list. Mirrors the iOS SettingsView hub.
+    var pageName by rememberSaveable { mutableStateOf<String?>(null) }
+    val page = pageName?.let { name -> SettingsPage.entries.firstOrNull { it.name == name } }
+    BackHandler(enabled = page != null) { pageName = null }
 
     // EXPERIMENTAL WHOOP 5/MG protocol probes (off by default). Mirrors the macOS @AppStorage toggle;
     // SharedPreferences isn't reactive, so the Switch drives a local mutableState that the store reads.
@@ -917,8 +924,9 @@ fun SettingsScreen(
     ) { uri -> if (uri != null) setBackgroundFromUri(uri) }
 
     ScreenScaffold(
-        title = uiString(R.string.l10n_settings_screen_settings_c7f73bb5),
-        subtitle = "Your numbers, your strap, and how NOOP works. All on this phone.",
+        title = page?.let { uiString(it.titleRes) } ?: uiString(R.string.l10n_settings_screen_settings_c7f73bb5),
+        subtitle = if (page == null) uiString(R.string.settings_hub_screen_subtitle) else null,
+        leading = page?.let { { SettingsPageBackButton(onClick = { pageName = null }) } },
         // LIQUID SKY BACKDROP (the pilot pattern — LiquidScreenSky.kt): the static time-of-day sky settles
         // into the theme canvas behind the top of the list, exactly like the liquid Today. This is a long,
         // scroll-heavy list with NO hero gauge, so the liquid finish here is just the sky + liquidPress on
@@ -940,8 +948,18 @@ fun SettingsScreen(
         CompositionLocalProvider(
             LocalDensity provides Density(baseDensity.density, baseDensity.fontScale * SETTINGS_TEXT_SCALE),
         ) {
-        Column(verticalArrangement = Arrangement.spacedBy(Metrics.sectionGap + Metrics.space8)) {
+        CompositionLocalProvider(LocalSettingsSectionHeaderHidden provides (page?.singleSection == true)) {
+        Column(
+            verticalArrangement = Arrangement.spacedBy(
+                if (page == null) Metrics.space16 else Metrics.sectionGap + Metrics.space8,
+            ),
+        ) {
 
+        if (page == null) {
+            SettingsHub(onOpen = { pageName = it.name }, onOpenTestCentre = onOpenTestCentre)
+        }
+
+        if (page == SettingsPage.PROFILE) {
         // --- Profile photo (optional, on-device) ---
         // Split into its own section ahead of the body-numbers Profile card, mirroring the iOS
         // SettingsView `profilePhotoCard` (person.crop.circle, the offline blurb). A large avatar + a
@@ -1302,6 +1320,9 @@ fun SettingsScreen(
             }
         }
 
+        } // end PROFILE
+
+        if (page == SettingsPage.UNITS) {
         // --- Daily cycle ---
         SettingsCard(
             icon = Icons.Filled.Autorenew,
@@ -1472,6 +1493,9 @@ fun SettingsScreen(
             }
         }
 
+        } // end UNITS
+
+        if (page == SettingsPage.APPEARANCE) {
         // --- Appearance (Theme) ---
         SettingsCard(
             icon = Icons.Filled.Brightness6,
@@ -2110,6 +2134,9 @@ fun SettingsScreen(
             }
         }
 
+        } // end APPEARANCE
+
+        if (page == SettingsPage.STRAP) {
         // --- Strap ---
         SettingsCard(
             icon = Icons.Filled.Sensors,
@@ -2684,17 +2711,12 @@ fun SettingsScreen(
         }
 
 
-        // Lower-frequency sections collapse behind a single default-closed disclosure (S3) so the
-        // screen opens at the everyday handful instead of the full wall of cards. Nothing is removed;
-        // the experimental probes, diagnostics, raw-capture export and Trends report all stay one tap
-        // away. Mirrors the iOS SettingsView "Advanced" disclosure and the Test Centre Advanced group.
-        SettingsDisclosureGroup(
-            title = uiString(R.string.l10n_settings_screen_advanced_4d064726),
-            subtitle = "Experimental probes, diagnostics, raw-sensor export, and the Trends report. Tucked away to keep the everyday screen tidy.",
-            expanded = advancedOpen,
-            onToggle = { advancedOpen = !advancedOpen; SettingsDisclosurePrefs.write(NoopPrefs.of(context), advancedOpen) },
-        ) {
-        Column(verticalArrangement = Arrangement.spacedBy(Metrics.screenRowSpacing)) {
+        } // end STRAP
+
+        // The lower-frequency sections that used to sit behind the "Advanced" disclosure: self-hosted
+        // push, diagnostics, the raw-capture export and the Trends report.
+        if (page == SettingsPage.EXPERIMENTAL) {
+        Column(verticalArrangement = Arrangement.spacedBy(Metrics.sectionGap + Metrics.space8)) {
         SettingsCard(
             icon = Icons.Filled.CloudSync,
             title = uiString(R.string.nav_self_hosted_push),
@@ -3323,9 +3345,10 @@ fun SettingsScreen(
         // --- Trends report (#436) — shareable offline PDF over a date range. Self-contained
         // card (its own NoopCard + range picker + CTA), so it drops in without a SettingsSection wrapper.
         TrendsReportExportSection(vm)
-        } // end Advanced disclosure content Column
-        } // end SettingsDisclosureGroup("Advanced")
+        } // end EXPERIMENTAL content Column
+        } // end EXPERIMENTAL
 
+        if (page == SettingsPage.FEATURES) {
         // --- Health & wellness (v5 opt-in toggles) ---
         SettingsCard(
             icon = Icons.Filled.Science,
@@ -3481,24 +3504,9 @@ fun SettingsScreen(
             }
         }
 
-        // --- Test Centre (the diagnostic home, #507/#509) ---
-        // A nav row into the Test Centre: the single home for the diagnostic, log and test controls (spec
-        // section 7). The strap log, recalibrate, scheduled export and experimental toggles also live there
-        // on the same bindings, so this is a faster door to the full set without growing this screen.
-        SettingsCard(
-            icon = Icons.Filled.BugReport,
-            title = uiString(R.string.l10n_settings_screen_test_centre_37b36828),
-            blurb = "Turn on a test for the thing that's wrong, wear the strap, then tap Report. Your strap log, recalibrate, scheduled export and experimental probes all live here too.",
-        ) {
-            NoopButton(
-                text = uiString(R.string.l10n_settings_screen_open_test_centre_a7fbe4e9),
-                leadingIcon = Icons.Filled.BugReport,
-                kind = NoopButtonKind.Secondary,
-                fullWidth = true,
-                onClick = onOpenTestCentre,
-            )
-        }
+        } // end FEATURES
 
+        if (page == SettingsPage.RECOVERY) {
         // --- Charge (Recovery) advanced ---
         // A manual reset for the personal Charge baseline. If a bad first week poisons it — worn while
         // sick, or the first few nights read high (a common cold-start artefact) — the baseline anchors
@@ -3530,6 +3538,8 @@ fun SettingsScreen(
                 )
             }
         }
+
+        } // end RECOVERY
 
         backupFailure?.let { failure ->
             BackupFailureDialog(message = failure, onDismiss = { backupFailure = null })
@@ -3672,6 +3682,7 @@ fun SettingsScreen(
             )
         }
 
+        if (page == SettingsPage.BACKUP) {
         SettingsCard(
             icon = Icons.Filled.Storage,
             title = uiString(R.string.l10n_settings_screen_backup_restore_a1616284),
@@ -3772,6 +3783,9 @@ fun SettingsScreen(
             )
         }
 
+        } // end BACKUP
+
+        if (page == SettingsPage.ABOUT) {
         // --- About ---
         SettingsCard(
             icon = Icons.Filled.Info,
@@ -4166,6 +4180,8 @@ fun SettingsScreen(
             }
         }
 
+        } // end ABOUT
+
         // What's new sheet, opened from the About row above. Full-screen Dialog so it
         // covers the whole screen like the macOS .sheet; closing just hides it.
         if (showWhatsNew) {
@@ -4213,6 +4229,7 @@ fun SettingsScreen(
                     WhoopModelComparisonScreen(onClose = { showModelComparison = false })
                 }
             }
+        }
         }
         }
         }
@@ -4459,5 +4476,75 @@ private fun BackgroundRecentThumb(
             style = NoopType.caption,
             color = if (active) Palette.accent else Palette.textTertiary,
         )
+    }
+}
+
+/**
+ * The pages behind the Settings landing list. Each row on the list opens one; `singleSection` pages
+ * hold one card, so that card's own header would repeat the page title and is hidden. Mirrors the
+ * iOS SettingsView hub rows.
+ */
+internal enum class SettingsPage(@StringRes val titleRes: Int, val singleSection: Boolean) {
+    PROFILE(R.string.l10n_settings_screen_profile_ff4fc027, false),
+    UNITS(R.string.l10n_settings_screen_units_12748281, false),
+    APPEARANCE(R.string.l10n_settings_screen_appearance_41def7a0, false),
+    FEATURES(R.string.settings_hub_features, true),
+    STRAP(R.string.l10n_settings_screen_strap_02b88eeb, true),
+    RECOVERY(R.string.l10n_settings_screen_charge_d4e1aee4, true),
+    BACKUP(R.string.l10n_settings_screen_backup_restore_a1616284, false),
+    EXPERIMENTAL(R.string.settings_hub_experimental, false),
+    ABOUT(R.string.l10n_settings_screen_about_6b21fb79, true),
+}
+
+/** The back control shown in a Settings page's header; returns to the landing list. */
+@Composable
+private fun SettingsPageBackButton(onClick: () -> Unit) {
+    IconButton(onClick = onClick) {
+        Icon(
+            Icons.AutoMirrored.Filled.KeyboardArrowLeft,
+            contentDescription = uiString(R.string.settings_hub_back),
+            tint = Palette.textPrimary,
+            modifier = Modifier.size(28.dp),
+        )
+    }
+}
+
+/** The Settings landing list: grouped cards of rows, each opening one page. */
+@Composable
+private fun SettingsHub(onOpen: (SettingsPage) -> Unit, onOpenTestCentre: () -> Unit) {
+    SettingsHubGroup {
+        SettingsHubRow(Icons.Filled.Person, Palette.tileBlue, uiString(SettingsPage.PROFILE.titleRes),
+            uiString(R.string.settings_hub_profile_subtitle)) { onOpen(SettingsPage.PROFILE) }
+        SettingsHubDivider()
+        SettingsHubRow(Icons.Filled.Straighten, Palette.tileAmber, uiString(SettingsPage.UNITS.titleRes),
+            uiString(R.string.settings_hub_units_subtitle)) { onOpen(SettingsPage.UNITS) }
+        SettingsHubDivider()
+        SettingsHubRow(Icons.Filled.Brush, Palette.tileIndigo, uiString(SettingsPage.APPEARANCE.titleRes),
+            uiString(R.string.settings_hub_appearance_subtitle)) { onOpen(SettingsPage.APPEARANCE) }
+        SettingsHubDivider()
+        SettingsHubRow(Icons.Filled.GridView, Palette.tileViolet, uiString(SettingsPage.FEATURES.titleRes),
+            uiString(R.string.settings_hub_features_subtitle)) { onOpen(SettingsPage.FEATURES) }
+    }
+    SettingsHubGroup {
+        SettingsHubRow(Icons.Filled.Sensors, Palette.tileSky, uiString(SettingsPage.STRAP.titleRes),
+            uiString(R.string.settings_hub_strap_subtitle)) { onOpen(SettingsPage.STRAP) }
+    }
+    SettingsHubGroup {
+        SettingsHubRow(Icons.Filled.Favorite, Palette.tileCoral, uiString(SettingsPage.RECOVERY.titleRes),
+            uiString(R.string.settings_hub_recovery_subtitle)) { onOpen(SettingsPage.RECOVERY) }
+        SettingsHubDivider()
+        SettingsHubRow(Icons.Filled.Storage, Palette.tileOrange, uiString(SettingsPage.BACKUP.titleRes),
+            uiString(R.string.settings_hub_backup_subtitle)) { onOpen(SettingsPage.BACKUP) }
+    }
+    SettingsHubGroup {
+        SettingsHubRow(Icons.Filled.Science, Palette.tileYellow, uiString(R.string.l10n_settings_screen_test_centre_37b36828),
+            uiString(R.string.settings_hub_test_centre_subtitle), onOpenTestCentre)
+        SettingsHubDivider()
+        SettingsHubRow(Icons.Filled.Biotech, Palette.tileGray, uiString(SettingsPage.EXPERIMENTAL.titleRes),
+            uiString(R.string.settings_hub_experimental_subtitle)) { onOpen(SettingsPage.EXPERIMENTAL) }
+    }
+    SettingsHubGroup {
+        SettingsHubRow(Icons.Filled.Info, Palette.tileGray, uiString(SettingsPage.ABOUT.titleRes),
+            uiString(R.string.settings_hub_about_subtitle)) { onOpen(SettingsPage.ABOUT) }
     }
 }

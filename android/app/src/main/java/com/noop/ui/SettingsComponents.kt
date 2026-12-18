@@ -16,11 +16,13 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material3.Icon
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -28,9 +30,11 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.noop.R
 
@@ -114,9 +118,10 @@ internal fun SettingsCard(
     blurb: String,
     content: @Composable () -> Unit,
 ) {
+    val headerHidden = LocalSettingsSectionHeaderHidden.current
     NoopCard(padding = Metrics.space24, tint = Palette.accent) {
         Column(verticalArrangement = Arrangement.spacedBy(Metrics.screenRowSpacing)) {
-            Column(verticalArrangement = Arrangement.spacedBy(Metrics.space4)) {
+            if (!headerHidden) Column(verticalArrangement = Arrangement.spacedBy(Metrics.space4)) {
                 Overline("Settings")
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
@@ -242,4 +247,87 @@ internal fun SettingsAttributionRow(repo: String, note: String) {
             color = Palette.textTertiary,
         )
     }
+}
+
+// MARK: - Settings hub (ports StrandDesign/SettingsList.swift)
+
+/**
+ * True inside a Settings page that holds a single section, whose page header already names it, so the
+ * [SettingsCard] does not print the same title a second time. Twin of Apple's
+ * `settingsSectionHeaderHidden` environment value.
+ */
+internal val LocalSettingsSectionHeaderHidden = staticCompositionLocalOf { false }
+
+/** A grouped card of Settings hub rows. Put a [SettingsHubDivider] between rows. */
+@Composable
+internal fun SettingsHubGroup(content: @Composable () -> Unit) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(Metrics.cardRadius))
+            .background(Palette.surfaceRaised)
+            .padding(vertical = Metrics.space4),
+    ) {
+        content()
+    }
+}
+
+/**
+ * One Settings hub row: a filled colour tile with a white glyph, a title, an optional one-line
+ * description and a trailing chevron. Tapping it opens the page that holds the section's controls.
+ */
+@Composable
+internal fun SettingsHubRow(
+    icon: ImageVector,
+    tint: Color,
+    title: String,
+    subtitle: String?,
+    onClick: () -> Unit,
+) {
+    val interaction = remember { MutableInteractionSource() }
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = Metrics.settingsRowMinHeight)
+            .liquidPress(interaction)
+            .clickable(interactionSource = interaction, indication = null, role = Role.Button, onClick = onClick)
+            .padding(horizontal = Metrics.space16),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(Metrics.space16),
+    ) {
+        Box(
+            modifier = Modifier
+                .size(Metrics.settingsTileSize)
+                .clip(RoundedCornerShape(Metrics.settingsTileRadius))
+                .background(tint),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(icon, contentDescription = null, tint = Color.White, modifier = Modifier.size(20.dp))
+        }
+        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Metrics.space2)) {
+            Text(title, style = NoopType.body.copy(fontWeight = FontWeight.SemiBold),
+                 color = Palette.textPrimary)
+            if (subtitle != null) {
+                Text(subtitle, style = NoopType.subhead, color = Palette.textSecondary, maxLines = 2)
+            }
+        }
+        Icon(
+            Icons.AutoMirrored.Filled.KeyboardArrowRight,
+            contentDescription = null,
+            tint = Palette.textTertiary,
+            modifier = Modifier.size(24.dp),
+        )
+    }
+}
+
+/** The hairline between two hub rows. It starts after the icon tile, under the text. */
+@Composable
+internal fun SettingsHubDivider() {
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(start = Metrics.space16 + Metrics.settingsTileSize + Metrics.space16, end = Metrics.space16)
+            .height(Metrics.divider)
+            .background(Palette.hairline),
+    )
 }

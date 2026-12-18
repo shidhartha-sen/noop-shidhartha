@@ -141,6 +141,22 @@ public enum StrandPalette {
     /// Liquid-scene activity tint shared by heart-rate feedback and transient sync chrome.
     public static let liquidHeart = Color(light: "#D94C64", dark: "#FF6B81")
 
+    /// Settings hub icon tiles: the filled rounded square behind each row's white glyph. Chrome only,
+    /// never a data colour. Light mode runs a shade deeper so the white glyph keeps its contrast on a
+    /// bright canvas. Mirrors the Android `Palette.tile*` tokens.
+    public static let tileBlue   = Color(light: "#4F7FE0", dark: "#6E9BF0")
+    public static let tileAmber  = Color(light: "#E09A38", dark: "#F2B45C")
+    public static let tileRed    = Color(light: "#D9433D", dark: "#E8564F")
+    public static let tileOrange = Color(light: "#E07D4A", dark: "#F29A6B")
+    public static let tileIndigo = Color(light: "#5559D6", dark: "#6F73E8")
+    public static let tileSky    = Color(light: "#5C98CC", dark: "#7FB2DD")
+    public static let tileViolet = Color(light: "#9A7AE6", dark: "#B79CF2")
+    public static let tilePink   = Color(light: "#E07FB8", dark: "#F2A6D2")
+    public static let tileYellow = Color(light: "#C29E2A", dark: "#D9B442")
+    public static let tileGreen  = Color(light: "#5FAE45", dark: "#8CCB6A")
+    public static let tileCoral  = Color(light: "#E06E52", dark: "#EF8C72")
+    public static let tileGray   = Color(light: "#7D8590", dark: "#8E959F")
+
     // MARK: - Chart style (data-viz colour mode) — Titanium (brand) or Classic (throwback)
     //
     // Set from `@AppStorage(ChartStyle.storageKey)` at the app root. The DATA-RAMP accessors below

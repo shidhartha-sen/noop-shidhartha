@@ -2895,4 +2895,18 @@
     <string name="sleep_trends_title">趋势</string>
     <string name="metric_info_charge_body">你的恢复程度。主要依据昨晚的心率变异性（HRV）与你个人基线的对比，并结合静息心率、睡眠、呼吸频率和皮肤温度。NOOP 需要几个夜晚来了解你的基线。</string>
     <string name="metric_info_effort_body">你的心脏今天有多努力。处于更高心率区间的时间权重更大，采用对数 0–100 量表：轻松的日子得分较低，全力以赴的一天接近 100。步数和活动能量计入长时间的轻松活动。</string>
+    <string name="settings_hub_screen_subtitle">你的数据、你的手环，以及 NOOP 的工作方式。全部在这部手机上。</string>
+    <string name="settings_hub_back">返回</string>
+    <string name="settings_hub_features">功能</string>
+    <string name="settings_hub_experimental">实验性</string>
+    <string name="settings_hub_profile_subtitle">身体、年龄和心率区间</string>
+    <string name="settings_hub_units_subtitle">距离、身高、体重等</string>
+    <string name="settings_hub_appearance_subtitle">主题、颜色和应用图标</string>
+    <string name="settings_hub_features_subtitle">饮水、日志和锻炼</string>
+    <string name="settings_hub_strap_subtitle">名称、连接和手环日志</string>
+    <string name="settings_hub_recovery_subtitle">重新学习你的恢复基线</string>
+    <string name="settings_hub_backup_subtitle">导出或导入你的全部数据</string>
+    <string name="settings_hub_test_centre_subtitle">测试、手环日志和探测</string>
+    <string name="settings_hub_experimental_subtitle">早期功能和诊断</string>
+    <string name="settings_hub_about_subtitle">版本、帮助和致谢</string>
 </resources>

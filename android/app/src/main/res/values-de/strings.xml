@@ -2938,4 +2938,18 @@
     <string name="sleep_trends_title">Trends</string>
     <string name="metric_info_charge_body">Wie erholt du bist. Im Mittelpunkt steht die HRV der letzten Nacht im Vergleich zu deinem eigenen Ausgangswert, dazu Ruhepuls, Schlaf, Atemfrequenz und Hauttemperatur. NOOP braucht einige Nächte, um deinen Ausgangswert zu lernen.</string>
     <string name="metric_info_effort_body">Wie hart dein Herz heute gearbeitet hat. Zeit in höheren Herzfrequenzzonen zählt mehr, auf einer logarithmischen Skala von 0–100: Ruhige Tage liegen niedrig, ein Tag mit vollem Einsatz nähert sich 100. Schritte und aktive Energie erfassen lange, lockere Aktivität.</string>
+    <string name="settings_hub_screen_subtitle">Deine Werte, dein Band und wie NOOP funktioniert. Alles auf diesem Telefon.</string>
+    <string name="settings_hub_back">Zurück</string>
+    <string name="settings_hub_features">Funktionen</string>
+    <string name="settings_hub_experimental">Experimentell</string>
+    <string name="settings_hub_profile_subtitle">Körper, Alter und Herzfrequenzzonen</string>
+    <string name="settings_hub_units_subtitle">Distanz, Größe, Gewicht usw.</string>
+    <string name="settings_hub_appearance_subtitle">Design, Farben und App-Symbol</string>
+    <string name="settings_hub_features_subtitle">Trinken, Journal und Trainings</string>
+    <string name="settings_hub_strap_subtitle">Name, Verbindung und Band-Protokoll</string>
+    <string name="settings_hub_recovery_subtitle">Erholungs-Basiswert neu lernen</string>
+    <string name="settings_hub_backup_subtitle">Alle deine Daten exportieren oder importieren</string>
+    <string name="settings_hub_test_centre_subtitle">Tests, Band-Protokoll und Proben</string>
+    <string name="settings_hub_experimental_subtitle">Frühe Funktionen und Diagnose</string>
+    <string name="settings_hub_about_subtitle">Version, Hilfe und Danksagungen</string>
 </resources>

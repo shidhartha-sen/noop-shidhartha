@@ -2941,4 +2941,18 @@
     <string name="sleep_trends_title">Trendy</string>
     <string name="metric_info_charge_body">Jak bardzo jesteś zregenerowany. Opiera się głównie na HRV z ostatniej nocy w porównaniu z Twoją własną linią bazową, a także na tętnie spoczynkowym, śnie, częstości oddechu i temperaturze skóry. NOOP potrzebuje kilku nocy, aby poznać Twoją linię bazową.</string>
     <string name="metric_info_effort_body">Jak ciężko pracowało dziś Twoje serce. Czas w wyższych strefach tętna liczy się bardziej, na logarytmicznej skali 0–100, więc lekkie dni są nisko, a dzień na maksa zbliża się do 100. Kroki i aktywna energia uwzględniają długą, lekką aktywność.</string>
+    <string name="settings_hub_screen_subtitle">Twoje wyniki, twoja opaska i działanie NOOP. Wszystko na tym telefonie.</string>
+    <string name="settings_hub_back">Wstecz</string>
+    <string name="settings_hub_features">Cechy</string>
+    <string name="settings_hub_experimental">Eksperymentalny</string>
+    <string name="settings_hub_profile_subtitle">Ciało, wiek i strefy tętna</string>
+    <string name="settings_hub_units_subtitle">Odległość, wzrost, waga itp.</string>
+    <string name="settings_hub_appearance_subtitle">Motyw, kolory i ikona aplikacji</string>
+    <string name="settings_hub_features_subtitle">Nawodnienie, dziennik i treningi</string>
+    <string name="settings_hub_strap_subtitle">Nazwa, połączenie i dziennik opaski</string>
+    <string name="settings_hub_recovery_subtitle">Ponownie ustal bazę regeneracji</string>
+    <string name="settings_hub_backup_subtitle">Eksportuj lub importuj wszystkie dane</string>
+    <string name="settings_hub_test_centre_subtitle">Testy, dziennik opaski i sondy</string>
+    <string name="settings_hub_experimental_subtitle">Wczesne funkcje i diagnostyka</string>
+    <string name="settings_hub_about_subtitle">Wersja, pomoc i podziękowania</string>
 </resources>
