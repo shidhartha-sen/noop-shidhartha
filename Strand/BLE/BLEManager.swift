@@ -2342,6 +2342,11 @@ public final class BLEManager: NSObject, ObservableObject {
             // so offloads complete with zero body frames — hardware-validated, same 8-byte WHOOP4
             // payload over puffin framing. (#78 fork)
             guard command == .toggleRealtimeHR || command == .runHapticsPattern
+                // GET_DATA_RANGE (34): read-only. PROTOCOL_TRANSPORT.md (history sequencing) states a
+                // 5/MG requests the range before history; a 50.43.2.0 strap acks SEND_HISTORICAL_DATA
+                // with state 11 and then delivers nothing when the range was never asked for.
+                // Diagnostic branch: sent only from beginBackfill, ahead of the history request.
+                || command == .getDataRange
                 || command == .setAlarmTime || command == .getAlarmTime
                 || command == .runAlarm || command == .disableAlarm
                 // REBOOT_STRAP (29) over puffin: opcode shared with 4.0, framing is the puffin form built
@@ -2608,13 +2613,26 @@ public final class BLEManager: NSObject, ObservableObject {
         // [0x00] (empty → 0 frames on a clean stable link with ~2k records pending); the Mac ground-truth
         // offload (re/sync_openwhoop.py, re/diagnose_biometrics.py) uses [0x00] too. Plain offload — the
         // strap streams HISTORY_START → type-47 records → HISTORY_END (acked) … → HISTORY_COMPLETE.
-        send(.sendHistoricalData, payload: [0x00], writeType: .withResponse)
-        armBackfillTimeout()
-        log("Backfill: session started — historical offload requested")
         if selectedModel.deviceFamily == .whoop5 {
             whoop5RawDiagRemaining = BLEManager.whoop5RawDiagBudget
             log("diag: raw puffin notify logging armed for the next \(BLEManager.whoop5RawDiagBudget) notifications (offload)")
+            // Range before history (see the GET_DATA_RANGE allowlist clause). The range reply is pending
+            // then final, so give it a moment before the history request goes out. Re-check that this
+            // session is still the live one, since a disconnect in between ends it.
+            send(.getDataRange)
+            log("diag: GET_DATA_RANGE sent ahead of SEND_HISTORICAL_DATA (5/MG range-before-history)")
+            armBackfillTimeout()
+            DispatchQueue.main.asyncAfter(deadline: .now() + 3.0) { [weak self] in
+                guard let self, self.backfilling, self.connectHandshakeDone else { return }
+                self.send(.sendHistoricalData, payload: [0x00], writeType: .withResponse)
+                self.armBackfillTimeout()
+                self.log("Backfill: session started — historical offload requested (after range)")
+            }
+            return true
         }
+        send(.sendHistoricalData, payload: [0x00], writeType: .withResponse)
+        armBackfillTimeout()
+        log("Backfill: session started — historical offload requested")
         return true
     }
 
@@ -7567,6 +7585,11 @@ extension BLEManager: @preconcurrency CBPeripheralDelegate {
                     whoop5RawDiagDrops = drops
                     log("diag rx \(charTag) len=\(bytes.count) frames=\(completedFrames.count) backfilling=\(backfilling)\(dropNote) hex=\(shown)\(more)")
                     if whoop5RawDiagRemaining == 0 { log("diag: raw puffin notify budget used up") }
+                }
+                for frame in completedFrames where frame.count > 15 && frame[8] == 0x24
+                    && frame[10] == WhoopCommand.sendHistoricalData.rawValue {
+                    // PROTOCOL_COMMANDS.md: command 22 returns state plus two zero bytes.
+                    log("diag: SEND_HISTORICAL_DATA ack result=\(frame[12]) state=\(frame[13])")
                 }
                 for frame in completedFrames {
                     let isOffload = backfilling && BLEManager.isOffloadFrame(frame, family: .whoop5)
