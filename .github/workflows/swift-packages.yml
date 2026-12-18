@@ -41,72 +41,101 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  test:
+  # ONE macOS job for every package, not a matrix leg per package. Hosted macOS runners have been so
+  # scarce on this fork that queued legs were cancelled ("not acquired by Runner ... even after multiple
+  # attempts") before they ever started, and an 11-leg matrix needed 11 separate runner grants. A single
+  # job needs one. Each package is its own step, and `if: !cancelled()` keeps a failure in one from
+  # hiding the result of the rest.
+  packages:
     runs-on: macos-15
-    strategy:
-      fail-fast: false
-      # macOS hosted runners are scarce on this fork: queued matrix legs were cancelled after ~15 min
-      # without ever starting. Legs held back by max-parallel do not count as queued, so none time out.
-      max-parallel: 1
-      matrix:
-        package:
-          - WhoopProtocol
-          - OuraProtocol
-          - PolarProtocol
-          - WhoopStore
-          - StrandAnalytics
-          - StrandImport
-          - StrandDesign
-          - NoopLocalAccess
+    timeout-minutes: 90
     steps:
       - name: Checkout
         uses: actions/checkout@v5
 
-      - name: Build ${{ matrix.package }}
-        run: swift build
-        working-directory: Packages/${{ matrix.package }}
+      - name: WhoopProtocol
+        if: ${{ !cancelled() }}
+        run: swift build && swift test
+        working-directory: Packages/WhoopProtocol
 
-      - name: Test ${{ matrix.package }}
-        run: swift test
-        working-directory: Packages/${{ matrix.package }}
+      - name: OuraProtocol
+        if: ${{ !cancelled() }}
+        run: swift build && swift test
+        working-directory: Packages/OuraProtocol
 
-  # The Tools/ SwiftPM packages, which path-depend on Packages/ above and were built by nothing.
-  #
-  # SleepBench is the instrument the sleep work is argued with — #934's stage-fraction tables came out of
-  # it — and #935 added 13 tests that no job ran. A tool whose numbers decide whether a staging change
-  # lands has to keep compiling against the packages it measures, or it bitrots silently and the next
-  # person to reach for it finds it broken. Backfill has no tests yet, so it is build-only.
-  #
-  # SleepPSG has a second, sharper reason to be here. Its variant scores run through a knob-for-knob PORT of
-  # `SleepStagerV2`, and its test suite is what proves that port still reproduces the shipped stager
-  # label-for-label. Without this job the port drifts the first time someone edits a coefficient, and the
-  # tool keeps printing confident numbers about a recipe that no longer exists. The check needs no dataset.
-  tools:
-    runs-on: macos-15
-    strategy:
-      fail-fast: false
-      # macOS hosted runners are scarce on this fork: queued matrix legs were cancelled after ~15 min
-      # without ever starting. Legs held back by max-parallel do not count as queued, so none time out.
-      max-parallel: 1
-      matrix:
-        tool:
-          - SleepBench
-          - SleepPSG
-          - Backfill
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v5
+      - name: PolarProtocol
+        if: ${{ !cancelled() }}
+        run: swift build && swift test
+        working-directory: Packages/PolarProtocol
 
-      - name: Build ${{ matrix.tool }}
-        run: swift build
-        working-directory: Tools/${{ matrix.tool }}
+      - name: WhoopStore
+        if: ${{ !cancelled() }}
+        run: swift build && swift test
+        working-directory: Packages/WhoopStore
 
-      # Only SleepBench has a test target; `swift test` on a package without one fails, so it is guarded.
-      - name: Test ${{ matrix.tool }}
+      - name: StrandAnalytics
+        if: ${{ !cancelled() }}
+        run: swift build && swift test
+        working-directory: Packages/StrandAnalytics
+
+      - name: StrandImport
+        if: ${{ !cancelled() }}
+        run: swift build && swift test
+        working-directory: Packages/StrandImport
+
+      - name: StrandDesign
+        if: ${{ !cancelled() }}
+        run: swift build && swift test
+        working-directory: Packages/StrandDesign
+
+      - name: NoopLocalAccess
+        if: ${{ !cancelled() }}
+        run: swift build && swift test
+        working-directory: Packages/NoopLocalAccess
+
+      # The Tools/ SwiftPM packages, which path-depend on Packages/ above and were built by nothing.
+      #
+      # SleepBench is the instrument the sleep work is argued with — #934's stage-fraction tables came out of
+      # it — and #935 added 13 tests that no job ran. A tool whose numbers decide whether a staging change
+      # lands has to keep compiling against the packages it measures, or it bitrots silently and the next
+      # person to reach for it finds it broken. Backfill has no tests yet, so it is build-only.
+      #
+      # SleepPSG has a second, sharper reason to be here. Its variant scores run through a knob-for-knob PORT of
+      # `SleepStagerV2`, and its test suite is what proves that port still reproduces the shipped stager
+      # label-for-label. Without this job the port drifts the first time someone edits a coefficient, and the
+      # tool keeps printing confident numbers about a recipe that no longer exists. The check needs no dataset.
+      - name: Tools/SleepBench
+        if: ${{ !cancelled() }}
+        # Only SleepBench has a test target; `swift test` on a package without one fails, so it is guarded.
         run: |
+          swift build
           if grep -q 'testTarget' Package.swift; then
             swift test
           else
-            echo "no test target in Tools/${{ matrix.tool }} — build-only"
+            echo "no test target in Tools/SleepBench - build-only"
           fi
-        working-directory: Tools/${{ matrix.tool }}
+        working-directory: Tools/SleepBench
+
+      - name: Tools/SleepPSG
+        if: ${{ !cancelled() }}
+        # Only SleepBench has a test target; `swift test` on a package without one fails, so it is guarded.
+        run: |
+          swift build
+          if grep -q 'testTarget' Package.swift; then
+            swift test
+          else
+            echo "no test target in Tools/SleepPSG - build-only"
+          fi
+        working-directory: Tools/SleepPSG
+
+      - name: Tools/Backfill
+        if: ${{ !cancelled() }}
+        # Only SleepBench has a test target; `swift test` on a package without one fails, so it is guarded.
+        run: |
+          swift build
+          if grep -q 'testTarget' Package.swift; then
+            swift test
+          else
+            echo "no test target in Tools/Backfill - build-only"
+          fi
+        working-directory: Tools/Backfill
