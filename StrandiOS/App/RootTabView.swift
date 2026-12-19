@@ -588,44 +588,28 @@ struct RootTabView: View {
                 VStack(alignment: .leading, spacing: NoopMetrics.space3) {
                     moreSection("Insights", rows: moreInsightsRows)
                     moreSection("Body", rows: [
-                        MoreRow("Live", "Heart rate and strap in real time",
-                                "waveform.path.ecg", StrandPalette.tileRed, .live),
-                        MoreRow("Workouts", "Sessions, effort and heart rate",
-                                "figure.run", StrandPalette.tileOrange, .workouts),
-                        MoreRow("Lift Log", "Programs, sessions and sets",
-                                "dumbbell.fill", StrandPalette.tileAmber, .liftLog),
-                        MoreRow("Health", "Live heart rate and vital signs",
-                                "heart.text.square.fill", StrandPalette.tilePink, .health),
-                        MoreRow("Lab Book", "Bloods, blood pressure and body numbers",
-                                "books.vertical.fill", StrandPalette.tileIndigo, .labBook),
-                        MoreRow("Stress", "Daytime stress and calm",
-                                "bolt.heart.fill", StrandPalette.tileYellow, .stress),
-                        MoreRow("Breathe", "Haptic-paced breathing",
-                                "wind", StrandPalette.tileSky, .breathe),
-                        MoreRow("Intervals", "Silent haptic interval timer",
-                                "timer", StrandPalette.tileGreen, .intervals),
+                        MoreRow("Live", "waveform.path.ecg", StrandPalette.tileRed, .live),
+                        MoreRow("Workouts", "figure.run", StrandPalette.tileOrange, .workouts),
+                        MoreRow("Lift Log", "dumbbell.fill", StrandPalette.tileAmber, .liftLog),
+                        MoreRow("Health", "heart.text.square.fill", StrandPalette.tilePink, .health),
+                        MoreRow("Lab Book", "books.vertical.fill", StrandPalette.tileIndigo, .labBook),
+                        MoreRow("Stress", "bolt.heart.fill", StrandPalette.tileYellow, .stress),
+                        MoreRow("Breathe", "wind", StrandPalette.tileSky, .breathe),
+                        MoreRow("Intervals", "timer", StrandPalette.tileGreen, .intervals),
                         // Experimental beat-to-beat regularity visualization — self-gates on its own consent.
-                        MoreRow("Rhythm", "Beat-to-beat timing, experimental",
-                                "waveform.path", StrandPalette.tileViolet, .rhythm),
+                        MoreRow("Rhythm", "waveform.path", StrandPalette.tileViolet, .rhythm),
                     ])
                     moreSection("Data", rows: [
-                        MoreRow("Your Data, Fused", "Each metric from its best source",
-                                "square.stack.3d.up.fill", StrandPalette.tileIndigo, .fusedRecord),
-                        MoreRow("Apple Health", "Your Apple Health data, charted",
-                                "heart.fill", StrandPalette.tileRed, .appleHealth),
-                        MoreRow("Mi Band", "Your Mi Band data, charted",
-                                "figure.walk.motion", StrandPalette.tileAmber, .miBand),
-                        MoreRow("Data Sources", "Import your history",
-                                "externaldrive.fill", StrandPalette.tileBlue, .dataSources),
-                        MoreRow("Backup & Sync", "Backups to a folder you choose",
-                                "externaldrive.fill.badge.icloud", StrandPalette.tileOrange, .backupSync),
+                        MoreRow("Your Data, Fused", "square.stack.3d.up.fill", StrandPalette.tileIndigo, .fusedRecord),
+                        MoreRow("Apple Health", "heart.fill", StrandPalette.tileRed, .appleHealth),
+                        MoreRow("Mi Band", "figure.walk.motion", StrandPalette.tileAmber, .miBand),
+                        MoreRow("Data Sources", "externaldrive.fill", StrandPalette.tileBlue, .dataSources),
+                        MoreRow("Backup & Sync", "externaldrive.fill.badge.icloud", StrandPalette.tileOrange, .backupSync),
                         // #155: HealthKit-free Apple Health path for sideloaded installs (Siri Shortcut
                         // reads the opt-in Documents/noop_sync.txt drop file).
-                        MoreRow("Shortcuts Export", "Apple Health without HealthKit",
-                                "square.and.arrow.up.fill", StrandPalette.tileViolet, .shortcutsExport),
+                        MoreRow("Shortcuts Export", "square.and.arrow.up.fill", StrandPalette.tileViolet, .shortcutsExport),
                         // The plain 4.0 vs 5.0/MG capability grid — what NOOP reads live off each strap.
-                        MoreRow("NOOP Limitations", "What each WHOOP can read",
-                                "list.bullet.rectangle", StrandPalette.tileGray, .noopLimitations),
+                        MoreRow("NOOP Limitations", "list.bullet.rectangle", StrandPalette.tileGray, .noopLimitations),
                     ])
                     // #805/#811: the v7.3.1 #766 alarm consolidation moved Smart Alarm under a single
                     // "Alarms" sidebar entry (RootView .smartAlarm) but the regression dropped the row
@@ -643,18 +627,12 @@ struct RootTabView: View {
                     // saving (#477) lives here rather than inside Settings: the strap-battery levers are
                     // the ones people reach for when a strap is running down, so they get their own row.
                     moreSection("App", rows: [
-                        MoreRow("Alarms", "Wake alarm and wind-down reminder",
-                                "alarm.fill", StrandPalette.tileAmber, .alarms),
-                        MoreRow("Automations", "Make the strap do things",
-                                "wand.and.stars", StrandPalette.tileViolet, .automations),
-                        MoreRow("Test Centre", "Tests, strap log and probes",
-                                "stethoscope", StrandPalette.tileYellow, .testCentre),
-                        MoreRow("Siri & Shortcuts", "Run NOOP actions hands-free",
-                                "mic.fill", StrandPalette.tileIndigo, .siriShortcuts),
-                        MoreRow("Power saving", "Ease the load on a low battery",
-                                "battery.25", StrandPalette.tileGreen, .powerSaving),
-                        MoreRow("Settings", "Profile, strap, units and more",
-                                "gearshape.fill", StrandPalette.tileGray, .settings),
+                        MoreRow("Alarms", "alarm.fill", StrandPalette.tileAmber, .alarms),
+                        MoreRow("Automations", "wand.and.stars", StrandPalette.tileViolet, .automations),
+                        MoreRow("Test Centre", "stethoscope", StrandPalette.tileYellow, .testCentre),
+                        MoreRow("Siri & Shortcuts", "mic.fill", StrandPalette.tileIndigo, .siriShortcuts),
+                        MoreRow("Power saving", "battery.25", StrandPalette.tileGreen, .powerSaving),
+                        MoreRow("Settings", "gearshape.fill", StrandPalette.tileGray, .settings),
                     ])
                 }
             }
@@ -685,22 +663,16 @@ struct RootTabView: View {
     /// top-level tab and is not listed under More.
     private var moreInsightsRows: [MoreRow] {
         var rows = [
-            MoreRow("What Moves You", "What lifts or lowers your scores",
-                    "wand.and.sparkles", StrandPalette.tileViolet, .insightsHub),
-            MoreRow("Intelligence", "Your scores, worked out on-device",
-                    "brain.head.profile", StrandPalette.tileIndigo, .intelligence),
+            MoreRow("What Moves You", "wand.and.sparkles", StrandPalette.tileViolet, .insightsHub),
+            MoreRow("Intelligence", "brain.head.profile", StrandPalette.tileIndigo, .intelligence),
         ]
         if #unavailable(iOS 26.0) {
-            rows.append(MoreRow("Journal", "Your daily checklist",
-                                "book.closed.fill", StrandPalette.tileAmber, .journal))
+            rows.append(MoreRow("Journal", "book.closed.fill", StrandPalette.tileAmber, .journal))
         }
         rows += [
-            MoreRow("Insights", "How your habits and metrics relate",
-                    "lightbulb.fill", StrandPalette.tileYellow, .insights),
-            MoreRow("Explore", "Every metric, one tap deep",
-                    "square.grid.2x2.fill", StrandPalette.tileSky, .explore),
-            MoreRow("Compare", "Overlay metrics on one chart",
-                    "rectangle.split.2x1.fill", StrandPalette.tileGreen, .compare),
+            MoreRow("Insights", "lightbulb.fill", StrandPalette.tileYellow, .insights),
+            MoreRow("Explore", "square.grid.2x2.fill", StrandPalette.tileSky, .explore),
+            MoreRow("Compare", "rectangle.split.2x1.fill", StrandPalette.tileGreen, .compare),
         ]
         return rows
     }
@@ -803,24 +775,23 @@ private enum MoreDestination: Hashable {
 
 
 /// One tappable destination row in the More index: a `NavigationLink` pushing `route`, labelled with the
-/// Settings hub's own row (`SettingsHubRowLabel`: a `tint` tile with a white `icon`, the title, the
-/// subtitle line and a chevron) and pressed with the hub's `LiquidPressStyle`, so a More row and a
+/// Settings hub's own row (`SettingsHubRowLabel`: a `tint` tile with a white `icon`, the title and
+/// a chevron) and pressed with the hub's `LiquidPressStyle`, so a More row and a
 /// Settings row are the same row.
 private struct MoreRow: View {
     let title: LocalizedStringKey
-    let subtitle: LocalizedStringKey
-    let icon: String
+        let icon: String
     let tint: Color
     let route: MoreDestination
 
-    init(_ title: LocalizedStringKey, _ subtitle: LocalizedStringKey, _ icon: String, _ tint: Color,
+    init(_ title: LocalizedStringKey, _ icon: String, _ tint: Color,
          _ route: MoreDestination) {
-        self.title = title; self.subtitle = subtitle; self.icon = icon; self.tint = tint; self.route = route
+        self.title = title; self.icon = icon; self.tint = tint; self.route = route
     }
 
     var body: some View {
         NavigationLink(value: route) {
-            SettingsHubRowLabel(systemImage: icon, tint: tint, title: title, subtitle: subtitle)
+            SettingsHubRowLabel(systemImage: icon, tint: tint, title: title)
         }
         .tapButtonStyle(LiquidPressStyle())
     }
