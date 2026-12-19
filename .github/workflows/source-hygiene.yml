@@ -39,6 +39,13 @@ jobs:
       - name: Detached doc comments (regression gate)
         run: python3 Tools/doc_comment_lint.py
 
+      # docs/DESIGN_RULES.md as a gate: rounded type, literal Android font sizes, and shadows or gradients
+      # painting cards in Apple screen code. Today's sites are grandfathered per file and rule in
+      # Tools/design_lint_baseline.txt, so this fails only on NEW ones and ratchets DOWN like the doc
+      # comment gate above. Stdlib-only, a second or two.
+      - name: Design rules (regression gate)
+        run: python3 Tools/design_lint.py
+
       # The constructed arithmetic examples that docs/PROTOCOL_SENSORS.md and PROTOCOL_ECG.md tell
       # readers to run. Stdlib-only and finishes in well under a second, so it rides along in this
       # already-running job on every PR rather than behind a docs/** filter, which would need a
