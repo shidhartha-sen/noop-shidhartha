@@ -32,6 +32,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.CompareArrows
+import androidx.compose.material.icons.automirrored.filled.DirectionsRun
 import androidx.compose.material.icons.automirrored.filled.TrendingUp
 import androidx.compose.material.icons.filled.Air
 import androidx.compose.material.icons.filled.Add
@@ -169,6 +170,9 @@ internal enum class Destination(
     Insights("insights", R.string.nav_insights, Icons.Filled.Insights),
     // The Journal page (daily checklist + week strip): a bar tab, mirroring the iOS 26 Journal tab.
     Journal("journal", R.string.nav_journal, Icons.Filled.Book),
+    // The Fitness page (day strip, the day's sessions, routines, day metrics): a bar tab after Journal,
+    // mirroring the iOS Fitness tab.
+    Fitness("fitness", R.string.nav_fitness, Icons.AutoMirrored.Filled.DirectionsRun),
     Explore("explore", R.string.nav_explore, Icons.Filled.Explore),
     Compare("compare", R.string.nav_compare, Icons.AutoMirrored.Filled.CompareArrows),
 
@@ -745,6 +749,14 @@ fun AppRoot(viewModel: AppViewModel = viewModel()) {
                 composable(Destination.Journal.route) {
                     JournalScreen(viewModel, onOpenInsights = { nav.navigateTopLevel(Destination.Insights.route) })
                 }
+                composable(Destination.Fitness.route) {
+                    FitnessScreen(
+                        vm = viewModel,
+                        onOpenCoach = { nav.navigateTopLevel(Destination.Coach.route) },
+                        onOpenHistory = { nav.navigate(Destination.Workouts.route) },
+                        onOpenSettings = { nav.navigate(Destination.Settings.route) },
+                    )
+                }
                 composable(Destination.Compare.route) { CompareScreen(viewModel) }
                 composable(Destination.Health.route) {
                     HealthScreen(
@@ -1090,7 +1102,7 @@ private fun MoreRow(dest: Destination, onClick: () -> Unit) {
 /** A single bottom-bar nav slot: the destination it switches to, plus the bar-specific icon/label. */
 internal data class BarTab(val dest: Destination, val icon: ImageVector, @StringRes val labelRes: Int)
 
-/** The nav slots: Today · Trends · Journal · More in the capsule, and Coach as its own round island at
+/** The nav slots: Today · Trends · Journal · Fitness · More in the capsule, and Coach as its own round island at
  *  the far right (iOS 26 gives Coach the bar's separate trailing slot). More is special-cased (it opens
  *  its page rather than a listed route) and Coach is split out, both at the call site. */
 internal val barLeadingTabs = listOf(
@@ -1106,6 +1118,8 @@ internal val barTrailingTabs = listOf(
     // Journal sits between Trends and More, as on iOS 26 (book.closed there). Sleep is not a tab: it opens
     // from Today's Rest gauge and sleep card, the one sleep screen (see [metricDetailRoute]).
     BarTab(Destination.Journal, Icons.Filled.Book, R.string.nav_journal),
+    // Fitness follows Journal, as on iOS (figure.run there).
+    BarTab(Destination.Fitness, Icons.AutoMirrored.Filled.DirectionsRun, R.string.nav_fitness),
     // #2218: Coach was promoted to a top-level tab on iOS and this side did not follow, so it sat in
     // the More list while the comment above claimed the two bars matched. AutoAwesome is the sparkles
     // glyph iOS uses, and the same one the More row already shows, so the entry a wearer has learned
