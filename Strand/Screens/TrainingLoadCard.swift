@@ -110,7 +110,8 @@ struct TrainingLoadCard: View {
                 ChartCard(
                     title: "Training Load",
                     subtitle: subtitle(for: tl),
-                    trailing: latest.map { signed($0.balance) },
+                    // No trailing figure: the footer's "Form" already states the latest balance, and a
+                    // second, unlabelled copy of it in the header would say the same fact twice.
                     height: NoopMetrics.chartHeight,
                     chart: {
                         VStack(alignment: .leading, spacing: NoopMetrics.space2) {
@@ -171,7 +172,7 @@ struct TrainingLoadCard: View {
                 VStack(spacing: NoopMetrics.space2) {
                     Text("Needs \(Self.minimum)+ consecutive days of Effort to begin. \(contiguousDays) so far.")
                         .font(StrandFont.subhead)
-                        .foregroundStyle(StrandPalette.textTertiary)
+                        .foregroundStyle(StrandPalette.textSecondary)
                         .multilineTextAlignment(.center)
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)

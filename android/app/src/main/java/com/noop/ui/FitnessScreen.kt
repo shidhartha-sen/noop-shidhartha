@@ -212,6 +212,25 @@ private fun MenuRow(icon: ImageVector, label: String, trailing: ImageVector? = n
     )
 }
 
+/**
+ * The day header's round "+": a solid flat-card disc, as it was before the header buttons took the disc
+ * chrome. It sits in the page, not in the title row, so it keeps the in-page look. Twin of the iOS "+".
+ */
+@Composable
+private fun CircleGlyph(icon: ImageVector, description: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    Box(
+        contentAlignment = Alignment.Center,
+        modifier = modifier
+            .size(Metrics.iconButton + Metrics.space8)
+            .clip(CircleShape)
+            .background(Palette.cardFlat)
+            .clickable(onClick = onClick)
+            .semantics { contentDescription = description },
+    ) {
+        Icon(icon, contentDescription = null, tint = Palette.textPrimary, modifier = Modifier.size(Metrics.iconSmall))
+    }
+}
+
 // MARK: - Week strip
 
 @Composable
@@ -257,8 +276,18 @@ private fun WeekStrip(selectedDay: String, today: String, activeDays: Set<String
                 }
             }
             if (selectedDay != today) {
-                Box(Modifier.align(Alignment.CenterStart)) {
-                    HeaderDiscButton(Icons.AutoMirrored.Filled.ArrowBack, uiString(R.string.fitness_back_to_today)) { onSelect(today) }
+                val backLabel = uiString(R.string.fitness_back_to_today)
+                Box(
+                    contentAlignment = Alignment.Center,
+                    modifier = Modifier
+                        .align(Alignment.CenterStart)
+                        .size(Metrics.iconButton + Metrics.space4)
+                        .clip(CircleShape)
+                        .background(Palette.surfaceRaised)
+                        .clickable { onSelect(today) }
+                        .semantics { contentDescription = backLabel },
+                ) {
+                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = null, tint = Palette.textPrimary, modifier = Modifier.size(Metrics.iconSmall))
                 }
             }
         }
@@ -278,7 +307,7 @@ private fun DayPill(day: FitnessDayStrip.Day, letter: String, modifier: Modifier
             .clickable(onClick = onClick)
             .padding(vertical = Metrics.space8),
     ) {
-        Text(letter, style = NoopType.caption, color = Palette.textSecondary)
+        Text(letter, style = NoopType.caption, color = Palette.textTertiary)
         Text(
             day.dayOfMonth.toString(),
             style = NoopType.bodyNumber,
@@ -365,7 +394,7 @@ private fun DaySection(
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(title, style = NoopType.headline, color = Palette.textPrimary, modifier = Modifier.weight(1f).semantics { heading() })
             Box {
-                HeaderDiscButton(Icons.Filled.Add, uiString(R.string.fitness_add)) { menu = true }
+                CircleGlyph(Icons.Filled.Add, uiString(R.string.fitness_add), onClick = { menu = true })
                 DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
                     MenuRow(Icons.Filled.FitnessCenter, uiString(R.string.fitness_start_workout)) { menu = false; onStart() }
                     MenuRow(Icons.AutoMirrored.Filled.DirectionsWalk, uiString(R.string.fitness_log_activity)) { menu = false; onLog() }
@@ -433,7 +462,7 @@ private fun WorkoutDayRow(row: WorkoutRow, onClick: () -> Unit) {
             ) {
                 Icon(sportIcon(row.sport), contentDescription = null, tint = Palette.effortColor, modifier = Modifier.size(Metrics.iconSmall))
             }
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Metrics.space2)) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Metrics.space4)) {
                 Text(WorkoutEditing.displaySport(row.sport), style = NoopType.headline, color = Palette.textPrimary)
                 Text(subtitle, style = NoopType.subhead, color = Palette.textSecondary)
             }
@@ -455,7 +484,7 @@ private fun RoutinesSection(onCreateCardio: () -> Unit) {
         NoopCard {
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(Metrics.space8),
+                verticalArrangement = Arrangement.spacedBy(Metrics.space4),
                 modifier = Modifier.fillMaxWidth().padding(vertical = Metrics.space12),
             ) {
                 Text(uiString(R.string.fitness_no_routines), style = NoopType.headline, color = Palette.textPrimary)

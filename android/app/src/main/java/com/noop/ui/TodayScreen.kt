@@ -563,7 +563,7 @@ fun TodayScreen(
     // SharedPreferences isn't reactive, so it's mirrored into local state and re-read when the editor saves.
     var showDashboardEditor by remember { mutableStateOf(false) }
     var enabledDashboardCards by remember { mutableStateOf(DashboardCardPrefs.enabled(context)) }
-    // #today-hosted-cards: the Trends/Sleep cards hosted in Today (empty/opt-in). Mirrored into local
+    // #today-hosted-cards: the Sleep/Stress cards hosted in Today (empty/opt-in). Mirrored into local
     // state like the dashboard selection and re-read when the hosted-cards editor saves.
     var showHostedEditor by remember { mutableStateOf(false) }
     var enabledHostedCards by remember { mutableStateOf(HostedCardPrefs.enabled(context)) }
@@ -1852,7 +1852,6 @@ fun TodayScreen(
                             if (selectedDayOffset == 0) {
                                 Spacer(Modifier.height(Metrics.sectionGap - 12.dp))
                                 HostedCardsSection(
-                                    effortScale = effortScale,
                                     onOpenStress = onOpenStress,
                                     onOpenSleep = onOpenSleep,
                                     onOpenMetric = onOpenMetric,
@@ -1936,10 +1935,9 @@ fun TodayScreen(
                             days = days,
                             onOpenJournal = onOpenJournal,
                         )
-                        // #today-hosted-cards: the Trends/Sleep cards the user pulled into Today, in
+                        // #today-hosted-cards: the Sleep/Stress cards the user pulled into Today, in
                         // arranged order. Each is the SAME card its home tab renders (a mirror).
                         TodaySection.ADDED_CARDS -> HostedCardsSection(
-                            effortScale = effortScale,
                             onOpenStress = onOpenStress,
                             onOpenSleep = onOpenSleep,
                             onOpenMetric = onOpenMetric,
@@ -1955,12 +1953,6 @@ fun TodayScreen(
         // Auto-detect workouts (MVP, opt-in, default OFF), a NON-DESTRUCTIVE "looks like a workout?"
         // card that suggests logging a detected sustained-elevated-HR bout. Renders nothing when the
         // toggle is off or there's nothing to suggest. Save → a manual "Workout" row; × → dismissed forever.
-        // The week-in-review digest with its week stepper and share button, moved here from the retired
-        // Trends screen. Below the arranged cards, Today only (the digest is anchored on this week).
-        // Twin of the Swift Today's WeekInReviewCard.
-        if (selectedDayOffset == 0) {
-            item { WeekInReviewCard(vm = viewModel, recentDays = days) }
-        }
         if (selectedDayOffset == 0) {
             item { AutoWorkoutNudgeCard(viewModel = viewModel, days = days) }
         }
@@ -2109,7 +2101,7 @@ fun TodayScreen(
         )
     }
 
-    // #today-hosted-cards: the add/remove/reorder editor for the Trends/Sleep cards hosted in Today. Saves
+    // #today-hosted-cards: the add/remove/reorder editor for the Sleep/Stress cards hosted in Today. Saves
     // the selection and re-reads it into local state so the Added-cards section reflects it immediately.
     if (showHostedEditor) {
         HostedCardsEditorDialog(
@@ -3936,7 +3928,7 @@ private fun TodayEditAction(
 }
 
 /**
- * #today-hosted-cards render: the Trends/Sleep cards hosted in Today, in arranged order. Each case renders
+ * #today-hosted-cards render: the Sleep/Stress cards hosted in Today, in arranged order. Each case renders
  * the SAME card its home tab uses (a mirror, not a copy) so the two never diverge. P0 hosts only Sleep
  * marks; its logging callback mirrors the Sleep tab's exactly (external log + metric-series upsert +
  * confirmation toast). Renders nothing when [cards] is empty. Twin of the iOS `hostedCardsSection`.
@@ -3946,10 +3938,6 @@ private fun HostedCardsSection(
     cards: List<HostedCard>,
     days: List<DailyMetric>,
     viewModel: AppViewModel,
-    // Passed in rather than read here: Today already resolved it once for its own tiles, and reading
-    // SharedPreferences per hosted card per recomposition would put a synchronous file read on the
-    // composition path of a screen that recomposes often.
-    effortScale: EffortScale,
     onOpenStress: () -> Unit,
     onOpenSleep: () -> Unit,
     onOpenMetric: (String) -> Unit,
@@ -4088,10 +4076,6 @@ private fun HostedCardsSection(
             ) {
             when (card) {
                 HostedCard.STRESS_TODAY -> StressTodayCard(stressCurve, stressActivityMaskedHours, onOpen = open)
-                // The Trends-origin trends. `resolveMetric` walks the `days` already in hand, so these
-                // need no model build and no gate, unlike the sleep and stress cards above.
-                HostedCard.TREND_HRV, HostedCard.TREND_RESTING_HR, HostedCard.TREND_EFFORT ->
-                    TrendHostCard(card, days, effortScale)
                 HostedCard.SLEEP_MARKS -> SleepMarkCard(
                     onMark = { type ->
                         val mark = SleepMark.now(type)
@@ -4794,7 +4778,7 @@ internal fun <T> EditableVisibilityRows(
     // true (opt-in: un-hosting the last card is valid).
     allowEmpty: Boolean = false,
     // Optional grouping key for the Hidden ("Available") list. When set (the hosted-cards editor passes the
-    // card's origin, e.g. "Sleep" / "Trends"), the Available items render under one sub-header per group so
+    // card's origin, e.g. "Sleep" / "Stress"), the Available items render under one sub-header per group so
     // a user browses by origin. null (Today sections, Key Metrics, Your Cards) keeps the flat list. The
     // Shown list stays flat — it is the user's own cross-origin order. Twin of the Swift EditableLayoutList.
     hiddenGroup: ((T) -> String)? = null,
@@ -4872,7 +4856,7 @@ internal fun <T> EditableVisibilityRows(
                 modifier = Modifier.padding(vertical = Metrics.space12),
             )
         } else if (hiddenGroup != null) {
-            // Grouped Available list: one sub-header per origin ("Sleep", "Trends"). Remove by identity
+            // Grouped Available list: one sub-header per origin ("Sleep", "Stress"). Remove by identity
             // (items are unique) so the move is index-free across the regrouped display.
             val buckets = LinkedHashMap<String, MutableList<T>>()
             hidden.forEach { item -> buckets.getOrPut(hiddenGroup(item)) { ArrayList() }.add(item) }
@@ -5006,7 +4990,7 @@ private fun DashboardCardsEditorDialog(
 }
 
 /**
- * #today-hosted-cards: the add/remove/reorder editor for the Trends/Sleep cards hosted in Today. Clone of
+ * #today-hosted-cards: the add/remove/reorder editor for the Sleep/Stress cards hosted in Today. Clone of
  * [DashboardCardsEditorDialog] over [HostedCard], with ONE difference — Done is always enabled, because an
  * EMPTY hosted set is valid (the feature is opt-in; hosting nothing simply hides the Added-cards section).
  * Reuses the shared [EditableVisibilityRows]. Twin of the iOS `HostedCardsCustomizationPage`.
@@ -5050,7 +5034,7 @@ private fun HostedCardsEditorDialog(
                     hidden = hidden,
                     itemTitle = { titleFor.getValue(it) },
                     allowEmpty = true,   // hosting is opt-in: un-hosting the last card is valid
-                    hiddenGroup = { originFor.getValue(it) },   // group the Available list by origin tab ("Sleep", "Trends")
+                    hiddenGroup = { originFor.getValue(it) },   // group the Available list by origin tab ("Sleep", "Stress")
                 )
 
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -5312,7 +5296,7 @@ private fun TodayLayoutEditorDialog(
                     },
                 )
 
-                // #today-hosted-cards: hand-off to the editor that chooses WHICH Trends/Sleep cards the
+                // #today-hosted-cards: hand-off to the editor that chooses WHICH Sleep/Stress cards the
                 // "Added Cards" section hosts (the section row above only reorders/hides the section).
                 TextButton(
                     onClick = onEditAdded,

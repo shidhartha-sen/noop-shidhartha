@@ -20,7 +20,7 @@ where Item: Identifiable & Equatable, Options: View {
     /// hosted-cards page (#today-hosted-cards) is opt-in, so it passes `true` to allow un-hosting the last.
     var allowEmpty: Bool = false
     /// Optional grouping key for the Hidden ("Available") list. When set (the hosted-cards page passes the
-    /// card's origin, e.g. "Sleep" / "Trends"), the Available items are split into one titled Section per
+    /// card's origin, e.g. "Sleep" / "Stress"), the Available items are split into one titled Section per
     /// group so a user browses by origin instead of one flat list. nil (Today sections, Key Metrics, Your
     /// Cards) keeps the single flat Available section. The Shown list stays flat — it is the user's own
     /// cross-origin order.
@@ -68,7 +68,7 @@ where Item: Identifiable & Equatable, Options: View {
                         .foregroundStyle(StrandPalette.textTertiary)
                 }
             } else if group != nil {
-                // Grouped Available list: one titled Section per origin (e.g. "Sleep", "Trends"), so the
+                // Grouped Available list: one titled Section per origin (e.g. "Sleep", "Stress"), so the
                 // hidden cards read by category. The last group carries the shared restore-hint footer.
                 let groups = groupedHidden
                 ForEach(groups.indices, id: \.self) { i in

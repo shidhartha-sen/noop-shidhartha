@@ -54,14 +54,11 @@ fun TrainingLoadCard(days: List<DailyMetric>, modifier: Modifier = Modifier) {
 
     NoopCard(modifier = modifier) {
         Column(verticalArrangement = Arrangement.spacedBy(Metrics.space12)) {
-            Row(verticalAlignment = Alignment.Top) {
-                Column(Modifier.weight(1f)) {
-                    Overline(text = stringResource(R.string.trends_training_load))
-                    Text(subtitle, style = NoopType.footnote, color = Palette.textTertiary)
-                }
-                if (latest != null) {
-                    Text(signed(latest.balance), style = NoopType.bodyNumber, color = Palette.textPrimary)
-                }
+            // No trailing figure: the "Form" stat below already states the latest balance, and a second,
+            // unlabelled copy of it in the header would say the same fact twice. Twin of the Swift card.
+            Column {
+                Overline(text = stringResource(R.string.trends_training_load))
+                Text(subtitle, style = NoopType.footnote, color = Palette.textTertiary)
             }
 
             if (!result.isAvailable) {
@@ -71,8 +68,8 @@ fun TrainingLoadCard(days: List<DailyMetric>, modifier: Modifier = Modifier) {
                         TrainingLoadEngine.standard.minimumDays,
                         result.contiguousDays,
                     ),
-                    style = NoopType.body,
-                    color = Palette.textTertiary,
+                    style = NoopType.subhead,
+                    color = Palette.textSecondary,
                     textAlign = TextAlign.Center,
                     modifier = Modifier.fillMaxWidth().padding(vertical = Metrics.space12),
                 )

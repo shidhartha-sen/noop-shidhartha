@@ -130,8 +130,8 @@ internal fun vitalBaseline(key: String, readings: List<VitalReading>): Double? {
  * here for every metric outside those three.
  *
  * Steps are discrete counts and their shared density contract requires daily, weekly or monthly bars.
- * For every other metric the hosted trend cards already apply the same preference ([TrendHostCard]), so a
- * detail chart reached from a Today ring agrees with the trend chart rather than contradicting it.
+ * Every other metric follows the same preference, so a detail chart reached from a Today ring draws the
+ * style the wearer chose.
  *
  * No source-specific key participates: the Android detail key represents the fachliche steps metric after
  * source resolution, so WHOOP, imports and estimates all receive the same chart contract.

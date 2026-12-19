@@ -265,7 +265,7 @@ struct TodayView: View {
     // Resting HR). The "CUSTOMISE" link on the section header opens a local sheet (no new nav destination).
     // Persistence is display-only, these cards read the SAME values the rest of Today already loads.
     @AppStorage(DashboardCardPrefs.selectionKey) private var dashboardCardsRaw = ""
-    /// #today-hosted-cards: the ordered Trends/Sleep cards hosted in Today (empty/opt-in). Shared key
+    /// #today-hosted-cards: the ordered Sleep/Stress cards hosted in Today (empty/opt-in). Shared key
     /// with Android; rendered by the `.addedCards` section.
     @AppStorage(HostedCardPrefs.selectionKey) private var hostedCardsRaw = ""
     @AppStorage(TodayLayoutPrefs.orderKey) private var sectionOrderRaw = ""
@@ -1532,9 +1532,6 @@ struct TodayView: View {
                 ForEach(sectionOrder) { section in
                     todaySection(section)
                 }
-                // The week-in-review digest with its week stepper and share button, moved here from the retired
-                // Trends screen. Below the arranged cards, Today only (the digest is anchored on this week).
-                if selectedDayOffset == 0 { WeekInReviewCard() }
                 // Opt-in "looks like a workout?" suggestion (default OFF). Renders only when the
                 // Settings toggle is on AND the detector finds a recent unsaved, un-dismissed window.
                 AutoWorkoutCard()
@@ -2481,7 +2478,7 @@ struct TodayView: View {
         }
     }
 
-    /// #today-hosted-cards: the Trends/Sleep cards the user hosted in Today, in arranged order. Each is the
+    /// #today-hosted-cards: the Sleep/Stress cards the user hosted in Today, in arranged order. Each is the
     /// SAME view its home tab renders, carrying its own header, so this section adds none. Renders nothing
     /// until the user hosts a card (opt-in). TODAY only. Twin of the LiquidTodayView `hostedCardsSection`.
     @ViewBuilder
@@ -2507,11 +2504,6 @@ struct TodayView: View {
     private func hostedCard(for card: HostedCard) -> some View {
         switch card {
         case .sleepMarks: SleepMarkCard()
-        case .trendHRV, .trendRestingHR, .trendEffort:
-            // The Trends charts, drawn by the tab's own ChartCard + TrendChart from the SAME resolved
-            // points. `HostedTrendData` walks the `days` already in hand, so unlike the sleep model and
-            // the stress curve there is no read behind these and nothing to gate.
-            HostedTrendCard(card: card, days: repo.days, effortScale: effortScale)
         case .stressToday:
             // The zoomable stress chart (hour axis, latest reading, pinch-to-zoom). It draws the same
             // `DaytimeStress` timeline the Stress tab scores, and links there from its own header.

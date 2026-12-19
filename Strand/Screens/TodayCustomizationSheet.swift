@@ -376,7 +376,7 @@ private struct DashboardCardsCustomizationPage: View {
     }
 }
 
-/// The Customise page for the Trends/Sleep cards hosted in Today (#today-hosted-cards). Reuses the shared
+/// The Customise page for the Sleep/Stress cards hosted in Today (#today-hosted-cards). Reuses the shared
 /// Shown/Hidden editor exactly like "Your cards"; the Shown list is the `HostedCardPrefs` selection in
 /// order, the Hidden list is every not-yet-hosted card. Subtitle names the originating tab.
 private struct HostedCardsCustomizationPage: View {
@@ -396,7 +396,7 @@ private struct HostedCardsCustomizationPage: View {
             onConfigure: { _ in },
             onReset: onReset,
             allowEmpty: true,   // hosting is opt-in: the last card can be un-hosted (Shown may be empty)
-            group: { $0.origin }   // group the Available list by origin tab ("Sleep", "Trends")
+            group: { $0.origin }   // group the Available list by origin tab ("Sleep", "Stress")
         ) {
             EmptyView()
         }
