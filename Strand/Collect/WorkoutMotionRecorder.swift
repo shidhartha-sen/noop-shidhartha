@@ -28,8 +28,10 @@ final class WorkoutMotionRecorder: ObservableObject {
 
     private let store: RawDataSessionStore
 
-    init(store: RawDataSessionStore = RawDataSessionStore()) {
-        self.store = store
+    /// `nil` builds the default store here, inside the main actor, because a default argument would be
+    /// evaluated outside it.
+    init(store: RawDataSessionStore? = nil) {
+        self.store = store ?? RawDataSessionStore()
     }
 
     static var isEnabled: Bool { UserDefaults.standard.bool(forKey: enabledKey) }
