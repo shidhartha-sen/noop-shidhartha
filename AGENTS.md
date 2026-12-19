@@ -238,7 +238,8 @@ The workflow has no push trigger; a direct non-release commit to `main` needs an
   you just inserted, not at the lines it names. The usual cause is inserting a declaration directly above
   an existing one, which lands your code between that neighbour's doc block and the thing it documents:
   insert **above the neighbour's doc block**, or after the previous declaration's closing brace.
-- **Design system is law:** UI uses only design tokens — `StrandPalette` / `StrandFont` / shared
+- **Design system is law:** follow [`docs/DESIGN_RULES.md`](docs/DESIGN_RULES.md) (type scale, flat cards,
+  native controls). UI uses only design tokens — `StrandPalette` / `StrandFont` / shared
   components on Apple, `Palette` / `Metrics` on Android. No hardcoded colors, fonts, or spacing.
 - **Migrations:** add a versioned migration + a test; never mutate an existing migration. Watch for
   data-loss traps (window-wide deletes, backfill rewrites) — prefer additive/transactional changes.

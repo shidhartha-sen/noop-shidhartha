@@ -1,8 +1,12 @@
 import XCTest
 @testable import StrandDesign
 
-/// Pins the 2026-11-28 type scale-up. Twin of android TypeScaleTest.kt.
+/// Pins the metric tile to the size that holds its 34pt value, now that numbers render at the size asked
+/// for. Twin of android TypeScaleTest.kt, which also pins the shared type sizes (Apple's text styles carry
+/// them here, so there is no number to read back on this side).
 final class TypeScaleTests: XCTestCase {
-    func testNumberScale() { XCTAssertEqual(StrandFont.numberScale, 1.3, accuracy: 0.0001) }
-    func testTileHoldsTheLargerValue() { XCTAssertEqual(NoopMetrics.tileHeight, 132) }
+    func testTileHoldsTheValue() {
+        XCTAssertEqual(NoopMetrics.tileHeight, 112)
+        XCTAssertEqual(NoopMetrics.keyMetricTileHeight, 130)
+    }
 }
