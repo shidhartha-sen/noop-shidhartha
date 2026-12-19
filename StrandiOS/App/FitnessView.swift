@@ -517,17 +517,17 @@ struct FitnessView: View {
         } else {
             VStack(alignment: .leading, spacing: NoopMetrics.gap) {
                 HStack(spacing: NoopMetrics.gap) {
-                    metricTile(title: "Effort",
+                    fitnessMetricTile(title: "Effort",
                                value: (dayEffort ?? s.peakStrain).map { String(format: "%.1f", $0) } ?? "–",
                                unit: nil)
-                    metricTile(title: "Active time",
+                    fitnessMetricTile(title: "Active time",
                                value: durationLabel(Double(s.totalDurationS)) ?? "–",
                                unit: nil)
                 }
                 if let kcal = s.totalEnergyKcal {
                     HStack(spacing: NoopMetrics.gap) {
-                        metricTile(title: "Sessions", value: "\(s.count)", unit: nil)
-                        metricTile(title: "Energy", value: "\(Int(kcal.rounded()))", unit: "kcal")
+                        fitnessMetricTile(title: "Sessions", value: "\(s.count)", unit: nil)
+                        fitnessMetricTile(title: "Energy", value: "\(Int(kcal.rounded()))", unit: "kcal")
                     }
                 }
                 TrainingLoadCard(days: repo.days)
@@ -535,7 +535,7 @@ struct FitnessView: View {
         }
     }
 
-    private func metricTile(title: LocalizedStringKey, value: String, unit: String?) -> some View {
+    private func fitnessMetricTile(title: LocalizedStringKey, value: String, unit: String?) -> some View {
         NoopCard {
             VStack(alignment: .leading, spacing: NoopMetrics.space2) {
                 Text(title)
