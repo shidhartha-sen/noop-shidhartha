@@ -254,7 +254,7 @@ struct SettingsView: View {
                        topBackground: liquidScaffoldSky()) {
             // The landing page is a grouped list: one row per section, each opening the page that holds
             // its controls. Nothing was removed from Settings; every section moved one tap down.
-            VStack(alignment: .leading, spacing: NoopMetrics.space4) {
+            VStack(alignment: .leading, spacing: NoopMetrics.space3) {
                 hubGroupYou.staggeredAppear(index: 0)
                 hubGroupStrap.staggeredAppear(index: 1)
                 hubGroupData.staggeredAppear(index: 2)
@@ -754,7 +754,7 @@ struct SettingsView: View {
 
                 Toggle(isOn: $backgroundStore.enabled) {
                     Text("Show custom background")
-                        .font(StrandFont.subhead)
+                        .font(StrandFont.headline)
                         .foregroundStyle(StrandPalette.textPrimary)
                 }
                 .toggleStyle(.switch)
@@ -1088,7 +1088,7 @@ struct SettingsView: View {
 
                 Toggle(isOn: $banisterEffortEnabled) {
                     Text("Effort: exponential intensity scale")
-                        .font(StrandFont.subhead)
+                        .font(StrandFont.headline)
                         .foregroundStyle(StrandPalette.textPrimary)
                 }
                 .toggleStyle(.switch)
@@ -1102,8 +1102,8 @@ struct SettingsView: View {
                     Task { await model.intelligence.analyzeRecent(); await model.repo.refresh() }
                 }
                 Text("Scores Effort on an exponential intensity curve (Banister TRIMP) instead of the default heart-rate zones (Edwards). The default earns nothing below half of your heart-rate reserve, so an hour of lifting — where hard sets average out against the rests — can score close to zero. The exponential curve has no floor and weights short, hard efforts far more heavily. Re-scores your history, and both scales reach the same maximum. Off by default.")
-                    .font(StrandFont.caption)
-                    .foregroundStyle(StrandPalette.textTertiary)
+                    .font(StrandFont.subhead)
+                    .foregroundStyle(StrandPalette.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
@@ -1124,10 +1124,15 @@ struct SettingsView: View {
         let s = StreakCalculator.streaks(dayKeys: days.map { $0.day },
                                          qualified: days.map { $0.recovery != nil },
                                          today: today)
-        return NoopCard(tint: StrandPalette.accent) {
-            VStack(alignment: .leading, spacing: 12) {
-                Text("Streak").strandOverline()
-                HStack(alignment: .firstTextBaseline, spacing: 8) {
+        // One Settings grouped row under its overline, rather than a standalone card.
+        return VStack(alignment: .leading, spacing: NoopMetrics.space2) {
+            Text("Streak")
+                .strandOverline()
+                .padding(.horizontal, NoopMetrics.space4)
+                .accessibilityAddTraits(.isHeader)
+            SettingsHubGroup {
+            VStack(alignment: .leading, spacing: NoopMetrics.space1) {
+                HStack(alignment: .firstTextBaseline, spacing: NoopMetrics.space2) {
                     Text(verbatim: "\(s.current)")
                         .font(StrandFont.number(30))
                         .foregroundStyle(StrandPalette.accent)
@@ -1136,8 +1141,11 @@ struct SettingsView: View {
                         .foregroundStyle(StrandPalette.textTertiary)
                 }
                 Text(s.longest == 1 ? "Longest: 1 day" : "Longest: \(s.longest) days")
-                    .font(StrandFont.footnote)
+                    .font(StrandFont.subhead)
                     .foregroundStyle(StrandPalette.textSecondary)
+            }
+            .padding(NoopMetrics.space4)
+            .frame(maxWidth: .infinity, alignment: .leading)
             }
         }
     }
@@ -1367,14 +1375,14 @@ struct SettingsView: View {
                 // and Low Power Mode already force the same behaviour, this is the third, in-app signal.
                 Toggle(isOn: $quietMotion) {
                     Text("Reduce motion in NOOP")
-                        .font(StrandFont.subhead)
+                        .font(StrandFont.headline)
                         .foregroundStyle(StrandPalette.textPrimary)
                 }
                 .toggleStyle(.switch)
                 .tint(StrandPalette.accent)
                 Text("Holds the liquid gauges, the sky and the tilt response still, and turns off the motion sensor that drives them. Saves battery. Low Power Mode and the system Reduce Motion setting already do this.")
-                    .font(StrandFont.caption)
-                    .foregroundStyle(StrandPalette.textTertiary)
+                    .font(StrandFont.subhead)
+                    .foregroundStyle(StrandPalette.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity, alignment: .leading)
 
@@ -1383,14 +1391,14 @@ struct SettingsView: View {
                 // Off swaps it for the plain dark canvas for people who find the moving scene distracting.
                 Toggle(isOn: $showDayCycleBackground) {
                     Text("Day-cycle background")
-                        .font(StrandFont.subhead)
+                        .font(StrandFont.headline)
                         .foregroundStyle(StrandPalette.textPrimary)
                 }
                 .toggleStyle(.switch)
                 .tint(StrandPalette.accent)
                 Text("Shows a soft sunrise, day, dusk and night scene behind the Today screen. Turn it off for a plain dark canvas. Your cards stay exactly as readable.")
-                    .font(StrandFont.caption)
-                    .foregroundStyle(StrandPalette.textTertiary)
+                    .font(StrandFont.subhead)
+                    .foregroundStyle(StrandPalette.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity, alignment: .leading)
 
@@ -1399,7 +1407,7 @@ struct SettingsView: View {
                 // default; pairs with Card transparency below.
                 Toggle(isOn: $skyBehindCards) {
                     Text("Sky behind cards")
-                        .font(StrandFont.subhead)
+                        .font(StrandFont.headline)
                         // Greyed when day-cycle is off — the sky it extends isn't drawn then (Android parity).
                         .foregroundStyle(showDayCycleBackground ? StrandPalette.textPrimary : StrandPalette.textTertiary)
                 }
@@ -1407,8 +1415,8 @@ struct SettingsView: View {
                 .tint(StrandPalette.accent)
                 .disabled(!showDayCycleBackground)
                 Text("Extends the sky behind the whole Today screen, so lowering Card transparency lets it show through every card. Needs the day-cycle background on.")
-                    .font(StrandFont.caption)
-                    .foregroundStyle(StrandPalette.textTertiary)
+                    .font(StrandFont.subhead)
+                    .foregroundStyle(StrandPalette.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity, alignment: .leading)
 
@@ -1421,14 +1429,14 @@ struct SettingsView: View {
                     set: { on in cardOpacityPercent = on ? (cardOpacityPercent >= 100 ? 70 : cardOpacityPercent) : 100 }
                 )) {
                     Text("Transparent cards")
-                        .font(StrandFont.subhead)
+                        .font(StrandFont.headline)
                         .foregroundStyle(StrandPalette.textPrimary)
                 }
                 .toggleStyle(.switch)
                 .tint(StrandPalette.accent)
                 Text("Let the background show through every card. Tune how much just below.")
-                    .font(StrandFont.caption)
-                    .foregroundStyle(StrandPalette.textTertiary)
+                    .font(StrandFont.subhead)
+                    .foregroundStyle(StrandPalette.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity, alignment: .leading)
 
@@ -1673,14 +1681,14 @@ struct SettingsView: View {
         VStack(alignment: .leading, spacing: NoopMetrics.space1) {
             Toggle(isOn: isOn) {
                 Text(title)
-                    .font(StrandFont.subhead)
+                    .font(StrandFont.headline)
                     .foregroundStyle(StrandPalette.textPrimary)
             }
             .toggleStyle(.switch)
             .tint(StrandPalette.accent)
             Text(detail)
-                .font(StrandFont.caption)
-                .foregroundStyle(StrandPalette.textTertiary)
+                .font(StrandFont.subhead)
+                .foregroundStyle(StrandPalette.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
         }
     }
@@ -1763,7 +1771,7 @@ struct SettingsView: View {
             VStack(alignment: .leading, spacing: NoopMetrics.space2 + 2) {
                 Toggle(isOn: $hydrationEnabled) {
                     Text("Hydration tracking")
-                        .font(StrandFont.subhead)
+                        .font(StrandFont.headline)
                         .foregroundStyle(StrandPalette.textPrimary)
                 }
                 .toggleStyle(.switch)
@@ -1771,8 +1779,8 @@ struct SettingsView: View {
                 .accessibilityHint("Adds a water-log card to your dashboard")
 
                 Text("Adds a fluid log and an effort-adjusted daily goal. Log a sip, cup or bottle to fill your progress ring. Data stays on this device.")
-                    .font(StrandFont.caption)
-                    .foregroundStyle(StrandPalette.textTertiary)
+                    .font(StrandFont.subhead)
+                    .foregroundStyle(StrandPalette.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
 
                 #if os(iOS)
@@ -1786,7 +1794,7 @@ struct SettingsView: View {
 
                 Toggle(isOn: $autoDetectWorkoutsEnabled) {
                     Text("Auto-detect workouts")
-                        .font(StrandFont.subhead)
+                        .font(StrandFont.headline)
                         .foregroundStyle(StrandPalette.textPrimary)
                 }
                 .toggleStyle(.switch)
@@ -1794,8 +1802,8 @@ struct SettingsView: View {
                 .accessibilityHint("Offers to save a workout when it spots sustained elevated heart rate")
 
                 Text("After a sync, NOOP looks over your recent heart rate for a sustained, raised stretch that looks like exercise and offers to save it. It only ever suggests. Nothing is saved until you tap Save, and you can dismiss any suggestion. Turning this off stops future suggestions but keeps your existing workout history. Deliberately conservative, so the odd workout may be missed. On \(Platform.deviceNounPhrase) only.")
-                    .font(StrandFont.caption)
-                    .foregroundStyle(StrandPalette.textTertiary)
+                    .font(StrandFont.subhead)
+                    .foregroundStyle(StrandPalette.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
 
                 Text("Skips sessions that overlap a saved or imported workout, including workouts from Apple Health.")
@@ -1807,7 +1815,7 @@ struct SettingsView: View {
 
                 Toggle(isOn: $journalReminderEnabled) {
                     Text("Journal reminder")
-                        .font(StrandFont.subhead)
+                        .font(StrandFont.headline)
                         .foregroundStyle(StrandPalette.textPrimary)
                 }
                 .toggleStyle(.switch)
@@ -1815,15 +1823,15 @@ struct SettingsView: View {
                 .accessibilityHint("Show a Today card reminding you to log your journal")
 
                 Text("Show a Today card reminding you to log your journal")
-                    .font(StrandFont.caption)
-                    .foregroundStyle(StrandPalette.textTertiary)
+                    .font(StrandFont.subhead)
+                    .foregroundStyle(StrandPalette.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
 
                 rowDivider
 
                 Toggle(isOn: $workoutKeepScreenOn) {
                     Text("Keep screen on during a workout")
-                        .font(StrandFont.subhead)
+                        .font(StrandFont.headline)
                         .foregroundStyle(StrandPalette.textPrimary)
                 }
                 .toggleStyle(.switch)
@@ -1831,8 +1839,8 @@ struct SettingsView: View {
                 .accessibilityHint("Stops the screen dimming while a workout is recording")
 
                 Text("Holds the screen awake while you're recording a workout, so your live heart rate stays visible without the device dimming. Only applies during a recording. The screen sleeps normally the rest of the time. Leaving it on does use a bit more battery, and means your unlocked screen stays visible for the whole workout, so flip it off if that's a concern.")
-                    .font(StrandFont.caption)
-                    .foregroundStyle(StrandPalette.textTertiary)
+                    .font(StrandFont.subhead)
+                    .foregroundStyle(StrandPalette.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
@@ -1852,7 +1860,7 @@ struct SettingsView: View {
             VStack(alignment: .leading, spacing: NoopMetrics.space2 + 2) {
                 Toggle(isOn: $syncKeepScreenOn) {
                     Text("Keep screen on while syncing")
-                        .font(StrandFont.subhead)
+                        .font(StrandFont.headline)
                         .foregroundStyle(StrandPalette.textPrimary)
                 }
                 .toggleStyle(.switch)
@@ -1860,8 +1868,8 @@ struct SettingsView: View {
                 .accessibilityHint("Stops the screen locking while your strap's history syncs")
 
                 Text("Holds the screen awake while NOOP pulls stored history from your strap, so you can watch a long sync finish without the phone locking. Only applies while a sync is running and NOOP is open. The screen sleeps normally the rest of the time. It uses a bit more battery while the screen stays on.")
-                    .font(StrandFont.caption)
-                    .foregroundStyle(StrandPalette.textTertiary)
+                    .font(StrandFont.subhead)
+                    .foregroundStyle(StrandPalette.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
@@ -1884,22 +1892,22 @@ struct SettingsView: View {
                 // MARK: Continuous HRV capture — keep the dense beat-to-beat (R-R) stream armed 24/7.
                 Toggle(isOn: $continuousHrvEnabled) {
                     Text("Continuous HRV capture")
-                        .font(StrandFont.subhead)
+                        .font(StrandFont.headline)
                         .foregroundStyle(StrandPalette.textPrimary)
                 }
                 .toggleStyle(.switch)
                 .tint(StrandPalette.accent)
                 .onChangeCompat(of: continuousHrvEnabled) { on in model.ble.setKeepRealtimeForData(on) }
                 Text("Keeps the detailed beat-to-beat heart-rate stream running all day and night, not just while a live screen is open, so NOOP captures much more for overnight HRV, recovery and sleep. Uses more battery: your strap streams heart rate continuously while connected.")
-                    .font(StrandFont.caption)
-                    .foregroundStyle(StrandPalette.textTertiary)
+                    .font(StrandFont.subhead)
+                    .foregroundStyle(StrandPalette.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
 
                 // #927 Overnight only: window-gate the continuous stream to the nightly quiet-hours window.
                 if continuousHrvEnabled {
                     Toggle(isOn: $continuousHrvOvernightOnly) {
                         Text("Overnight only")
-                            .font(StrandFont.subhead)
+                            .font(StrandFont.headline)
                             .foregroundStyle(StrandPalette.textPrimary)
                     }
                     .toggleStyle(.switch)
@@ -1908,8 +1916,8 @@ struct SettingsView: View {
                         model.ble.setKeepRealtimeForData(PuffinExperiment.keepRealtimeForDataEnabled)
                     }
                     Text("Runs the continuous HRV stream only during your quiet hours window (22:00–07:00 by default), roughly halving the battery cost. Daytime Stress readings will be sparser. Note: continuous background HRV capture (including daytime naps) is paused outside this window. For on-demand daytime HRV readings (including naps), use the \"Take an HRV reading\" button on the Live screen.")
-                        .font(StrandFont.caption)
-                        .foregroundStyle(StrandPalette.textTertiary)
+                        .font(StrandFont.subhead)
+                        .foregroundStyle(StrandPalette.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
 
@@ -1969,14 +1977,14 @@ struct SettingsView: View {
             VStack(alignment: .leading, spacing: NoopMetrics.rowSpacing) {
                 Toggle(isOn: $liquidTodayEnabled) {
                     Text("Liquid Today (prototype)")
-                        .font(StrandFont.subhead)
+                        .font(StrandFont.headline)
                         .foregroundStyle(StrandPalette.textPrimary)
                 }
                 .toggleStyle(.switch)
                 .tint(StrandPalette.accent)
                 Text("Replaces the Today tab with the prototype redesign. Turn it off any time to return to the classic dashboard. Reads the same live data from your strap.")
-                    .font(StrandFont.caption)
-                    .foregroundStyle(StrandPalette.textTertiary)
+                    .font(StrandFont.subhead)
+                    .foregroundStyle(StrandPalette.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
@@ -1995,14 +2003,14 @@ struct SettingsView: View {
             VStack(alignment: .leading, spacing: NoopMetrics.rowSpacing) {
                 Toggle(isOn: $liveSessionsBeta) {
                     Text("Live Sessions (beta)")
-                        .font(StrandFont.subhead)
+                        .font(StrandFont.headline)
                         .foregroundStyle(StrandPalette.textPrimary)
                 }
                 .toggleStyle(.switch)
                 .tint(StrandPalette.accent)
                 Text("Silence-first strap coaching during workouts.")
-                    .font(StrandFont.caption)
-                    .foregroundStyle(StrandPalette.textTertiary)
+                    .font(StrandFont.subhead)
+                    .foregroundStyle(StrandPalette.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
@@ -2021,14 +2029,14 @@ struct SettingsView: View {
             VStack(alignment: .leading, spacing: NoopMetrics.rowSpacing) {
                 Toggle(isOn: $experimentalSleepV2Enabled) {
                     Text("Sleep staging (V2)")
-                        .font(StrandFont.subhead)
+                        .font(StrandFont.headline)
                         .foregroundStyle(StrandPalette.textPrimary)
                 }
                 .toggleStyle(.switch)
                 .tint(StrandPalette.accent)
                 Text("A transparent cardiorespiratory recipe that recovers deep and REM better than the older V1 staging, and is now the default. It only changes how already-detected nights are split into stages (detection and scores are unchanged); turn it off to fall back to V1. Takes effect on the next nights staged.")
-                    .font(StrandFont.caption)
-                    .foregroundStyle(StrandPalette.textTertiary)
+                    .font(StrandFont.subhead)
+                    .foregroundStyle(StrandPalette.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
 
                 rowDivider
@@ -2036,14 +2044,14 @@ struct SettingsView: View {
                 // MARK: Motion-aware wake refinement (#364 follow-up) — default OFF.
                 Toggle(isOn: $motionAwareWakeEnabled) {
                     Text("Motion-aware wake refinement")
-                        .font(StrandFont.subhead)
+                        .font(StrandFont.headline)
                         .foregroundStyle(StrandPalette.textPrimary)
                 }
                 .toggleStyle(.switch)
                 .tint(StrandPalette.accent)
                 Text("Reviews each scored wake block for real evidence of getting up (walking cadence, a change in body position) instead of just a heart-rate rise. A wake block with no locomotion and a stable posture — a hot night, a brief turn-over — is folded back into light sleep; a real get-up is left alone. Self-checks how much motion detail your strap actually recorded and stays off on a night that's too sparse to trust (older WHOOP 4.0 firmware, mainly). Off by default; takes effect on the next nights staged.")
-                    .font(StrandFont.caption)
-                    .foregroundStyle(StrandPalette.textTertiary)
+                    .font(StrandFont.subhead)
+                    .foregroundStyle(StrandPalette.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
@@ -2067,7 +2075,7 @@ struct SettingsView: View {
             VStack(alignment: .leading, spacing: NoopMetrics.rowSpacing) {
                 Toggle(isOn: $spo2CandidateDisplayEnabled) {
                     Text("Blood Oxygen: strap estimate (WHOOP 5/MG, Oura)")
-                        .font(StrandFont.subhead)
+                        .font(StrandFont.headline)
                         .foregroundStyle(StrandPalette.textPrimary)
                 }
                 .toggleStyle(.switch)
@@ -2080,8 +2088,8 @@ struct SettingsView: View {
                     Task { await model.intelligence.analyzeRecent(); await model.repo.refresh() }
                 }
                 Text("Your WHOOP 5.0/MG sends a strap-computed SpO₂ percentage (the @82 candidate byte) every second — an 8-night independent validation tracked it at corr +0.99 against the WHOOP app, but two nights on the original test device moved the OPPOSITE direction, so device/firmware variance is unresolved. An Oura ring's own SpO₂ reading runs high on the wire (over 100% on a fifth to a half of samples on a clean night); this instead surfaces the ring's mean with each sample capped at 100% first, which has matched the Oura app's own displayed value on every full night checked against it so far, though only a few nights. Turning this on surfaces whichever applies to your device as \"strap estimate (unverified)\" in the Blood Oxygen tile when no calibrated import exists. It never feeds recovery or illness scoring. WHOOP 4.0 has no @82 stream, so this does nothing there.")
-                    .font(StrandFont.caption)
-                    .foregroundStyle(StrandPalette.textTertiary)
+                    .font(StrandFont.subhead)
+                    .foregroundStyle(StrandPalette.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
@@ -2100,14 +2108,14 @@ struct SettingsView: View {
             VStack(alignment: .leading, spacing: NoopMetrics.rowSpacing) {
                 Toggle(isOn: $ouraAllDayLiveHREnabled) {
                     Text("Oura ring: all-day heart rate & HRV")
-                        .font(StrandFont.subhead)
+                        .font(StrandFont.headline)
                         .foregroundStyle(StrandPalette.textPrimary)
                 }
                 .toggleStyle(.switch)
                 .tint(StrandPalette.accent)
                 Text("Your Oura ring only measures daytime heart rate while NOOP keeps it in that mode, and NOOP stops asking whenever the screen has been off for five minutes — which protects the ring's own sleep tracking at night, but also leaves a pocketed phone's day blank on the Heart Rate and HRV charts. On, NOOP keeps asking through the day and stops only for your usual night, learned from your sleep history (an hour before your typical bedtime to an hour after your usual wake), so the night is unchanged. Costs ring battery: the ring runs its own optical sensor all day. Until enough nights are learned it behaves as if off. Off by default.")
-                    .font(StrandFont.caption)
-                    .foregroundStyle(StrandPalette.textTertiary)
+                    .font(StrandFont.subhead)
+                    .foregroundStyle(StrandPalette.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
@@ -2613,7 +2621,7 @@ struct SettingsView: View {
                     Toggle(isOn: $autoCheckUpdates) {
                         VStack(alignment: .leading, spacing: 2) {
                             Text("Check automatically")
-                                .font(StrandFont.subhead)
+                                .font(StrandFont.headline)
                                 .foregroundStyle(StrandPalette.textPrimary)
                             Text("Once a day, NOOP asks GitHub for the latest version number and puts a note in Updates if there's a newer one. Nothing about you is sent, and it never installs anything.")
                                 .font(StrandFont.footnote)
@@ -2853,10 +2861,13 @@ struct SettingsView: View {
     // MARK: - Shared bits
 
     private var rowDivider: some View {
-        // A hairline between rows, as in Apple's grouped lists; the rows carry their own height.
+        // The hub's hairline between rows: it runs `settingsDividerInset` in from both card edges, so it
+        // reaches past the section's row padding by the difference. The rows carry their own height.
         Rectangle()
             .fill(StrandPalette.hairline)
             .frame(height: 0.5)
+            .padding(.horizontal, NoopMetrics.settingsDividerInset - NoopMetrics.space4)
+            .accessibilityHidden(true)
     }
 }
 
@@ -2873,8 +2884,10 @@ enum SettingsDisclosureDefaults {
 
 // MARK: - Section card
 
-/// A grouped settings card: a "Settings" overline + icon + title header, an explanatory blurb,
-/// then content. The surface stays neutral; accent blue is reserved for the icon and controls.
+/// A Settings section, drawn as the hub's grouped card: an optional overline naming the section, then
+/// one flat rounded card holding the rows at the hub's 16 pt inset, then the explanation underneath as
+/// a footnote, the way a grouped system list carries its footer. `icon` is kept for the call sites and
+/// the Android twin's signature; the hub row that opens the page already shows it.
 private struct SettingsSection<Content: View>: View {
     let icon: String
     let title: LocalizedStringKey
@@ -2885,28 +2898,28 @@ private struct SettingsSection<Content: View>: View {
     @Environment(\.settingsSectionHeaderHidden) private var headerHidden
 
     var body: some View {
-        StrandCard(padding: NoopMetrics.space6) {
-            VStack(alignment: .leading, spacing: NoopMetrics.space5) {
-                if !headerHidden {
-                VStack(alignment: .leading, spacing: NoopMetrics.space1) {
-                    Text("Settings").strandOverline()
-                    HStack(spacing: NoopMetrics.space2 + 2) {
-                        Image(systemName: icon)
-                            .font(.title2)
-                            .foregroundStyle(StrandPalette.accent)
-                            .accessibilityHidden(true)
-                        Text(title)
-                            .font(StrandFont.title2)
-                            .foregroundStyle(StrandPalette.textPrimary)
-                    }
-                }
-                }
-                Text(blurb)
-                    .font(StrandFont.subhead)
-                    .foregroundStyle(StrandPalette.textSecondary)
-                    .fixedSize(horizontal: false, vertical: true)
+        VStack(alignment: .leading, spacing: NoopMetrics.space2) {
+            if !headerHidden {
+                Text(title)
+                    .strandOverline()
+                    .padding(.horizontal, NoopMetrics.space4)
+                    .accessibilityAddTraits(.isHeader)
+            }
+            VStack(alignment: .leading, spacing: NoopMetrics.space3) {
                 content()
             }
+            .padding(.horizontal, NoopMetrics.space4)
+            .padding(.vertical, NoopMetrics.space2)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(
+                RoundedRectangle(cornerRadius: NoopMetrics.cardRadius, style: .continuous)
+                    .fill(StrandPalette.cardFlat)
+            )
+            Text(blurb)
+                .font(StrandFont.footnote)
+                .foregroundStyle(StrandPalette.textSecondary)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.horizontal, NoopMetrics.space4)
         }
     }
 }
@@ -3474,7 +3487,7 @@ struct StepsCalibrationSheet: View {
 
 // MARK: - Two-column form row
 
-/// Label on the left, control on the right — the two-column form feel.
+/// Label on the left, control on the right: the hub row's anatomy with a control where the chevron is.
 private struct FormRow<Control: View>: View {
     let label: LocalizedStringKey
     @ViewBuilder var control: () -> Control
@@ -3482,14 +3495,14 @@ private struct FormRow<Control: View>: View {
     var body: some View {
         HStack(alignment: .center, spacing: NoopMetrics.space4) {
             Text(label)
-                .font(StrandFont.body)
+                .font(StrandFont.headline)
                 .foregroundStyle(StrandPalette.textPrimary)
                 .frame(maxWidth: .infinity, alignment: .leading)
             control()
                 .layoutPriority(1)
         }
-        // Apple Settings text size (17 pt body at the default size) in a roomier row, about 60 pt tall.
-        .frame(minHeight: 60)
+        // The hub row's height, so a control row and a hub row read as one list.
+        .frame(minHeight: NoopMetrics.settingsRowMinHeight)
         .padding(.vertical, NoopMetrics.space2)
     }
 }
