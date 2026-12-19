@@ -274,8 +274,7 @@ struct BodyClockDialCard: View {
             let label: String = bodyClockHourLabel(hour, uses24Hour: uses24, withPeriod: major,
                                                    amSymbol: amPm.am, pmSymbol: amPm.pm)
             var numeral = ctx.resolve(
-                Text(label).font(.system(size: major ? 11 : 10, weight: major ? .semibold : .medium,
-                                         design: .rounded)))
+                Text(label).font(.system(size: major ? 11 : 10, weight: major ? .semibold : .medium)))
             numeral.shading = .color(major ? StrandPalette.textPrimary : StrandPalette.textTertiary)
             let box: CGSize = numeral.measure(in: CGSize(width: 80, height: 30))
             let c: CGFloat = CGFloat(cos(a))
@@ -333,7 +332,7 @@ struct BodyClockDialCard: View {
         VStack(spacing: 2) {
             if inSync {
                 Text("On time")
-                    .font(.system(size: 26, weight: .bold, design: .rounded))
+                    .font(.system(size: 26, weight: .bold))
                     .foregroundStyle(windowColour)
             } else {
                 Text(roundedOffsetMinutes > 0 ? String(localized: "Late") : String(localized: "Early"))
@@ -342,7 +341,7 @@ struct BodyClockDialCard: View {
                     .textCase(.uppercase)
                     .foregroundStyle(StrandPalette.textTertiary)
                 Text((roundedOffsetMinutes > 0 ? "+" : "−") + Self.durationText(minutes: abs(roundedOffsetMinutes)))
-                    .font(.system(size: 26, weight: .bold, design: .rounded))
+                    .font(.system(size: 26, weight: .bold))
                     .monospacedDigit()
                     .foregroundStyle(StrandPalette.statusWarning)
             }
