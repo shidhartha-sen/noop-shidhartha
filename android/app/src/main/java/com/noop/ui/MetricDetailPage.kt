@@ -127,6 +127,81 @@ internal object MetricDetailSmoothing {
     }
 }
 
+/** The 7-, 30- and 90-day means under the chart. Twin of Swift `MetricDetailAverages`, pinned to the same
+ *  oracle output by `MetricDetailSmoothingTest`. */
+internal object MetricDetailAverages {
+    val SPANS = listOf(7, 30, 90)
+
+    /** Indices of the readings dated within [span] calendar days ending on the newest parseable day. */
+    fun indices(days: List<String>, span: Int): List<Int> {
+        val epochs = days.map(MetricDetailSmoothing::epochDay)
+        val end = epochs.filterNotNull().maxOrNull() ?: return emptyList()
+        return epochs.indices.filter { i -> epochs[i]?.let { end - it < span } ?: false }
+    }
+
+    /** The mean of those readings, or null when fewer than half the span's days have one, so a single
+     *  reading never stands in for a month. */
+    fun mean(days: List<String>, values: List<Double>, span: Int): Double? {
+        val idx = indices(days, span)
+        if (idx.isEmpty() || idx.size * 2 < span) return null
+        return idx.sumOf { values[it] } / idx.size
+    }
+}
+
+/** `7-day   62 ms   ⁓⁓` rows: the mean, or "Not enough data", and a small line of the readings behind it. */
+@Composable
+internal fun MetricDetailAveragesList(days: List<String>, values: List<Double>, format: (Double) -> String, accent: Color) {
+    Column(Modifier.fillMaxWidth()) {
+        MetricDetailAverages.SPANS.forEachIndexed { i, span ->
+            val mean = MetricDetailAverages.mean(days, values, span)
+            val spark = if (mean == null) emptyList() else MetricDetailAverages.indices(days, span).map { values[it] }
+            if (i > 0) Box(Modifier.fillMaxWidth().height(Metrics.divider).background(Palette.hairline))
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(vertical = Metrics.space16),
+                horizontalArrangement = Arrangement.spacedBy(Metrics.space12),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    uiString(when (span) { 7 -> R.string.metric_detail_avg_7; 30 -> R.string.metric_detail_avg_30; else -> R.string.metric_detail_avg_90 }),
+                    style = NoopType.body,
+                    color = Palette.textPrimary,
+                    modifier = Modifier.width(80.dp),
+                )
+                Text(
+                    mean?.let(format) ?: uiString(R.string.metric_detail_not_enough_data),
+                    style = if (mean == null) NoopType.body else NoopType.body.copy(fontWeight = FontWeight.SemiBold),
+                    color = if (mean == null) Palette.textSecondary else Palette.textPrimary,
+                    maxLines = 1,
+                    modifier = Modifier.weight(1f),
+                )
+                MetricDetailSparkline(spark, accent, Modifier.width(100.dp).height(24.dp))
+            }
+        }
+    }
+}
+
+/** A plain polyline scaled to its own range; a flat hairline when there is nothing to draw. */
+@Composable
+private fun MetricDetailSparkline(values: List<Double>, color: Color, modifier: Modifier) {
+    val hairline = Palette.hairline
+    Canvas(modifier) {
+        if (values.size < 2) {
+            drawLine(hairline, Offset(0f, size.height / 2), Offset(size.width, size.height / 2), strokeWidth = 1.dp.toPx())
+            return@Canvas
+        }
+        val lo = values.min()
+        val hi = values.max()
+        val range = if (hi - lo == 0.0) 1.0 else hi - lo
+        val path = Path()
+        values.forEachIndexed { i, v ->
+            val x = size.width * i / (values.size - 1)
+            val y = size.height * (1f - ((v - lo) / range).toFloat())
+            if (i == 0) path.moveTo(x, y) else path.lineTo(x, y)
+        }
+        drawPath(path, color, style = Stroke(width = 1.5.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
+    }
+}
+
 /** One plotted day: the reading (a faint bar) and its smoothed value (the line). */
 internal data class MetricDetailPoint(
     val day: String,
@@ -421,8 +496,8 @@ internal fun MetricDetailChartEmpty(modifier: Modifier = Modifier) {
     }
 }
 
-private val RANGE_PILLS = listOf(VitalDetailRange.MONTH, VitalDetailRange.THREE_MONTH, VitalDetailRange.SIX_MONTH)
-private val RANGE_MORE = listOf(VitalDetailRange.WEEK, VitalDetailRange.YEAR, VitalDetailRange.ALL)
+private val RANGE_PILLS = listOf(VitalDetailRange.MONTH, VitalDetailRange.THREE_MONTH, VitalDetailRange.SIX_MONTH, VitalDetailRange.YEAR)
+private val RANGE_MORE = listOf(VitalDetailRange.WEEK, VitalDetailRange.ALL)
 
 @Composable
 private fun rangeShortLabel(r: VitalDetailRange): String = when (r) {
@@ -507,8 +582,11 @@ internal fun MetricDetailRangeStepper(
 
 /** What a metric is and a few everyday ways to improve it. Only the headline metrics carry one; every other
  *  detail page simply ends after its chart. Twin of Swift `MetricGuide`. */
-internal class MetricGuide(@StringRes val whatIs: Int, val tips: List<Tip>) {
+internal class MetricGuide(@StringRes val whatIs: Int, val tips: List<Tip>, val pace: Pace) {
     class Tip(val icon: ImageVector, @StringRes val title: Int, @StringRes val body: Int)
+
+    /** How quickly the metric moves with habits: a short label and a point on a Days–Weeks–Months track. */
+    class Pace(@StringRes val label: Int, val position: Float)
 
     companion object {
         /** Keyed by the Android vital-detail keys. */
@@ -517,85 +595,104 @@ internal class MetricGuide(@StringRes val whatIs: Int, val tips: List<Tip>) {
                 Tip(Icons.Filled.Hotel, R.string.metric_guide_recovery_tip1_title, R.string.metric_guide_recovery_tip1_body),
                 Tip(Icons.Filled.LocalBar, R.string.metric_guide_recovery_tip2_title, R.string.metric_guide_recovery_tip2_body),
                 Tip(Icons.AutoMirrored.Filled.DirectionsWalk, R.string.metric_guide_recovery_tip3_title, R.string.metric_guide_recovery_tip3_body),
-            ))
+            ), Pace(R.string.metric_guide_pace_day_to_day, 0.08f))
             HERO_EFFORT_METRIC_KEY -> MetricGuide(R.string.metric_guide_strain_what, listOf(
                 Tip(Icons.Filled.MonitorHeart, R.string.metric_guide_strain_tip1_title, R.string.metric_guide_strain_tip1_body),
                 Tip(Icons.AutoMirrored.Filled.TrendingUp, R.string.metric_guide_strain_tip2_title, R.string.metric_guide_strain_tip2_body),
                 Tip(Icons.AutoMirrored.Filled.DirectionsWalk, R.string.metric_guide_strain_tip3_title, R.string.metric_guide_strain_tip3_body),
-            ))
+            ), Pace(R.string.metric_guide_pace_day_to_day, 0.08f))
             HERO_REST_METRIC_KEY -> MetricGuide(R.string.metric_guide_sleep_what, listOf(
                 Tip(Icons.Filled.Schedule, R.string.metric_guide_sleep_tip1_title, R.string.metric_guide_sleep_tip1_body),
                 Tip(Icons.Filled.Bedtime, R.string.metric_guide_sleep_tip2_title, R.string.metric_guide_sleep_tip2_body),
                 Tip(Icons.Filled.AcUnit, R.string.metric_guide_sleep_tip3_title, R.string.metric_guide_sleep_tip3_body),
-            ))
+            ), Pace(R.string.metric_guide_pace_day_to_day, 0.08f))
             "hrv" -> MetricGuide(R.string.metric_guide_hrv_what, listOf(
                 Tip(Icons.Filled.Hotel, R.string.metric_guide_hrv_tip1_title, R.string.metric_guide_hrv_tip1_body),
                 Tip(Icons.Filled.LocalBar, R.string.metric_guide_hrv_tip2_title, R.string.metric_guide_hrv_tip2_body),
                 Tip(Icons.Filled.Air, R.string.metric_guide_hrv_tip3_title, R.string.metric_guide_hrv_tip3_body),
-            ))
+            ), Pace(R.string.metric_guide_pace_weeks_4_8, 0.75f))
             "rhr" -> MetricGuide(R.string.metric_guide_rhr_what, listOf(
                 Tip(Icons.AutoMirrored.Filled.DirectionsRun, R.string.metric_guide_rhr_tip1_title, R.string.metric_guide_rhr_tip1_body),
                 Tip(Icons.Filled.WaterDrop, R.string.metric_guide_rhr_tip2_title, R.string.metric_guide_rhr_tip2_body),
                 Tip(Icons.Filled.MedicalServices, R.string.metric_guide_rhr_tip3_title, R.string.metric_guide_rhr_tip3_body),
-            ))
+            ), Pace(R.string.metric_guide_pace_weeks_2_6, 0.6f))
             "resp" -> MetricGuide(R.string.metric_guide_resp_what, listOf(
                 Tip(Icons.Filled.Waves, R.string.metric_guide_resp_tip1_title, R.string.metric_guide_resp_tip1_body),
                 Tip(Icons.Filled.Air, R.string.metric_guide_resp_tip2_title, R.string.metric_guide_resp_tip2_body),
                 Tip(Icons.Filled.Hotel, R.string.metric_guide_resp_tip3_title, R.string.metric_guide_resp_tip3_body),
-            ))
+            ), Pace(R.string.metric_guide_pace_months, 0.95f))
             "skin" -> MetricGuide(R.string.metric_guide_skin_what, listOf(
                 Tip(Icons.Filled.Thermostat, R.string.metric_guide_skin_tip1_title, R.string.metric_guide_skin_tip1_body),
                 Tip(Icons.Filled.Watch, R.string.metric_guide_skin_tip2_title, R.string.metric_guide_skin_tip2_body),
                 Tip(Icons.Filled.CalendarMonth, R.string.metric_guide_skin_tip3_title, R.string.metric_guide_skin_tip3_body),
-            ))
+            ), Pace(R.string.metric_guide_pace_night_to_night, 0.08f))
             "spo2" -> MetricGuide(R.string.metric_guide_spo2_what, listOf(
                 Tip(Icons.Filled.Watch, R.string.metric_guide_spo2_tip1_title, R.string.metric_guide_spo2_tip1_body),
                 Tip(Icons.Filled.Landscape, R.string.metric_guide_spo2_tip2_title, R.string.metric_guide_spo2_tip2_body),
                 Tip(Icons.Filled.Air, R.string.metric_guide_spo2_tip3_title, R.string.metric_guide_spo2_tip3_body),
-            ))
+            ), Pace(R.string.metric_guide_pace_months, 0.95f))
             else -> null
         }
     }
 }
 
-/** The "What is X?" and "How to improve" sections under the chart. */
+/** The guide under the chart: how to improve, how fast it changes, and what the metric is. */
 @Composable
 internal fun MetricGuideSections(title: String, guide: MetricGuide, accent: Color) {
-    val cardShape = RoundedCornerShape(Metrics.cardRadius)
-    Column(verticalArrangement = Arrangement.spacedBy(Metrics.space12)) {
-        Text(
-            uiString(R.string.metric_guide_what_is, title),
-            style = NoopType.headline,
-            color = Palette.textPrimary,
-            modifier = Modifier.semantics { heading() },
-        )
-        Text(
-            uiString(guide.whatIs),
-            style = NoopType.body,
-            color = Palette.textSecondary,
-            modifier = Modifier.fillMaxWidth().clip(cardShape).background(Palette.surfaceRaised).padding(Metrics.cardPadding),
-        )
-        Text(
-            uiString(R.string.metric_guide_how_to_improve),
-            style = NoopType.headline,
-            color = Palette.textPrimary,
-            modifier = Modifier.padding(top = Metrics.space12).semantics { heading() },
-        )
-        Column(
-            modifier = Modifier.fillMaxWidth().clip(cardShape).background(Palette.surfaceRaised).padding(Metrics.cardPadding),
-            verticalArrangement = Arrangement.spacedBy(Metrics.space16),
-        ) {
+    val hairline = @Composable { Box(Modifier.fillMaxWidth().height(Metrics.divider).background(Palette.hairline)) }
+    Column(verticalArrangement = Arrangement.spacedBy(Metrics.space24)) {
+        hairline()
+        Column(verticalArrangement = Arrangement.spacedBy(Metrics.space16)) {
+            Overline(uiString(R.string.metric_guide_how_to_improve), modifier = Modifier.semantics { heading() })
             guide.tips.forEach { tip ->
                 Row(horizontalArrangement = Arrangement.spacedBy(Metrics.space16), verticalAlignment = Alignment.Top) {
                     Icon(tip.icon, contentDescription = null, tint = accent, modifier = Modifier.size(24.dp))
                     Column(verticalArrangement = Arrangement.spacedBy(Metrics.space2)) {
-                        Text(uiString(tip.title), style = NoopType.body.copy(fontWeight = FontWeight.SemiBold), color = Palette.textPrimary)
+                        Text(uiString(tip.title), style = NoopType.headline, color = Palette.textPrimary)
                         Text(uiString(tip.body), style = NoopType.subhead, color = Palette.textSecondary)
                     }
                 }
             }
-            Box(Modifier.fillMaxWidth().height(Metrics.divider).background(Palette.hairline))
-            Text(uiString(R.string.metric_guide_disclaimer), style = NoopType.subhead, color = Palette.textTertiary)
+        }
+        hairline()
+        Column(verticalArrangement = Arrangement.spacedBy(Metrics.space16)) {
+            Overline(uiString(R.string.metric_guide_how_fast), modifier = Modifier.semantics { heading() })
+            Row(horizontalArrangement = Arrangement.spacedBy(Metrics.space18), verticalAlignment = Alignment.CenterVertically) {
+                Text(uiString(guide.pace.label), style = NoopType.title2, color = Palette.textPrimary)
+                MetricDetailPaceTrack(guide.pace.position, accent, Modifier.weight(1f))
+            }
+        }
+        hairline()
+        Column(verticalArrangement = Arrangement.spacedBy(Metrics.space12)) {
+            Overline(uiString(R.string.metric_guide_about, title), modifier = Modifier.semantics { heading() })
+            Text(uiString(guide.whatIs), style = NoopType.body, color = Palette.textPrimary)
+            Text(
+                uiString(R.string.metric_guide_disclaimer),
+                style = NoopType.footnote,
+                color = Palette.textTertiary,
+                modifier = Modifier.padding(top = Metrics.space8),
+            )
+        }
+    }
+}
+
+/** A track from Days to Months with a dot where the metric sits. */
+@Composable
+private fun MetricDetailPaceTrack(position: Float, accent: Color, modifier: Modifier = Modifier) {
+    val inset = Palette.surfaceInset
+    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(Metrics.space8)) {
+        Canvas(Modifier.fillMaxWidth().height(14.dp)) {
+            val y = size.height / 2
+            val x = size.width * position.coerceIn(0f, 1f)
+            val stroke = 4.dp.toPx()
+            drawLine(inset, Offset(0f, y), Offset(size.width, y), strokeWidth = stroke, cap = StrokeCap.Round)
+            drawLine(accent, Offset(0f, y), Offset(x, y), strokeWidth = stroke, cap = StrokeCap.Round)
+            drawCircle(accent, radius = 7.dp.toPx(), center = Offset(x.coerceIn(7.dp.toPx(), size.width - 7.dp.toPx()), y))
+        }
+        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+            Text(uiString(R.string.metric_guide_pace_days), style = NoopType.subhead, color = Palette.textSecondary)
+            Text(uiString(R.string.metric_guide_pace_weeks), style = NoopType.subhead, color = Palette.textSecondary)
+            Text(uiString(R.string.metric_guide_pace_months), style = NoopType.subhead, color = Palette.textSecondary)
         }
     }
 }

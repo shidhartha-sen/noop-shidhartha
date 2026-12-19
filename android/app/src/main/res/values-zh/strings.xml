@@ -2915,7 +2915,6 @@
     <string name="metric_detail_history">历史记录</string>
     <string name="metric_detail_of_100">/ 100</string>
     <string name="metric_detail_of_21">/ 21</string>
-    <string name="metric_guide_what_is">什么是%1$s？</string>
     <string name="metric_guide_recovery_what">Charge 是 NOOP 每天对你恢复程度的评估。它将昨晚的 HRV 与你自己的基线比较，并结合静息心率、睡眠、呼吸频率和皮肤温度。</string>
     <string name="metric_guide_recovery_tip1_title">保护好你的睡眠</string>
     <string name="metric_guide_recovery_tip1_body">规律的就寝时间和充足的睡眠时长能让身体有时间恢复。</string>
@@ -2976,4 +2975,17 @@
         <item quantity="other">%d 条读数</item>
     </plurals>
     <string name="metric_detail_caption">%1$s – %2$s · %3$s</string>
+    <string name="metric_detail_avg_7">7 天</string>
+    <string name="metric_detail_avg_30">30 天</string>
+    <string name="metric_detail_avg_90">90 天</string>
+    <string name="metric_detail_not_enough_data">数据不足</string>
+    <string name="metric_guide_how_fast">变化速度</string>
+    <string name="metric_guide_pace_days">天</string>
+    <string name="metric_guide_pace_weeks">周</string>
+    <string name="metric_guide_pace_months">月</string>
+    <string name="metric_guide_about">关于%1$s</string>
+    <string name="metric_guide_pace_day_to_day">每天都在变</string>
+    <string name="metric_guide_pace_night_to_night">每晚都在变</string>
+    <string name="metric_guide_pace_weeks_4_8">4–8 周</string>
+    <string name="metric_guide_pace_weeks_2_6">2–6 周</string>
 </resources>

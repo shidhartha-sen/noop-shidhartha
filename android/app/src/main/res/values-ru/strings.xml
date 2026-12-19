@@ -2840,7 +2840,6 @@
     <string name="metric_detail_history">История</string>
     <string name="metric_detail_of_100">из 100</string>
     <string name="metric_detail_of_21">из 21</string>
-    <string name="metric_guide_what_is">Что такое %1$s?</string>
     <string name="metric_guide_recovery_what">Charge — это ежедневная оценка NOOP того, насколько вы восстановились. Она сравнивает ВСР прошлой ночи с вашей личной нормой и учитывает пульс в покое, сон, частоту дыхания и температуру кожи.</string>
     <string name="metric_guide_recovery_tip1_title">Берегите сон</string>
     <string name="metric_guide_recovery_tip1_body">Регулярное время отхода ко сну и достаточная продолжительность дают телу время восстановиться.</string>
@@ -2904,4 +2903,17 @@
         <item quantity="other">%d измерения</item>
     </plurals>
     <string name="metric_detail_caption">%1$s – %2$s · %3$s</string>
+    <string name="metric_detail_avg_7">7 дней</string>
+    <string name="metric_detail_avg_30">30 дней</string>
+    <string name="metric_detail_avg_90">90 дней</string>
+    <string name="metric_detail_not_enough_data">Недостаточно данных</string>
+    <string name="metric_guide_how_fast">Как быстро меняется</string>
+    <string name="metric_guide_pace_days">Дни</string>
+    <string name="metric_guide_pace_weeks">Недели</string>
+    <string name="metric_guide_pace_months">Месяцы</string>
+    <string name="metric_guide_about">О показателе %1$s</string>
+    <string name="metric_guide_pace_day_to_day">Изо дня в день</string>
+    <string name="metric_guide_pace_night_to_night">От ночи к ночи</string>
+    <string name="metric_guide_pace_weeks_4_8">4–8 недель</string>
+    <string name="metric_guide_pace_weeks_2_6">2–6 недель</string>
 </resources>

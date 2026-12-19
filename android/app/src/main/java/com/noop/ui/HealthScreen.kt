@@ -2194,6 +2194,7 @@ fun VitalDetailScreen(vm: AppViewModel, key: String, embedded: Boolean = false) 
                 key = key,
                 detail = detail,
                 filteredReadings = filteredReadings,
+                anchoredReadings = anchored,
                 stepsSeries = stepsSeries,
                 effectiveRange = effectiveRange,
                 unlockedRanges = unlockedRanges,
@@ -2485,6 +2486,7 @@ private fun VitalDetailPage(
     key: String,
     detail: VitalDetailModel,
     filteredReadings: List<VitalReading>,
+    anchoredReadings: List<VitalReading>,
     stepsSeries: StepsDetailUiSeries?,
     effectiveRange: VitalDetailRange,
     unlockedRanges: List<VitalDetailRange>,
@@ -2590,6 +2592,14 @@ private fun VitalDetailPage(
             color = Palette.textTertiary,
             textAlign = TextAlign.Center,
             modifier = Modifier.fillMaxWidth(),
+        )
+    }
+    if (stepsSeries == null) {
+        MetricDetailAveragesList(
+            days = anchoredReadings.map { it.day },
+            values = anchoredReadings.map { it.value },
+            format = { "${detail.format(it)} ${detail.unit}".trim() },
+            accent = detail.color,
         )
     }
     detail.fallbackNote?.let { note ->

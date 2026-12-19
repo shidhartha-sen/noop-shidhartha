@@ -202,7 +202,7 @@ struct MetricDetailChartEmpty: View {
 
 // MARK: - Range stepper
 
-/// `‹ 30D 3M 6M 📅 ›`: step the window back and forward, pick its length, and reach the rarer lengths
+/// `‹ 30D 3M 6M 1Y 📅 ›`: step the window back and forward, pick its length, and reach the rarer lengths
 /// from the calendar menu.
 struct MetricDetailRangeStepper: View {
     let selected: ExploreRange
@@ -213,8 +213,8 @@ struct MetricDetailRangeStepper: View {
     let onBack: () -> Void
     let onForward: () -> Void
 
-    static let pills: [ExploreRange] = [.month, .quarter, .half]
-    static let more: [ExploreRange] = [.week, .year, .all]
+    static let pills: [ExploreRange] = [.month, .quarter, .half, .year]
+    static let more: [ExploreRange] = [.week, .all]
 
     static func shortLabel(_ r: ExploreRange) -> String {
         switch r {
@@ -268,7 +268,7 @@ struct MetricDetailRangeStepper: View {
                     .background(Circle().fill(Self.more.contains(selected)
                                               ? StrandPalette.surfaceOverlay : StrandPalette.surfaceInset))
             }
-            .menuIndicatorHidden()
+            .menuIndicator(.hidden)
             .accessibilityLabel(Text("More ranges"))
             roundButton("chevron.right", label: "Next range", enabled: canGoForward, action: onForward)
         }
@@ -290,6 +290,105 @@ struct MetricDetailRangeStepper: View {
     }
 }
 
+// MARK: - Rolling averages
+
+/// The 7-, 30- and 90-day means under the chart. Twin of Kotlin `MetricDetailAverages`, pinned to the same
+/// oracle output by `MetricDetailSmoothingTest`.
+enum MetricDetailAverages {
+    static let spans = [7, 30, 90]
+
+    /// Indices of the readings dated within `span` calendar days ending on the newest parseable day.
+    static func indices(days: [String], span: Int) -> [Int] {
+        let epochs = days.map(MetricDetailSmoothing.epochDay)
+        guard let end = epochs.compactMap({ $0 }).max() else { return [] }
+        return epochs.indices.filter { i in
+            guard let e = epochs[i] else { return false }
+            return end - e < span
+        }
+    }
+
+    /// The mean of those readings, or nil when fewer than half the span's days have one, so a single
+    /// reading never stands in for a month.
+    static func mean(days: [String], values: [Double], span: Int) -> Double? {
+        let idx = indices(days: days, span: span)
+        guard !idx.isEmpty, idx.count * 2 >= span else { return nil }
+        return idx.reduce(0.0) { $0 + values[$1] } / Double(idx.count)
+    }
+}
+
+/// `7-day   62 ms   ⁓⁓` rows: the mean, or "Not enough data", and a small line of the readings behind it.
+struct MetricDetailAveragesList: View {
+    let days: [String]
+    let values: [Double]
+    let format: (Double) -> String
+    let accent: Color
+
+    var body: some View {
+        VStack(spacing: 0) {
+            ForEach(MetricDetailAverages.spans.indices, id: \.self) { i in
+                let span = MetricDetailAverages.spans[i]
+                let mean = MetricDetailAverages.mean(days: days, values: values, span: span)
+                let spark = mean == nil ? [] : MetricDetailAverages.indices(days: days, span: span).map { values[$0] }
+                if i > 0 { Rectangle().fill(StrandPalette.hairline).frame(height: 0.5) }
+                HStack(spacing: NoopMetrics.space3) {
+                    Text(Self.label(span))
+                        .font(StrandFont.body)
+                        .foregroundStyle(StrandPalette.textPrimary)
+                        .frame(width: 80, alignment: .leading)
+                    Text(verbatim: mean.map(format) ?? String(localized: "Not enough data"))
+                        .font(mean == nil ? StrandFont.body : StrandFont.body.weight(.semibold))
+                        .foregroundStyle(mean == nil ? StrandPalette.textSecondary : StrandPalette.textPrimary)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
+                    Spacer(minLength: NoopMetrics.space2)
+                    MetricDetailSparkline(values: spark, color: accent)
+                        .frame(width: 100, height: 24)
+                        .accessibilityHidden(true)
+                }
+                .padding(.vertical, NoopMetrics.space4)
+                .accessibilityElement(children: .combine)
+            }
+        }
+    }
+
+    static func label(_ span: Int) -> LocalizedStringKey {
+        switch span {
+        case 7: return "7-day"
+        case 30: return "30-day"
+        default: return "90-day"
+        }
+    }
+}
+
+/// A plain polyline scaled to its own range; a flat hairline when there is nothing to draw.
+struct MetricDetailSparkline: View {
+    let values: [Double]
+    let color: Color
+
+    var body: some View {
+        GeometryReader { geo in
+            if values.count < 2 {
+                Path { p in
+                    p.move(to: CGPoint(x: 0, y: geo.size.height / 2))
+                    p.addLine(to: CGPoint(x: geo.size.width, y: geo.size.height / 2))
+                }
+                .stroke(StrandPalette.hairline, lineWidth: 1)
+            } else {
+                let lo = values.min() ?? 0, hi = values.max() ?? 1
+                let span = hi - lo == 0 ? 1 : hi - lo
+                Path { p in
+                    for (i, v) in values.enumerated() {
+                        let pt = CGPoint(x: geo.size.width * CGFloat(i) / CGFloat(values.count - 1),
+                                         y: geo.size.height * (1 - CGFloat((v - lo) / span)))
+                        if i == 0 { p.move(to: pt) } else { p.addLine(to: pt) }
+                    }
+                }
+                .stroke(color, style: StrokeStyle(lineWidth: 1.5, lineCap: .round, lineJoin: .round))
+            }
+        }
+    }
+}
+
 // MARK: - Guide
 
 /// What a metric is and a few everyday ways to improve it. Only the headline metrics carry one; every other
@@ -300,8 +399,14 @@ struct MetricGuide {
         let title: String
         let body: String
     }
+    /// How quickly the metric moves with habits: a short label and a point on a Days–Weeks–Months track.
+    struct Pace {
+        let label: String
+        let position: Double
+    }
     let whatIs: String
     let tips: [Tip]
+    let pace: Pace
 
     static func forKey(_ key: String) -> MetricGuide? {
         switch key {
@@ -315,7 +420,8 @@ struct MetricGuide {
                         body: String(localized: "Alcohol close to bedtime tends to lower HRV and raise resting heart rate overnight.")),
                     Tip(icon: "figure.walk", title: String(localized: "Balance hard and easy days"),
                         body: String(localized: "Follow a big effort with a lighter day so your body can catch up.")),
-                ])
+                ],
+                pace: Pace(label: String(localized: "Day to day"), position: 0.08))
         case "strain":
             return MetricGuide(
                 whatIs: String(localized: "Effort measures how hard your heart worked today. Time in higher heart rate zones counts more, so easy days sit low and an all-out day nears the top of the scale."),
@@ -326,7 +432,8 @@ struct MetricGuide {
                         body: String(localized: "Raise your weekly effort a little at a time rather than in big jumps.")),
                     Tip(icon: "figure.walk", title: String(localized: "Count easy movement too"),
                         body: String(localized: "Walking and light activity add up across the day.")),
-                ])
+                ],
+                pace: Pace(label: String(localized: "Day to day"), position: 0.08))
         case "sleep_performance":
             return MetricGuide(
                 whatIs: String(localized: "Rest scores last night's sleep against what your body needed, taking in how long you slept, how well you slept and how steady your timing has been."),
@@ -337,7 +444,8 @@ struct MetricGuide {
                         body: String(localized: "Dim the lights and put screens away for a while before you sleep.")),
                     Tip(icon: "thermometer.snowflake", title: String(localized: "Keep your room cool and dark"),
                         body: String(localized: "A cool, dark and quiet room makes deeper sleep easier.")),
-                ])
+                ],
+                pace: Pace(label: String(localized: "Day to day"), position: 0.08))
         case "hrv":
             return MetricGuide(
                 whatIs: String(localized: "Heart rate variability is the small change in time between heartbeats. NOOP reads it while you sleep. A number above your own normal usually means your body is well recovered."),
@@ -348,7 +456,8 @@ struct MetricGuide {
                         body: String(localized: "Both can lower HRV during the night that follows.")),
                     Tip(icon: "wind", title: String(localized: "Manage stress"),
                         body: String(localized: "Slow breathing, time outdoors and rest days can help your HRV recover.")),
-                ])
+                ],
+                pace: Pace(label: String(localized: "4–8 weeks"), position: 0.75))
         case "rhr":
             return MetricGuide(
                 whatIs: String(localized: "Resting heart rate is how many times your heart beats per minute at rest. NOOP measures it while you sleep. A number below your own normal often goes with good recovery."),
@@ -359,7 +468,8 @@ struct MetricGuide {
                         body: String(localized: "Dehydration can push your heart rate up overnight.")),
                     Tip(icon: "cross.case.fill", title: String(localized: "Watch for illness and stress"),
                         body: String(localized: "A rise above your normal can be an early sign your body is under strain.")),
-                ])
+                ],
+                pace: Pace(label: String(localized: "2–6 weeks"), position: 0.6))
         case "resp_rate":
             return MetricGuide(
                 whatIs: String(localized: "Respiratory rate is how many breaths you take per minute while you sleep. It tends to stay steady from night to night, so a change from your own normal is worth noticing."),
@@ -370,7 +480,8 @@ struct MetricGuide {
                         body: String(localized: "Allergies, congestion and sleeping position can all affect your breathing.")),
                     Tip(icon: "bed.double.fill", title: String(localized: "Rest when you're run down"),
                         body: String(localized: "Giving your body time to recover helps your breathing settle again.")),
-                ])
+                ],
+                pace: Pace(label: String(localized: "Months"), position: 0.95))
         case "skin_temp":
             return MetricGuide(
                 whatIs: String(localized: "Skin temperature is measured at your wrist while you sleep. NOOP compares it with your own baseline, because the change from your normal says more than the number itself."),
@@ -381,7 +492,8 @@ struct MetricGuide {
                         body: String(localized: "A consistent fit gives more reliable readings from night to night.")),
                     Tip(icon: "calendar", title: String(localized: "Look for a pattern"),
                         body: String(localized: "A rise over several nights can come with illness, alcohol or your cycle.")),
-                ])
+                ],
+                pace: Pace(label: String(localized: "Night to night"), position: 0.08))
         case "spo2":
             return MetricGuide(
                 whatIs: String(localized: "Blood oxygen is the share of your red blood cells carrying oxygen. NOOP estimates it while you sleep. For most people it stays between about 95% and 100%."),
@@ -392,72 +504,106 @@ struct MetricGuide {
                         body: String(localized: "Readings usually dip at high altitude and recover as you adjust.")),
                     Tip(icon: "lungs.fill", title: String(localized: "Breathe freely"),
                         body: String(localized: "Congestion or illness can lower overnight readings for a while.")),
-                ])
+                ],
+                pace: Pace(label: String(localized: "Months"), position: 0.95))
         default:
             return nil
         }
     }
 }
 
-/// The "What is X?" and "How to improve" sections under the chart.
+/// The guide under the chart: how to improve, how fast it changes, and what the metric is.
 struct MetricGuideSections: View {
     let title: String
     let guide: MetricGuide
     let accent: Color
 
     var body: some View {
-        VStack(alignment: .leading, spacing: NoopMetrics.sectionGap) {
+        VStack(alignment: .leading, spacing: NoopMetrics.space6) {
+            hairline
+            VStack(alignment: .leading, spacing: NoopMetrics.space4) {
+                Text("How to improve").strandOverline().accessibilityAddTraits(.isHeader)
+                ForEach(guide.tips.indices, id: \.self) { i in
+                    let tip = guide.tips[i]
+                    HStack(alignment: .top, spacing: NoopMetrics.space4) {
+                        Image(systemName: tip.icon)
+                            .font(.system(size: 20, weight: .regular))
+                            .foregroundStyle(accent)
+                            .frame(width: 30)
+                            .accessibilityHidden(true)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(verbatim: tip.title)
+                                .font(StrandFont.headline)
+                                .foregroundStyle(StrandPalette.textPrimary)
+                            Text(verbatim: tip.body)
+                                .font(StrandFont.subhead)
+                                .foregroundStyle(StrandPalette.textSecondary)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                    }
+                    .accessibilityElement(children: .combine)
+                }
+            }
+            hairline
+            VStack(alignment: .leading, spacing: NoopMetrics.space4) {
+                Text("How fast it changes").strandOverline().accessibilityAddTraits(.isHeader)
+                HStack(alignment: .center, spacing: NoopMetrics.space5) {
+                    Text(verbatim: guide.pace.label)
+                        .font(StrandFont.title2)
+                        .foregroundStyle(StrandPalette.textPrimary)
+                        .fixedSize()
+                    MetricDetailPaceTrack(position: guide.pace.position, accent: accent)
+                }
+                .accessibilityElement(children: .combine)
+            }
+            hairline
             VStack(alignment: .leading, spacing: NoopMetrics.space3) {
-                Text("What is \(title)?")
-                    .font(StrandFont.headline)
-                    .foregroundStyle(StrandPalette.textPrimary)
-                    .accessibilityAddTraits(.isHeader)
+                Text("About \(title)").strandOverline().accessibilityAddTraits(.isHeader)
                 Text(verbatim: guide.whatIs)
                     .font(StrandFont.body)
-                    .foregroundStyle(StrandPalette.textSecondary)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(NoopMetrics.cardPadding)
-                    .background(RoundedRectangle(cornerRadius: NoopMetrics.cardRadius, style: .continuous)
-                        .fill(StrandPalette.surfaceRaised))
-            }
-            VStack(alignment: .leading, spacing: NoopMetrics.space3) {
-                Text("How to improve")
-                    .font(StrandFont.headline)
                     .foregroundStyle(StrandPalette.textPrimary)
-                    .accessibilityAddTraits(.isHeader)
-                VStack(alignment: .leading, spacing: NoopMetrics.space4) {
-                    ForEach(guide.tips.indices, id: \.self) { i in
-                        let tip = guide.tips[i]
-                        HStack(alignment: .top, spacing: NoopMetrics.space4) {
-                            Image(systemName: tip.icon)
-                                .font(.system(size: 20, weight: .semibold))
-                                .foregroundStyle(accent)
-                                .frame(width: 30)
-                                .accessibilityHidden(true)
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(verbatim: tip.title)
-                                    .font(StrandFont.body.weight(.semibold))
-                                    .foregroundStyle(StrandPalette.textPrimary)
-                                Text(verbatim: tip.body)
-                                    .font(StrandFont.subhead)
-                                    .foregroundStyle(StrandPalette.textSecondary)
-                                    .fixedSize(horizontal: false, vertical: true)
-                            }
-                        }
-                        .accessibilityElement(children: .combine)
-                    }
-                    Rectangle().fill(StrandPalette.hairline).frame(height: 0.5)
-                    Text("NOOP is not a medical device. Always talk to your healthcare provider about your results and any health concerns.")
-                        .font(StrandFont.subhead)
-                        .foregroundStyle(StrandPalette.textTertiary)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(NoopMetrics.cardPadding)
-                .background(RoundedRectangle(cornerRadius: NoopMetrics.cardRadius, style: .continuous)
-                    .fill(StrandPalette.surfaceRaised))
+                    .fixedSize(horizontal: false, vertical: true)
+                Text("NOOP is not a medical device. Always talk to your healthcare provider about your results and any health concerns.")
+                    .font(StrandFont.footnote)
+                    .foregroundStyle(StrandPalette.textTertiary)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, NoopMetrics.space2)
             }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private var hairline: some View {
+        Rectangle().fill(StrandPalette.hairline).frame(height: 0.5)
+    }
+}
+
+/// A track from Days to Months with a dot where the metric sits.
+struct MetricDetailPaceTrack: View {
+    let position: Double
+    let accent: Color
+
+    var body: some View {
+        VStack(spacing: NoopMetrics.space2) {
+            GeometryReader { geo in
+                let x = geo.size.width * CGFloat(min(max(position, 0), 1))
+                ZStack(alignment: .leading) {
+                    Capsule().fill(StrandPalette.surfaceInset).frame(height: 4)
+                    Capsule().fill(accent).frame(width: x, height: 4)
+                    Circle().fill(accent).frame(width: 14, height: 14).offset(x: x - 7)
+                }
+                .frame(maxHeight: .infinity)
+            }
+            .frame(height: 14)
+            HStack {
+                Text("Days")
+                Spacer()
+                Text("Weeks")
+                Spacer()
+                Text("Months")
+            }
+            .font(StrandFont.subhead)
+            .foregroundStyle(StrandPalette.textSecondary)
         }
     }
 }

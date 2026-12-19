@@ -52,6 +52,43 @@ class MetricDetailSmoothingTest {
         )
     }
 
+
+    /** Same oracle, over `MetricDetailAverages` (the 7-, 30- and 90-day rows). Days are built from offsets the
+     *  way the Swift harness builds them, then each line is the three means and the 7-day reading count. */
+    @Test
+    fun rollingAveragesMatchTheSwiftTwin() {
+        fun days(start: String, offsets: List<Int>) = offsets.map { java.time.LocalDate.parse(start).plusDays(it.toLong()).toString() }
+        val dense = days("2026-01-01", (0 until 100).toList())
+        val denseV = (0 until 100).map { 50.0 + (it % 9) - 4 }
+        val sparse = days("2026-01-01", listOf(0, 10, 20, 30, 40, 50, 60, 70, 80, 85, 86, 87, 88, 89))
+        val sparseV = listOf(60.0, 61.0, 59.0, 62.0, 64.0, 63.0, 58.0, 57.0, 66.0, 70.0, 71.0, 69.0, 68.0, 72.0)
+        val gap = days("2026-01-01", listOf(0, 1, 2, 3) + (40..54).toList())
+        val gapV = (0 until 19).map { it * 0.5 - 2 }
+        val cases = listOf(
+            emptyList<String>() to emptyList(),
+            listOf("2026-03-01") to listOf(42.0),
+            dense to denseV,
+            sparse to sparseV,
+            gap to gapV,
+            listOf("2026-03-01", "bad", "2026-03-02", "2026-03-03", "2026-03-04") to listOf(1.0, 999.0, 2.0, 3.0, 4.0),
+        )
+        val out = cases.map { (d, v) ->
+            MetricDetailAverages.SPANS.joinToString(",") { s ->
+                MetricDetailAverages.mean(d, v, s)?.let { String.format(java.util.Locale.ROOT, "%.6f", it) } ?: "nil"
+            } + " " + MetricDetailAverages.indices(d, 7).size
+        }
+        assertEquals(
+            listOf(
+                "nil,nil,nil 0",
+                "nil,nil,nil 1",
+                "50.714286,50.100000,50.000000 7",
+                "70.000000,nil,nil 5",
+                "5.500000,3.500000,nil 7",
+                "2.500000,nil,nil 4",
+            ),
+            out,
+        )
+    }
     @Test
     fun anchoringStepsBackWholeWindows() {
         val readings = (1..60).map { VitalReading(java.time.LocalDate.of(2026, 1, 1).plusDays(it - 1L).toString(), it.toDouble(), "s") }

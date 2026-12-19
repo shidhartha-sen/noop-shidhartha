@@ -2945,7 +2945,6 @@
     <string name="metric_detail_history">Historial</string>
     <string name="metric_detail_of_100">de 100</string>
     <string name="metric_detail_of_21">de 21</string>
-    <string name="metric_guide_what_is">¿Qué es %1$s?</string>
     <string name="metric_guide_recovery_what">Charge es la lectura diaria de NOOP sobre lo recuperado que estás. Compara la VFC de anoche con tu propia referencia y suma la frecuencia cardiaca en reposo, el sueño, la frecuencia respiratoria y la temperatura de la piel.</string>
     <string name="metric_guide_recovery_tip1_title">Protege tu sueño</string>
     <string name="metric_guide_recovery_tip1_body">Acostarte a la misma hora y dormir lo suficiente da a tu cuerpo tiempo para recuperarse.</string>
@@ -3007,4 +3006,17 @@
         <item quantity="other">%d lecturas</item>
     </plurals>
     <string name="metric_detail_caption">%1$s – %2$s · %3$s</string>
+    <string name="metric_detail_avg_7">7 días</string>
+    <string name="metric_detail_avg_30">30 días</string>
+    <string name="metric_detail_avg_90">90 días</string>
+    <string name="metric_detail_not_enough_data">No hay suficientes datos</string>
+    <string name="metric_guide_how_fast">Qué tan rápido cambia</string>
+    <string name="metric_guide_pace_days">Días</string>
+    <string name="metric_guide_pace_weeks">Semanas</string>
+    <string name="metric_guide_pace_months">Meses</string>
+    <string name="metric_guide_about">Acerca de %1$s</string>
+    <string name="metric_guide_pace_day_to_day">De un día a otro</string>
+    <string name="metric_guide_pace_night_to_night">De una noche a otra</string>
+    <string name="metric_guide_pace_weeks_4_8">4–8 semanas</string>
+    <string name="metric_guide_pace_weeks_2_6">2–6 semanas</string>
 </resources>

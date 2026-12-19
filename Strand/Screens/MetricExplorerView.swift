@@ -1912,6 +1912,11 @@ extension MetricDetailView {
                         .frame(maxWidth: .infinity, alignment: .center)
                 }
             }
+            if loaded && !isStepsDetail {
+                let anchored = anchoredSeries
+                MetricDetailAveragesList(days: anchored.map(\.day), values: anchored.map(\.value),
+                                         format: { fmt($0) }, accent: accent)
+            }
             // #1848: the skin-temp note explains the series just plotted, so it sits right under it.
             if let note = skinTempNote {
                 NoopCard {

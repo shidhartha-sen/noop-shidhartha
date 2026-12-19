@@ -2958,7 +2958,6 @@
     <string name="metric_detail_history">Verlauf</string>
     <string name="metric_detail_of_100">von 100</string>
     <string name="metric_detail_of_21">von 21</string>
-    <string name="metric_guide_what_is">Was ist %1$s?</string>
     <string name="metric_guide_recovery_what">Charge ist NOOPs tägliche Einschätzung, wie erholt du bist. Sie vergleicht die HRV der letzten Nacht mit deinem eigenen Normalwert und berücksichtigt Ruhepuls, Schlaf, Atemfrequenz und Hauttemperatur.</string>
     <string name="metric_guide_recovery_tip1_title">Schütze deinen Schlaf</string>
     <string name="metric_guide_recovery_tip1_body">Eine feste Schlafenszeit und genug Stunden geben deinem Körper Zeit zur Erholung.</string>
@@ -3020,4 +3019,17 @@
         <item quantity="other">%d Messwerte</item>
     </plurals>
     <string name="metric_detail_caption">%1$s – %2$s · %3$s</string>
+    <string name="metric_detail_avg_7">7 Tage</string>
+    <string name="metric_detail_avg_30">30 Tage</string>
+    <string name="metric_detail_avg_90">90 Tage</string>
+    <string name="metric_detail_not_enough_data">Nicht genug Daten</string>
+    <string name="metric_guide_how_fast">Wie schnell es sich ändert</string>
+    <string name="metric_guide_pace_days">Tage</string>
+    <string name="metric_guide_pace_weeks">Wochen</string>
+    <string name="metric_guide_pace_months">Monate</string>
+    <string name="metric_guide_about">Über %1$s</string>
+    <string name="metric_guide_pace_day_to_day">Von Tag zu Tag</string>
+    <string name="metric_guide_pace_night_to_night">Von Nacht zu Nacht</string>
+    <string name="metric_guide_pace_weeks_4_8">4–8 Wochen</string>
+    <string name="metric_guide_pace_weeks_2_6">2–6 Wochen</string>
 </resources>
