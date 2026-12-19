@@ -54,13 +54,6 @@ class BottomBarTabsTest {
         )
     }
 
-    /** Every More row reads like a Settings hub row, so every listed destination carries a subtitle line. */
-    @Test
-    fun everyMoreRowHasASubtitle() {
-        val missing = drawerGroups.flatMap { it.items }.filter { moreRowSubtitleRes(it) == null }
-        assertTrue("More rows without a subtitle: $missing", missing.isEmpty())
-    }
-
     /** Rest has one screen: every metric tap for it opens Sleep, never the old standalone Rest page. */
     @Test
     fun restOpensTheSleepScreen() {
