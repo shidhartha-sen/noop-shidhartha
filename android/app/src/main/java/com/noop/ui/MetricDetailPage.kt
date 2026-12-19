@@ -3,19 +3,16 @@ package com.noop.ui
 import androidx.annotation.StringRes
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.DirectionsRun
 import androidx.compose.material.icons.automirrored.filled.DirectionsWalk
@@ -41,6 +38,11 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -58,10 +60,8 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontWeight
@@ -500,8 +500,11 @@ private fun rangeShortLabel(r: VitalDetailRange): String = when (r) {
     else -> r.label
 }
 
-/** `‹ 30D 3M 6M 📅 ›`: step the window back and forward, pick its length, and reach the rarer lengths from
- *  the calendar menu. Twin of Swift `MetricDetailRangeStepper`. */
+/** `‹ 30D 3M 6M 1Y 📅 ›`: step the window back and forward, pick its length, and reach the rarer lengths from
+ *  the calendar menu. The lengths are Material's segmented button row (DESIGN_RULES rule 13); a length that
+ *  has not unlocked yet is left out of it, as on Apple. While the selection lives in the calendar menu
+ *  (7D, All) no segment is selected. Twin of Swift `MetricDetailRangeStepper`. */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun MetricDetailRangeStepper(
     selected: VitalDetailRange,
@@ -511,38 +514,38 @@ internal fun MetricDetailRangeStepper(
     onSelect: (VitalDetailRange) -> Unit,
     onBack: () -> Unit,
     onForward: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
-    Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
+    Row(modifier = modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Metrics.space4)) {
         IconButton(onClick = onBack, enabled = canGoBack) {
             Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, uiString(R.string.metric_detail_previous_range),
                 tint = if (canGoBack) Palette.textPrimary else Palette.textTertiary)
         }
-        Row(
-            modifier = Modifier.weight(1f).clip(RoundedCornerShape(50)).background(Palette.surfaceInset).padding(3.dp),
-        ) {
-            RANGE_PILLS.forEach { r ->
-                val on = r == selected
-                val enabled = r in unlocked
-                Box(
-                    modifier = Modifier
-                        .weight(1f)
-                        .heightIn(min = 34.dp)
-                        .clip(RoundedCornerShape(50))
-                        .background(if (on) Palette.surfaceOverlay else Color.Transparent)
-                        .clickable(enabled = enabled, role = Role.Tab) { onSelect(r) }
-                        .semantics { this.selected = on },
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Text(
-                        rangeShortLabel(r),
-                        style = NoopType.subhead.copy(fontWeight = if (on) FontWeight.SemiBold else FontWeight.Normal),
-                        color = when {
-                            !enabled -> Palette.textTertiary
-                            on -> Palette.textPrimary
-                            else -> Palette.textSecondary
-                        },
-                    )
+        val segments = RANGE_PILLS.filter { it in unlocked }
+        if (segments.isEmpty()) {
+            // Under a month of history: 7D and All in the calendar menu are the whole choice.
+            Spacer(Modifier.weight(1f))
+        } else {
+            SingleChoiceSegmentedButtonRow(modifier = Modifier.weight(1f)) {
+                segments.forEachIndexed { i, r ->
+                    SegmentedButton(
+                        selected = r == selected,
+                        onClick = { onSelect(r) },
+                        shape = SegmentedButtonDefaults.itemShape(index = i, count = segments.size),
+                        colors = SegmentedButtonDefaults.colors(
+                            activeContainerColor = Palette.surfaceOverlay,
+                            activeContentColor = Palette.textPrimary,
+                            activeBorderColor = Palette.hairline,
+                            inactiveContainerColor = Palette.surfaceInset,
+                            inactiveContentColor = Palette.textSecondary,
+                            inactiveBorderColor = Palette.hairline,
+                        ),
+                        // No checkmark: the filled segment already says which length is on, as on Apple.
+                        icon = {},
+                    ) {
+                        Text(rangeShortLabel(r), style = NoopType.subhead, maxLines = 1)
+                    }
                 }
             }
         }

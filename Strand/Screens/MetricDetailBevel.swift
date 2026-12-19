@@ -203,7 +203,9 @@ struct MetricDetailChartEmpty: View {
 // MARK: - Range stepper
 
 /// `‹ 30D 3M 6M 1Y 📅 ›`: step the window back and forward, pick its length, and reach the rarer lengths
-/// from the calendar menu.
+/// from the calendar menu. The lengths are the platform's own segmented control (DESIGN_RULES rule 13); a
+/// length that has not unlocked yet is left out of it, the same rule Android's segmented row follows. When
+/// the selection lives in the calendar menu (7D, All), no segment is shown selected.
 struct MetricDetailRangeStepper: View {
     let selected: ExploreRange
     let isUnlocked: (ExploreRange) -> Bool
@@ -225,30 +227,31 @@ struct MetricDetailRangeStepper: View {
         }
     }
 
+    /// nil while the selection is a menu range, so the segmented control shows nothing selected.
+    private var segmentSelection: Binding<ExploreRange?> {
+        Binding(
+            get: { Self.pills.contains(selected) ? selected : nil },
+            set: { if let r = $0 { onSelect(r) } }
+        )
+    }
+
     var body: some View {
         HStack(spacing: NoopMetrics.space2) {
             roundButton("chevron.left", label: "Previous range", enabled: canGoBack, action: onBack)
-            HStack(spacing: 0) {
-                ForEach(Self.pills, id: \.self) { r in
-                    let on = r == selected
-                    Button { onSelect(r) } label: {
-                        Text(Self.shortLabel(r))
-                            .font(StrandFont.subhead.weight(on ? .semibold : .regular))
-                            .foregroundStyle(on ? StrandPalette.textPrimary : StrandPalette.textSecondary)
-                            .frame(maxWidth: .infinity, minHeight: 34)
-                            .background {
-                                if on { Capsule().fill(StrandPalette.surfaceOverlay) }
-                            }
-                            .contentShape(Capsule())
+            let segments = Self.pills.filter(isUnlocked)
+            if segments.isEmpty {
+                // Under a month of history: 7D and All in the calendar menu are the whole choice.
+                Spacer(minLength: 0)
+            } else {
+                Picker("Range", selection: segmentSelection) {
+                    ForEach(segments, id: \.self) { r in
+                        Text(Self.shortLabel(r)).tag(Optional(r))
                     }
-                    .tapButtonStyle(.plain)
-                    .disabled(!isUnlocked(r))
-                    .opacity(isUnlocked(r) ? 1 : StrandPalette.disabledOpacity)
-                    .accessibilityAddTraits(on ? .isSelected : [])
                 }
+                .pickerStyle(.segmented)
+                .labelsHidden()
+                .frame(maxWidth: .infinity)
             }
-            .padding(3)
-            .background(Capsule().fill(StrandPalette.surfaceInset))
             Menu {
                 ForEach(Self.more, id: \.self) { r in
                     Button { onSelect(r) } label: {

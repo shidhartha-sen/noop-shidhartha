@@ -62,6 +62,9 @@ import androidx.compose.ui.platform.LocalContext
 import android.content.ClipData
 import android.content.ClipboardManager
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.layout.positionInWindow
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -76,7 +79,6 @@ import androidx.compose.ui.draw.clip
 import android.content.Context
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithCache
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
@@ -109,17 +111,14 @@ import kotlin.math.sin
 
 // MARK: - Frosted card surface (Titanium & Gold) + NoopCard
 //
-// The card surface: a deep-navy fill (cardFillTop → cardFillBottom), rounded corners, a
-// very faint DIAGONAL accent-gradient wash and a flat 1px hairline border — NO shadow
-// (Titanium & Gold cards sit flat on the navy field; depth comes from the hairline + fill,
-// not a drop shadow). `Modifier.frostedCardSurface(tint = …)` is the one place the look
-// lives so NoopCard / ad-hoc surfaces all share it. Pass a domain tint (or null for the
-// neutral gold wash).
+// The card surface: one flat cardFlat fill with rounded corners, and no border, gradient,
+// highlight or shadow (docs/DESIGN_RULES.md rules 9-10). `Modifier.frostedCardSurface(tint = …)`
+// is the one place the look lives so NoopCard / ad-hoc surfaces all share it. `tint` is kept
+// for source compatibility.
 
 /**
- * Paint the frosted-card surface (navy fill + faint diagonal accent wash + flat hairline
- * border, no shadow) behind the content. [tint] colours the wash + border bias; null uses a
- * near-neutral gold wash. Drawn with `drawBehind` so the animation/recomposition of the card's
+ * Paint the card surface, one flat cardFlat fill with no border, wash or shadow, behind the
+ * content. [tint] is accepted for source compatibility and not drawn. Drawn with `drawBehind` so the animation/recomposition of the card's
  * content never reaches this surface subtree. Mirrors StrandDesign's FrostedCardSurface.
  */
 /** App-wide card-surface opacity (0f = fully see-through, 1f = solid), driven by the "Card transparency"
@@ -142,39 +141,16 @@ fun Modifier.frostedCardSurface(
     // opacity so cards fade toward the background. Reading the reactive value here makes the slider
     // live-preview. Content drawn above the surface is unaffected, so numbers/labels stay readable.
     val op = CardAppearance.opacity
-    this
-        // Elevation idiom: every lit card carries a soft drop shadow under its highlight rim, so it reads
-        // as lifted off the canvas in both themes (mirrors NoopPanelSurface's resting shadow on Apple).
-        .shadow(elevation = (6f * op).dp, shape = RoundedCornerShape(cornerRadius), clip = false)
-        .drawBehind {
-            // 2026-11-28 reference look: a lit glass card. A vertical ramp cardTop -> cardFlat (22%) ->
-            // cardBottom, a 1dp inner top highlight, and the cardEdge line. `tint`/`washStrength` stay in the
-            // signature so no caller changes. Light theme tokens make the ramp a flat white card.
-            val radiusPx = cornerRadius.toPx()
-            val corner = androidx.compose.ui.geometry.CornerRadius(radiusPx, radiusPx)
-            fun Color.op() = copy(alpha = alpha * op)
-            val ramp = androidx.compose.ui.graphics.Brush.verticalGradient(
-                0f to Palette.cardTop.op(),
-                0.22f to Palette.cardFlat.op(),
-                1f to Palette.cardBottom.op(),
-            )
-            val edge = Palette.cardEdge.op()
-            val highlight = Palette.cardHighlight.op()
-            drawRoundRect(brush = ramp, cornerRadius = corner)
-            if (highlight.alpha > 0f) {
-                val stroke = 1.dp.toPx()
-                drawRoundRect(
-                    brush = androidx.compose.ui.graphics.Brush.verticalGradient(
-                        0f to highlight, (3f * radiusPx / size.height).coerceIn(0.05f, 0.5f) to Color.Transparent,
-                    ),
-                    topLeft = androidx.compose.ui.geometry.Offset(stroke / 2, stroke / 2),
-                    size = androidx.compose.ui.geometry.Size(size.width - stroke, size.height - stroke),
-                    cornerRadius = androidx.compose.ui.geometry.CornerRadius(radiusPx - stroke / 2, radiusPx - stroke / 2),
-                    style = Stroke(width = stroke),
-                )
-            }
-            if (edge.alpha > 0f) drawRoundRect(color = edge, cornerRadius = corner, style = Stroke(width = 1.dp.toPx()))
-        }
+    this.drawBehind {
+        // One flat cardFlat fill, the way Journal and Settings cards look. No gradient, highlight rim,
+        // edge line or drop shadow (docs/DESIGN_RULES.md rules 9 and 10). `tint`/`washStrength` stay in
+        // the signature so no caller changes. Mirrors NoopPanelSurface on Apple.
+        val radiusPx = cornerRadius.toPx()
+        drawRoundRect(
+            color = Palette.cardFlat.copy(alpha = Palette.cardFlat.alpha * op),
+            cornerRadius = androidx.compose.ui.geometry.CornerRadius(radiusPx, radiusPx),
+        )
+    }
 }
 
 // MARK: - NoopCard — the one card surface (Titanium & Gold frosted card, 16dp radius)
@@ -1393,13 +1369,17 @@ fun ScreenScaffold(
         } else {
             Modifier.fillMaxWidth()
         }
+    // Shared with the content through LocalScreenScroll so a control can pin under the top edge while the
+    // page scrolls (`Modifier.pinnedOnScroll`, DESIGN_RULES rule 14). Nothing reads it unless asked.
+    val screenScroll = rememberScreenScroll(rememberScrollState())
     val column: @Composable () -> Unit = {
         Column(
             modifier = columnModifier
                 // Content dissolves at the ends instead of being cut off (after the background, so only
                 // the content fades). Swift twin: `scrollEdgeFade()` on ScreenScaffold.
                 .scrollEdgeFade()
-                .verticalScroll(rememberScrollState())
+                .onGloballyPositioned { screenScroll.viewportTop.floatValue = it.positionInWindow().y }
+                .verticalScroll(screenScroll.state)
                 // #1836: the bar's height is added to the CONTENT's bottom padding, not to the screen's
                 // layout. That distinction is the whole overlay: the screen reaches the bottom edge so its
                 // backdrop paints behind and around the glass, while the scrolling content still stops
@@ -1440,7 +1420,7 @@ fun ScreenScaffold(
                     if (trailing != null) trailing()
                 }
             }
-            content()
+            CompositionLocalProvider(LocalScreenScroll provides screenScroll) { content() }
         }
     }
 

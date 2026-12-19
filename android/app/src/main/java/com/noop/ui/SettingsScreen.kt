@@ -116,7 +116,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.unit.Density
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -941,17 +940,12 @@ fun SettingsScreen(
         // (SharedPreferences is not observable; `mutate` bumps `rev` after each write).
         @Suppress("UNUSED_VARIABLE") val tick = rev
 
-        // 2026-11-28: Settings reads larger and airier than the dashboards. The text is scaled to
-        // Apple Settings row size (17 sp body) on top of the wearer's own font size (so Accessibility sizes still apply), and the cards sit a
-        // section gap apart instead of the shared row rhythm. The screen title above is left alone.
-        val baseDensity = LocalDensity.current
-        CompositionLocalProvider(
-            LocalDensity provides Density(baseDensity.density, baseDensity.fontScale * SETTINGS_TEXT_SCALE),
-        ) {
+        // Settings uses the app's one type scale (17 sp headline rows, as on the reference card), and the
+        // hub groups sit 12 dp apart while a page's sections keep a section gap.
         CompositionLocalProvider(LocalSettingsSectionHeaderHidden provides (page?.singleSection == true)) {
         Column(
             verticalArrangement = Arrangement.spacedBy(
-                if (page == null) Metrics.space16 else Metrics.sectionGap + Metrics.space8,
+                if (page == null) Metrics.space12 else Metrics.sectionGap + Metrics.space8,
             ),
         ) {
 
@@ -967,18 +961,21 @@ fun SettingsScreen(
         // downscaled and kept on this phone, never uploaded. Reads ProfileAvatarStore.hasAvatar
         // (snapshot state) so the controls update the instant a photo is set or cleared.
         // Day streak (#569): consecutive days with a Charge score, computed on-device from your own
-        // history. Uses NoopCard directly (not SettingsSection) to keep the wiring self-contained.
+        // history. One Settings grouped row (title, run, longest) rather than a standalone card.
         val streaks by vm.streaks.collectAsStateWithLifecycle()
-        NoopCard(tint = Palette.chargeColor) {
-            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text(uiString(R.string.settings_streak_title), style = NoopType.subhead, color = Palette.textPrimary)
+        SettingsHubGroup {
+            Column(
+                modifier = Modifier.padding(horizontal = Metrics.space16, vertical = Metrics.space16),
+                verticalArrangement = Arrangement.spacedBy(Metrics.space4),
+            ) {
+                Text(uiString(R.string.settings_streak_title), style = NoopType.headline, color = Palette.textPrimary)
                 Text(
                     pluralStringResource(R.plurals.settings_streak_run, streaks.current, streaks.current),
                     style = NoopType.subhead, color = Palette.chargeColor,
                 )
                 Text(
                     pluralStringResource(R.plurals.settings_streak_longest, streaks.longest, streaks.longest),
-                    style = NoopType.footnote, color = Palette.textSecondary,
+                    style = NoopType.subhead, color = Palette.textSecondary,
                 )
             }
         }
@@ -1466,7 +1463,7 @@ fun SettingsScreen(
                 ) {
                     Text(
                         uiString(R.string.l10n_settings_screen_effort_exponential_scale),
-                        style = NoopType.subhead,
+                        style = NoopType.headline,
                         color = Palette.textPrimary,
                         modifier = Modifier.weight(1f),
                     )
@@ -1751,13 +1748,13 @@ fun SettingsScreen(
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
                         uiString(R.string.l10n_settings_screen_day_cycle_background_8c254f01),
-                        style = NoopType.subhead,
+                        style = NoopType.headline,
                         color = Palette.textPrimary,
                     )
                     Text(
                         uiString(R.string.l10n_settings_screen_shows_a_soft_sunrise_day_dusk_2d20b417),
-                        style = NoopType.footnote,
-                        color = Palette.textTertiary,
+                        style = NoopType.subhead,
+                        color = Palette.textSecondary,
                     )
                 }
                 HapticSwitch(
@@ -1787,13 +1784,13 @@ fun SettingsScreen(
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
                         uiString(R.string.l10n_settings_screen_sky_behind_cards_efbe5cb8),
-                        style = NoopType.subhead,
+                        style = NoopType.headline,
                         color = if (showDayCycleBackground) Palette.textPrimary else Palette.textTertiary,
                     )
                     Text(
                         uiString(R.string.l10n_settings_screen_extends_the_sky_behind_the_whole_39bb82cc),
-                        style = NoopType.footnote,
-                        color = Palette.textTertiary,
+                        style = NoopType.subhead,
+                        color = Palette.textSecondary,
                     )
                 }
                 HapticSwitch(
@@ -1824,11 +1821,11 @@ fun SettingsScreen(
                 horizontalArrangement = Arrangement.spacedBy(16.dp),
             ) {
                 Column(modifier = Modifier.weight(1f)) {
-                    Text("Transparent cards", style = NoopType.subhead, color = Palette.textPrimary)
+                    Text("Transparent cards", style = NoopType.headline, color = Palette.textPrimary)
                     Text(
                         "Let the background show through every card. Tune how much just below.",
-                        style = NoopType.footnote,
-                        color = Palette.textTertiary,
+                        style = NoopType.subhead,
+                        color = Palette.textSecondary,
                     )
                 }
                 HapticSwitch(
@@ -2309,13 +2306,13 @@ fun SettingsScreen(
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
                             uiString(R.string.l10n_settings_screen_keep_connected_in_the_background_44499d45),
-                            style = NoopType.subhead,
+                            style = NoopType.headline,
                             color = Palette.textPrimary,
                         )
                         Text(
                             uiString(R.string.l10n_settings_screen_keeps_streaming_from_your_strap_with_d31b4af9),
-                            style = NoopType.footnote,
-                            color = Palette.textTertiary,
+                            style = NoopType.subhead,
+                            color = Palette.textSecondary,
                         )
                     }
                     HapticSwitch(
@@ -2346,13 +2343,13 @@ fun SettingsScreen(
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
                             stringResource(R.string.fast_history_sync),
-                            style = NoopType.subhead,
+                            style = NoopType.headline,
                             color = Palette.textPrimary,
                         )
                         Text(
                             stringResource(R.string.fast_history_sync_desc),
-                            style = NoopType.footnote,
-                            color = Palette.textTertiary,
+                            style = NoopType.subhead,
+                            color = Palette.textSecondary,
                         )
                     }
                     HapticSwitch(
@@ -2385,13 +2382,13 @@ fun SettingsScreen(
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
                             stringResource(R.string.fast_link_phy),
-                            style = NoopType.subhead,
+                            style = NoopType.headline,
                             color = Palette.textPrimary,
                         )
                         Text(
                             stringResource(R.string.fast_link_phy_desc),
-                            style = NoopType.footnote,
-                            color = Palette.textTertiary,
+                            style = NoopType.subhead,
+                            color = Palette.textSecondary,
                         )
                     }
                     HapticSwitch(
@@ -2543,13 +2540,13 @@ fun SettingsScreen(
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
                             uiString(R.string.l10n_settings_screen_continuous_hrv_capture_1f0805d8),
-                            style = NoopType.subhead,
+                            style = NoopType.headline,
                             color = Palette.textPrimary,
                         )
                         Text(
                             uiString(R.string.l10n_settings_screen_keeps_the_detailed_beat_to_beat_87b78edd),
-                            style = NoopType.footnote,
-                            color = Palette.textTertiary,
+                            style = NoopType.subhead,
+                            color = Palette.textSecondary,
                         )
                     }
                     HapticSwitch(
@@ -2580,13 +2577,13 @@ fun SettingsScreen(
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
                                 uiString(R.string.l10n_settings_screen_overnight_only_05747985),
-                                style = NoopType.subhead,
+                                style = NoopType.headline,
                                 color = Palette.textPrimary,
                             )
                             Text(
                                 uiString(R.string.l10n_settings_screen_runs_the_continuous_hrv_stream_only_3fed47c5),
-                                style = NoopType.footnote,
-                                color = Palette.textTertiary,
+                                style = NoopType.subhead,
+                                color = Palette.textSecondary,
                             )
                         }
                         HapticSwitch(
@@ -2747,7 +2744,7 @@ fun SettingsScreen(
                 ) {
                     Text(
                         uiString(R.string.l10n_settings_screen_try_whoop_5_mg_protocol_probes_1d584653),
-                        style = NoopType.subhead,
+                        style = NoopType.headline,
                         color = Palette.textPrimary,
                         modifier = Modifier.weight(1f),
                     )
@@ -2783,7 +2780,7 @@ fun SettingsScreen(
                 ) {
                     Text(
                         uiString(R.string.l10n_settings_screen_broadcast_strap_hr_garmin_ant_a39d0654),
-                        style = NoopType.subhead,
+                        style = NoopType.headline,
                         color = Palette.textPrimary,
                         modifier = Modifier.weight(1f),
                     )
@@ -2820,7 +2817,7 @@ fun SettingsScreen(
                 ) {
                     Text(
                         uiString(R.string.l10n_settings_screen_ask_android_to_pair_experimental_250a81e9),
-                        style = NoopType.subhead,
+                        style = NoopType.headline,
                         color = Palette.textPrimary,
                         modifier = Modifier.weight(1f),
                     )
@@ -2854,7 +2851,7 @@ fun SettingsScreen(
                 ) {
                     Text(
                         uiString(R.string.l10n_settings_screen_try_history_sync_without_pairing_experimental_54c31ea2),
-                        style = NoopType.subhead,
+                        style = NoopType.headline,
                         color = Palette.textPrimary,
                         modifier = Modifier.weight(1f),
                     )
@@ -2889,7 +2886,7 @@ fun SettingsScreen(
                 ) {
                     Text(
                         uiString(R.string.l10n_settings_screen_send_hello_despite_bond_refusal_experimental_2f8de795),
-                        style = NoopType.subhead,
+                        style = NoopType.headline,
                         color = Palette.textPrimary,
                         modifier = Modifier.weight(1f),
                     )
@@ -2925,7 +2922,7 @@ fun SettingsScreen(
                 ) {
                     Text(
                         uiString(R.string.l10n_settings_screen_ecg_raw_data_gate_whoop_mg_only),
-                        style = NoopType.subhead,
+                        style = NoopType.headline,
                         color = Palette.textPrimary,
                         modifier = Modifier.weight(1f),
                     )
@@ -2994,7 +2991,7 @@ fun SettingsScreen(
                 ) {
                     Text(
                         uiString(R.string.l10n_settings_screen_unlock_whoop_5_mg_deep_data_2f2bd226),
-                        style = NoopType.subhead,
+                        style = NoopType.headline,
                         color = Palette.textPrimary,
                         modifier = Modifier.weight(1f),
                     )
@@ -3145,7 +3142,7 @@ fun SettingsScreen(
                 ) {
                     Text(
                         uiString(R.string.l10n_settings_screen_sleep_staging_v2_a4176770),
-                        style = NoopType.subhead,
+                        style = NoopType.headline,
                         color = Palette.textPrimary,
                         modifier = Modifier.weight(1f),
                     )
@@ -3181,7 +3178,7 @@ fun SettingsScreen(
                 ) {
                     Text(
                         uiString(R.string.l10n_settings_screen_motion_aware_wake_refinement_67a91e47),
-                        style = NoopType.subhead,
+                        style = NoopType.headline,
                         color = Palette.textPrimary,
                         modifier = Modifier.weight(1f),
                     )
@@ -3228,7 +3225,7 @@ fun SettingsScreen(
                 ) {
                     Text(
                         "Blood Oxygen: strap estimate",
-                        style = NoopType.subhead,
+                        style = NoopType.headline,
                         color = Palette.textPrimary,
                         modifier = Modifier.weight(1f),
                     )
@@ -3274,7 +3271,7 @@ fun SettingsScreen(
                 ) {
                     Text(
                         "Stress: personal daytime baseline",
-                        style = NoopType.subhead,
+                        style = NoopType.headline,
                         color = Palette.textPrimary,
                         modifier = Modifier.weight(1f),
                     )
@@ -3901,13 +3898,13 @@ fun SettingsScreen(
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
                                 uiString(R.string.l10n_settings_screen_check_automatically_7cd229d2),
-                                style = NoopType.subhead,
+                                style = NoopType.headline,
                                 color = Palette.textPrimary,
                             )
                             Text(
                                 uiString(R.string.l10n_settings_screen_once_a_day_noop_asks_github_5683aad3),
-                                style = NoopType.footnote,
-                                color = Palette.textTertiary,
+                                style = NoopType.subhead,
+                                color = Palette.textSecondary,
                             )
                         }
                         HapticSwitch(
@@ -4229,7 +4226,6 @@ fun SettingsScreen(
                     WhoopModelComparisonScreen(onClose = { showModelComparison = false })
                 }
             }
-        }
         }
         }
         }
