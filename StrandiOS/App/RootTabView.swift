@@ -60,12 +60,12 @@ struct RootTabView: View {
     /// root view alive, so an at-root re-tap keeps scroll position and never re-runs `.task`
     /// (#198; the #197 resetID/`.id()` rebuild reset both). Requires the tab roots' first-hop
     /// links to push `TabRoute`/`MoreDestination` VALUES — closure-destination links bypass the path.
-    @State private var tabPaths: [NavigationPath] = Array(repeating: NavigationPath(), count: 6)
+    @State private var tabPaths: [NavigationPath] = Array(repeating: NavigationPath(), count: 7)
     /// One scroll-to-top token per tab. Bumped when the user re-taps the active tab while it's ALREADY
     /// at its root — the other half of the iOS convention #197/#198 left unserved (an at-root re-tap was
     /// a no-op). Threaded into each tab's root via `\.scrollToTopSignal`; ScreenScaffold / LiquidTodayView
     /// scroll to their top anchor when their tab's token changes.
-    @State private var scrollTop: [Int] = Array(repeating: 0, count: 6)
+    @State private var scrollTop: [Int] = Array(repeating: 0, count: 7)
     /// Which More-tab groups are expanded (S2). Insights + Body stay open at rest; Data + App collapse to
     /// just their header until tapped. Persisted (#860 item 2): the user's open/closed choice must SURVIVE
     /// leaving and re-entering the More tab (and relaunch), not reset to the seed every visit. Backed by an
@@ -165,6 +165,10 @@ struct RootTabView: View {
                 Tab("Journal", systemImage: "book.closed", value: 5) {
                     tabRoot(JournalView(), path: $tabPaths[5], scrollSignal: scrollTop[5])
                 }
+                // Fitness takes tag 6, the next unused one, so every other tab keeps its tag and path.
+                Tab("Fitness", systemImage: "figure.run", value: 6) {
+                    tabRoot(FitnessView(openCoach: openCoach), path: $tabPaths[6], scrollSignal: scrollTop[6])
+                }
                 Tab("More", systemImage: "ellipsis", value: 4) {
                     moreTabRoot(path: $tabPaths[4], scrollSignal: scrollTop[4])
                 }
@@ -186,6 +190,9 @@ struct RootTabView: View {
                 Tab("Trends", systemImage: "chart.line.uptrend.xyaxis", value: 1) {
                     tabRoot(TrendsView(), path: $tabPaths[1], scrollSignal: scrollTop[1])
                 }
+                Tab("Fitness", systemImage: "figure.run", value: 6) {
+                    tabRoot(FitnessView(openCoach: openCoach), path: $tabPaths[6], scrollSignal: scrollTop[6])
+                }
                 if coachEnabled {
                     Tab("Coach", systemImage: "sparkles", value: 3) {
                         coachTabRoot
@@ -203,6 +210,8 @@ struct RootTabView: View {
                     .tabItem { Label("Today", systemImage: "square.grid.2x2") }.tag(0)
                 tabRoot(TrendsView(), path: $tabPaths[1], scrollSignal: scrollTop[1])
                     .tabItem { Label("Trends", systemImage: "chart.line.uptrend.xyaxis") }.tag(1)
+                tabRoot(FitnessView(openCoach: openCoach), path: $tabPaths[6], scrollSignal: scrollTop[6])
+                    .tabItem { Label("Fitness", systemImage: "figure.run") }.tag(6)
                 if coachEnabled {
                     coachTabRoot
                         .tabItem { Label("Coach", systemImage: "sparkles") }.tag(3)
