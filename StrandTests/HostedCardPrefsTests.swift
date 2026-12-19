@@ -14,9 +14,8 @@ final class HostedCardPrefsTests: XCTestCase {
         // Byte-identical to the Kotlin `HostedCard.STRESS_TODAY`. This id rides .noopbak, so a
         // difference of one character means an Android backup restored here silently drops the card.
         XCTAssertEqual(HostedCard.stressToday.rawValue, "stress.today")
-        XCTAssertEqual(HostedCard.trendHRV.rawValue, "trends.hrv")
-        XCTAssertEqual(HostedCard.trendRestingHR.rawValue, "trends.restingHr")
-        XCTAssertEqual(HostedCard.trendEffort.rawValue, "trends.effort")
+        // The Trends-origin cards are retired: nothing Trends-derived is offered on Today any more.
+        XCTAssertFalse(HostedCard.allCases.contains { $0.rawValue.hasPrefix("trends.") })
     }
 
     /// The two local-day counters have to agree, and nothing but this test can check them.
@@ -63,11 +62,6 @@ final class HostedCardPrefsTests: XCTestCase {
         // Named explicitly, as the Kotlin twin names it: the generic checks above would still pass if
         // this card were quietly pointed at the wrong tab.
         XCTAssertEqual(HostedCard.stressToday.route, .stress)
-        // The metric's own page, with the SOURCE pinned: `rhr` exists under both my-whoop and
-        // xiaomi-band, so a bare key would resolve by catalog declaration order.
-        XCTAssertEqual(HostedCard.trendHRV.route, .metricSourced(key: "hrv", source: "my-whoop"))
-        XCTAssertEqual(HostedCard.trendRestingHR.route, .metricSourced(key: "rhr", source: "my-whoop"))
-        XCTAssertEqual(HostedCard.trendEffort.route, .metricSourced(key: "strain", source: "my-whoop"))
     }
 
     /// Opt-in surface: nothing is hosted until the user adds a card.
@@ -92,6 +86,17 @@ final class HostedCardPrefsTests: XCTestCase {
             [.sleepMarks]
         )
         XCTAssertEqual(HostedCardPrefs.decodeEnabled("[\"nope\",\"also.nope\"]"), [])
+    }
+
+    /// A saved selection from before the Trends-origin cards were retired still decodes: the retired
+    /// ids are dropped like any unknown id, the surviving cards keep their order, and nothing crashes.
+    /// The same holds for a `.noopbak` written by an older build. Twin of the Kotlin
+    /// `decode_dropsRetiredTrendIds_keepsTheRest`.
+    func testDecodeDropsRetiredTrendIdsKeepsTheRest() {
+        let saved = "[\"trends.hrv\",\"sleep.stages\",\"trends.restingHr\",\"sleep.sleepMarks\",\"trends.effort\"]"
+        XCTAssertEqual(HostedCardPrefs.decodeEnabled(saved), [.stages, .sleepMarks])
+        XCTAssertEqual(HostedCardPrefs.decodeEnabled("[\"trends.hrv\",\"trends.effort\"]"), [])
+        XCTAssertEqual(HostedCardPrefs.decodeEnabled("trends.hrv,sleep.stages"), [.stages])
     }
 
     /// Accepts the legacy comma-joined form as well as the canonical JSON array.

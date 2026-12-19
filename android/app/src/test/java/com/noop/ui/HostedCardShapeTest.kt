@@ -43,9 +43,6 @@ class HostedCardShapeTest {
                 HostedCard.HOURS_VS_NEEDED,
                 HostedCard.CONSISTENCY,
                 HostedCard.STRESS_TODAY,
-                HostedCard.TREND_HRV,
-                HostedCard.TREND_RESTING_HR,
-                HostedCard.TREND_EFFORT,
             ),
             HostedCard.entries.filterNot { it.leadsWithSectionHeader },
         )

@@ -20,11 +20,8 @@ class HostedCardPrefsTest {
         // Origin-namespaced on a tab other than Sleep, and frozen for the same reason: this id rides
         // .noopbak, so the Swift twin has to spell it identically or a restore drops the card.
         assertEquals("stress.today", HostedCard.STRESS_TODAY.raw)
-        // Trends-origin ids, frozen for the same reason: they ride .noopbak, so the Swift twin has to
-        // spell each one identically or a restore silently drops that card from the selection.
-        assertEquals("trends.hrv", HostedCard.TREND_HRV.raw)
-        assertEquals("trends.restingHr", HostedCard.TREND_RESTING_HR.raw)
-        assertEquals("trends.effort", HostedCard.TREND_EFFORT.raw)
+        // The Trends-origin cards are retired: nothing Trends-derived is offered on Today any more.
+        assertTrue(HostedCard.entries.none { it.raw.startsWith("trends.") })
         // Every id must be origin-namespaced so it routes to the right provider and can't collide with a
         // Today DashboardCard id.
         HostedCard.entries.forEach { card ->
@@ -47,15 +44,11 @@ class HostedCardPrefsTest {
         HostedCard.entries.filter { it != HostedCard.SLEEP_MARKS }.forEach {
             assertTrue("${it.raw} taps through to nothing", it.destination != HostedDestination.None)
         }
-        // Sleep-origin cards land on the Sleep tab; the trends land on their own metric page, which is
-        // where the Charge and Effort key tiles already send you.
+        // Sleep-origin cards land on the Sleep tab.
         HostedCard.entries.filter { it.origin == "Sleep" && it != HostedCard.SLEEP_MARKS }.forEach {
             assertEquals("${it.raw} should open Sleep", HostedDestination.Sleep, it.destination)
         }
         assertEquals(HostedDestination.Stress, HostedCard.STRESS_TODAY.destination)
-        assertEquals(HostedDestination.Metric("hrv"), HostedCard.TREND_HRV.destination)
-        assertEquals(HostedDestination.Metric("rhr"), HostedCard.TREND_RESTING_HR.destination)
-        assertEquals(HostedDestination.Metric("strain"), HostedCard.TREND_EFFORT.destination)
     }
 
     /** Opt-in surface: nothing is hosted until the user adds a card. */
@@ -84,6 +77,20 @@ class HostedCardPrefsTest {
             HostedCardPrefs.decodeEnabled("[\"sleep.sleepMarks\",\"trends.bogus\",\"sleep.sleepMarks\"]"),
         )
         assertEquals(emptyList<HostedCard>(), HostedCardPrefs.decodeEnabled("[\"nope\",\"also.nope\"]"))
+    }
+
+    /**
+     * A saved selection from before the Trends-origin cards were retired still decodes: the retired ids
+     * are dropped like any unknown id, the surviving cards keep their order, and nothing throws. The same
+     * holds for a `.noopbak` written by an older build. Twin of the Swift
+     * `testDecodeDropsRetiredTrendIdsKeepsTheRest`.
+     */
+    @Test
+    fun decode_dropsRetiredTrendIds_keepsTheRest() {
+        val saved = "[\"trends.hrv\",\"sleep.stages\",\"trends.restingHr\",\"sleep.sleepMarks\",\"trends.effort\"]"
+        assertEquals(listOf(HostedCard.STAGES, HostedCard.SLEEP_MARKS), HostedCardPrefs.decodeEnabled(saved))
+        assertEquals(emptyList<HostedCard>(), HostedCardPrefs.decodeEnabled("[\"trends.hrv\",\"trends.effort\"]"))
+        assertEquals(listOf(HostedCard.STAGES), HostedCardPrefs.decodeEnabled("trends.hrv,sleep.stages"))
     }
 
     /** Accepts the legacy comma-joined form as well as the canonical JSON array. */

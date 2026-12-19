@@ -37,7 +37,7 @@ struct LiquidTodayView: View {
 
     /// Shared with the real Today's card-customise editor so the two stay in sync.
     @AppStorage(DashboardCardPrefs.selectionKey) private var dashboardCardsRaw = ""
-    /// #today-hosted-cards: the ordered Trends/Sleep cards the user has hosted in Today. Empty by default
+    /// #today-hosted-cards: the ordered Sleep/Stress cards the user has hosted in Today. Empty by default
     /// (opt-in); rendered by the `.addedCards` section. Shared @AppStorage key with Android.
     @AppStorage(HostedCardPrefs.selectionKey) private var hostedCardsRaw = ""
     /// #989 parity with classic Today + Android: the hydration card is opt-in twice over — the feature
@@ -385,15 +385,12 @@ struct LiquidTodayView: View {
                         // the card self-hides when the reminder toggle is off (an empty branch renders
                         // nothing yet keeps its slot). Twin of Android TodayScreen's JOURNAL arm.
                         case .journal: if selectedDayOffset == 0 { JournalReminderCard() }
-                        // #today-hosted-cards: cards the user pulled in from the Trends/Sleep tabs, in the
+                        // #today-hosted-cards: cards the user pulled in from the Sleep/Stress tabs, in the
                         // order they arranged. Empty (renders nothing) until they add one in Customise.
                         // Today-only, matching Android's addedCards section gate + the classic TodayView.
                         case .addedCards: if selectedDayOffset == 0 { hostedCardsSection }
                         }
                     }
-                    // The week-in-review digest with its week stepper and share button, moved here from the retired
-                    // Trends screen. Below the arranged cards, Today only (the digest is anchored on this week).
-                    if selectedDayOffset == 0 { WeekInReviewCard() }
                     // Opt-in "looks like a workout?" suggestion, dropped in the liquid Home rewrite. Its
                     // Settings toggle (PuffinExperiment.autoDetectWorkoutsKey) had no visible effect on the
                     // DEFAULT screen: the card's only mount was classic TodayView, so a user could switch
@@ -830,7 +827,7 @@ struct LiquidTodayView: View {
         }
     }
 
-    /// The Trends/Sleep cards the user hosted in Today, in their arranged order. Data-driven off the SAME
+    /// The Sleep/Stress cards the user hosted in Today, in their arranged order. Data-driven off the SAME
     /// @AppStorage the Customise editor writes, so add / remove / reorder reflects live. Each hosted card
     /// is the SAME view its home tab renders (a mirror, not a copy) and carries its own header, so this
     /// section adds no header of its own. Renders nothing until the user hosts a card.
@@ -858,11 +855,6 @@ struct LiquidTodayView: View {
     private func hostedCard(for card: HostedCard) -> some View {
         switch card {
         case .sleepMarks: SleepMarkCard()
-        case .trendHRV, .trendRestingHR, .trendEffort:
-            // The Trends charts, drawn by the tab's own ChartCard + TrendChart from the SAME resolved
-            // points. `HostedTrendData` walks the `days` already in hand, so unlike the sleep model and
-            // the stress curve there is no read behind these and nothing to gate.
-            HostedTrendCard(card: card, days: repo.days, effortScale: effortScale)
         case .stressToday:
             // The zoomable stress chart (hour axis, latest reading, pinch-to-zoom). It draws the same
             // `DaytimeStress` timeline the Stress tab scores, and links there from its own header.

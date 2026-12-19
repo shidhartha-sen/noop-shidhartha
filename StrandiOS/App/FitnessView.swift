@@ -114,7 +114,8 @@ struct FitnessView: View {
     // MARK: - Header
 
     /// The title's trailing buttons: workout history and the overflow menu, as the same round Liquid Glass
-    /// header buttons Journal and Today use.
+    /// header buttons Journal and Today use. The history link is a button, so it takes the shared header
+    /// chrome; the overflow is a `Menu`, which takes its glass from `fitnessGlassMenu` (see there for why).
     private var fitnessHeaderButtons: some View {
         HStack(spacing: NoopMetrics.space2) {
             NavigationLink(value: TabRoute.workouts) {
@@ -128,7 +129,7 @@ struct FitnessView: View {
             } label: {
                 fitnessHeaderGlyph("ellipsis")
             }
-            .nativeLiquidGlassHeaderButton()
+            .fitnessGlassMenu(Circle())
             .accessibilityLabel("More")
         }
     }
@@ -185,9 +186,13 @@ struct FitnessView: View {
                     Button {
                         withAnimation(.easeInOut(duration: 0.2)) { selectedDay = today }
                     } label: {
-                        fitnessHeaderGlyph("arrow.left")
+                        Image(systemName: "arrow.left")
+                            .font(.system(size: 17, weight: .semibold))
+                            .foregroundStyle(StrandPalette.textPrimary)
+                            .frame(width: 40, height: 40)
+                            .background(StrandPalette.surfaceRaised, in: Circle())
                     }
-                    .nativeLiquidGlassHeaderButton()
+                    .tapButtonStyle(.plain)
                     .accessibilityLabel("Back to today")
                 }
             }
@@ -205,7 +210,7 @@ struct FitnessView: View {
         VStack(spacing: NoopMetrics.space1) {
             Text(letter)
                 .font(StrandFont.caption)
-                .foregroundStyle(StrandPalette.textSecondary)
+                .foregroundStyle(StrandPalette.textTertiary)
             Text("\(day.dayOfMonth)")
                 .font(StrandFont.bodyNumber)
                 .foregroundStyle(day.isFuture ? StrandPalette.textTertiary : StrandPalette.textPrimary)
@@ -317,9 +322,12 @@ struct FitnessView: View {
                         Button { showCardioPicker = true } label: { Label("Cardio routine", systemImage: "figure.run") }
                     }
                 } label: {
-                    fitnessHeaderGlyph("plus")
+                    Image(systemName: "plus")
+                        .font(.system(size: 17, weight: .semibold))
+                        .foregroundStyle(StrandPalette.textPrimary)
+                        .frame(width: 40, height: 40)
+                        .background(StrandPalette.cardFlat, in: Circle())
                 }
-                .nativeLiquidGlassHeaderButton()
                 .accessibilityLabel("Add")
             }
             let today = dayRows
@@ -379,7 +387,7 @@ struct FitnessView: View {
                     .frame(width: 44, height: 44)
                     .background(StrandPalette.effortColor.opacity(0.14), in: Circle())
                     .accessibilityHidden(true)
-                VStack(alignment: .leading, spacing: 2) {
+                VStack(alignment: .leading, spacing: NoopMetrics.space1) {
                     Text(liftNames[row.startTs] ?? WorkoutSource.displaySport(row.sport))
                         .font(StrandFont.headline)
                         .foregroundStyle(StrandPalette.textPrimary)
@@ -417,7 +425,7 @@ struct FitnessView: View {
                 .accessibilityAddTraits(.isHeader)
             if programs.isEmpty {
                 NoopCard {
-                    VStack(spacing: NoopMetrics.space2) {
+                    VStack(spacing: NoopMetrics.space1) {
                         Text("No routines")
                             .font(StrandFont.headline)
                             .foregroundStyle(StrandPalette.textPrimary)
@@ -426,7 +434,7 @@ struct FitnessView: View {
                             .foregroundStyle(StrandPalette.textSecondary)
                             .multilineTextAlignment(.center)
                         addRoutineMenu
-                            .padding(.top, NoopMetrics.space2)
+                            .padding(.top, NoopMetrics.space3)
                     }
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, NoopMetrics.space3)
@@ -447,8 +455,11 @@ struct FitnessView: View {
                 .labelStyle(TrailingIconLabelStyle())
                 .font(StrandFont.headline)
                 .foregroundStyle(StrandPalette.textPrimary)
+                .padding(.horizontal, NoopMetrics.space5)
+                .padding(.vertical, NoopMetrics.space3)
+                .contentShape(Capsule())
         }
-        .fitnessGlassAction()
+        .fitnessGlassMenu(Capsule())
     }
 
     private func routineRow(_ program: LiftProgramRow) -> some View {
@@ -462,7 +473,7 @@ struct FitnessView: View {
                             .frame(width: 44, height: 44)
                             .background(StrandPalette.effortColor.opacity(0.14), in: Circle())
                             .accessibilityHidden(true)
-                        VStack(alignment: .leading, spacing: 2) {
+                        VStack(alignment: .leading, spacing: NoopMetrics.space1) {
                             Text(program.name)
                                 .font(StrandFont.headline)
                                 .foregroundStyle(StrandPalette.textPrimary)
@@ -684,6 +695,28 @@ private extension View {
                     .buttonBorderShape(.capsule)
                     .controlSize(.large)
             }
+        }
+    }
+}
+
+private extension View {
+    /// Liquid Glass for a `Menu`, drawn as a material on the view rather than through a button style.
+    ///
+    /// Why a separate helper: the shared button chrome (`nativeLiquidGlassHeaderButton`,
+    /// `nativeLiquidGlassButtonChrome`) applies `.glass` through `tapButtonStyle`, which wraps it in the
+    /// app's own `ActionHapticPrimitiveButtonStyle`. A `Button` or `NavigationLink` runs that wrapper and
+    /// gets real glass. A `Menu` is not a button: SwiftUI styles its label only with the system button
+    /// styles it knows, and a custom `PrimitiveButtonStyle` is not one of them, so the wrapped `.glass`
+    /// never reached the overflow menu or Add routine and both rendered as bare labels on iOS 26.
+    /// `glassEffect` is a plain view modifier with no style resolution in between, so it renders on any
+    /// view. Before iOS 26 the same shape gets the material circle the header buttons fall back to.
+    @ViewBuilder
+    func fitnessGlassMenu<S: InsettableShape>(_ shape: S) -> some View {
+        if #available(iOS 26.0, *) {
+            self.glassEffect(.regular.interactive(), in: shape)
+        } else {
+            self.background(.ultraThinMaterial, in: shape)
+                .overlay(shape.strokeBorder(.white.opacity(0.16), lineWidth: 0.8))
         }
     }
 }

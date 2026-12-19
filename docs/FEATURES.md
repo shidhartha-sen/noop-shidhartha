@@ -278,19 +278,18 @@ If no sleep sessions are imported, NOOP points you to Data Sources.
 
 ---
 
-## Week in review, Charge calendar and the trends report
+## Charge calendar and the trends report
 
-There is no separate Trends screen. Its parts live where they are used:
+There is no separate Trends screen, and Today carries nothing Trends-derived. What remains lives where
+it is used:
 
-- **Week in review** (`WeekInReviewCard`, Today) — the weekly digest at the foot of Today, with
-  prev/next week browsing and a share button that exports the selected week as an image.
 - **Charge calendar** (`ChargeYearCalendarSection`, the Charge metric detail page) — a calendar of
   Charge scores across the past year, or all history when the page's range is on ALL, with a
   depleted→peaked legend. Android draws the same series as a bar strip.
 - **Trends report** (`TrendsReportSheet`, Settings › Experimental) — a shareable one-page PDF over a
   date range.
-- Per-metric trends (HRV, Resting HR, Effort, Charge) are on each metric's detail page, and the HRV,
-  Resting HR and Effort trend cards can be hosted on Today. Training load is on Fitness.
+- Per-metric trends (HRV, Resting HR, Effort, Charge) are on each metric's detail page. Training load
+  is on Fitness.
 
 ---
 

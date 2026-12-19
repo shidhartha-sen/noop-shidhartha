@@ -119,7 +119,7 @@ enum TrendsReportData {
             return (start, end)
         }
         // Trailing N calendar days ending today, computed via the local-day key so the
-        // window matches HostedTrendData (Calendar-based, phone-local), then clamped to the
+        // window is Calendar-based and phone-local, then clamped to the
         // ISO string the engine compares on.
         let startDate = Calendar.current.date(byAdding: .day, value: -(n - 1), to: Date()) ?? Date()
         // Local-zone "yyyy-MM-dd" matching Repository.localDayKey, but self-contained so this stays a
