@@ -2954,4 +2954,18 @@
     <string name="sleep_trends_title">Trends</string>
     <string name="metric_info_charge_body">How recovered you are. It is led by last night\'s HRV against your own baseline, plus resting heart rate, sleep, breathing rate and skin temperature. NOOP needs a few nights to learn your baseline.</string>
     <string name="metric_info_effort_body">How hard your heart worked today. Time in harder heart-rate zones counts more, on a logarithmic 0–100 scale, so easy days sit low and an all-out day nears 100. Steps and active energy count long, easy activity.</string>
+    <string name="settings_hub_screen_subtitle">Your numbers, your strap, and how NOOP works. All on this phone.</string>
+    <string name="settings_hub_back">Back</string>
+    <string name="settings_hub_features">Features</string>
+    <string name="settings_hub_experimental">Experimental</string>
+    <string name="settings_hub_profile_subtitle">Body, age and heart rate zones</string>
+    <string name="settings_hub_units_subtitle">Distance, height, weight, etc.</string>
+    <string name="settings_hub_appearance_subtitle">Theme, colours and app icon</string>
+    <string name="settings_hub_features_subtitle">Hydration, journal and workouts</string>
+    <string name="settings_hub_strap_subtitle">Name, connection and strap log</string>
+    <string name="settings_hub_recovery_subtitle">Re-learn your recovery baseline</string>
+    <string name="settings_hub_backup_subtitle">Export or import all your data</string>
+    <string name="settings_hub_test_centre_subtitle">Tests, strap log and probes</string>
+    <string name="settings_hub_experimental_subtitle">Early features and diagnostics</string>
+    <string name="settings_hub_about_subtitle">Version, help and credits</string>
 </resources>

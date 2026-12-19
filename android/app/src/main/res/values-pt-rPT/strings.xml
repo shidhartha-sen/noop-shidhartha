@@ -2917,4 +2917,18 @@
     <string name="sleep_trends_title">Tendências</string>
     <string name="metric_info_charge_body">O quanto estás recuperado. Baseia-se sobretudo na VFC da última noite face à tua própria referência, mais a frequência cardíaca em repouso, o sono, a frequência respiratória e a temperatura da pele. O NOOP precisa de algumas noites para aprender a tua referência.</string>
     <string name="metric_info_effort_body">O quanto o teu coração trabalhou hoje. O tempo em zonas de frequência cardíaca mais altas conta mais, numa escala logarítmica de 0–100, por isso os dias leves ficam baixos e um dia no máximo aproxima-se de 100. Os passos e a energia ativa contam a atividade longa e leve.</string>
+    <string name="settings_hub_screen_subtitle">Os seus números, a sua pulseira e como o NOOP funciona. Tudo neste telemóvel.</string>
+    <string name="settings_hub_back">Voltar</string>
+    <string name="settings_hub_features">Funcionalidades</string>
+    <string name="settings_hub_experimental">Experimental</string>
+    <string name="settings_hub_profile_subtitle">Corpo, idade e zonas de frequência cardíaca</string>
+    <string name="settings_hub_units_subtitle">Distância, altura, peso, etc.</string>
+    <string name="settings_hub_appearance_subtitle">Tema, cores e ícone da app</string>
+    <string name="settings_hub_features_subtitle">Hidratação, diário e treinos</string>
+    <string name="settings_hub_strap_subtitle">Nome, ligação e registo da pulseira</string>
+    <string name="settings_hub_recovery_subtitle">Reaprender a sua referência de recuperação</string>
+    <string name="settings_hub_backup_subtitle">Exportar ou importar todos os seus dados</string>
+    <string name="settings_hub_test_centre_subtitle">Testes, registo da pulseira e sondagens</string>
+    <string name="settings_hub_experimental_subtitle">Funcionalidades iniciais e diagnóstico</string>
+    <string name="settings_hub_about_subtitle">Versão, ajuda e créditos</string>
 </resources>

@@ -111,6 +111,22 @@ object Palette {
     val focusRing get() = if (AccentPrefs.color == AccentColor.MINT) active.focusRing else accent
     const val disabledOpacity = 0.45f
 
+    // Settings hub icon tiles: the filled rounded square behind each row's white glyph. Chrome only,
+    // never a data colour. Light runs a shade deeper so the white glyph keeps its contrast. Twin of
+    // StrandPalette.tile* on Apple, with the same hex values.
+    val tileBlue get() = if (isLight) Color(0xFF4F7FE0) else Color(0xFF6E9BF0)
+    val tileAmber get() = if (isLight) Color(0xFFE09A38) else Color(0xFFF2B45C)
+    val tileRed get() = if (isLight) Color(0xFFD9433D) else Color(0xFFE8564F)
+    val tileOrange get() = if (isLight) Color(0xFFE07D4A) else Color(0xFFF29A6B)
+    val tileIndigo get() = if (isLight) Color(0xFF5559D6) else Color(0xFF6F73E8)
+    val tileSky get() = if (isLight) Color(0xFF5C98CC) else Color(0xFF7FB2DD)
+    val tileViolet get() = if (isLight) Color(0xFF9A7AE6) else Color(0xFFB79CF2)
+    val tilePink get() = if (isLight) Color(0xFFE07FB8) else Color(0xFFF2A6D2)
+    val tileYellow get() = if (isLight) Color(0xFFC29E2A) else Color(0xFFD9B442)
+    val tileGreen get() = if (isLight) Color(0xFF5FAE45) else Color(0xFF8CCB6A)
+    val tileCoral get() = if (isLight) Color(0xFFE06E52) else Color(0xFFEF8C72)
+    val tileGray get() = if (isLight) Color(0xFF7D8590) else Color(0xFF8E959F)
+
     // Recovery / Charge gradient.
     val recovery000 get() = active.recovery000
     val recovery030 get() = active.recovery030
@@ -422,6 +438,11 @@ object Metrics {
     val cornerSm = 12.dp      // tiles, buttons, panels nested in a card
     val cardRadius = 28.dp    // concentric with a cornerSm tile at cardPadding: 12 + 16
     val cornerPill = 50.dp
+    // Settings hub rows: the filled icon tile and its corner, and the row's minimum height. Twins of
+    // NoopMetrics.settingsTile* on Apple.
+    val settingsTileSize = 34.dp
+    val settingsTileRadius = 9.dp
+    val settingsRowMinHeight = 60.dp
     val cardPadding = 16.dp
     val gap = 12.dp           // gap between cards
     val sectionGap = 28.dp    // gap between sections
