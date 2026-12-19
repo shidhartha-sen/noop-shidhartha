@@ -2573,6 +2573,8 @@ private fun VitalDetailPage(
         onSelect = onSelectRange,
         onBack = onBack,
         onForward = onForward,
+        // DESIGN_RULES rule 14: holds under the top edge once the page scrolls past it.
+        modifier = Modifier.pinnedOnScroll(band = Palette.surfaceBase),
     )
     if (latest != null) {
         val first = filteredReadings.first()
