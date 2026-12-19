@@ -62,6 +62,9 @@ import androidx.compose.ui.platform.LocalContext
 import android.content.ClipData
 import android.content.ClipboardManager
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.layout.positionInWindow
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -1393,13 +1396,17 @@ fun ScreenScaffold(
         } else {
             Modifier.fillMaxWidth()
         }
+    // Shared with the content through LocalScreenScroll so a control can pin under the top edge while the
+    // page scrolls (`Modifier.pinnedOnScroll`, DESIGN_RULES rule 14). Nothing reads it unless asked.
+    val screenScroll = rememberScreenScroll(rememberScrollState())
     val column: @Composable () -> Unit = {
         Column(
             modifier = columnModifier
                 // Content dissolves at the ends instead of being cut off (after the background, so only
                 // the content fades). Swift twin: `scrollEdgeFade()` on ScreenScaffold.
                 .scrollEdgeFade()
-                .verticalScroll(rememberScrollState())
+                .onGloballyPositioned { screenScroll.viewportTop.floatValue = it.positionInWindow().y }
+                .verticalScroll(screenScroll.state)
                 // #1836: the bar's height is added to the CONTENT's bottom padding, not to the screen's
                 // layout. That distinction is the whole overlay: the screen reaches the bottom edge so its
                 // backdrop paints behind and around the glass, while the scrolling content still stops
@@ -1440,7 +1447,7 @@ fun ScreenScaffold(
                     if (trailing != null) trailing()
                 }
             }
-            content()
+            CompositionLocalProvider(LocalScreenScroll provides screenScroll) { content() }
         }
     }
 
