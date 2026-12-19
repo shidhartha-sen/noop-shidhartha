@@ -14,12 +14,12 @@ public enum NoopMetrics {
     public static let gap: CGFloat = NoopVisualStyle.itemGap
     public static let sectionGap: CGFloat = NoopVisualStyle.sectionGap
     public static let screenPadding: CGFloat = NoopVisualStyle.pagePadding
-    public static let tileHeight: CGFloat = 132  // grown for the 1.3× value numeral (2026-11-28)
+    public static let tileHeight: CGFloat = 112  // holds the 34pt value numeral
     // Key Metrics grid: one fixed height every tile snaps to, so a sparkline-and-caption tile and a
     // plain value tile read the same. maxHeight: .infinity can't equalise them inside a LazyVGrid (the
     // grid only offers a cell its content height, so there's nothing for the shorter tile to grow into),
     // so we pin a single height that clears the tallest layout (value + inline sparkline + caption).
-    public static let keyMetricTileHeight: CGFloat = 150  // +28 for the 1.3× value numeral (2026-11-28)
+    public static let keyMetricTileHeight: CGFloat = 130
     public static let chartHeight: CGFloat = 220
     /// Minimum macOS detail-sheet footprint for a scrollable editor/history surface.
     public static let detailSheetMinWidth: CGFloat = 520
@@ -602,7 +602,7 @@ public struct SourceBadge: View {
         // top-aligns — same number, different render. That one is matched to this, not the reverse.
         // The app-wide pill style: a solid lifted fill, no border, primary text. `tint` is kept for
         // source compatibility and no longer colours the badge.
-        Text(text).textCase(.uppercase).font(.system(size: 10, weight: .semibold, design: .rounded)).tracking(0.5)
+        Text(text).textCase(.uppercase).font(.system(size: 10, weight: .semibold)).tracking(0.5)
             .padding(.horizontal, 9).frame(height: NoopMetrics.sourceBadgeHeight)
             .background(NoopVisualStyle.pillFill, in: Capsule(style: .continuous))
             .foregroundStyle(StrandPalette.textPrimary)

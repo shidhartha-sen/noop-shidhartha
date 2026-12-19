@@ -2073,11 +2073,11 @@ extension MetricDetailView {
             let whoop = isEffort && effortScale == .whoop
             let shown = isEffort ? UnitFormatter.effortValue(p.value, scale: effortScale) : p.value
             let word = MetricScoreHeroWords.word(key: metric.key, value: shown, maxValue: whoop ? 21 : 100)
-            let tint: Color = isEffort ? StrandPalette.effortColor
-                : (metric.key == HeroRingMetric.charge ? StrandPalette.recoveryColor(p.value) : metricAccent(metric))
-            return DetailStatus(top: word,
-                                bottom: whoop ? String(localized: "of 21") : String(localized: "of 100"),
-                                tint: tint)
+            // The header already reads "/100" (or "/21") beside the number, so the state is the word alone,
+            // in the colour the chart line uses.
+            let tint: Color = metric.key == HeroRingMetric.charge
+                ? StrandPalette.recoveryColor(p.value) : metricAccent(metric)
+            return DetailStatus(top: word, bottom: nil, tint: tint)
         default:
             guard let result = vitalBand(p), result.band != .noData else { return nil }
             let inRange = result.band == .inRange
@@ -2139,7 +2139,8 @@ extension MetricDetailView {
                 accent: metricAccent(metric),
                 valueRange: valueRange(span),
                 reference: reference,
-                valueFormat: { fmt($0) },
+                // Axis labels carry the number only; the unit sits once, in the header.
+                valueFormat: { Self.splitValue(fmt($0)).number },
                 accessibilitySummary: [metric.title,
                                        rangeCaption(effectiveRange: effectiveRange, windowed: windowed,
                                                     windowFellBack: windowFellBack),
@@ -2210,11 +2211,15 @@ extension MetricDetailView {
         return shownFirst > first
     }
 
-    /// "3 Feb – 4 Mar 2026 · 24 readings · month" under the stepper.
+    /// "3 Feb – 4 Mar 2026 · 24 readings" under the stepper. The pills already name the range, so the
+    /// caption does not repeat it; a widened window still says so.
     private func detailCaption(effectiveRange: ExploreRange,
                                windowed: [(day: String, value: Double)],
                                windowFellBack: Bool) -> String {
-        let count = rangeCaption(effectiveRange: effectiveRange, windowed: windowed, windowFellBack: windowFellBack)
+        let count = windowFellBack || isStepsDetail
+            ? rangeCaption(effectiveRange: effectiveRange, windowed: windowed, windowFellBack: windowFellBack)
+            : (windowed.count == 1 ? String(localized: "1 reading") : String(localized: "\(windowed.count) readings"))
+        guard loaded, !windowed.isEmpty else { return "—" }
         guard let a = windowed.first.flatMap({ parseDay($0.day) }),
               let b = windowed.last.flatMap({ parseDay($0.day) }) else { return count }
         let f = DateFormatter()

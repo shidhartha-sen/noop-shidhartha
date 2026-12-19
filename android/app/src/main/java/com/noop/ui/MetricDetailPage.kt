@@ -290,17 +290,10 @@ internal fun metricDetailStatus(key: String, readings: List<VitalReading>, day: 
                                 effortScale: EffortScale, fallbackTint: Color): MetricDetailStatus? {
     when (key) {
         HERO_CHARGE_METRIC_KEY, HERO_EFFORT_METRIC_KEY, HERO_REST_METRIC_KEY -> {
-            val whoop = key == HERO_EFFORT_METRIC_KEY && effortScale != EffortScale.HUNDRED
-            val tint = when (key) {
-                HERO_EFFORT_METRIC_KEY -> Palette.effortColor
-                HERO_CHARGE_METRIC_KEY -> Palette.recoveryColor(value)
-                else -> fallbackTint
-            }
-            return MetricDetailStatus(
-                top = metricScoreHeroWord(key, value),
-                bottom = uiString(if (whoop) R.string.metric_detail_of_21 else R.string.metric_detail_of_100),
-                tint = tint,
-            )
+            // The header already reads "/100" (or "/21") beside the number, so the state is the word alone,
+            // in the colour the chart line uses.
+            val tint = if (key == HERO_CHARGE_METRIC_KEY) Palette.recoveryColor(value) else fallbackTint
+            return MetricDetailStatus(top = metricScoreHeroWord(key, value), bottom = null, tint = tint)
         }
     }
     val result = metricDetailVitalBand(key, readings, day, value) ?: return null
