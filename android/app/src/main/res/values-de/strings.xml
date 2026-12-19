@@ -3107,4 +3107,11 @@
     <string name="more_subtitle_notifications">Band vibriert bei App-Mitteilungen</string>
     <string name="more_subtitle_power_saving">Schont das Band bei niedrigem Akku</string>
     <string name="more_subtitle_settings">Profil, Band, Einheiten und mehr</string>
+    <string name="workout_motion_title">Bewegung</string>
+    <string name="workout_motion_waiting">Warte auf Bewegungsdaten deines Bands</string>
+    <string name="workout_motion_caption">Die Bewegung des Bands wird mit diesem Training aufgezeichnet.</string>
+    <string name="workout_motion_settings_title">Experimentell · Trainingsbewegung</string>
+    <string name="workout_motion_settings_blurb">Zeichnet die Bewegung deines Bands während eines Trainings auf, der erste Schritt dazu, Übungen zu erkennen und Wiederholungen zu zählen.</string>
+    <string name="workout_motion_toggle">Trainingsbewegung aufzeichnen</string>
+    <string name="workout_motion_toggle_detail">Zeigt während eines Trainings eine Live-Bewegungskurve und speichert die Aufzeichnung auf diesem Gerät. Verbraucht während der Aufzeichnung mehr Akku des Bands. Aufzeichnungen findest du im Testzentrum unter 5/MG-Rohdaten-Collector, wo du sie exportieren oder löschen kannst.</string>
 </resources>

@@ -1952,6 +1952,7 @@ struct SettingsView: View {
         // a second copy; the persisted keys and reversible disable actions remain unchanged there.
         if showFiveMGControls || model.repo.activeDeviceIsOura { spo2CandidateCard }
         if model.repo.activeDeviceIsOura { ouraAllDayLiveHRCard }   // item 27
+        if showFiveMGControls { workoutMotionCard }
         sleepStagingCard
         rawSensorDiagnosticsCard
         trendsReportRow
@@ -1975,6 +1976,31 @@ struct SettingsView: View {
         }
         .sheet(isPresented: $showingTrendsReport) {
             TrendsReportSheet(days: model.repo.days)
+        }
+    }
+
+    /// Workout motion recording, stage 1 (default off, 5/MG only). Records the strap's raw motion during
+    /// a workout and shows it as a live graph. Same key Android reads (`WorkoutMotionRecorder.enabledKey`).
+    @AppStorage(WorkoutMotionRecorder.enabledKey) private var workoutMotionEnabled = false
+    private var workoutMotionCard: some View {
+        SettingsSection(
+            icon: "figure.mixed.cardio",
+            title: "Experimental · Workout motion",
+            blurb: "Records your strap's motion during a workout, the first step toward recognising exercises and counting reps."
+        ) {
+            VStack(alignment: .leading, spacing: NoopMetrics.rowSpacing) {
+                Toggle(isOn: $workoutMotionEnabled) {
+                    Text("Record workout motion")
+                        .font(StrandFont.headline)
+                        .foregroundStyle(StrandPalette.textPrimary)
+                }
+                .toggleStyle(.switch)
+                .tint(StrandPalette.accent)
+                Text("Shows a live motion graph while a workout runs and saves the recording on this device. Uses more strap battery while recording. Recordings appear in Test Centre under 5/MG Raw Data Collector, where you can export or delete them.")
+                    .font(StrandFont.subhead)
+                    .foregroundStyle(StrandPalette.textSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
         }
     }
 

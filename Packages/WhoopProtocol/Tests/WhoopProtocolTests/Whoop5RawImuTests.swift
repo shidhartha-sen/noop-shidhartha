@@ -72,4 +72,23 @@ final class Whoop5RawImuTests: XCTestCase {
             return UInt8(hex[s...hex.index(after: s)], radix: 16)!
         }
     }()
+
+    func testMotionEnvelopeReadsZeroWhenStillAndRisesWithMovement() {
+        var still = [Int16](repeating: 0, count: 600)
+        for i in 0..<100 { still[200 + i] = 4096 }   // 1 g straight down the z axis
+        XCTAssertEqual(Whoop5RawImu.motionEnvelopeColumns(still), [Double](repeating: 0, count: 10))
+
+        var moving = still
+        for i in 0..<100 { moving[i] = Int16(i * 80 - 4000) }
+        let bins = Whoop5RawImu.motionEnvelopeColumns(moving)!
+        XCTAssertEqual(bins.count, Whoop5RawImu.motionBinsPerFrame)
+        XCTAssertTrue(bins.allSatisfy { $0 > 0 })
+        // The swing passes through zero mid-frame, so the middle bins move least.
+        XCTAssertLessThan(bins[5], bins[0])
+    }
+
+    func testMotionEnvelopeRejectsWrongShapes() {
+        XCTAssertNil(Whoop5RawImu.motionEnvelopeColumns([Int16](repeating: 0, count: 599)))
+        XCTAssertNil(Whoop5RawImu.motionEnvelope([UInt8](repeating: 0, count: 10)))
+    }
 }

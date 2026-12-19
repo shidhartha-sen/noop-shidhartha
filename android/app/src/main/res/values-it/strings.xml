@@ -3062,4 +3062,11 @@
     <string name="more_subtitle_notifications">Il bracciale vibra per le notifiche delle app</string>
     <string name="more_subtitle_power_saving">Alleggerisci il carico con batteria scarica</string>
     <string name="more_subtitle_settings">Profilo, bracciale, unità e altro</string>
+    <string name="workout_motion_title">Movimento</string>
+    <string name="workout_motion_waiting">In attesa del movimento dalla fascia</string>
+    <string name="workout_motion_caption">Il movimento della fascia viene registrato con questo allenamento.</string>
+    <string name="workout_motion_settings_title">Sperimentale · Movimento dell\'allenamento</string>
+    <string name="workout_motion_settings_blurb">Registra il movimento della fascia durante un allenamento, il primo passo per riconoscere gli esercizi e contare le ripetizioni.</string>
+    <string name="workout_motion_toggle">Registra il movimento dell\'allenamento</string>
+    <string name="workout_motion_toggle_detail">Mostra un grafico del movimento in tempo reale durante l\'allenamento e salva la registrazione su questo dispositivo. Consuma più batteria della fascia durante la registrazione. Le registrazioni compaiono in Centro test, sotto Raccoglitore dati grezzi 5/MG, dove puoi esportarle o eliminarle.</string>
 </resources>

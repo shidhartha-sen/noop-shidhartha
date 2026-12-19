@@ -76,6 +76,43 @@ class Whoop5RawImuTest {
         assertTrue("resting gyro magnitude should be small", gyroMean < 200.0)
     }
 
+    /** Swift oracle: the Swift `Whoop5RawImu.motionEnvelopeColumns` compiled standalone over these
+     *  same four inputs, each bin printed as its IEEE-754 bit pattern in hex. The Kotlin twin must match
+     *  bit for bit, so a live workout graph and anything later built on it agree across platforms. */
+    @Test
+    fun motionEnvelopeMatchesSwiftOracleBitForBit() {
+        val expected = mapOf(
+            "still" to "0,0,0,0,0,0,0,0,0,0",
+            "swing" to "3fd593bdeeedade3,3fc393d1b5c1899f,3fa6763ab19a582a,3fc5364abeaed0e6,3fd0e1e9a2c742da,3fd68430fed2ab5a,3fd65e7197db09f6,3fd2c2780e5221d6,3fc8cef6b69e21a3,3fada8988b192d7a",
+            "random" to "4018088266d7a386,40186a7962ddea32,40192d6c90179bc8,401b94e8baa81f85,40177f848616f6ab,40172dfed04f3c43,401bb111d8992fa3,4019c0873e12627e,401df2e5d799b200,401ab9b5192504b6",
+            "extreme" to "4029b65f31dd6452,4029b65f31dd6452,4029b65f31dd6452,4029b65f31dd6452,4029b65f31dd6452,4029b65f31dd6452,4029b65f31dd6452,4029b65f31dd6452,4029b65f31dd6452,4029b65f31dd6452",
+        )
+        var state = 12345
+        fun next(): Short { state = state * 1103515245 + 12345; return (state shr 8).toShort() }
+        val still = ShortArray(600).also { for (i in 0 until 100) it[200 + i] = 4096 }
+        val swing = ShortArray(600).also {
+            for (i in 0 until 100) {
+                it[i] = (i * 80 - 4000).toShort(); it[100 + i] = (4096 - i * 30).toShort()
+                it[200 + i] = ((i % 7) * 500 - 1500).toShort()
+            }
+        }
+        val random = ShortArray(600) { next() }
+        val extreme = ShortArray(600).also { for (i in 0 until 300) it[i] = if (i % 2 == 0) Short.MIN_VALUE else Short.MAX_VALUE }
+        val inputs = mapOf("still" to still, "swing" to swing, "random" to random, "extreme" to extreme)
+        for ((name, columns) in inputs) {
+            val bins = Whoop5RawImu.motionEnvelopeColumns(columns)!!
+            assertEquals(Whoop5RawImu.motionBinsPerFrame, bins.size)
+            val actual = bins.joinToString(",") { java.lang.Long.toHexString(java.lang.Double.doubleToRawLongBits(it)) }
+            assertEquals(name, expected.getValue(name), actual)
+        }
+    }
+
+    @Test
+    fun motionEnvelopeRejectsWrongShapes() {
+        assertNull(Whoop5RawImu.motionEnvelopeColumns(ShortArray(599)))
+        assertNull(Whoop5RawImu.motionEnvelope(ByteArray(10)))
+    }
+
     private fun hexToBytes(hex: String): ByteArray =
         ByteArray(hex.length / 2) { ((hex[it * 2].digitToInt(16) shl 4) or hex[it * 2 + 1].digitToInt(16)).toByte() }
 

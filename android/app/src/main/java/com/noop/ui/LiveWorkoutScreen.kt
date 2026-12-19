@@ -2,6 +2,7 @@ package com.noop.ui
 
 import com.noop.R
 import androidx.compose.ui.res.stringResource
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -38,6 +39,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -192,6 +198,9 @@ fun LiveWorkoutScreen(vm: AppViewModel, onClose: () -> Unit) {
                 StatTile(modifier = Modifier.weight(1f), label = uiString(R.string.l10n_live_workout_screen_effort_8c974bc6), value = UnitFormatter.effortDisplay(w.liveStrain, effortScale),
                     accent = Palette.strainColor(w.liveStrain))
             }
+
+            // Experimental workout motion (stage 1): renders nothing unless a recording is running.
+            WorkoutMotionCard(vm)
 
             // Live GPS distance + average pace for distance sports (#1195). The values are already computed
             // and published on every accepted fix (mirrored from GpsSession into ActiveWorkout) — this only
@@ -436,4 +445,56 @@ private fun zoneName(zone: Int): String = when (zone) {
     4 -> "Threshold"
     5 -> "Maximum"
     else -> ""
+}
+
+/**
+ * Live motion graph for the Experimental workout motion recording (stage 1). Renders nothing unless a
+ * recording is running. Plots the last 10 seconds of `Whoop5RawImu.motionEnvelope`: near zero when still,
+ * higher the harder the wrist moves. Also re-arms the strap's raw stream after a reconnect. Twin of the
+ * Swift `WorkoutMotionCardIfRecording`.
+ */
+@Composable
+private fun WorkoutMotionCard(vm: AppViewModel) {
+    val context = LocalContext.current
+    val sessionId by WorkoutMotionRecorder.sessionId.collectAsStateWithLifecycle()
+    val envelope by WorkoutMotionRecorder.envelope.collectAsStateWithLifecycle()
+    val live by vm.live.collectAsStateWithLifecycle()
+    LaunchedEffect(live.bonded) {
+        WorkoutMotionRecorder.resumeIfNeeded(context.applicationContext, vm.ble, live.bonded)
+    }
+    if (sessionId == null) return
+    NoopCard {
+        Column(verticalArrangement = Arrangement.spacedBy(Metrics.space8)) {
+            Overline(stringResource(R.string.workout_motion_title), color = Palette.textSecondary)
+            if (envelope.isEmpty()) {
+                Text(
+                    stringResource(R.string.workout_motion_waiting),
+                    style = NoopType.subhead, color = Palette.textSecondary,
+                    modifier = Modifier.fillMaxWidth().height(64.dp),
+                )
+            } else {
+                val line = Palette.accent
+                Canvas(modifier = Modifier.fillMaxWidth().height(64.dp).clearAndSetSemantics { }) {
+                    val capacity = WorkoutMotionRecorder.WINDOW_POINTS
+                    if (envelope.size < 2) return@Canvas
+                    // Floor of 0.5 g so a still strap draws a flat line instead of magnified noise.
+                    val top = maxOf(0.5, envelope.maxOrNull() ?: 0.0)
+                    val step = size.width / (capacity - 1)
+                    val start = (capacity - envelope.size) * step
+                    val path = Path()
+                    envelope.forEachIndexed { index, value ->
+                        val x = start + index * step
+                        val y = size.height * (1f - (minOf(value, top) / top).toFloat())
+                        if (index == 0) path.moveTo(x, y) else path.lineTo(x, y)
+                    }
+                    drawPath(path, color = line,
+                        style = Stroke(width = 2.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
+                }
+            }
+            Text(
+                stringResource(R.string.workout_motion_caption),
+                style = NoopType.footnote, color = Palette.textTertiary,
+            )
+        }
+    }
 }

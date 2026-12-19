@@ -3112,4 +3112,11 @@
     <string name="more_subtitle_notifications">Opaska wibruje przy powiadomieniach</string>
     <string name="more_subtitle_power_saving">Mniejsze obciążenie przy słabej baterii</string>
     <string name="more_subtitle_settings">Profil, opaska, jednostki i więcej</string>
+    <string name="workout_motion_title">Ruch</string>
+    <string name="workout_motion_waiting">Czekam na dane ruchu z opaski</string>
+    <string name="workout_motion_caption">Ruch opaski jest nagrywany razem z tym treningiem.</string>
+    <string name="workout_motion_settings_title">Eksperymentalne · Ruch podczas treningu</string>
+    <string name="workout_motion_settings_blurb">Nagrywa ruch opaski podczas treningu, to pierwszy krok do rozpoznawania ćwiczeń i liczenia powtórzeń.</string>
+    <string name="workout_motion_toggle">Nagrywaj ruch podczas treningu</string>
+    <string name="workout_motion_toggle_detail">Pokazuje wykres ruchu na żywo podczas treningu i zapisuje nagranie na tym urządzeniu. Podczas nagrywania zużywa więcej baterii opaski. Nagrania pojawiają się w Centrum Testowym, w sekcji Kolektor danych surowych 5/MG, gdzie możesz je wyeksportować lub usunąć.</string>
 </resources>

@@ -1612,6 +1612,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         _lastWorkout.value = null
         val startMs = System.currentTimeMillis()
         _activeWorkout.value = ActiveWorkout(startMs = startMs, sport = sport, gpsEnabled = gpsEnabled)
+        // Experimental workout motion (stage 1): records the 5/MG raw IMU alongside, if switched on.
+        WorkoutMotionRecorder.start(appContext, ble, activeStrapId, sport.name, ble.state.value.bonded)
         buzz(1, HapticPrefs.WORKOUT)
         // Workouts & GPS test mode (Test Centre): one session-start line tagged .workouts. Zero-cost when off.
         emitWorkoutsTrace {
@@ -1722,6 +1724,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     fun discardWorkout() {
         val w = _activeWorkout.value ?: return
         _activeWorkout.value = null
+        WorkoutMotionRecorder.stop(appContext, ble, keep = false)
         gpsJob?.cancel(); gpsJob = null
         activeWorkoutStore.clear()
         if (w.gpsEnabled) {
@@ -1737,6 +1740,9 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     fun endWorkout() {
         val w = _activeWorkout.value ?: return
         _activeWorkout.value = null
+        // The motion recording is kept even when the session below is discarded as too short: it is
+        // tagged with the sport and can be exported or deleted from the 5/MG Raw Data Collector.
+        WorkoutMotionRecorder.stop(appContext, ble, keep = true)
         gpsJob?.cancel(); gpsJob = null
         // Drop the durable non-GPS snapshot the instant the session ends — whether it saves below or is
         // discarded as too-short — so a relaunch never rehydrates an already-finished session (#529).

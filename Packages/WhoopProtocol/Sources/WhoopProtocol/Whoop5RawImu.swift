@@ -93,6 +93,38 @@ public enum Whoop5RawImu {
         return out
     }
 
+    /// Bins per 1-second buffer in `motionEnvelope`: 10 bins of 10 samples, so 10 points a second.
+    public static let motionBinsPerFrame = 10
+
+    /// Motion envelope of one 1-second buffer for a live workout graph. Each of the 10 bins is the mean,
+    /// over its 10 samples, of |‖accel‖ − 1 g| in g, so a still strap reads near 0 whatever its
+    /// orientation and any movement reads above it. Works on the raw i16 columns so both platforms do
+    /// the same integer-to-double steps in the same order. nil if `f` isn't a valid IMU buffer.
+    /// Twin of Kotlin `Whoop5RawImu.motionEnvelope`.
+    public static func motionEnvelope(_ f: [UInt8]) -> [Double]? {
+        guard let columns = rawColumns(f) else { return nil }
+        return motionEnvelopeColumns(columns)
+    }
+
+    /// `motionEnvelope` over the stored column layout [ax×100, ay×100, az×100, gx×100, gy×100, gz×100].
+    /// nil unless exactly 6 × 100 values are given. Twin of Kotlin `Whoop5RawImu.motionEnvelopeColumns`.
+    public static func motionEnvelopeColumns(_ c: [Int16]) -> [Double]? {
+        guard c.count == 6 * sampleCount else { return nil }
+        let perBin = sampleCount / motionBinsPerFrame
+        let oneG = 1.0 / accelScale
+        var out = [Double]()
+        out.reserveCapacity(motionBinsPerFrame)
+        for bin in 0..<motionBinsPerFrame {
+            var sum = 0.0
+            for i in (bin * perBin)..<((bin + 1) * perBin) {
+                let x = Double(c[i]), y = Double(c[sampleCount + i]), z = Double(c[2 * sampleCount + i])
+                sum += abs((x * x + y * y + z * z).squareRoot() - oneG)
+            }
+            out.append(sum / Double(perBin) * accelScale)
+        }
+        return out
+    }
+
     /// The strap unix-second stamp of this 1-second buffer (frame offset 15), or nil if too short. Public
     /// so the capture seam can key a stored row without re-reading internal offsets (#423).
     public static func baseTs(_ f: [UInt8]) -> Int? {

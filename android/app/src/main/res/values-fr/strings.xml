@@ -3093,4 +3093,11 @@
     <string name="more_subtitle_notifications">Votre bracelet vibre pour les notifications</string>
     <string name="more_subtitle_power_saving">Ménagez le bracelet quand la batterie est faible</string>
     <string name="more_subtitle_settings">Profil, bracelet, unités et plus</string>
+    <string name="workout_motion_title">Mouvement</string>
+    <string name="workout_motion_waiting">En attente du mouvement de ton bracelet</string>
+    <string name="workout_motion_caption">Le mouvement du bracelet est enregistré avec cet entraînement.</string>
+    <string name="workout_motion_settings_title">Expérimental · Mouvement d\'entraînement</string>
+    <string name="workout_motion_settings_blurb">Enregistre le mouvement de ton bracelet pendant un entraînement, la première étape pour reconnaître les exercices et compter les répétitions.</string>
+    <string name="workout_motion_toggle">Enregistrer le mouvement d\'entraînement</string>
+    <string name="workout_motion_toggle_detail">Affiche un graphique de mouvement en direct pendant l\'entraînement et enregistre la capture sur cet appareil. Consomme plus de batterie du bracelet pendant l\'enregistrement. Les enregistrements apparaissent dans le Centre de test, sous Collecteur de données brutes 5/MG, où tu peux les exporter ou les supprimer.</string>
 </resources>

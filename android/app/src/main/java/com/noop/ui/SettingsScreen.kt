@@ -741,6 +741,7 @@ fun SettingsScreen(
     // Live Sessions (beta) — gates the Today "Start session" entry. Unlike its section-mates this is a
     // BETA feature flag, default ON (`live_sessions_beta`, see LiveSessionPrefs); off hides the entry.
     var liveSessionsBeta by remember { mutableStateOf(LiveSessionPrefs.enabled(context)) }
+    var workoutMotionEnabled by remember { mutableStateOf(WorkoutMotionRecorder.isEnabled(context)) }
 
     // Display preferences. The original system remains the body choice; exercise distance/pace has an
     // independent override. SharedPreferences isn't reactive, so both mirror into local state.
@@ -3124,6 +3125,26 @@ fun SettingsScreen(
             }
         }
         } // end if (showFiveMGControls)
+
+        // --- Workout motion, stage 1 (default off, 5/MG only). Records the strap's raw motion during a
+        // workout and shows it as a live graph. Same key Apple reads (WorkoutMotionRecorder.ENABLED_KEY).
+        if (showFiveMGControls) {
+            SettingsCard(
+                icon = Icons.Filled.Science,
+                title = stringResource(R.string.workout_motion_settings_title),
+                blurb = stringResource(R.string.workout_motion_settings_blurb),
+            ) {
+                SettingsToggleRow(
+                    title = stringResource(R.string.workout_motion_toggle),
+                    detail = stringResource(R.string.workout_motion_toggle_detail),
+                    checked = workoutMotionEnabled,
+                    onCheckedChange = {
+                        workoutMotionEnabled = it
+                        WorkoutMotionRecorder.setEnabled(context, it)
+                    },
+                )
+            }
+        }
 
         // --- Diagnostics (every model) --- the raw-sensor CSV export is split out of the 5/MG card so it
         // stays available on a WHOOP 4.0 too (#22): a 4.0 owner still needs it to share decoded streams.
