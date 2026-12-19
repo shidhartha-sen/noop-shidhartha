@@ -28,10 +28,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
@@ -101,16 +104,12 @@ internal fun SettingsDisclosureGroup(
 // MARK: - Section card (ports SettingsView's private SettingsSection)
 
 /**
- * How much larger Settings text renders than the rest of the app, multiplied onto the wearer's own font
- * scale (on top of the app-wide [APP_TEXT_SCALE]). Matches the iOS rows, whose 17 pt body sits one
- * Dynamic Type step up like the rest of the app.
+ * A Settings section, drawn as the hub's grouped card: an optional overline naming the section, then
+ * one flat rounded card holding the rows at the hub's 16 dp inset, then the explanation underneath as a
+ * footnote, the way a grouped system list carries its footer. [icon] is kept for the call sites and
+ * the Apple twin's signature; the hub row that opens the page already shows it.
  */
-internal const val SETTINGS_TEXT_SCALE = 1.13f
-
-/**
- * A grouped settings card: a "Settings" overline + icon + title header, an explanatory blurb, then
- * content. A faint brand-green wash anchors the card to NOOP's neutral chrome (mirrors macOS).
- */
+@Suppress("UNUSED_PARAMETER")
 @Composable
 internal fun SettingsCard(
     icon: ImageVector,
@@ -119,21 +118,28 @@ internal fun SettingsCard(
     content: @Composable () -> Unit,
 ) {
     val headerHidden = LocalSettingsSectionHeaderHidden.current
-    NoopCard(padding = Metrics.space24, tint = Palette.accent) {
-        Column(verticalArrangement = Arrangement.spacedBy(Metrics.screenRowSpacing)) {
-            if (!headerHidden) Column(verticalArrangement = Arrangement.spacedBy(Metrics.space4)) {
-                Overline("Settings")
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
-                ) {
-                    Icon(icon, contentDescription = null, tint = Palette.accent, modifier = Modifier.size(22.dp))
-                    Text(title, style = NoopType.title2, color = Palette.textPrimary)
-                }
+    Column(verticalArrangement = Arrangement.spacedBy(Metrics.space8)) {
+        if (!headerHidden) {
+            Box(modifier = Modifier.padding(horizontal = Metrics.space16).semantics { heading() }) {
+                Overline(title)
             }
-            Text(blurb, style = NoopType.subhead, color = Palette.textSecondary)
+        }
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(Metrics.cardRadius))
+                .background(Palette.cardFlat)
+                .padding(horizontal = Metrics.space16, vertical = Metrics.space8),
+            verticalArrangement = Arrangement.spacedBy(Metrics.space12),
+        ) {
             content()
         }
+        Text(
+            blurb,
+            style = NoopType.footnote,
+            color = Palette.textSecondary,
+            modifier = Modifier.padding(horizontal = Metrics.space16),
+        )
     }
 }
 
@@ -157,8 +163,8 @@ internal fun SettingsToggleRow(
         horizontalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Metrics.space4)) {
-            Text(title, style = NoopType.subhead, color = Palette.textPrimary)
-            Text(detail, style = NoopType.footnote, color = Palette.textTertiary)
+            Text(title, style = NoopType.headline, color = Palette.textPrimary)
+            Text(detail, style = NoopType.subhead, color = Palette.textSecondary)
         }
         HapticSwitch(
             checked = checked,
@@ -192,14 +198,14 @@ internal fun SettingsFormRow(label: String, control: @Composable () -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .heightIn(min = 60.dp)
+            .heightIn(min = SettingsRowMetrics.rowMinHeight)
             .padding(vertical = Metrics.space8),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         Text(
             label,
-            style = NoopType.body,
+            style = NoopType.headline,
             color = Palette.textPrimary,
             modifier = Modifier.weight(1f),
         )
@@ -209,11 +215,25 @@ internal fun SettingsFormRow(label: String, control: @Composable () -> Unit) {
 
 // MARK: - Shared bits
 
+/**
+ * The hub's hairline between rows inside a [SettingsCard]: it runs [SettingsRowMetrics.dividerInset] in
+ * from both card edges, so it reaches past the card's 16 dp row padding by the difference.
+ */
 @Composable
 internal fun SettingsRowDivider() {
     Box(
         modifier = Modifier
             .fillMaxWidth()
+            .layout { measurable, constraints ->
+                val reach = (Metrics.space16 - SettingsRowMetrics.dividerInset).roundToPx()
+                val placeable = measurable.measure(
+                    constraints.copy(
+                        minWidth = constraints.maxWidth + 2 * reach,
+                        maxWidth = constraints.maxWidth + 2 * reach,
+                    ),
+                )
+                layout(constraints.maxWidth, placeable.height) { placeable.place(-reach, 0) }
+            }
             .height(0.5.dp)
             .background(Palette.hairline),
     )
@@ -252,6 +272,19 @@ internal fun SettingsAttributionRow(repo: String, note: String) {
 // MARK: - Settings hub (ports StrandDesign/SettingsList.swift)
 
 /**
+ * The Settings row geometry, measured from the reference card (2026-12-19): a 30 dp tile with a 7 dp
+ * corner, a 66 dp row without a description (80 dp with one) and a hairline 12 dp in from both card
+ * edges. Twins of NoopMetrics.settingsTile* / settingsRowMinHeight / settingsDividerInset on Apple. Kept
+ * here, not in Theme.kt, so the shared card tokens stay with the card surface.
+ */
+internal object SettingsRowMetrics {
+    val tileSize = 30.dp
+    val tileRadius = 7.dp
+    val rowMinHeight = 66.dp
+    val dividerInset = Metrics.space12
+}
+
+/**
  * True inside a Settings page that holds a single section, whose page header already names it, so the
  * [SettingsCard] does not print the same title a second time. Twin of Apple's
  * `settingsSectionHeaderHidden` environment value.
@@ -265,16 +298,17 @@ internal fun SettingsHubGroup(content: @Composable () -> Unit) {
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(Metrics.cardRadius))
-            .background(Palette.surfaceRaised)
-            .padding(vertical = Metrics.space4),
+            .background(Palette.cardFlat),
     ) {
         content()
     }
 }
 
 /**
- * One Settings hub row: a filled colour tile with a white glyph, a title, an optional one-line
- * description and a trailing chevron. Tapping it opens the page that holds the section's controls.
+ * One Settings hub row: a filled colour tile (lit slightly lighter at the top) with a white glyph, a
+ * headline title, an optional subhead description and a trailing chevron. Tapping it opens the page
+ * that holds the section's controls. Measured from the reference card: a 30 dp tile 16 dp in, text
+ * 16 dp after it, 80 dp tall with a description and 66 dp without. Twin of Apple's SettingsHubRowLabel.
  */
 @Composable
 internal fun SettingsHubRow(
@@ -288,25 +322,25 @@ internal fun SettingsHubRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .heightIn(min = Metrics.settingsRowMinHeight)
+            .heightIn(min = SettingsRowMetrics.rowMinHeight)
             .liquidPress(interaction)
             .clickable(interactionSource = interaction, indication = null, role = Role.Button, onClick = onClick)
-            .padding(horizontal = Metrics.space16),
+            .padding(horizontal = Metrics.space16, vertical = Metrics.space16),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Metrics.space16),
     ) {
         Box(
             modifier = Modifier
-                .size(Metrics.settingsTileSize)
-                .clip(RoundedCornerShape(Metrics.settingsTileRadius))
-                .background(tint),
+                .size(SettingsRowMetrics.tileSize)
+                .clip(RoundedCornerShape(SettingsRowMetrics.tileRadius))
+                .background(tint)
+                .background(Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.14f), Color.Transparent))),
             contentAlignment = Alignment.Center,
         ) {
-            Icon(icon, contentDescription = null, tint = Color.White, modifier = Modifier.size(20.dp))
+            Icon(icon, contentDescription = null, tint = Color.White, modifier = Modifier.size(18.dp))
         }
-        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Metrics.space2)) {
-            Text(title, style = NoopType.body.copy(fontWeight = FontWeight.SemiBold),
-                 color = Palette.textPrimary)
+        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Metrics.space4)) {
+            Text(title, style = NoopType.headline, color = Palette.textPrimary)
             if (subtitle != null) {
                 Text(subtitle, style = NoopType.subhead, color = Palette.textSecondary, maxLines = 2)
             }
@@ -315,18 +349,18 @@ internal fun SettingsHubRow(
             Icons.AutoMirrored.Filled.KeyboardArrowRight,
             contentDescription = null,
             tint = Palette.textTertiary,
-            modifier = Modifier.size(24.dp),
+            modifier = Modifier.size(22.dp),
         )
     }
 }
 
-/** The hairline between two hub rows. It starts after the icon tile, under the text. */
+/** The hairline between two hub rows: it spans the card, inset [SettingsRowMetrics.dividerInset] from both edges. */
 @Composable
 internal fun SettingsHubDivider() {
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(start = Metrics.space16 + Metrics.settingsTileSize + Metrics.space16, end = Metrics.space16)
+            .padding(horizontal = SettingsRowMetrics.dividerInset)
             .height(Metrics.divider)
             .background(Palette.hairline),
     )
