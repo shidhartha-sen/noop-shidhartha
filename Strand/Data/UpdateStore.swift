@@ -28,7 +28,7 @@ struct UpdateItem: Identifiable, Codable, Equatable {
     var date: Date
     var read: Bool
     /// Optional route key the inbox can navigate to when tapped (nil = purely informational). Matches a
-    /// `NavRouter.Destination.rawValue` (e.g. "trends", "labBook"); unknown keys just dismiss the sheet.
+    /// `NavRouter.Destination.rawValue` (e.g. "today", "labBook"); unknown keys just dismiss the sheet.
     var deepLink: String?
     /// For `.dismissedCard` only: the Today card id to restore (the `@AppStorage` dismissed-flag key's
     /// stable suffix). Tapping "Restore to Today" in the inbox flips that flag back so the card reappears.

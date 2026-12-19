@@ -13,7 +13,6 @@ enum NavItem: String, CaseIterable, Identifiable, Hashable {
     case compare = "Compare"
     case insights = "Insights"
     case sleep = "Sleep"
-    case trends = "Trends"
     case workouts = "Workouts"
     case health = "Health"
     case stress = "Stress"
@@ -50,7 +49,6 @@ enum NavItem: String, CaseIterable, Identifiable, Hashable {
         case .compare: return "Compare"
         case .insights: return "Insights"
         case .sleep: return "Sleep"
-        case .trends: return "Trends"
         case .workouts: return "Workouts"
         case .health: return "Health"
         case .stress: return "Stress"
@@ -94,7 +92,6 @@ enum NavItem: String, CaseIterable, Identifiable, Hashable {
         case .compare: return String(localized: "Compare")
         case .insights: return String(localized: "Insights")
         case .sleep: return String(localized: "Sleep")
-        case .trends: return String(localized: "Trends")
         case .workouts: return String(localized: "Workouts")
         case .health: return String(localized: "Health")
         case .stress: return String(localized: "Stress")
@@ -130,7 +127,6 @@ enum NavItem: String, CaseIterable, Identifiable, Hashable {
         case .compare: return "chart.line.uptrend.xyaxis"
         case .insights: return "lightbulb.fill"
         case .sleep: return "moon.stars.fill"
-        case .trends: return "chart.xyaxis.line"
         case .workouts: return "figure.run"
         case .health: return "heart.text.square.fill"
         case .stress: return "gauge.with.dots.needle.50percent"
@@ -178,7 +174,7 @@ struct NavGroup: Identifiable {
         // all collapse under this single Insights group rather than scattering across the flat list.
         NavGroup(title: "Insights", id: "insights", items: [
             .intelligence, .insightsHub, .coach, .explore, .compare, .insights,
-            .labBook, .rhythm, .trends,
+            .labBook, .rhythm,
         ]),
         NavGroup(title: "Data & App", id: "data_app", items: [
             .devices, .noopLimitations, .dataSources, .appleHealth, .xiaomi, .backupSync, .fusedRecord,
@@ -322,7 +318,8 @@ struct RootView: View {
             case .labBook: selection = .labBook
             case .fusedRecord: selection = .fusedRecord
             case .rhythm: selection = .rhythm
-            case .trends: selection = .trends
+            // A "new data" reading lands on Today, where the week-in-review digest lives.
+            case .today: selection = .today
             // The Today active-workout indicator routes to the Live surface; LiveView then consumes the
             // one-shot `presentActiveWorkout` flag on appear to open the in-exercise screen.
             case .activeWorkout: selection = .live
@@ -443,7 +440,6 @@ struct RootView: View {
         case .compare: CompareView()
         case .insights: InsightsView()
         case .sleep: SleepView()
-        case .trends: TrendsView()
         case .workouts: WorkoutsView()
         case .health: HealthView()
         case .stress: StressView()

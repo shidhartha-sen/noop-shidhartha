@@ -71,7 +71,7 @@ import androidx.compose.ui.unit.dp
  *
  * @param store the shared [UpdateStore] the bell observes.
  * @param onClose dismiss the sheet (after a tap that routes, or a restore).
- * @param onDeepLink route to a destination by its key (e.g. "trends"); unknown keys are ignored.
+ * @param onDeepLink route to a destination by its key (e.g. "today"); unknown keys are ignored.
  * @param onRestore flip a Today card's dismissed flag back on (by its card id) so it reappears.
  */
 @Composable

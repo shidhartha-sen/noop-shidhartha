@@ -669,10 +669,6 @@
       "Share captured log"
     ],
     [
-      "android/app/src/main/java/com/noop/ui/TrendsScreen.kt",
-      "Share recap"
-    ],
-    [
       "android/app/src/main/java/com/noop/ui/UpdateStore.kt",
       "What's new in NOOP $version"
     ],
@@ -1617,14 +1613,6 @@
     [
       "Strand/Screens/TrendsReportView.swift",
       "\\(prettyDate(report.start))-\\(prettyDate(report.end))  ·  \\(span) days"
-    ],
-    [
-      "Strand/Screens/TrendsView.swift",
-      "Opens the full Recovery metric."
-    ],
-    [
-      "Strand/Screens/TrendsView.swift",
-      "Opens the full \\(accessibilityTitle) metric."
     ],
     [
       "Strand/Screens/VitalSignsSummary.swift",

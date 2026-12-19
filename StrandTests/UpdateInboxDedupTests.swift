@@ -10,10 +10,10 @@ import XCTest
 final class UpdateInboxDedupTests: XCTestCase {
 
     /// A `.reading` "New data added" post, matching `TodayView.announceNewDaysIfNeeded`'s shape.
-    private func reading(_ msg: String = "1 new day of history landed. Open Trends to see it.",
+    private func reading(_ msg: String = "1 new day of history landed. Open Today to see it.",
                          at date: Date = Date()) -> UpdateItem {
         UpdateItem(kind: .reading, title: "New data added", message: msg,
-                   date: date, deepLink: NavRouter.Destination.trends.rawValue)
+                   date: date, deepLink: NavRouter.Destination.today.rawValue)
     }
 
     override func setUp() {
@@ -37,14 +37,14 @@ final class UpdateInboxDedupTests: XCTestCase {
 
     /// A genuinely-newer announcement (different message, same kind+deepLink) still collapses onto the
     /// existing row in-window — the badge re-arms and the date/message refresh — so the inbox never grows
-    /// a second "New data" row for the same Trends link within the dedup window.
+    /// a second "New data" row for the same Today link within the dedup window.
     func testInWindowReadingUpdatesExistingRow() {
         let store = UpdateStore.shared
-        store.post(reading("1 new day of history landed. Open Trends to see it."))
-        store.post(reading("3 new days of history landed. Open Trends to see them."))
+        store.post(reading("1 new day of history landed. Open Today to see it."))
+        store.post(reading("3 new days of history landed. Open Today to see them."))
         let readings = store.items.filter { $0.kind == .reading }
         XCTAssertEqual(readings.count, 1)
-        XCTAssertEqual(readings.first?.message, "3 new days of history landed. Open Trends to see them.")
+        XCTAssertEqual(readings.first?.message, "3 new days of history landed. Open Today to see them.")
         XCTAssertFalse(readings.first?.read ?? true, "A collapsed update re-arms the unread badge")
     }
 

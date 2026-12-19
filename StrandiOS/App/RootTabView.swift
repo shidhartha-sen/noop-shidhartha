@@ -129,16 +129,6 @@ struct RootTabView: View {
         )
     }
 
-    /// Show Trends where it lives on iPhone: the More tab, with Trends pushed onto that tab's stack as
-    /// if its row had been tapped. Replaces whatever More was showing, so the wearer lands on Trends
-    /// itself and More's Back returns to the list.
-    private func openTrendsInMore() {
-        var path = NavigationPath()
-        path.append(MoreDestination.trends)
-        tabPaths[4] = path
-        withAnimation(.timingCurve(0.22, 1, 0.36, 1, duration: 0.24)) { selectedTab = 4 }
-    }
-
     /// Open Coach: zoomed out of the bar's accessory on iOS 26, its tab page before that.
     private func openCoach() {
         if #available(iOS 26.0, *) {
@@ -165,11 +155,9 @@ struct RootTabView: View {
                 Tab("Today", systemImage: "square.grid.2x2", value: 0) {
                     tabRoot(todayTabRoot, path: $tabPaths[0], scrollSignal: scrollTop[0])
                 }
-                // Trends is not a tab: it is the first row of More (tag 1 is retired, like tag 2). With
-                // Trends here the bar held five tabs plus the round "+", one more than an iPhone bar fits,
-                // so iOS moved the overflow behind its OWN system More controller, which stacked a second
-                // back button over this app's More page. The routes that opened tag 1 now push Trends onto
-                // the More tab's stack instead (`openTrendsInMore`).
+                // Tag 1 was the Trends tab, retired with the Trends screen (its week in review is on Today,
+                // its Charge calendar on the Charge detail page, its report export in Settings). A sixth
+                // item would overflow the iPhone bar into the system's own More controller anyway.
                 // Journal is a tab on iOS 26, where Coach lives in the accessory rather than the bar. Tag 5
                 // (not 3) keeps Coach's tag and the per-tab paths stable across versions. Tag 2 was the Sleep
                 // tab; Sleep now opens from Today's Rest gauge and sleep card, and the tag is left unused so
@@ -199,7 +187,6 @@ struct RootTabView: View {
                 Tab("Today", systemImage: "square.grid.2x2", value: 0) {
                     tabRoot(todayTabRoot, path: $tabPaths[0], scrollSignal: scrollTop[0])
                 }
-                // Trends lives under More here too, so every iOS version shows the same bar.
                 Tab("Fitness", systemImage: "figure.run", value: 6) {
                     tabRoot(FitnessView(openCoach: openCoach), path: $tabPaths[6], scrollSignal: scrollTop[6])
                 }
@@ -213,9 +200,8 @@ struct RootTabView: View {
                 }
             }
         } else {
-            // iOS 17: the classic bar, Coach in line with the others, Trends under More as on the newer
-            // bars. The tags stay literal so `tabPaths` / `scrollTop` keep their indices whether or not
-            // Coach is shown.
+            // iOS 17: the classic bar, Coach in line with the others. The tags stay literal so
+            // `tabPaths` / `scrollTop` keep their indices whether or not Coach is shown.
             TabView(selection: tabSelection) {
                 tabRoot(todayTabRoot, path: $tabPaths[0], scrollSignal: scrollTop[0])
                     .tabItem { Label("Today", systemImage: "square.grid.2x2") }.tag(0)
@@ -310,9 +296,11 @@ struct RootTabView: View {
                 }
                 openCoach()
                 router.requestedDestination = nil
-            case .trends:
-                // Trends is the first row of More on iPhone (not a tab, not a pillar sheet): open it there.
-                openTrendsInMore()
+            case .today:
+                // A "new data" reading lands on Today, where the week-in-review digest lives: the Today
+                // tab at its root.
+                tabPaths[0] = NavigationPath()
+                withAnimation(.timingCurve(0.22, 1, 0.36, 1, duration: 0.24)) { selectedTab = 0 }
                 router.requestedDestination = nil
             case .activeWorkout:
                 // The Today active-workout indicator opens Live through the quick-action Live sheet; once
@@ -415,10 +403,9 @@ struct RootTabView: View {
                 case .fusedRecord: FusedRecordHost()
                 case .rhythm: RhythmHost(onClose: { routedPillar = nil })
                 case .devices: DevicesView()
-                // .trends is never presented as a pillar sheet on iPhone (the requestedDestination
-                // handler pushes it onto the More tab's stack instead), but the switch must stay
-                // exhaustive. Fall back to Trends inside the sheet host if it ever arrives here.
-                case .trends: TrendsView()
+                // .today routes to the Today tab (handled above); this keeps the switch exhaustive and
+                // falls back to Today if it ever reaches the host.
+                case .today: LiquidTodayView()
                 // .activeWorkout routes through the quick-action Live sheet (handled above); this keeps the
                 // switch exhaustive and falls back to Live if it ever reaches the pillar host.
                 case .activeWorkout: LiveView()
@@ -436,7 +423,7 @@ struct RootTabView: View {
                 case .alarms: SmartAlarmView()
                 }
             }
-            // The Trends/Today fallbacks above emit TabRoute value pushes (#198), which need a
+            // The Today fallbacks above emit TabRoute value pushes (#198), which need a
             // destination registered in THIS sheet's stack to resolve.
             .tabRouteDestinations()
             .background(StrandPalette.surfaceBase.ignoresSafeArea())
@@ -671,9 +658,9 @@ struct RootTabView: View {
                     ])
                 }
             }
-            // Trends is pushed from this stack now, and its cards push `TabRoute` values, so this stack
-            // registers those routes the way every tab root does (once: a second registration in the
-            // same stack double-pushes, #38).
+            // Screens pushed from this stack push `TabRoute` values, so this stack registers those
+            // routes the way every tab root does (once: a second registration in the same stack
+            // double-pushes, #38).
             .tabRouteDestinations()
             // The rows push MoreDestination VALUES so a re-tap of the More tab can pop them off the
             // bound path (#135/#198). Each destination keeps the per-screen wrapper the rows used to
@@ -693,13 +680,11 @@ struct RootTabView: View {
         .environment(\.scrollToTopSignal, scrollSignal)
     }
 
-    /// The Insights group, first on the page and led by Trends (no longer a tab). Journal is a tab of its
+    /// The Insights group, first on the page. Journal is a tab of its
     /// own on iOS 26; before that the bar has no room for it, so it is listed here. K3: Coach is a
     /// top-level tab and is not listed under More.
     private var moreInsightsRows: [MoreRow] {
         var rows = [
-            MoreRow("Trends", "Your metrics over time",
-                    "chart.line.uptrend.xyaxis", StrandPalette.tileBlue, .trends),
             MoreRow("What Moves You", "What lifts or lowers your scores",
                     "wand.and.sparkles", StrandPalette.tileViolet, .insightsHub),
             MoreRow("Intelligence", "Your scores, worked out on-device",
@@ -776,14 +761,13 @@ struct RootTabView: View {
 /// per-screen chrome the old inline links applied lives at the single `navigationDestination(for:)`
 /// registration in `moreTab`.
 private enum MoreDestination: Hashable {
-    case trends, insightsHub, intelligence, coach, insights, journal, explore, compare
+    case insightsHub, intelligence, coach, insights, journal, explore, compare
     case live, workouts, liftLog, health, labBook, stress, breathe, intervals, rhythm
     case fusedRecord, appleHealth, miBand, dataSources, backupSync, shortcutsExport, noopLimitations
     case alarms, automations, testCentre, siriShortcuts, powerSaving, settings
 
     @ViewBuilder var destination: some View {
         switch self {
-        case .trends:          TrendsView()
         case .insightsHub:     InsightsHubView()
         case .intelligence:    IntelligenceView()
         case .coach:           CoachView()

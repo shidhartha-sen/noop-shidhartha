@@ -1,7 +1,9 @@
 package com.noop.ui
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
@@ -44,8 +46,8 @@ class UpdateDeepLinkTest {
     /** An explicit link always wins, so the fallback can never hijack a row that names its own target. */
     @Test
     fun anExplicitLinkIsNotOverriddenByTheFallback() {
-        assertEquals("trends",
-            UpdateStore.deepLinkTarget(item(UpdateKind.WHATS_NEW, deepLink = "trends")))
+        assertEquals("today",
+            UpdateStore.deepLinkTarget(item(UpdateKind.WHATS_NEW, deepLink = "today")))
     }
 
     /** Purely informational kinds stay inert — the fallback is scoped to What's New, not to everything. */
@@ -56,10 +58,22 @@ class UpdateDeepLinkTest {
         assertNull(UpdateStore.deepLinkTarget(item(UpdateKind.READING)))
     }
 
-    /** Those kinds still route when they DO carry a link (the "reading" rows point at Trends). */
+    /** Those kinds still route when they DO carry a link (the "reading" rows point at Today). */
     @Test
     fun otherKindsStillRouteWhenTheyCarryALink() {
-        assertEquals("trends", UpdateStore.deepLinkTarget(item(UpdateKind.READING, deepLink = "trends")))
+        assertEquals("today", UpdateStore.deepLinkTarget(item(UpdateKind.READING, deepLink = "today")))
+    }
+
+    /**
+     * A "new data" reading opens Today, and so does a row posted before the Trends screen was retired,
+     * which still carries "trends" in someone's inbox. Anything else is not a Today link.
+     */
+    @Test
+    fun newDataReadingsOpenToday() {
+        assertTrue(isTodayDeepLink("today"))
+        assertTrue(isTodayDeepLink("trends"))
+        assertFalse(isTodayDeepLink(UpdateStore.WHATS_NEW_DEEP_LINK))
+        assertFalse(isTodayDeepLink("sleep"))
     }
 
     /**

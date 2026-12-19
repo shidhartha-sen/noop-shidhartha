@@ -33,7 +33,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.CompareArrows
 import androidx.compose.material.icons.automirrored.filled.DirectionsRun
-import androidx.compose.material.icons.automirrored.filled.TrendingUp
 import androidx.compose.material.icons.filled.Air
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Alarm
@@ -158,7 +157,6 @@ internal enum class Destination(
 
     // Group: Activity
     Workouts("workouts", R.string.nav_workouts, Icons.Filled.FitnessCenter),
-    Trends("trends", R.string.nav_trends, Icons.AutoMirrored.Filled.TrendingUp),
 
     // Group: Insight
     Coach("coach", R.string.nav_coach, Icons.Filled.AutoAwesome),
@@ -242,8 +240,8 @@ internal data class DrawerGroup(
 )
 
 // Mirrors the iOS RootTabView `moreTab` grouping + order one-for-one. Today / Journal / Fitness / Coach
-// are NOT listed (they're bottom-bar tabs, exactly as on iOS); Sleep opens from Today. Trends left the bar
-// and leads the Insights group, as on iOS. Android-only screens (Vital Signs, Wake Window, Notifications,
+// are NOT listed (they're bottom-bar tabs, exactly as on iOS); Sleep opens from Today. Trends is retired:
+// its week in review is on Today, its calendar on the Charge detail page, its report in Settings. Android-only screens (Vital Signs, Wake Window, Notifications,
 // Devices) are slotted into the matching iOS group.
 internal val drawerGroups: List<DrawerGroup> = listOf(
     DrawerGroup("Insights", R.string.more_group_insights, listOf(
@@ -251,7 +249,7 @@ internal val drawerGroups: List<DrawerGroup> = listOf(
         // promoted to a top-level tab — no longer listed under More." Leaving it would have put the
         // same destination in two places at once, which is the duplication the note above says this
         // list exists to avoid. (#2218)
-        Destination.Trends, Destination.InsightsHub, Destination.Intelligence,
+        Destination.InsightsHub, Destination.Intelligence,
         Destination.Insights, Destination.Explore, Destination.Compare,
     ), defaultExpanded = true),
     DrawerGroup("Body", R.string.more_group_body, listOf(
@@ -739,7 +737,6 @@ fun AppRoot(viewModel: AppViewModel = viewModel()) {
                         onBreathe = { nav.navigateTopLevel(Destination.Breathe.route) },
                     )
                 }
-                composable(Destination.Trends.route) { TrendsScreen(viewModel) }
                 composable(Destination.Insights.route) {
                     InsightsScreen(
                         viewModel,
@@ -870,7 +867,7 @@ fun AppRoot(viewModel: AppViewModel = viewModel()) {
         }
 
         // The Updates inbox (opened by the Today header bell). Presented here so it has the nav for
-        // deep-links — a row's "trends" key opens Trends inside More, mirroring the iOS NavRouter route.
+        // deep-links — a row's "today" key opens Today, mirroring the iOS NavRouter route.
         if (showUpdatesInbox) {
             ModalBottomSheet(
                 onDismissRequest = { showUpdatesInbox = false },
@@ -894,12 +891,11 @@ fun AppRoot(viewModel: AppViewModel = viewModel()) {
                         if (key == UpdateStore.WHATS_NEW_DEEP_LINK) {
                             showWhatsNewFromInbox = true
                         } else {
-                            // Trends is the first row of More, not a bar tab: open More, then push Trends
-                            // onto it the way its row does, so Back returns to the More list (the iOS
-                            // `openTrendsInMore` twin).
-                            if (key == "trends" && currentRoute != Destination.Trends.route) {
-                                nav.navigateTopLevel(Destination.More.route)
-                                nav.navigate(Destination.Trends.route)
+                            // "today": a "new data" reading opens Today, where the week-in-review digest
+                            // lives. "trends" is the key rows posted before the Trends screen was retired
+                            // carry; it lands on Today too (the iOS NavRouter maps it the same way).
+                            if (isTodayDeepLink(key) && currentRoute != Destination.Today.route) {
+                                nav.navigateTopLevel(Destination.Today.route)
                             }
                         }
                     },
@@ -1084,7 +1080,6 @@ private fun MoreRow(dest: Destination, onClick: () -> Unit) {
  * destination that is never listed in More falls back to the neutral tile.
  */
 private fun moreRowTint(dest: Destination): Color = when (dest) {
-    Destination.Trends -> Palette.tileBlue
     Destination.InsightsHub -> Palette.tileViolet
     Destination.Intelligence -> Palette.tileIndigo
     Destination.Insights -> Palette.tileYellow
@@ -1121,7 +1116,6 @@ private fun moreRowTint(dest: Destination): Color = when (dest) {
  */
 @StringRes
 internal fun moreRowSubtitleRes(dest: Destination): Int? = when (dest) {
-    Destination.Trends -> R.string.more_subtitle_trends
     Destination.InsightsHub -> R.string.more_subtitle_insights_hub
     Destination.Intelligence -> R.string.more_subtitle_intelligence
     Destination.Insights -> R.string.more_subtitle_insights
@@ -1166,9 +1160,7 @@ internal data class BarTab(val dest: Destination, val icon: ImageVector, @String
 
 /** The nav slots: Today · Journal · Fitness · More in the capsule, and Coach as its own round island at the
  *  far right (iOS 26 gives Coach the bar's separate trailing slot). More is special-cased (it opens its
- *  page rather than a listed route) and Coach is split out, both at the call site. Trends is not a slot:
- *  it leads the More page's Insights group, as on iOS, where a sixth bar item overflowed the iPhone bar
- *  into the system's own More menu. */
+ *  page rather than a listed route) and Coach is split out, both at the call site. */
 internal val barLeadingTabs = listOf(
     BarTab(Destination.Today, Icons.Outlined.GridView, R.string.nav_today),
 )
@@ -1659,3 +1651,10 @@ fun ComingSoon(text: String, modifier: Modifier = Modifier) {
         }
     }
 }
+
+/**
+ * Whether an Updates-inbox deep-link key opens Today. "today" is the key new "new data" rows carry;
+ * "trends" is the key rows posted before the Trends screen was retired still carry. Twin of the Swift
+ * `NavRouter.Destination(deepLinkKey:)`.
+ */
+internal fun isTodayDeepLink(key: String): Boolean = key == Destination.Today.route || key == "trends"

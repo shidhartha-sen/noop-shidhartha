@@ -2604,6 +2604,11 @@ private fun VitalDetailPage(
             accent = detail.color,
         )
     }
+    // The whole-history Charge calendar (moved here from the retired Trends screen). Charge only: it is a
+    // recovery strip, so no other metric has one. Twin of the Swift detail page's ChargeYearCalendarSection.
+    if (key == "recovery" && detail.readings.isNotEmpty()) {
+        ChargeCalendarSection(detail.readings, allHistory = effectiveRange == VitalDetailRange.ALL)
+    }
     detail.fallbackNote?.let { note ->
         NoopCard { Text(note, style = NoopType.footnote, color = Palette.textSecondary) }
     }

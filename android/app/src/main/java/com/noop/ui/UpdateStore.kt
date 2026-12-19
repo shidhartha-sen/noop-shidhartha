@@ -50,7 +50,7 @@ enum class UpdateKind(val storageValue: String) {
  * One inbox entry. Mirrors the Swift `UpdateItem` struct field-for-field.
  *
  * @property deepLink Optional route key the inbox navigates to when tapped (null = purely
- *   informational). Matches a nav route string (e.g. "trends"); an unknown key just closes the sheet.
+ *   informational). Matches a nav route string (e.g. "today"); an unknown key just closes the sheet.
  * @property restorePayload For [UpdateKind.DISMISSED_CARD] only: the Today card id to restore (the
  *   stable suffix of the dismissed-flag pref key). "Restore to Today" flips that flag back.
  */

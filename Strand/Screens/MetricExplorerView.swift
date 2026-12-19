@@ -753,7 +753,7 @@ struct MetricDetailView: View {
     // Effort display scale (#268) — routes the Effort metric's numbers + unit; display-only, the plotted
     // series stays 0–100. Every other metric is scale-agnostic (see MetricDescriptor.format).
     @AppStorage(UnitPrefs.effortScaleKey) private var effortScaleRaw = EffortScale.hundred.rawValue
-    /// Line vs bar for the hero chart, the same preference `TrendsView` reads. This view had never
+    /// Line vs bar for the hero chart, the same preference the hosted trend cards read. This view had never
     /// consulted it, so a chosen `bar` drew a line here while the trend chart for the SAME metric drew
     /// bars. Display-only: nothing about the plotted series changes.
     @AppStorage(UnitPrefs.trendChartStyleKey) private var trendChartStyleRaw = TrendChartStyle.line.rawValue
@@ -1422,7 +1422,7 @@ struct MetricDetailView: View {
                 gradient: metricGradient(metric),
                 valueRange: valueRange(windowed.map(\.value)),
                 showsArea: true,
-                // The chart-style setting, the same one `TrendsView` reads. This view had never consulted
+                // The chart-style setting, the same one the hosted trend cards read. This view had never consulted
                 // it, so a chosen `bar` drew a line here while the trend chart for the SAME metric drew
                 // bars. Steps deliberately override that global setting because their calendar buckets
                 // are discrete daily/weekly/monthly observations; every other metric still follows it.
@@ -1919,6 +1919,11 @@ extension MetricDetailView {
                         let anchored = anchoredSeries
                         MetricDetailAveragesList(days: anchored.map(\.day), values: anchored.map(\.value),
                                                  format: { fmt($0) }, accent: accent)
+                    }
+                    // The whole-history Charge calendar (moved here from the retired Trends screen). Charge
+                    // only: it is a recovery heat strip, so no other metric has one.
+                    if loaded && metric.key == HeroRingMetric.charge && !repo.days.isEmpty {
+                        ChargeYearCalendarSection(days: repo.days, showsAllHistory: coercedSelection == .all)
                     }
                     // #1848: the skin-temp note explains the series just plotted, so it sits right under it.
                     if let note = skinTempNote {

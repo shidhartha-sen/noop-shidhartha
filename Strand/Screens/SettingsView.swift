@@ -206,6 +206,10 @@ struct SettingsView: View {
     @State private var rawCsvBusy = false
     @State private var lastRawCsvURL: URL?
 
+    /// #436: presents the shareable offline trends report (range picker + PDF export). The row lives on
+    /// the Experimental page, the same page Android hosts `TrendsReportExportSection` on.
+    @State private var showingTrendsReport = false
+
     /// Passive WHOOP 5/MG optical experiment: the picker writes local timestamp markers into the
     /// durable deep-buffer JSONL. It never calls a BLE write path.
     @State private var showOpticalPhasePicker = false
@@ -1963,6 +1967,29 @@ struct SettingsView: View {
         if model.repo.activeDeviceIsOura { ouraAllDayLiveHRCard }   // item 27
         sleepStagingCard
         rawSensorDiagnosticsCard
+        trendsReportRow
+    }
+
+    /// #436: the shareable offline trends report, as one grouped Settings row that opens the report sheet
+    /// (its own range picker and Export button). It used to be reachable only from the Trends screen.
+    private var trendsReportRow: some View {
+        VStack(alignment: .leading, spacing: NoopMetrics.space2) {
+            Text("Export")
+                .strandOverline()
+                .padding(.horizontal, NoopMetrics.space4)
+                .accessibilityAddTraits(.isHeader)
+            SettingsHubGroup {
+                Button { showingTrendsReport = true } label: {
+                    SettingsHubRowLabel(systemImage: "doc.richtext", tint: StrandPalette.tileBlue,
+                                        title: "Export trends report",
+                                        subtitle: "One-page PDF over a date range")
+                }
+                .tapButtonStyle(LiquidPressStyle())
+            }
+        }
+        .sheet(isPresented: $showingTrendsReport) {
+            TrendsReportSheet(days: model.repo.days)
+        }
     }
 
     /// Opt-in liquid Today redesign (default ON in this build). Off falls back to the

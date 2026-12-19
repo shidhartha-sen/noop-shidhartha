@@ -130,7 +130,7 @@ internal fun vitalBaseline(key: String, readings: List<VitalReading>): Double? {
  * here for every metric outside those three.
  *
  * Steps are discrete counts and their shared density contract requires daily, weekly or monthly bars.
- * For every other metric Trends already applies the same preference ([TrendsScreen] reads it too), so a
+ * For every other metric the hosted trend cards already apply the same preference ([TrendHostCard]), so a
  * detail chart reached from a Today ring agrees with the trend chart rather than contradicting it.
  *
  * No source-specific key participates: the Android detail key represents the fachliche steps metric after

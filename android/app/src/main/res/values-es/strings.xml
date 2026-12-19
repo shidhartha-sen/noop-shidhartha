@@ -2440,8 +2440,8 @@
         <item quantity="other">quedan ~%1$d días</item>
     </plurals>
     <plurals name="today_new_history_ready">
-        <item quantity="one">%1$d nuevo día de historial está listo en Tendencias.</item>
-        <item quantity="other">%1$d nuevos días de historial están listos en Tendencias.</item>
+        <item quantity="one">%1$d nuevo día de historial está listo en Hoy.</item>
+        <item quantity="other">%1$d nuevos días de historial están listos en Hoy.</item>
     </plurals>
     <plurals name="today_hr_a11y_workouts_marked">
         <item quantity="one">%1$d entrenamiento marcado</item>

@@ -14,14 +14,14 @@ import WhoopStore
 //
 // Descriptive only: CTL/ATL/TSB never feed the Readiness level or any score, and the loads are NOOP's
 // daily Effort/strain — NOT TRIMP. Long-horizon by nature, so the card models the full history rather
-// than the Trends range window (14+ contiguous days are needed before anything is drawn).
+// than a trailing range window (14+ contiguous days are needed before anything is drawn).
 //
-// Isolated in its own file on purpose: TrendsView already sits near the iOS type-check budget, so this
-// keeps its own inference cost out of that body.
+// Isolated in its own file on purpose, so its inference cost stays out of the hosting screen's body
+// (FitnessView).
 struct TrainingLoadCard: View {
     let days: [DailyMetric]
 
-    // yyyy-MM-dd → Date (en_US_POSIX, UTC) — same keying TrendsView uses so the x-axis matches.
+    // yyyy-MM-dd → Date (en_US_POSIX, UTC) — the same keying every banked day uses so the x-axis matches.
     private static let dayParser: DateFormatter = {
         let f = DateFormatter()
         f.locale = Locale(identifier: "en_US_POSIX")
@@ -57,8 +57,8 @@ struct TrainingLoadCard: View {
     @State private var resultCache: TrainingLoadEngine.Result = Self.computeResult(days: [])
     @State private var resultCacheKey: String = ""
 
-    /// Fingerprint of `days`. `days` is `Repository.days` (TrendsView.swift) — the SAME live-updating
-    /// array `HealthView`/`TrendsView` observe, whose latest entry keeps accumulating strain through the
+    /// Fingerprint of `days`. `days` is `Repository.days` — the SAME live-updating
+    /// array `HealthView`/`FitnessView` observe, whose latest entry keeps accumulating strain through the
     /// day. That's why this can't copy `CompareView.modelKey`'s count+endpoints idiom verbatim (a fixed
     /// count/date range with a changing LAST value would never invalidate the cache): the key covers the
     /// total count (so a backfill/import that lengthens history always invalidates) plus every

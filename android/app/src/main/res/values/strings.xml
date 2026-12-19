@@ -2561,8 +2561,8 @@
         <item quantity="other">~%1$d days left</item>
     </plurals>
     <plurals name="today_new_history_ready">
-        <item quantity="one">%1$d new day of history is ready in Trends.</item>
-        <item quantity="other">%1$d new days of history are ready in Trends.</item>
+        <item quantity="one">%1$d new day of history is ready on Today.</item>
+        <item quantity="other">%1$d new days of history are ready on Today.</item>
     </plurals>
     <plurals name="today_hr_a11y_workouts_marked">
         <item quantity="one">%1$d workout marked</item>

@@ -42,7 +42,7 @@ Screens are grouped below by whether they need a connected strap:
 
 | Needs a connected strap (live BLE) | Works from imported data alone |
 | --- | --- |
-| Live, Breathe (for haptics), Intervals (for haptics), Health Monitor (live HR), Automations (to act), Notifications (to buzz) | Control Center, Explore, Compare, Insights, Sleep, Trends, Workouts, Stress, Mind, Apple Health, Data Sources |
+| Live, Breathe (for haptics), Intervals (for haptics), Health Monitor (live HR), Automations (to act), Notifications (to buzz) | Control Center, Explore, Compare, Insights, Sleep, Workouts, Stress, Mind, Apple Health, Data Sources |
 
 Most of NOOP works the moment you import an export. The strap adds the *live* layer — real-time
 heart rate, haptic cues, and physical-input automations.
@@ -278,20 +278,19 @@ If no sleep sessions are imported, NOOP points you to Data Sources.
 
 ---
 
-## Trends
+## Week in review, Charge calendar and the trends report
 
-**Sidebar: Trends · works from imported WHOOP data.**
+There is no separate Trends screen. Its parts live where they are used:
 
-`TrendsView.swift` — the longitudinal view ("the thread of you over time"):
-
-- A **W / M / 3M / 6M / 1Y / ALL** range control (default 3M).
-- A hero **Charge** chart with avg / peak / low / day-count.
-- **Daily signals** — small multiples for **HRV**, **Resting HR** and **Effort**, each with
-  mean / min / max.
-- A **Charge year heat-strip** — a calendar of Charge scores across the past year (or all
-  history on ALL), with a depleted→peaked legend.
-
-Windows are taken relative to your latest recorded day and auto-widen on sparse data.
+- **Week in review** (`WeekInReviewCard`, Today) — the weekly digest at the foot of Today, with
+  prev/next week browsing and a share button that exports the selected week as an image.
+- **Charge calendar** (`ChargeYearCalendarSection`, the Charge metric detail page) — a calendar of
+  Charge scores across the past year, or all history when the page's range is on ALL, with a
+  depleted→peaked legend. Android draws the same series as a bar strip.
+- **Trends report** (`TrendsReportSheet`, Settings › Experimental) — a shareable one-page PDF over a
+  date range.
+- Per-metric trends (HRV, Resting HR, Effort, Charge) are on each metric's detail page, and the HRV,
+  Resting HR and Effort trend cards can be hosted on Today. Training load is on Fitness.
 
 ---
 

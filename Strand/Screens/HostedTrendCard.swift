@@ -4,11 +4,26 @@ import WhoopStore
 
 /// Resolving a metric's trend points from banked days.
 ///
-/// Extracted from `TrendsView` so the Today host cards resolve EXACTLY as the Trends tab does. It is
-/// shared rather than copied on purpose: the widening fallback is the part a wearer with two weeks of
-/// history actually depends on, and a second implementation of it would drift the moment either side
-/// was tuned. `TrendsView.resolve` calls this too.
+/// Extracted from the former Trends screen so the Today host cards keep its windowing EXACTLY: the
+/// widening fallback is the part a wearer with two weeks of history actually depends on. Twin of the
+/// Android `resolveMetric` in HostedTrendCards.kt.
 enum HostedTrendData {
+
+    /// A trailing window: W(7) / M(30) / 3M(90) / 6M(180) / 1Y(365) / ALL.
+    enum Range: Int, CaseIterable {
+        case week = 7, month = 30, quarter = 90, half = 180, year = 365, all = 0
+
+        /// Trailing-day window, or nil for "all history".
+        var days: Int? { self == .all ? nil : rawValue }
+
+        /// This range plus every LARGER range, ascending: the auto-expand search order when the
+        /// selected window holds zero points.
+        var widening: [Range] {
+            let order: [Range] = [.week, .month, .quarter, .half, .year, .all]
+            guard let i = order.firstIndex(of: self) else { return [.all] }
+            return Array(order[i...])
+        }
+    }
 
     /// Day strings are banked as `yyyy-MM-dd` in UTC; parsing them any other way shifts every point.
     private static let dayParser: DateFormatter = {
@@ -26,8 +41,8 @@ enum HostedTrendData {
     /// back. Falls back to all history when no window held anything, which matches what the tab shows
     /// rather than leaving a new wearer with an empty card.
     static func resolve(days: [DailyMetric],
-                        selected: TrendsView.Range,
-                        value: (DailyMetric) -> Double?) -> (points: [TrendPoint], effective: TrendsView.Range) {
+                        selected: Range,
+                        value: (DailyMetric) -> Double?) -> (points: [TrendPoint], effective: Range) {
         for r in selected.widening {
             let pts = points(window(days, r), value)
             if !pts.isEmpty { return (pts, r) }
@@ -36,7 +51,7 @@ enum HostedTrendData {
     }
 
     /// The trailing window of `days`, anchored on today's local day exactly as the tab anchors it.
-    private static func window(_ days: [DailyMetric], _ r: TrendsView.Range) -> [DailyMetric] {
+    private static func window(_ days: [DailyMetric], _ r: Range) -> [DailyMetric] {
         guard let n = r.days, n > 0 else { return days }
         let cutoff = Repository.localDayKey(
             Calendar.current.date(byAdding: .day, value: -(n - 1), to: Date()) ?? Date())
@@ -47,7 +62,7 @@ enum HostedTrendData {
     /// data at all, and a unit either side of a single repeated value so one flat line does not map onto
     /// a zero-width range.
     ///
-    /// Shared with the tab for the same reason the windowing is. A card that padded by a different
+    /// Shared for the same reason the windowing is. A card that padded by a different
     /// fraction would plot the SAME points at a visibly different height from the chart it mirrors,
     /// which is exactly the drift hosting is meant to avoid.
     static func valueRange(_ pts: [TrendPoint], fallback: ClosedRange<Double>,
@@ -67,15 +82,12 @@ enum HostedTrendData {
     }
 }
 
-/// One Trends metric trend, rendered as a Today host card (#today-hosted-cards).
-///
-/// Draws the same `ChartCard` + `TrendChart` pair the Trends tab draws, from the same resolved points,
-/// so the hosted copy cannot become a second chart of the same numbers.
+/// One metric trend, rendered as a Today host card (#today-hosted-cards).
 ///
 /// What it does NOT carry is the range selector. A home-screen card has nowhere to put one and no place
-/// to persist a per-card choice, so each takes a fixed trailing month and keeps the tab's widening
-/// fallback for a wearer whose history is shorter than that. The Trends tab stays where the window is
-/// chosen. Twin of the Kotlin `TrendHostCard`.
+/// to persist a per-card choice, so each takes a fixed trailing month and keeps the widening fallback
+/// for a wearer whose history is shorter than that. Tapping the card opens the metric's detail page,
+/// which is where the window is chosen. Twin of the Kotlin `TrendHostCard`.
 struct HostedTrendCard: View {
     let card: HostedCard
     let days: [DailyMetric]
@@ -95,8 +107,8 @@ struct HostedTrendCard: View {
                   fmt: { "\(Int($0.rounded()))" })
         case .trendEffort:
             // Plotted on the stored 0-100 axis so the line's shape is scale-independent; only the
-            // printed numbers follow the Effort-scale toggle, converted inside `fmt`, exactly as the
-            // Trends tab does it (#268).
+            // printed numbers follow the Effort-scale toggle, converted inside `fmt`, as the metric
+            // detail page does it (#268).
             chart(title: "Effort", unit: "/ \(UnitFormatter.effortScaleMax(effortScale))",
                   colour: StrandPalette.effortColor, fallback: 0...100, value: { $0.strain },
                   fmt: { UnitFormatter.effortDisplay($0, scale: effortScale) })
@@ -113,8 +125,8 @@ struct HostedTrendCard: View {
         let resolved = HostedTrendData.resolve(days: days, selected: .month, value: value)
         let pts = resolved.points
         let avg = pts.isEmpty ? nil : pts.map(\.value).reduce(0, +) / Double(pts.count)
-        // The unit rides with the average. The Trends tab carries it in a footer of min/mean/max, which
-        // a home-screen card has no room for, so without this the number would appear bare.
+        // The unit rides with the average. A home-screen card has no room for a footer of min/mean/max,
+        // so without this the number would appear bare.
         let trailing = avg.map { "\(fmt($0)) \(unit)" }
         ChartCard(title: title, subtitle: nil, trailing: trailing,
                   height: NoopMetrics.chartHeight, tint: colour) {
@@ -124,8 +136,8 @@ struct HostedTrendCard: View {
                        showsArea: true,
                        // Hover OFF. The card sits inside a NavigationLink, so a scrubbing gesture here
                        // would compete with the tap that opens the metric — the same conflict that
-                       // keeps the tap-to-log card out of the navigation map. The Trends tab keeps the
-                       // scrub; the Today host mirrors only the display, as the hosted Stages card does.
+                       // keeps the tap-to-log card out of the navigation map. The metric detail page
+                       // keeps the scrub; the Today host mirrors only the display, as the hosted Stages card does.
                        showsHover: false)
         }
         .accessibilityElement(children: .combine)

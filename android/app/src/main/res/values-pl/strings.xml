@@ -2442,10 +2442,10 @@
         <item quantity="other">pozostało około %1$d dnia</item>
     </plurals>
     <plurals name="today_new_history_ready">
-        <item quantity="one">%1$d nowy dzień historii jest gotowy w Trendach.</item>
-        <item quantity="few">%1$d nowe dni historii są gotowe w Trendach.</item>
-        <item quantity="many">%1$d nowych dni historii jest gotowych w Trendach.</item>
-        <item quantity="other">%1$d dnia historii jest gotowe w Trendach.</item>
+        <item quantity="one">%1$d nowy dzień historii jest gotowy w widoku Dzisiaj.</item>
+        <item quantity="few">%1$d nowe dni historii są gotowe w widoku Dzisiaj.</item>
+        <item quantity="many">%1$d nowych dni historii jest gotowych w widoku Dzisiaj.</item>
+        <item quantity="other">%1$d dnia historii jest gotowe w widoku Dzisiaj.</item>
     </plurals>
     <plurals name="today_hr_a11y_workouts_marked">
         <item quantity="one">oznaczono %1$d trening</item>
