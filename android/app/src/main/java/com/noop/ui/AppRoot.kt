@@ -68,7 +68,6 @@ import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material.icons.filled.WaterDrop
 import androidx.compose.material.icons.outlined.GridView
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.rememberModalBottomSheetState
@@ -98,6 +97,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
@@ -129,7 +129,7 @@ import com.noop.push.SelfHostedPushScreen
 // MARK: - Navigation model
 //
 // The macOS app's sidebar holds many sections; on Android (mirroring the iOS RootTabView) we surface
-// them through a unified floating "glass" bottom bar (Today · Trends · Sleep · More) for the everyday
+// them through a unified floating "glass" bottom bar (Today · Journal · Fitness · More) for the everyday
 // screens, with a "More" sheet that lists the full grouped set — so every destination is one tap away
 // without a global hamburger/drawer. Destinations are grouped exactly as the sidebar groups them.
 // Routes whose screens belong to later waves point at a ComingSoon placeholder so the app compiles today.
@@ -241,16 +241,17 @@ internal data class DrawerGroup(
     val defaultExpanded: Boolean,
 )
 
-// Mirrors the iOS RootTabView `moreTab` grouping + order one-for-one. Today / Trends / Sleep / Coach
-// are NOT listed (they're bottom-bar tabs, exactly as on iOS). Android-only screens (Vital Signs, Wake
-// Window, Notifications, Devices) are slotted into the matching iOS group.
+// Mirrors the iOS RootTabView `moreTab` grouping + order one-for-one. Today / Journal / Fitness / Coach
+// are NOT listed (they're bottom-bar tabs, exactly as on iOS); Sleep opens from Today. Trends left the bar
+// and leads the Insights group, as on iOS. Android-only screens (Vital Signs, Wake Window, Notifications,
+// Devices) are slotted into the matching iOS group.
 internal val drawerGroups: List<DrawerGroup> = listOf(
     DrawerGroup("Insights", R.string.more_group_insights, listOf(
         // Coach is a bottom-bar tab now and is deliberately absent here, matching iOS: "K3: Coach
         // promoted to a top-level tab — no longer listed under More." Leaving it would have put the
         // same destination in two places at once, which is the duplication the note above says this
         // list exists to avoid. (#2218)
-        Destination.InsightsHub, Destination.Intelligence,
+        Destination.Trends, Destination.InsightsHub, Destination.Intelligence,
         Destination.Insights, Destination.Explore, Destination.Compare,
     ), defaultExpanded = true),
     DrawerGroup("Body", R.string.more_group_body, listOf(
@@ -511,7 +512,7 @@ object BottomBarStyleStore {
 }
 
 /**
- * App shell: a single [Scaffold] with a floating [GlassBottomBar] (Today · Trends · Sleep · Coach · More)
+ * App shell: a single [Scaffold] with a floating [GlassBottomBar] (Today · Journal · Fitness · More, with Coach beside it)
  * driving one [NavHost], mirroring the iOS RootTabView. There is NO global toolbar and no nav drawer
  * — every screen self-titles via [ScreenScaffold], and the "More" sheet (opened from the bar) reaches
  * every destination in [drawerGroups], so nothing is lost. A single [AppViewModel] is created here and
@@ -586,7 +587,7 @@ fun AppRoot(viewModel: AppViewModel = viewModel()) {
         Scaffold(
             containerColor = Palette.surfaceBase,
             bottomBar = {
-                // One unified "glass" bar: four evenly-spaced tabs — Today · Trends · Sleep · More
+                // One unified "glass" bar: evenly-spaced tabs — Today · Journal · Fitness · More
                 // (matches the iOS FloatingTabBar), with Coach and the quick-action "+" as round islands
                 // at its right edge. "More" navigates to
                 // its own page (mirroring the iOS More tab) that reaches every grouped destination, so no
@@ -869,7 +870,7 @@ fun AppRoot(viewModel: AppViewModel = viewModel()) {
         }
 
         // The Updates inbox (opened by the Today header bell). Presented here so it has the nav for
-        // deep-links — a row's "trends" key switches the bottom tab, mirroring the iOS NavRouter route.
+        // deep-links — a row's "trends" key opens Trends inside More, mirroring the iOS NavRouter route.
         if (showUpdatesInbox) {
             ModalBottomSheet(
                 onDismissRequest = { showUpdatesInbox = false },
@@ -893,11 +894,13 @@ fun AppRoot(viewModel: AppViewModel = viewModel()) {
                         if (key == UpdateStore.WHATS_NEW_DEEP_LINK) {
                             showWhatsNewFromInbox = true
                         } else {
-                            val route = when (key) {
-                                "trends" -> Destination.Trends.route
-                                else -> null
+                            // Trends is the first row of More, not a bar tab: open More, then push Trends
+                            // onto it the way its row does, so Back returns to the More list (the iOS
+                            // `openTrendsInMore` twin).
+                            if (key == "trends" && currentRoute != Destination.Trends.route) {
+                                nav.navigateTopLevel(Destination.More.route)
+                                nav.navigate(Destination.Trends.route)
                             }
-                            if (route != null && route != currentRoute) nav.navigateTopLevel(route)
                         }
                     },
                     onRestore = { cardId ->
@@ -957,13 +960,13 @@ fun AppRoot(viewModel: AppViewModel = viewModel()) {
 
 // MARK: - More page
 //
-// The "More" tab's destination — a full navigated page (mirroring the iOS More tab's NavigationStack
-// List), replacing the old pull-up ModalBottomSheet. It hosts the SAME grouped destinations
-// ([drawerGroups]) inside a [ScreenScaffold], with the exact section-header + row styling the sheet
-// used (uppercase [Overline] group labels, icon + label [NavigationDrawerItem] rows) — now with a
-// trailing chevron so each row reads as a navigation push, matching the iOS disclosure rows. Tapping a
-// row pushes its destination; there is no sheet to dismiss. The floating bottom bar stays visible because
-// this is just another NavHost destination under the same Scaffold.
+// The "More" tab's destination — a full navigated page (mirroring the iOS More tab's NavigationStack),
+// drawn exactly as the Settings hub draws its landing page: the same [ScreenScaffold] title + subtitle,
+// one flat [SettingsHubGroup] card per group spaced as the hub spaces its cards, each row a
+// [SettingsHubRow] (colour tile with a white glyph, headline title, subhead line, chevron) with a
+// [SettingsHubDivider] between rows. The group names sit above their cards as the overline the Settings
+// pages use, and still collapse. Tapping a row pushes its destination; the floating bottom bar stays
+// visible because this is just another NavHost destination under the same Scaffold.
 
 /** The full grouped destination list as a navigated page (the iOS More tab's twin). */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -989,39 +992,32 @@ private fun MoreScreen(onNavigate: (String) -> Unit) {
     val skyBehindCards = remember { NoopPrefs.skyBehindCards(context) }
     ScreenScaffold(
         title = uiString(R.string.l10n_app_root_more_4bab2d8f),
-        subtitle = "Everything else, one tap away",
+        subtitle = uiString(R.string.more_screen_subtitle),
         topBackground = screenBackdropSlot(showDayCycleBackground, skyBehindCards),
         // Sky-behind-cards fills the viewport so the transparent cards reveal the sky the whole way down.
         fullBleedBackground = screenBackdropFullBleed(showDayCycleBackground, skyBehindCards),
     ) {
-        // Mirror the iOS More page: each group is a tappable UPPERCASE overline header (with a disclosure
-        // chevron) over a single grouped white NoopCard whose rows are tight (accent icon + title +
-        // chevron) and separated by inset hairlines (NOT loose NavigationDrawerItems on the bare surface).
-        drawerGroups.forEach { group ->
-            val isOpen = expanded[group.header] ?: group.defaultExpanded
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                MoreGroupHeader(
-                    title = stringResource(group.headerRes),
-                    expanded = isOpen,
-                    onToggle = {
-                        expanded[group.header] = !isOpen
-                        // Persist the new open set so the choice survives leaving + re-entering the page
-                        // and relaunch (#860 item 2), mirroring the iOS @AppStorage write.
-                        val open = drawerGroups.map { it.header }.filter { expanded[it] == true }.toSet()
-                        MoreSectionPrefs.write(NoopPrefs.of(context), open)
-                    },
-                )
-                if (isOpen) {
-                    NoopCard(padding = 0.dp) {
-                        Column(modifier = Modifier.fillMaxWidth()) {
+        // The hub's own card rhythm: groups 12 dp apart, a group's name 8 dp above its card.
+        Column(verticalArrangement = Arrangement.spacedBy(Metrics.space12)) {
+            drawerGroups.forEach { group ->
+                val isOpen = expanded[group.header] ?: group.defaultExpanded
+                Column(verticalArrangement = Arrangement.spacedBy(Metrics.space8)) {
+                    MoreGroupHeader(
+                        title = stringResource(group.headerRes),
+                        expanded = isOpen,
+                        onToggle = {
+                            expanded[group.header] = !isOpen
+                            // Persist the new open set so the choice survives leaving + re-entering the page
+                            // and relaunch (#860 item 2), mirroring the iOS @AppStorage write.
+                            val open = drawerGroups.map { it.header }.filter { expanded[it] == true }.toSet()
+                            MoreSectionPrefs.write(NoopPrefs.of(context), open)
+                        },
+                    )
+                    if (isOpen) {
+                        SettingsHubGroup {
                             group.items.forEachIndexed { i, dest ->
+                                if (i > 0) SettingsHubDivider()
                                 MoreRow(dest = dest, onClick = { onNavigate(dest.route) })
-                                if (i < group.items.lastIndex) {
-                                    HorizontalDivider(
-                                        color = Palette.hairline,
-                                        modifier = Modifier.padding(start = 50.dp),
-                                    )
-                                }
                             }
                         }
                     }
@@ -1031,9 +1027,9 @@ private fun MoreScreen(onNavigate: (String) -> Unit) {
     }
 }
 
-/** A tappable group header for the More page (S2): the same UPPERCASE [Overline] label as before, now
- *  with a trailing chevron that rotates between open (0deg) and closed (-90deg), mirroring the iOS
- *  collapsible More sections. Tapping toggles the group; the whole row is the tap target. */
+/** A tappable group header for the More page (S2): the overline a Settings page puts above its card, inset
+ *  to the rows' edge, with a trailing chevron that rotates between open (0deg) and closed (-90deg),
+ *  mirroring the iOS collapsible More sections. Tapping toggles the group; the whole row is the target. */
 @Composable
 private fun MoreGroupHeader(title: String, expanded: Boolean, onToggle: () -> Unit) {
     val rotation by animateFloatAsState(
@@ -1041,18 +1037,23 @@ private fun MoreGroupHeader(title: String, expanded: Boolean, onToggle: () -> Un
         animationSpec = tween(durationMillis = 240, easing = NavEasing),
         label = uiString(R.string.l10n_app_root_moregroupchevron_b2b36ec6),
     )
+    val stateText = uiString(
+        if (expanded) R.string.settings_disclosure_expanded else R.string.settings_disclosure_collapsed,
+    )
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(Metrics.cornerChip))
             .clickable(onClick = onToggle)
+            .padding(horizontal = Metrics.space16)
             .semantics {
                 contentDescription = title
-                stateDescription = if (expanded) "Expanded" else "Collapsed"
+                stateDescription = stateText
+                heading()
             },
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Overline(title, modifier = Modifier.weight(1f), color = Palette.textTertiary)
+        Overline(title, modifier = Modifier.weight(1f))
         Icon(
             Icons.Filled.ChevronRight,
             contentDescription = null,
@@ -1064,35 +1065,96 @@ private fun MoreGroupHeader(title: String, expanded: Boolean, onToggle: () -> Un
     }
 }
 
-/** One tappable destination row in the More page — accent icon + title + trailing chevron in a
- *  comfortable tap target, mirroring the iOS MoreRow. */
+/** One tappable destination row in the More page: the Settings hub's own [SettingsHubRow], with the
+ *  destination's glyph on its [moreRowTint] tile and its [moreRowSubtitleRes] line, mirroring the iOS
+ *  MoreRow. */
 @Composable
 private fun MoreRow(dest: Destination, onClick: () -> Unit) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable(onClick = onClick)
-            // Roomy rows, matching Settings: about 60dp tall with a wider inset from the card edge.
-            .heightIn(min = 60.dp)
-            .padding(horizontal = 20.dp, vertical = 8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Icon(dest.icon, contentDescription = null, tint = Palette.accent, modifier = Modifier.size(18.dp))
-        Spacer(Modifier.width(14.dp))
-        Text(stringResource(dest.titleRes), style = NoopType.subhead, color = Palette.textPrimary, modifier = Modifier.weight(1f))
-        Icon(
-            Icons.Filled.ChevronRight,
-            contentDescription = null,
-            tint = Palette.textTertiary,
-            modifier = Modifier.size(Metrics.iconSmall),
-        )
-    }
+    SettingsHubRow(
+        icon = dest.icon,
+        tint = moreRowTint(dest),
+        title = stringResource(dest.titleRes),
+        subtitle = moreRowSubtitleRes(dest)?.let { stringResource(it) },
+        onClick = onClick,
+    )
+}
+
+/**
+ * The tile colour of a More row, from the Settings tile palette and matched to the iOS More rows. A
+ * destination that is never listed in More falls back to the neutral tile.
+ */
+private fun moreRowTint(dest: Destination): Color = when (dest) {
+    Destination.Trends -> Palette.tileBlue
+    Destination.InsightsHub -> Palette.tileViolet
+    Destination.Intelligence -> Palette.tileIndigo
+    Destination.Insights -> Palette.tileYellow
+    Destination.Explore -> Palette.tileSky
+    Destination.Compare -> Palette.tileGreen
+    Destination.Live -> Palette.tileRed
+    Destination.Workouts -> Palette.tileOrange
+    Destination.Health -> Palette.tilePink
+    Destination.VitalSigns -> Palette.tileCoral
+    Destination.LabBook -> Palette.tileIndigo
+    Destination.Stress -> Palette.tileYellow
+    Destination.Breathe -> Palette.tileSky
+    Destination.Intervals -> Palette.tileGreen
+    Destination.Rhythm -> Palette.tileViolet
+    Destination.FusedRecord -> Palette.tileIndigo
+    Destination.AppleHealth -> Palette.tileRed
+    Destination.DataSources -> Palette.tileBlue
+    Destination.BackupSync -> Palette.tileOrange
+    Destination.Devices -> Palette.tileSky
+    Destination.NoopLimitations -> Palette.tileGray
+    Destination.Automations -> Palette.tileViolet
+    Destination.SmartAlarm -> Palette.tileAmber
+    Destination.Notifications -> Palette.tileRed
+    Destination.TestCentre -> Palette.tileYellow
+    Destination.PowerSaving -> Palette.tileGreen
+    Destination.Settings -> Palette.tileGray
+    else -> Palette.tileGray
+}
+
+/**
+ * The grey line under a More row's title, in the Settings hub's voice. Every destination in
+ * [drawerGroups] has one (pinned by BottomBarTabsTest); null only for a destination More never lists.
+ * Test Centre reuses the Settings hub's own line, so the two rows that open it say the same thing.
+ */
+@StringRes
+internal fun moreRowSubtitleRes(dest: Destination): Int? = when (dest) {
+    Destination.Trends -> R.string.more_subtitle_trends
+    Destination.InsightsHub -> R.string.more_subtitle_insights_hub
+    Destination.Intelligence -> R.string.more_subtitle_intelligence
+    Destination.Insights -> R.string.more_subtitle_insights
+    Destination.Explore -> R.string.more_subtitle_explore
+    Destination.Compare -> R.string.more_subtitle_compare
+    Destination.Live -> R.string.more_subtitle_live
+    Destination.Workouts -> R.string.more_subtitle_workouts
+    Destination.Health -> R.string.more_subtitle_health
+    Destination.VitalSigns -> R.string.more_subtitle_vital_signs
+    Destination.LabBook -> R.string.more_subtitle_lab_book
+    Destination.Stress -> R.string.more_subtitle_stress
+    Destination.Breathe -> R.string.more_subtitle_breathe
+    Destination.Intervals -> R.string.more_subtitle_intervals
+    Destination.Rhythm -> R.string.more_subtitle_rhythm
+    Destination.FusedRecord -> R.string.more_subtitle_fused_record
+    Destination.AppleHealth -> R.string.more_subtitle_apple_health
+    Destination.DataSources -> R.string.more_subtitle_data_sources
+    Destination.BackupSync -> R.string.more_subtitle_backup_sync
+    Destination.Devices -> R.string.more_subtitle_devices
+    Destination.NoopLimitations -> R.string.more_subtitle_noop_limitations
+    Destination.Automations -> R.string.more_subtitle_automations
+    Destination.SmartAlarm -> R.string.more_subtitle_alarms
+    Destination.Notifications -> R.string.more_subtitle_notifications
+    Destination.TestCentre -> R.string.settings_hub_test_centre_subtitle
+    Destination.PowerSaving -> R.string.more_subtitle_power_saving
+    Destination.Settings -> R.string.more_subtitle_settings
+    else -> null
 }
 
 // MARK: - Glass bottom bar
 //
 // The signature bar, ported from iOS's FloatingTabBar: ONE rounded "glass" island holding four
-// evenly-spaced inline slots — Today · Trends · Journal · More. The quick-action "+" now lives in the
+// evenly-spaced inline slots — Today · Journal · Fitness · More. The quick-action "+" now lives in the
 // Today header's top-right (it left the bar to balance the avatar), so the bar is clean tabs only.
 // The "glass" feel is a translucent raised surface with a low elevation and a subtle hairline border
 // — frosted, not a hard opaque slab and not a glow. Each nav slot is an icon over a small label;
@@ -1102,20 +1164,20 @@ private fun MoreRow(dest: Destination, onClick: () -> Unit) {
 /** A single bottom-bar nav slot: the destination it switches to, plus the bar-specific icon/label. */
 internal data class BarTab(val dest: Destination, val icon: ImageVector, @StringRes val labelRes: Int)
 
-/** The nav slots: Today · Trends · Journal · Fitness · More in the capsule, and Coach as its own round island at
- *  the far right (iOS 26 gives Coach the bar's separate trailing slot). More is special-cased (it opens
- *  its page rather than a listed route) and Coach is split out, both at the call site. */
+/** The nav slots: Today · Journal · Fitness · More in the capsule, and Coach as its own round island at the
+ *  far right (iOS 26 gives Coach the bar's separate trailing slot). More is special-cased (it opens its
+ *  page rather than a listed route) and Coach is split out, both at the call site. Trends is not a slot:
+ *  it leads the More page's Insights group, as on iOS, where a sixth bar item overflowed the iPhone bar
+ *  into the system's own More menu. */
 internal val barLeadingTabs = listOf(
     BarTab(Destination.Today, Icons.Outlined.GridView, R.string.nav_today),
-    // chart.line.uptrend.xyaxis on iOS — the rising-trend glyph, not a flat bar chart.
-    BarTab(Destination.Trends, Icons.AutoMirrored.Filled.TrendingUp, R.string.nav_trends),
 )
 /**
  * The trailing tabs, as shipped. [barTrailingTabsFor] is what the bar actually draws: Coach is
  * conditional, so this list is the full set rather than the visible one.
  */
 internal val barTrailingTabs = listOf(
-    // Journal sits between Trends and More, as on iOS 26 (book.closed there). Sleep is not a tab: it opens
+    // Journal follows Today, as on iOS 26 (book.closed there). Sleep is not a tab: it opens
     // from Today's Rest gauge and sleep card, the one sleep screen (see [metricDetailRoute]).
     BarTab(Destination.Journal, Icons.Filled.Book, R.string.nav_journal),
     // Fitness follows Journal, as on iOS (figure.run there).

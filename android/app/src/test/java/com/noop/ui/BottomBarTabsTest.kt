@@ -27,14 +27,36 @@ class BottomBarTabsTest {
         assertTrue("a bar tab must not also appear in the More sheet, found $both", both.isEmpty())
     }
 
-    /** Matching iOS 26: Today, Trends, Journal, Fitness, then More (which the bar appends itself), with Coach as
-     *  the separate island on the right. Sleep is not a tab; it opens from Today. */
+    /** Matching iOS 26: Today, Journal, Fitness, then More (which the bar appends itself), with Coach as the
+     *  separate island on the right. Sleep is not a tab; it opens from Today. Trends is not a tab either: a
+     *  sixth item overflowed the iPhone bar into the system's own More menu, so it moved into More. */
     @Test
     fun theBarCarriesTheSameNamedTabsAsIOS() {
         assertEquals(
-            listOf(Destination.Today, Destination.Trends, Destination.Journal, Destination.Fitness, Destination.Coach),
+            listOf(Destination.Today, Destination.Journal, Destination.Fitness, Destination.Coach),
             barTabs.map { it.dest },
         )
+    }
+
+    /** Trends leads the More page: the first row of the first group, Insights, as on iOS. */
+    @Test
+    fun trendsLeadsTheInsightsGroupInMore() {
+        assertEquals("Insights", drawerGroups.first().header)
+        assertEquals(Destination.Trends, drawerGroups.first().items.first())
+        assertEquals(
+            listOf(
+                Destination.Trends, Destination.InsightsHub, Destination.Intelligence,
+                Destination.Insights, Destination.Explore, Destination.Compare,
+            ),
+            drawerGroups.first().items,
+        )
+    }
+
+    /** Every More row reads like a Settings hub row, so every listed destination carries a subtitle line. */
+    @Test
+    fun everyMoreRowHasASubtitle() {
+        val missing = drawerGroups.flatMap { it.items }.filter { moreRowSubtitleRes(it) == null }
+        assertTrue("More rows without a subtitle: $missing", missing.isEmpty())
     }
 
     /** Rest has one screen: every metric tap for it opens Sleep, never the old standalone Rest page. */
@@ -50,7 +72,7 @@ class BottomBarTabsTest {
     @Test
     fun sleepLightsTheTodaySlot() {
         assertEquals(Destination.Today, barSlotOwner(Destination.Sleep))
-        assertEquals(Destination.Trends, barSlotOwner(Destination.Trends))
+        assertEquals(Destination.Journal, barSlotOwner(Destination.Journal))
         assertEquals(Destination.Settings, barSlotOwner(Destination.Settings))
     }
 
