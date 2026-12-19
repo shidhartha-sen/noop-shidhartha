@@ -3071,6 +3071,7 @@
     <string name="fitness_day_active">%1$s, activity</string>
     <string name="fitness_day_rest">%1$s, rest</string>
     <string name="fitness_plan_title">Build a Training Plan</string>
+    <string name="fitness_subtitle">Workouts, routines and effort</string>
     <string name="fitness_plan_body">Use Coach to create a personalized plan.</string>
     <string name="fitness_dismiss">Dismiss</string>
     <string name="fitness_plan_prompt">Build me a training plan for the next four weeks from my recent workouts, recovery and goals.</string>

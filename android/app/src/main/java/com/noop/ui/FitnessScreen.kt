@@ -32,8 +32,10 @@ import androidx.compose.material.icons.filled.FitnessCenter
 import androidx.compose.material.icons.filled.MoreHoriz
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -55,6 +57,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.selected
@@ -123,9 +126,14 @@ fun FitnessScreen(
     val summary = FitnessDayStrip.summarize(activities, selectedDay)
     val dayEffort = days.firstOrNull { it.day == selectedDay }?.strain
 
-    ScreenScaffold(title = null) {
+    ScreenScaffold(
+        title = uiString(R.string.nav_fitness),
+        subtitle = uiString(R.string.fitness_subtitle),
+        trailing = {
+            FitnessHeaderButtons(onOpenHistory = onOpenHistory, onStart = { showStart = true }, onOpenSettings = onOpenSettings)
+        },
+    ) {
         Column(verticalArrangement = Arrangement.spacedBy(Metrics.sectionGap)) {
-            FitnessHeader(onOpenHistory = onOpenHistory, onStart = { showStart = true }, onOpenSettings = onOpenSettings)
             WeekStrip(
                 selectedDay = selectedDay,
                 today = today,
@@ -133,7 +141,7 @@ fun FitnessScreen(
                 onSelect = { selectedDay = it },
             )
             if (coachEnabled && !planDismissed) {
-                TrainingPlanCard(
+                TrainingPlanBanner(
                     onStart = {
                         CoachHandoff.pendingPrompt = uiString(R.string.fitness_plan_prompt)
                         onOpenCoach()
@@ -178,39 +186,19 @@ private fun dayKeyOf(ts: Long): String =
 
 // MARK: - Header
 
+/** The title's trailing actions, workout history and the overflow menu, as Journal's header discs. */
 @Composable
-private fun FitnessHeader(onOpenHistory: () -> Unit, onStart: () -> Unit, onOpenSettings: () -> Unit) {
+private fun FitnessHeaderButtons(onOpenHistory: () -> Unit, onStart: () -> Unit, onOpenSettings: () -> Unit) {
     var menu by remember { mutableStateOf(false) }
-    Box(Modifier.fillMaxWidth()) {
-        CircleGlyph(Icons.AutoMirrored.Filled.EventNote, uiString(R.string.fitness_history), Modifier.align(Alignment.CenterStart), onOpenHistory)
-        Text(
-            uiString(R.string.nav_fitness),
-            style = NoopType.title1,
-            color = Palette.textPrimary,
-            modifier = Modifier.align(Alignment.Center).semantics { heading() },
-        )
-        Box(Modifier.align(Alignment.CenterEnd)) {
-            CircleGlyph(Icons.Filled.MoreHoriz, uiString(R.string.fitness_more), onClick = { menu = true })
+    Row(horizontalArrangement = Arrangement.spacedBy(Metrics.space8), verticalAlignment = Alignment.CenterVertically) {
+        HeaderDiscButton(Icons.AutoMirrored.Filled.EventNote, uiString(R.string.fitness_history), onClick = onOpenHistory)
+        Box {
+            HeaderDiscButton(Icons.Filled.MoreHoriz, uiString(R.string.fitness_more)) { menu = true }
             DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
                 MenuRow(Icons.Filled.FitnessCenter, uiString(R.string.fitness_start_workout)) { menu = false; onStart() }
                 MenuRow(Icons.Filled.Settings, uiString(R.string.fitness_settings)) { menu = false; onOpenSettings() }
             }
         }
-    }
-}
-
-@Composable
-private fun CircleGlyph(icon: ImageVector, description: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
-    Box(
-        contentAlignment = Alignment.Center,
-        modifier = modifier
-            .size(Metrics.iconButton + Metrics.space8)
-            .clip(CircleShape)
-            .background(Palette.cardFlat)
-            .clickable(onClick = onClick)
-            .semantics { contentDescription = description },
-    ) {
-        Icon(icon, contentDescription = null, tint = Palette.textPrimary, modifier = Modifier.size(Metrics.iconSmall))
     }
 }
 
@@ -269,17 +257,8 @@ private fun WeekStrip(selectedDay: String, today: String, activeDays: Set<String
                 }
             }
             if (selectedDay != today) {
-                Box(
-                    contentAlignment = Alignment.Center,
-                    modifier = Modifier
-                        .align(Alignment.CenterStart)
-                        .size(Metrics.iconButton + Metrics.space4)
-                        .clip(CircleShape)
-                        .background(Palette.surfaceRaised)
-                        .clickable { onSelect(today) }
-                        .semantics { contentDescription = uiString(R.string.fitness_back_to_today) },
-                ) {
-                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = null, tint = Palette.textPrimary, modifier = Modifier.size(Metrics.iconSmall))
+                Box(Modifier.align(Alignment.CenterStart)) {
+                    HeaderDiscButton(Icons.AutoMirrored.Filled.ArrowBack, uiString(R.string.fitness_back_to_today)) { onSelect(today) }
                 }
             }
         }
@@ -333,28 +312,35 @@ private fun DayPill(day: FitnessDayStrip.Day, letter: String, modifier: Modifier
 
 // MARK: - Training plan (Coach)
 
+/**
+ * An inline tip, the twin of the iOS banner: a leading accent icon, a headline title over a subhead
+ * message, an accent action under a hairline, and a dismiss cross that the caller persists.
+ */
 @Composable
-private fun TrainingPlanCard(onStart: () -> Unit, onDismiss: () -> Unit) {
+private fun TrainingPlanBanner(onStart: () -> Unit, onDismiss: () -> Unit) {
     NoopCard {
-        Column(verticalArrangement = Arrangement.spacedBy(Metrics.space12)) {
-            Row(verticalAlignment = Alignment.Top) {
-                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Metrics.space4)) {
-                    Text(uiString(R.string.fitness_plan_title), style = NoopType.headline, color = Palette.textPrimary)
-                    Text(uiString(R.string.fitness_plan_body), style = NoopType.subhead, color = Palette.textSecondary)
-                }
-                Box(
-                    contentAlignment = Alignment.Center,
-                    modifier = Modifier
-                        .size(Metrics.iconButton)
-                        .clip(CircleShape)
-                        .clickable(onClick = onDismiss)
-                        .semantics { contentDescription = uiString(R.string.fitness_dismiss) },
-                ) {
-                    Icon(Icons.Filled.Close, contentDescription = null, tint = Palette.textTertiary, modifier = Modifier.size(Metrics.iconSmall))
-                }
+        Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(Metrics.space12)) {
+            Icon(Icons.Filled.AutoAwesome, contentDescription = null, tint = Palette.accent, modifier = Modifier.size(Metrics.iconSmall + Metrics.space4))
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Metrics.space4)) {
+                Text(uiString(R.string.fitness_plan_title), style = NoopType.headline, color = Palette.textPrimary)
+                Text(uiString(R.string.fitness_plan_body), style = NoopType.subhead, color = Palette.textSecondary)
+                HorizontalDivider(color = Palette.hairline, modifier = Modifier.padding(vertical = Metrics.space8))
+                Text(
+                    uiString(R.string.fitness_plan_cta),
+                    style = NoopType.body,
+                    color = Palette.accent,
+                    modifier = Modifier.clickable(role = Role.Button, onClick = onStart),
+                )
             }
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                NoopButton(text = uiString(R.string.fitness_plan_cta), kind = NoopButtonKind.Secondary, onClick = onStart)
+            Box(
+                contentAlignment = Alignment.Center,
+                modifier = Modifier
+                    .size(Metrics.iconButton)
+                    .clip(CircleShape)
+                    .clickable(onClick = onDismiss)
+                    .semantics { contentDescription = uiString(R.string.fitness_dismiss) },
+            ) {
+                Icon(Icons.Filled.Close, contentDescription = null, tint = Palette.textTertiary, modifier = Modifier.size(Metrics.iconSmall))
             }
         }
     }
@@ -377,9 +363,9 @@ private fun DaySection(
     var menu by remember { mutableStateOf(false) }
     Column(verticalArrangement = Arrangement.spacedBy(Metrics.gap)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(title, style = NoopType.title2, color = Palette.textPrimary, modifier = Modifier.weight(1f).semantics { heading() })
+            Text(title, style = NoopType.headline, color = Palette.textPrimary, modifier = Modifier.weight(1f).semantics { heading() })
             Box {
-                CircleGlyph(Icons.Filled.Add, uiString(R.string.fitness_add), onClick = { menu = true })
+                HeaderDiscButton(Icons.Filled.Add, uiString(R.string.fitness_add)) { menu = true }
                 DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
                     MenuRow(Icons.Filled.FitnessCenter, uiString(R.string.fitness_start_workout)) { menu = false; onStart() }
                     MenuRow(Icons.AutoMirrored.Filled.DirectionsWalk, uiString(R.string.fitness_log_activity)) { menu = false; onLog() }
@@ -465,7 +451,7 @@ private fun WorkoutDayRow(row: WorkoutRow, onClick: () -> Unit) {
 private fun RoutinesSection(onCreateCardio: () -> Unit) {
     var menu by remember { mutableStateOf(false) }
     Column(verticalArrangement = Arrangement.spacedBy(Metrics.gap)) {
-        Text(uiString(R.string.fitness_routines), style = NoopType.title2, color = Palette.textPrimary, modifier = Modifier.semantics { heading() })
+        Text(uiString(R.string.fitness_routines), style = NoopType.headline, color = Palette.textPrimary, modifier = Modifier.semantics { heading() })
         NoopCard {
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
@@ -481,17 +467,18 @@ private fun RoutinesSection(onCreateCardio: () -> Unit) {
                 )
                 Spacer(Modifier.height(Metrics.space8))
                 Box {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(Metrics.space8),
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(Metrics.cornerPill))
-                            .background(Palette.surfaceRaised)
-                            .clickable { menu = true }
-                            .padding(horizontal = Metrics.space18, vertical = Metrics.space12),
+                    // Material 3's tonal button on the raised surface, the Android twin of the iOS glass capsule.
+                    FilledTonalButton(
+                        onClick = { menu = true },
+                        shape = RoundedCornerShape(Metrics.cornerPill),
+                        colors = ButtonDefaults.filledTonalButtonColors(
+                            containerColor = Palette.surfaceRaised,
+                            contentColor = Palette.textPrimary,
+                        ),
                     ) {
-                        Text(uiString(R.string.fitness_add_routine), style = NoopType.headline, color = Palette.textPrimary)
-                        Icon(Icons.Filled.Add, contentDescription = null, tint = Palette.textPrimary, modifier = Modifier.size(Metrics.iconSmall))
+                        Text(uiString(R.string.fitness_add_routine), style = NoopType.headline)
+                        Spacer(Modifier.width(Metrics.space8))
+                        Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.size(Metrics.iconSmall))
                     }
                     DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
                         MenuRow(Icons.AutoMirrored.Filled.DirectionsRun, uiString(R.string.fitness_create_cardio)) { menu = false; onCreateCardio() }

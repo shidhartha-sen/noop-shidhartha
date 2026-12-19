@@ -44,11 +44,14 @@ struct FitnessView: View {
     private var today: String { Repository.localDayKey(Date()) }
 
     var body: some View {
-        ScreenScaffold(title: nil, onRefresh: { await repo.refresh(); await load() }) {
+        ScreenScaffold(title: "Fitness",
+                       subtitle: "Workouts, routines and effort",
+                       onRefresh: { await repo.refresh(); await load() },
+                       topBackground: liquidScaffoldSky(),
+                       trailing: { fitnessHeaderButtons }) {
             VStack(alignment: .leading, spacing: NoopMetrics.sectionGap) {
-                header
                 weekStrip
-                if coachEnabled && !planCardDismissed { trainingPlanCard }
+                if coachEnabled && !planCardDismissed { trainingPlanBanner }
                 daySection
                 routinesSection
                 metricsSection
@@ -110,37 +113,32 @@ struct FitnessView: View {
 
     // MARK: - Header
 
-    private var header: some View {
-        ZStack {
-            Text("Fitness")
-                .font(StrandFont.title1)
-                .foregroundStyle(StrandPalette.textPrimary)
-                .accessibilityAddTraits(.isHeader)
-            HStack {
-                NavigationLink(value: TabRoute.workouts) {
-                    circleGlyph("calendar.badge.clock")
-                }
-                .tapButtonStyle(.plain)
-                .accessibilityLabel("Workout history")
-                Spacer()
-                Menu {
-                    Button { showStartSport = true } label: { Label("Start workout", systemImage: "figure.strengthtraining.traditional") }
-                    Button { showSettings = true } label: { Label("Fitness Settings", systemImage: "gearshape.fill") }
-                } label: {
-                    circleGlyph("ellipsis")
-                }
-                .accessibilityLabel("More")
+    /// The title's trailing buttons: workout history and the overflow menu, as the same round Liquid Glass
+    /// header buttons Journal and Today use.
+    private var fitnessHeaderButtons: some View {
+        HStack(spacing: NoopMetrics.space2) {
+            NavigationLink(value: TabRoute.workouts) {
+                fitnessHeaderGlyph("calendar.badge.clock")
             }
+            .nativeLiquidGlassHeaderButton()
+            .accessibilityLabel("Workout history")
+            Menu {
+                Button { showStartSport = true } label: { Label("Start workout", systemImage: "figure.strengthtraining.traditional") }
+                Button { showSettings = true } label: { Label("Fitness Settings", systemImage: "gearshape.fill") }
+            } label: {
+                fitnessHeaderGlyph("ellipsis")
+            }
+            .nativeLiquidGlassHeaderButton()
+            .accessibilityLabel("More")
         }
     }
 
-    private func circleGlyph(_ symbol: String) -> some View {
+    /// A glyph sized for a round glass header button, the size Journal's header glyphs use.
+    private func fitnessHeaderGlyph(_ symbol: String) -> some View {
         Image(systemName: symbol)
-            .font(.system(size: 17, weight: .semibold))
+            .font(StrandFont.subhead.weight(.semibold))
             .foregroundStyle(StrandPalette.textPrimary)
-            .frame(width: NoopMetrics.controlHeight, height: NoopMetrics.controlHeight)
-            .background(StrandPalette.cardFlat, in: Circle())
-            .contentShape(Circle())
+            .frame(width: NoopMetrics.compactControlSize, height: NoopMetrics.compactControlSize)
     }
 
     // MARK: - Week strip
@@ -159,7 +157,7 @@ struct FitnessView: View {
                     Group {
                         if day.isSelected {
                             Image(systemName: "arrowtriangle.down.fill")
-                                .font(.system(size: 10, weight: .bold))
+                                .font(StrandFont.caption.weight(.bold))
                                 .foregroundStyle(StrandPalette.effortColor)
                         } else {
                             Capsule().fill(StrandPalette.hairlineStrong).frame(width: 1.5, height: 8)
@@ -187,13 +185,9 @@ struct FitnessView: View {
                     Button {
                         withAnimation(.easeInOut(duration: 0.2)) { selectedDay = today }
                     } label: {
-                        Image(systemName: "arrow.left")
-                            .font(.system(size: 17, weight: .semibold))
-                            .foregroundStyle(StrandPalette.textPrimary)
-                            .frame(width: 40, height: 40)
-                            .background(StrandPalette.surfaceRaised, in: Circle())
+                        fitnessHeaderGlyph("arrow.left")
                     }
-                    .tapButtonStyle(.plain)
+                    .nativeLiquidGlassHeaderButton()
                     .accessibilityLabel("Back to today")
                 }
             }
@@ -219,13 +213,13 @@ struct FitnessView: View {
                 if day.isActive {
                     Circle().fill(StrandPalette.effortColor.opacity(0.18))
                     Image(systemName: "figure.run")
-                        .font(.system(size: 13, weight: .semibold))
+                        .font(StrandFont.footnote.weight(.semibold))
                         .foregroundStyle(StrandPalette.effortColor)
                 } else {
                     Circle().strokeBorder(StrandPalette.hairlineStrong,
                                           style: StrokeStyle(lineWidth: 1, dash: [2.5, 2.5]))
                     Image(systemName: "zzz")
-                        .font(.system(size: 10, weight: .semibold))
+                        .font(StrandFont.caption.weight(.semibold))
                         .foregroundStyle(StrandPalette.textTertiary)
                 }
             }
@@ -249,41 +243,52 @@ struct FitnessView: View {
 
     // MARK: - Training plan (Coach)
 
-    private var trainingPlanCard: some View {
+    /// An inline tip in the TipKit anatomy: a leading symbol, a headline title over a subhead message, an
+    /// accent action under a hairline, and a dismiss cross. Built on the flat card rather than `TipView`,
+    /// because TipKit needs an app-wide `Tips.configure()` and the macOS target predates it. The cross
+    /// persists through `planCardDismissed`.
+    private var trainingPlanBanner: some View {
         NoopCard {
-            VStack(alignment: .leading, spacing: NoopMetrics.space3) {
-                HStack(alignment: .top) {
-                    VStack(alignment: .leading, spacing: NoopMetrics.space1) {
-                        Text("Build a Training Plan")
-                            .font(StrandFont.headline)
-                            .foregroundStyle(StrandPalette.textPrimary)
-                        Text("Use Coach to create a personalized plan.")
-                            .font(StrandFont.subhead)
-                            .foregroundStyle(StrandPalette.textSecondary)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                    Spacer(minLength: NoopMetrics.space2)
-                    Button {
-                        withAnimation { planCardDismissed = true }
-                    } label: {
-                        Image(systemName: "xmark")
-                            .font(.system(size: 13, weight: .semibold))
-                            .foregroundStyle(StrandPalette.textTertiary)
-                            .frame(width: 28, height: 28)
-                    }
-                    .tapButtonStyle(.plain)
-                    .accessibilityLabel("Dismiss")
-                }
-                HStack {
-                    Spacer()
+            HStack(alignment: .top, spacing: NoopMetrics.space3) {
+                Image(systemName: "sparkles")
+                    .font(StrandFont.title2)
+                    .foregroundStyle(StrandPalette.accent)
+                    .accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: NoopMetrics.space1) {
+                    Text("Build a Training Plan")
+                        .font(StrandFont.headline)
+                        .foregroundStyle(StrandPalette.textPrimary)
+                    Text("Use Coach to create a personalized plan.")
+                        .font(StrandFont.subhead)
+                        .foregroundStyle(StrandPalette.textSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Rectangle()
+                        .fill(StrandPalette.hairline)
+                        .frame(height: 1)
+                        .padding(.vertical, NoopMetrics.space2)
+                        .accessibilityHidden(true)
                     Button {
                         coach.pendingPrompt = String(localized: "Build me a training plan for the next four weeks from my recent workouts, recovery and goals.")
                         openCoach()
                     } label: {
                         Text("Get started")
+                            .font(StrandFont.body)
+                            .foregroundStyle(StrandPalette.accent)
                     }
-                    .tapButtonStyle(NoopButtonStyle(.secondary))
+                    .tapButtonStyle(.plain)
                 }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                Button {
+                    withAnimation { planCardDismissed = true }
+                } label: {
+                    Image(systemName: "xmark")
+                        .font(StrandFont.footnote.weight(.semibold))
+                        .foregroundStyle(StrandPalette.textTertiary)
+                        .frame(width: 28, height: 28)
+                        .contentShape(Rectangle())
+                }
+                .tapButtonStyle(.plain)
+                .accessibilityLabel("Dismiss")
             }
         }
     }
@@ -299,7 +304,7 @@ struct FitnessView: View {
         VStack(alignment: .leading, spacing: NoopMetrics.gap) {
             HStack {
                 Text(dayTitle)
-                    .font(StrandFont.title2)
+                    .font(StrandFont.headline)
                     .foregroundStyle(StrandPalette.textPrimary)
                     .accessibilityAddTraits(.isHeader)
                 Spacer()
@@ -312,12 +317,9 @@ struct FitnessView: View {
                         Button { showCardioPicker = true } label: { Label("Cardio routine", systemImage: "figure.run") }
                     }
                 } label: {
-                    Image(systemName: "plus")
-                        .font(.system(size: 17, weight: .semibold))
-                        .foregroundStyle(StrandPalette.textPrimary)
-                        .frame(width: 40, height: 40)
-                        .background(StrandPalette.cardFlat, in: Circle())
+                    fitnessHeaderGlyph("plus")
                 }
+                .nativeLiquidGlassHeaderButton()
                 .accessibilityLabel("Add")
             }
             let today = dayRows
@@ -350,7 +352,7 @@ struct FitnessView: View {
     private var restDayCard: some View {
         HStack(spacing: NoopMetrics.space3) {
             Image(systemName: "zzz")
-                .font(.system(size: 17, weight: .semibold))
+                .font(StrandFont.headline)
                 .foregroundStyle(StrandPalette.textSecondary)
                 .frame(width: 44, height: 44)
                 .background(StrandPalette.cardFlat, in: Circle())
@@ -372,7 +374,7 @@ struct FitnessView: View {
         NoopCard {
             HStack(spacing: NoopMetrics.space3) {
                 Image(systemName: sportSymbol(row.sport))
-                    .font(.system(size: 17, weight: .semibold))
+                    .font(StrandFont.headline)
                     .foregroundStyle(StrandPalette.effortColor)
                     .frame(width: 44, height: 44)
                     .background(StrandPalette.effortColor.opacity(0.14), in: Circle())
@@ -392,7 +394,7 @@ struct FitnessView: View {
                         .foregroundStyle(StrandPalette.textPrimary)
                 }
                 Image(systemName: "chevron.right")
-                    .font(.system(size: 13, weight: .semibold))
+                    .font(StrandFont.footnote.weight(.semibold))
                     .foregroundStyle(StrandPalette.textTertiary)
                     .accessibilityHidden(true)
             }
@@ -410,7 +412,7 @@ struct FitnessView: View {
     private var routinesSection: some View {
         VStack(alignment: .leading, spacing: NoopMetrics.gap) {
             Text("Routines")
-                .font(StrandFont.title2)
+                .font(StrandFont.headline)
                 .foregroundStyle(StrandPalette.textPrimary)
                 .accessibilityAddTraits(.isHeader)
             if programs.isEmpty {
@@ -445,10 +447,8 @@ struct FitnessView: View {
                 .labelStyle(TrailingIconLabelStyle())
                 .font(StrandFont.headline)
                 .foregroundStyle(StrandPalette.textPrimary)
-                .padding(.horizontal, NoopMetrics.space5)
-                .padding(.vertical, NoopMetrics.space3)
-                .background(StrandPalette.surfaceRaised, in: Capsule())
         }
+        .fitnessGlassAction()
     }
 
     private func routineRow(_ program: LiftProgramRow) -> some View {
@@ -457,7 +457,7 @@ struct FitnessView: View {
                 Button { editingProgram = FitnessProgramTarget(program: program) } label: {
                     HStack(spacing: NoopMetrics.space3) {
                         Image(systemName: "dumbbell.fill")
-                            .font(.system(size: 17, weight: .semibold))
+                            .font(StrandFont.headline)
                             .foregroundStyle(StrandPalette.effortColor)
                             .frame(width: 44, height: 44)
                             .background(StrandPalette.effortColor.opacity(0.14), in: Circle())
@@ -478,8 +478,8 @@ struct FitnessView: View {
                 Button(liftSession.isActive ? LocalizedStringKey("Running") : LocalizedStringKey("Start")) {
                     Task { await liftSession.start(program: program, repo: repo) }
                 }
-                .tapButtonStyle(.noopPrimary)
-                .frame(maxWidth: 110)
+                .font(StrandFont.headline)
+                .fitnessGlassAction(prominent: true)
                 .accessibilityLabel("Start this routine")
             }
         }
@@ -564,19 +564,17 @@ struct FitnessView: View {
         Button { showLiftLog = true } label: {
             Text("Edit Fitness")
                 .font(StrandFont.headline)
-                .foregroundStyle(StrandPalette.textSecondary)
+                .foregroundStyle(StrandPalette.textPrimary)
                 .frame(maxWidth: .infinity)
-                .padding(.vertical, NoopMetrics.space3)
-                .background(StrandPalette.cardFlat, in: Capsule())
         }
-        .tapButtonStyle(.plain)
+        .fitnessGlassAction()
     }
 
     private var askCoachBar: some View {
         Button(action: openCoach) {
             HStack(spacing: NoopMetrics.space3) {
                 Image(systemName: "sparkles")
-                    .font(.system(size: 20, weight: .semibold))
+                    .font(StrandFont.title2)
                     .foregroundStyle(StrandPalette.textPrimary)
                 Text("Ask Coach anything")
                     .font(StrandFont.body)
@@ -659,6 +657,34 @@ private struct FitnessWorkoutLauncher: View {
         // Already recording: open it rather than starting a second session over it.
         if model.activeWorkout == nil { model.startWorkout(sport: sport) }
         showLiveWorkout = true
+    }
+}
+
+private extension View {
+    /// The page's action buttons as native Liquid Glass capsules: `.glass` (or `.glassProminent` for the
+    /// one primary action) on iOS 26, `.bordered` / `.borderedProminent` before it. The plain variant goes
+    /// through the shared `nativeLiquidGlassButtonChrome`, the helper behind the header buttons.
+    @ViewBuilder
+    func fitnessGlassAction(prominent: Bool = false) -> some View {
+        if prominent {
+            if #available(iOS 26.0, *) {
+                self.tapButtonStyle(.glassProminent)
+                    .buttonBorderShape(.capsule)
+                    .controlSize(.large)
+                    .tint(StrandPalette.accent)
+            } else {
+                self.tapButtonStyle(.borderedProminent)
+                    .buttonBorderShape(.capsule)
+                    .controlSize(.large)
+                    .tint(StrandPalette.accent)
+            }
+        } else {
+            self.nativeLiquidGlassButtonChrome(controlSize: .large, capsule: true) {
+                self.tapButtonStyle(.bordered)
+                    .buttonBorderShape(.capsule)
+                    .controlSize(.large)
+            }
+        }
     }
 }
 

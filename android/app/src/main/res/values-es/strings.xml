@@ -3042,6 +3042,7 @@
     <string name="fitness_day_active">%1$s, actividad</string>
     <string name="fitness_day_rest">%1$s, descanso</string>
     <string name="fitness_plan_title">Crea un plan de entrenamiento</string>
+    <string name="fitness_subtitle">Entrenamientos, rutinas y esfuerzo</string>
     <string name="fitness_plan_body">Usa Coach para crear un plan personalizado.</string>
     <string name="fitness_dismiss">Descartar</string>
     <string name="fitness_plan_prompt">Créame un plan de entrenamiento para las próximas cuatro semanas a partir de mis entrenamientos recientes, mi recuperación y mis objetivos.</string>

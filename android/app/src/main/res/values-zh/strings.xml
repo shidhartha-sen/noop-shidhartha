@@ -3011,6 +3011,7 @@
     <string name="fitness_day_active">%1$s，有活动</string>
     <string name="fitness_day_rest">%1$s，休息</string>
     <string name="fitness_plan_title">制定训练计划</string>
+    <string name="fitness_subtitle">运动、训练计划与强度</string>
     <string name="fitness_plan_body">使用 Coach 制定个性化计划。</string>
     <string name="fitness_dismiss">忽略</string>
     <string name="fitness_plan_prompt">根据我最近的训练、恢复情况和目标，为我制定未来四周的训练计划。</string>
