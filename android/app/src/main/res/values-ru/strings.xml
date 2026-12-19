@@ -2939,6 +2939,7 @@
     <string name="fitness_day_active">%1$s, активность</string>
     <string name="fitness_day_rest">%1$s, отдых</string>
     <string name="fitness_plan_title">Составьте план тренировок</string>
+    <string name="fitness_subtitle">Тренировки, программы и нагрузка</string>
     <string name="fitness_plan_body">Используйте Coach, чтобы составить личный план.</string>
     <string name="fitness_dismiss">Закрыть</string>
     <string name="fitness_plan_prompt">Составь мне план тренировок на ближайшие четыре недели с учётом моих последних тренировок, восстановления и целей.</string>
