@@ -861,7 +861,7 @@ fun TodayScreen(
                 message = context.resources.getQuantityString(
                     R.plurals.today_new_history_ready, added, added,
                 ),
-                deepLink = "trends",
+                deepLink = "today",
             ),
         )
     }
@@ -1955,6 +1955,12 @@ fun TodayScreen(
         // Auto-detect workouts (MVP, opt-in, default OFF), a NON-DESTRUCTIVE "looks like a workout?"
         // card that suggests logging a detected sustained-elevated-HR bout. Renders nothing when the
         // toggle is off or there's nothing to suggest. Save → a manual "Workout" row; × → dismissed forever.
+        // The week-in-review digest with its week stepper and share button, moved here from the retired
+        // Trends screen. Below the arranged cards, Today only (the digest is anchored on this week).
+        // Twin of the Swift Today's WeekInReviewCard.
+        if (selectedDayOffset == 0) {
+            item { WeekInReviewCard(vm = viewModel, recentDays = days) }
+        }
         if (selectedDayOffset == 0) {
             item { AutoWorkoutNudgeCard(viewModel = viewModel, days = days) }
         }

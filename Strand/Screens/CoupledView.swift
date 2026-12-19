@@ -117,7 +117,7 @@ struct CoupledView: View {
     var body: some View {
         // CoupledView is pushed from Today's card row. On iOS each tab supplies a NavigationStack, so the
         // sleep-row + breakdown pushes land in the ambient stack. On macOS this can render as a detail pane
-        // with NO enclosing NavigationStack, so — exactly like MetricExplorerView / TrendsView (#753) —
+        // with NO enclosing NavigationStack, so — exactly like MetricExplorerView (#753) —
         // wrap the scaffold in one here so the pushes get Back chrome instead of hanging. Same shared
         // scaffold renders on both.
         #if os(macOS)

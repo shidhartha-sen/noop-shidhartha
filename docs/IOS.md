@@ -241,7 +241,7 @@ the packages like this:
 - `Strand/BLE/BLEManager.swift` — the CoreBluetooth engine.
 - `Strand/Collect/` — the collector, backfiller, clock-correlation, and store paths.
 - `Strand/Data/` — `Repository`, importers, and settings stores.
-- `Strand/Screens/` — the SwiftUI screens (Today, Trends, Sleep, Workouts, etc.).
+- `Strand/Screens/` — the SwiftUI screens (Today, Sleep, Workouts, etc.).
 - `Strand/System/MacActions.swift` — **macOS-only side effects** (screen lock, Shortcuts).
 - `Strand/MenuBar/MenuBarContent.swift` — **macOS-only** menu-bar extra.
 
@@ -509,7 +509,7 @@ StrandiOS/                   # NEW iOS app target
     └── Info.plist                  # UIBackgroundModes, Health + Bluetooth usage strings
 
 Shared/                      # (optional) screens lifted out of Strand/Screens
-└── …                        # TodayView, TrendsView, SleepView, … reused by both targets
+└── …                        # TodayView, SleepView, … reused by both targets
 ```
 
 The cleanest path is to move the platform-neutral SwiftUI screens

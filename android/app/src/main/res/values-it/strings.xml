@@ -2505,8 +2505,8 @@
         <item quantity="other">~%1$d giorni rimanenti</item>
     </plurals>
     <plurals name="today_new_history_ready">
-        <item quantity="one">%1$d nuovo giorno di cronologia è pronto in Andamenti.</item>
-        <item quantity="other">%1$d nuovi giorni di cronologia sono pronti in Andamenti.</item>
+        <item quantity="one">%1$d nuovo giorno di cronologia è pronto in Oggi.</item>
+        <item quantity="other">%1$d nuovi giorni di cronologia sono pronti in Oggi.</item>
     </plurals>
     <plurals name="today_hr_a11y_workouts_marked">
         <item quantity="one">%1$d allenamento segnato</item>

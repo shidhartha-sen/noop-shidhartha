@@ -2358,7 +2358,7 @@
         <item quantity="other">约剩 %1$d 天</item>
     </plurals>
     <plurals name="today_new_history_ready">
-        <item quantity="other">趋势中已有 %1$d 天的新历史记录。</item>
+        <item quantity="other">「今天」页面已有 %1$d 天的新历史记录。</item>
     </plurals>
     <plurals name="today_hr_a11y_workouts_marked">
         <item quantity="other">已标记 %1$d 次训练</item>

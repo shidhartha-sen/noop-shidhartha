@@ -17,7 +17,7 @@ import Combine
 final class NavRouter: ObservableObject {
     /// A top-level destination a screen can ask the shell to open. Deliberately minimal — the Devices
     /// manager, the v5 pillar screens the new in-hub rows deep-link to (Insights hub, Lab Book, the
-    /// fused record, the experimental Rhythm visualization), Trends, and the active-workout return route
+    /// fused record, the experimental Rhythm visualization), Today, and the active-workout return route
     /// the Today indicator card raises.
     enum Destination: String, Equatable, Identifiable {
         case devices
@@ -25,7 +25,9 @@ final class NavRouter: ObservableObject {
         case labBook
         case fusedRecord
         case rhythm
-        case trends
+        /// The Today tab: where a "new data" reading deep-links, since the week-in-review digest that
+        /// shows new history lives there.
+        case today
         case activeWorkout
         case liveSession
         case journal
@@ -39,9 +41,12 @@ final class NavRouter: ObservableObject {
         var id: String { rawValue }
 
         /// Map a stored `UpdateItem.deepLink` route key to a Destination, if it names one. Lets the
-        /// Updates inbox route a tapped item generically (e.g. a `.reading` item's "trends") without the
+        /// Updates inbox route a tapped item generically (e.g. a `.reading` item's "today") without the
         /// inbox knowing every shell. Unknown keys return nil → the inbox just dismisses.
         init?(deepLinkKey: String) {
+            // Inbox items posted before the Trends screen was retired carry "trends"; they open Today,
+            // where the week-in-review digest now lives. Same mapping as the Android inbox handler.
+            if deepLinkKey == "trends" { self = .today; return }
             self.init(rawValue: deepLinkKey)
         }
     }
@@ -78,8 +83,6 @@ final class NavRouter: ObservableObject {
     func openFusedRecord() { requestedDestination = .fusedRecord }
     /// Open the experimental Rhythm visualization (self-gates on its own consent).
     func openRhythm() { requestedDestination = .rhythm }
-    /// Open the Trends screen (where a "new data" reading deep-links).
-    func openTrends() { requestedDestination = .trends }
     /// Open the active workout: route to the Live surface AND raise the one-shot flag so `LiveView`
     /// presents the in-exercise screen even when the workout is already running, in one tap from the Today
     /// indicator card. The flag is consumed (and cleared) by `LiveView.consumeActiveWorkoutRequest()`.

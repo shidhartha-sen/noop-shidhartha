@@ -28,8 +28,7 @@ class BottomBarTabsTest {
     }
 
     /** Matching iOS 26: Today, Journal, Fitness, then More (which the bar appends itself), with Coach as the
-     *  separate island on the right. Sleep is not a tab; it opens from Today. Trends is not a tab either: a
-     *  sixth item overflowed the iPhone bar into the system's own More menu, so it moved into More. */
+     *  separate island on the right. Sleep is not a tab; it opens from Today. */
     @Test
     fun theBarCarriesTheSameNamedTabsAsIOS() {
         assertEquals(
@@ -38,17 +37,20 @@ class BottomBarTabsTest {
         )
     }
 
-    /** Trends leads the More page: the first row of the first group, Insights, as on iOS. */
+    /** The Insights group leads the More page, in the iOS order. Trends is retired, so it is no row of it. */
     @Test
-    fun trendsLeadsTheInsightsGroupInMore() {
+    fun insightsGroupLeadsMoreWithoutTrends() {
         assertEquals("Insights", drawerGroups.first().header)
-        assertEquals(Destination.Trends, drawerGroups.first().items.first())
         assertEquals(
             listOf(
-                Destination.Trends, Destination.InsightsHub, Destination.Intelligence,
+                Destination.InsightsHub, Destination.Intelligence,
                 Destination.Insights, Destination.Explore, Destination.Compare,
             ),
             drawerGroups.first().items,
+        )
+        assertTrue(
+            "no More row may point at the retired Trends route",
+            drawerGroups.flatMap { it.items }.none { it.route == "trends" },
         )
     }
 

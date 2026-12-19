@@ -120,7 +120,7 @@ object TrendsReportData {
     /**
      * The inclusive [start, end] "yyyy-MM-dd" window for a range, anchored to today's local
      * day (so a 30-day export is the last 30 calendar days, not the last 30 rows — matching
-     * TrendsScreen's window rule). For [ReportRange.All], start is the earliest day present.
+     * the hosted trend cards' window rule). For [ReportRange.All], start is the earliest day present.
      */
     fun window(range: ReportRange, days: List<DailyMetric>, today: String): Pair<String, String> {
         val n = range.days ?: return Pair(days.minOfOrNull { it.day } ?: today, today)

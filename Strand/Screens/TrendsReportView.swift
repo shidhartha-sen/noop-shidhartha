@@ -18,7 +18,7 @@ import Foundation
 //   • `TrendsReportPage` — the laid-out SwiftUI page (the thing rendered to PDF),
 //     built ENTIRELY from the locked StrandDesign component system (NoopCard,
 //     SectionHeader, Sparkline, the colour worlds) so it matches every other surface.
-//   • `TrendsReportSheet` — the in-app range picker + "Export" CTA presented from Trends.
+//   • `TrendsReportSheet` — the in-app range picker + "Export" CTA presented from Settings › Experimental.
 //
 // Honesty: an empty range (no metric carried a reading) renders a friendly
 // "not enough data in this range yet" state, never a blank or fabricated page.
@@ -109,7 +109,7 @@ enum TrendsReportData {
 
     /// The inclusive [start, end] "yyyy-MM-dd" window for a range, anchored to today's
     /// LOCAL day (so a 30-day export is the last 30 calendar days, not the last 30 rows —
-    /// matching TrendsView's window rule). For `.all`, start is the earliest day present.
+    /// matching the hosted trend cards' window rule). For `.all`, start is the earliest day present.
     static func window(for range: ReportRange, days: [DailyMetric],
                        today: String) -> (start: String, end: String) {
         let end = today
@@ -119,7 +119,7 @@ enum TrendsReportData {
             return (start, end)
         }
         // Trailing N calendar days ending today, computed via the local-day key so the
-        // window matches TrendsView (Calendar-based, phone-local), then clamped to the
+        // window matches HostedTrendData (Calendar-based, phone-local), then clamped to the
         // ISO string the engine compares on.
         let startDate = Calendar.current.date(byAdding: .day, value: -(n - 1), to: Date()) ?? Date()
         // Local-zone "yyyy-MM-dd" matching Repository.localDayKey, but self-contained so this stays a
@@ -437,7 +437,7 @@ struct TrendsReportPage: View {
 // MARK: - Export sheet (range picker + CTA)
 
 /// The in-app sheet: pick a range, preview the page, export to PDF. Presented from the
-/// Trends screen's "Export trends report" button.
+/// "Export trends report" row in Settings › Experimental.
 struct TrendsReportSheet: View {
     let days: [DailyMetric]
     @EnvironmentObject private var repo: Repository

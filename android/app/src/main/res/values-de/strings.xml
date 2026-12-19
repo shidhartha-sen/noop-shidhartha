@@ -2453,8 +2453,8 @@
         <item quantity="other">noch ~%1$d Tage</item>
     </plurals>
     <plurals name="today_new_history_ready">
-        <item quantity="one">%1$d neuer Verlaufstag ist in Trends verfügbar.</item>
-        <item quantity="other">%1$d neue Verlaufstage sind in Trends verfügbar.</item>
+        <item quantity="one">%1$d neuer Verlaufstag ist unter Heute verfügbar.</item>
+        <item quantity="other">%1$d neue Verlaufstage sind unter Heute verfügbar.</item>
     </plurals>
     <plurals name="today_hr_a11y_workouts_marked">
         <item quantity="one">%1$d Training markiert</item>

@@ -391,6 +391,9 @@ struct LiquidTodayView: View {
                         case .addedCards: if selectedDayOffset == 0 { hostedCardsSection }
                         }
                     }
+                    // The week-in-review digest with its week stepper and share button, moved here from the retired
+                    // Trends screen. Below the arranged cards, Today only (the digest is anchored on this week).
+                    if selectedDayOffset == 0 { WeekInReviewCard() }
                     // Opt-in "looks like a workout?" suggestion, dropped in the liquid Home rewrite. Its
                     // Settings toggle (PuffinExperiment.autoDetectWorkoutsKey) had no visible effect on the
                     // DEFAULT screen: the card's only mount was classic TodayView, so a user could switch

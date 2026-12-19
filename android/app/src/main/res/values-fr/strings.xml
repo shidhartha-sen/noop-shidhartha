@@ -2439,8 +2439,8 @@
         <item quantity="other">environ %1$d jours restants</item>
     </plurals>
     <plurals name="today_new_history_ready">
-        <item quantity="one">%1$d nouveau jour d’historique est disponible dans Tendances.</item>
-        <item quantity="other">%1$d nouveaux jours d’historique sont disponibles dans Tendances.</item>
+        <item quantity="one">%1$d nouveau jour d’historique est disponible dans Aujourd’hui.</item>
+        <item quantity="other">%1$d nouveaux jours d’historique sont disponibles dans Aujourd’hui.</item>
     </plurals>
     <plurals name="today_hr_a11y_workouts_marked">
         <item quantity="one">%1$d entraînement marqué</item>

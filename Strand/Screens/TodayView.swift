@@ -1532,6 +1532,9 @@ struct TodayView: View {
                 ForEach(sectionOrder) { section in
                     todaySection(section)
                 }
+                // The week-in-review digest with its week stepper and share button, moved here from the retired
+                // Trends screen. Below the arranged cards, Today only (the digest is anchored on this week).
+                if selectedDayOffset == 0 { WeekInReviewCard() }
                 // Opt-in "looks like a workout?" suggestion (default OFF). Renders only when the
                 // Settings toggle is on AND the detector finds a recent unsaved, un-dismissed window.
                 AutoWorkoutCard()
@@ -5142,9 +5145,9 @@ struct TodayView: View {
         updateStore.post(UpdateItem(
             kind: .reading,
             title: String(localized: "New data added"),
-            message: added == 1 ? String(localized: "1 new day of history landed. Open Trends to see it.")
-                                : String(localized: "\(added) new days of history landed. Open Trends to see them."),
-            deepLink: NavRouter.Destination.trends.rawValue
+            message: added == 1 ? String(localized: "1 new day of history landed. Open Today to see it.")
+                                : String(localized: "\(added) new days of history landed. Open Today to see them."),
+            deepLink: NavRouter.Destination.today.rawValue
         ))
     }
 

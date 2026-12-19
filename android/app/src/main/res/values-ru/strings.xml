@@ -2631,10 +2631,10 @@
         <item quantity="other">осталось ~%1$d дня</item>
     </plurals>
     <plurals name="today_new_history_ready">
-        <item quantity="one">В «Трендах» готов %1$d новый день истории.</item>
-        <item quantity="few">В «Трендах» готовы %1$d новых дня истории.</item>
-        <item quantity="many">В «Трендах» готово %1$d новых дней истории.</item>
-        <item quantity="other">В «Трендах» готовы %1$d новых дня истории.</item>
+        <item quantity="one">В «Сегодня» готов %1$d новый день истории.</item>
+        <item quantity="few">В «Сегодня» готовы %1$d новых дня истории.</item>
+        <item quantity="many">В «Сегодня» готово %1$d новых дней истории.</item>
+        <item quantity="other">В «Сегодня» готовы %1$d новых дня истории.</item>
     </plurals>
     <plurals name="today_hr_a11y_workouts_marked">
         <item quantity="one">отмечена %1$d тренировка</item>

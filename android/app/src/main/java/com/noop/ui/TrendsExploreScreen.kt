@@ -256,7 +256,7 @@ fun TrendsExploreScreen(vm: AppViewModel) {
     // #797 follow-up (Explore 'All' truncation): `recentDays` is the BOUNDED dashboard flow (capped at
     // WhoopRepository.RECENT_DAYS_CAP), so a 3000+ day import would silently show only the most-recent ~800
     // days under the 'All' / 1Y ranges, which have no other full-history escape hatch. Mirror the uncapped
-    // full-history path TrendsScreen already uses: load the merged daily history ONCE, and back the built-in
+    // full-history path the Today week-in-review card uses: load the merged daily history ONCE, and back the built-in
     // series off it whenever the effective range reaches into the deep past. Until it lands we fall back to
     // `recentDays` so the screen is populated on the first frame; the default (shallow-range) refresh keeps
     // using the cheap bounded flow, so the cap is NOT raised (#797 stays fixed). Same merge as the dashboard.
