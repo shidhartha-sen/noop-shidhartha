@@ -3094,4 +3094,11 @@
     <string name="more_subtitle_notifications">Tu pulsera vibra con los avisos de apps</string>
     <string name="more_subtitle_power_saving">Alivia la carga con poca batería</string>
     <string name="more_subtitle_settings">Perfil, pulsera, unidades y más</string>
+    <string name="workout_motion_title">Movimiento</string>
+    <string name="workout_motion_waiting">Esperando el movimiento de tu pulsera</string>
+    <string name="workout_motion_caption">Se graba el movimiento de la pulsera con este entrenamiento.</string>
+    <string name="workout_motion_settings_title">Experimental · Movimiento del entrenamiento</string>
+    <string name="workout_motion_settings_blurb">Graba el movimiento de tu pulsera durante un entrenamiento, el primer paso para reconocer ejercicios y contar repeticiones.</string>
+    <string name="workout_motion_toggle">Grabar el movimiento del entrenamiento</string>
+    <string name="workout_motion_toggle_detail">Muestra un gráfico de movimiento en directo durante el entrenamiento y guarda la grabación en este dispositivo. Gasta más batería de la pulsera mientras graba. Las grabaciones aparecen en Centro de pruebas, en Recopilador de datos sin procesar 5/MG, donde puedes exportarlas o eliminarlas.</string>
 </resources>

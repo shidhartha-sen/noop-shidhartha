@@ -1,5 +1,8 @@
 package com.noop.protocol
 
+import kotlin.math.abs
+import kotlin.math.sqrt
+
 // Whoop5RawImu.kt — decoder for the WHOOP 5.0/MG raw 6-axis IMU offload buffer (#423). Kotlin twin of
 // WhoopProtocol/Whoop5RawImu.swift — byte-identical layout, scales, and gating (parity contract).
 //
@@ -94,6 +97,42 @@ object Whoop5RawImu {
         val out = ShortArray(6 * sampleCount)
         for (c in 0 until 6) {
             for (i in 0 until sampleCount) out[c * sampleCount + i] = i16(f, cols[c] + 2 * i).toShort()
+        }
+        return out
+    }
+
+    /** The strap unix-second stamp of this 1-second buffer (frame offset 15), or null if too short. Twin of
+     *  Swift `Whoop5RawImu.baseTs`. */
+    fun baseTs(f: ByteArray): Long? = if (f.size > tsOff + 3) u32(f, tsOff) else null
+
+    /** Bins per 1-second buffer in [motionEnvelope]: 10 bins of 10 samples, so 10 points a second. */
+    const val motionBinsPerFrame = 10
+
+    /** Motion envelope of one 1-second buffer for a live workout graph. Each of the 10 bins is the mean,
+     *  over its 10 samples, of |‖accel‖ − 1 g| in g, so a still strap reads near 0 whatever its
+     *  orientation and any movement reads above it. null if [f] isn't a valid IMU buffer. Twin of Swift
+     *  `Whoop5RawImu.motionEnvelope`; the integer-to-double steps run in the same order on both. */
+    fun motionEnvelope(f: ByteArray): DoubleArray? {
+        val columns = rawColumns(f) ?: return null
+        return motionEnvelopeColumns(columns)
+    }
+
+    /** [motionEnvelope] over the stored column layout [ax×100, ay×100, az×100, gx×100, gy×100, gz×100].
+     *  null unless exactly 6 × 100 values are given. Twin of Swift `Whoop5RawImu.motionEnvelopeColumns`. */
+    fun motionEnvelopeColumns(c: ShortArray): DoubleArray? {
+        if (c.size != 6 * sampleCount) return null
+        val perBin = sampleCount / motionBinsPerFrame
+        val oneG = 1.0 / accelScale
+        val out = DoubleArray(motionBinsPerFrame)
+        for (bin in 0 until motionBinsPerFrame) {
+            var sum = 0.0
+            for (i in bin * perBin until (bin + 1) * perBin) {
+                val x = c[i].toDouble()
+                val y = c[sampleCount + i].toDouble()
+                val z = c[2 * sampleCount + i].toDouble()
+                sum += abs(sqrt(x * x + y * y + z * z) - oneG)
+            }
+            out[bin] = sum / perBin.toDouble() * accelScale
         }
         return out
     }

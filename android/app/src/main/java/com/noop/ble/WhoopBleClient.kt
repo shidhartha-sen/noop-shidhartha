@@ -2649,6 +2649,8 @@ class WhoopBleClient(
         // 100 Hz payload differently from realtime delivery.
         runCatching {
             val routed = ImuSessionFileStore(context).append(deviceId, frame)
+            // Experimental workout motion (stage 1): the live graph reads the same frame.
+            com.noop.ui.WorkoutMotionRecorder.ingest(frame)
             if (routed > 0) {
                 val now = System.currentTimeMillis()
                 _groundTruthImuStatus.update {

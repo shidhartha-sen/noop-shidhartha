@@ -56,6 +56,9 @@ struct LiveWorkoutView: View {
                     // observation, so a GPS fix re-renders only this card. Renders nothing until the first
                     // accepted fix, so non-GPS / denied sessions leave the stack unchanged.
                     AnyView(DistancePaceRowIfPresent(recorder: model.gpsRecorder)),
+                    // Experimental workout motion (stage 1): a self-gating leaf that observes only the
+                    // motion recorder, so a 1 Hz IMU frame re-renders this graph and nothing else.
+                    AnyView(WorkoutMotionCardIfRecording(recorder: .shared)),
                 ]
                 ForEach(Array(cards.enumerated()), id: \.offset) { index, card in
                     card.staggeredAppear(index: index)
@@ -595,5 +598,71 @@ private struct DistancePaceRowIfPresent: View {
 
     private var statDivider: some View {
         Rectangle().fill(StrandPalette.hairline).frame(width: 1, height: 48)
+    }
+}
+
+/// Live motion graph for the Experimental workout motion recording (stage 1). Renders nothing unless a
+/// recording is running. Plots the last 10 seconds of `Whoop5RawImu.motionEnvelope`: near zero when
+/// still, higher the harder the wrist moves. It also re-arms the strap's raw stream after a reconnect,
+/// which is why it, and not the parent, observes `LiveState`. Twin of Android's `WorkoutMotionCard`.
+private struct WorkoutMotionCardIfRecording: View {
+    @ObservedObject var recorder: WorkoutMotionRecorder
+    @EnvironmentObject private var model: AppModel
+    @EnvironmentObject private var live: LiveState
+
+    var body: some View {
+        Group {
+            if recorder.isRecording {
+                NoopCard(padding: NoopMetrics.cardInnerPadding) {
+                    VStack(alignment: .leading, spacing: NoopMetrics.space2) {
+                        Text("MOTION")
+                            .font(StrandFont.overline).tracking(StrandFont.overlineTracking)
+                            .foregroundStyle(StrandPalette.textSecondary)
+                        if recorder.envelope.isEmpty {
+                            Text("Waiting for motion from your strap")
+                                .font(StrandFont.subhead)
+                                .foregroundStyle(StrandPalette.textSecondary)
+                                .frame(maxWidth: .infinity, minHeight: 64, alignment: .leading)
+                        } else {
+                            WorkoutMotionGraph(points: recorder.envelope,
+                                               capacity: WorkoutMotionRecorder.windowPoints)
+                                .frame(height: 64)
+                                .accessibilityHidden(true)
+                        }
+                        Text("Recording strap motion with this workout.")
+                            .font(StrandFont.footnote)
+                            .foregroundStyle(StrandPalette.textTertiary)
+                    }
+                }
+            }
+        }
+        .onAppear { recorder.resumeIfNeeded(ble: model.ble, bonded: live.bonded) }
+        .onChangeCompat(of: live.bonded) { bonded in
+            recorder.resumeIfNeeded(ble: model.ble, bonded: bonded)
+        }
+    }
+}
+
+/// A line over the motion envelope, newest point at the right edge. The vertical scale has a floor of
+/// 0.5 g so a still strap draws a flat line along the bottom instead of magnified noise.
+private struct WorkoutMotionGraph: View {
+    let points: [Double]
+    let capacity: Int
+
+    var body: some View {
+        Canvas { context, size in
+            guard points.count > 1, capacity > 1 else { return }
+            let top = max(0.5, points.max() ?? 0)
+            let step = size.width / CGFloat(capacity - 1)
+            let start = CGFloat(capacity - points.count) * step
+            var path = Path()
+            for (index, value) in points.enumerated() {
+                let point = CGPoint(x: start + CGFloat(index) * step,
+                                    y: size.height * (1 - CGFloat(min(value, top) / top)))
+                if index == 0 { path.move(to: point) } else { path.addLine(to: point) }
+            }
+            context.stroke(path, with: .color(StrandPalette.accent),
+                           style: StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round))
+        }
     }
 }

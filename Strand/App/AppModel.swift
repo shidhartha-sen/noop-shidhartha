@@ -842,6 +842,8 @@ final class AppModel: ObservableObject {
         // Make the session durable from the first instant (#529): persist it now so an OS kill right
         // after Start , before any HR sample lands , can still be rehydrated + ended on relaunch.
         persistActiveWorkout()
+        // Experimental workout motion (stage 1): records the 5/MG raw IMU alongside, if switched on.
+        WorkoutMotionRecorder.shared.start(ble: ble, sport: resolved, bonded: live.bonded)
         // Workouts & GPS test mode (Test Centre): one session-start line tagged `.workouts`. Zero-cost when
         // off (the gate is one UserDefaults bool read), so the lifecycle of a missing workout is visible.
         emitWorkoutsTrace(WorkoutsTrace.sessionLine(
@@ -952,6 +954,7 @@ final class AppModel: ObservableObject {
     func discardWorkout() {
         guard activeWorkout != nil else { return }
         activeWorkout = nil
+        Task { await WorkoutMotionRecorder.shared.stop(ble: ble, keep: false) }
         if activeWorkoutIsGps { gpsRecorder.stop() }
         activeWorkoutIsGps = false
         ActiveWorkoutPersistence.clear()
@@ -976,6 +979,9 @@ final class AppModel: ObservableObject {
     func endWorkout() {
         guard let w = activeWorkout else { return }
         activeWorkout = nil
+        // The motion recording is kept even when the session below is discarded as too short: it is
+        // tagged with the sport and can be exported or deleted from the 5/MG Raw Data Collector.
+        Task { await WorkoutMotionRecorder.shared.stop(ble: ble, keep: true) }
         let wasGps = activeWorkoutIsGps
         activeWorkoutIsGps = false
         // Drop the durable snapshot the instant the session ends , whether it saves below or is discarded

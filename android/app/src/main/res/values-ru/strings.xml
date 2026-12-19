@@ -2991,4 +2991,11 @@
     <string name="more_subtitle_notifications">Вибрация браслета при уведомлениях</string>
     <string name="more_subtitle_power_saving">Меньше нагрузки при низком заряде</string>
     <string name="more_subtitle_settings">Профиль, браслет, единицы и другое</string>
+    <string name="workout_motion_title">Движение</string>
+    <string name="workout_motion_waiting">Ожидание данных движения с браслета</string>
+    <string name="workout_motion_caption">Движение браслета записывается вместе с этой тренировкой.</string>
+    <string name="workout_motion_settings_title">Экспериментально · Движение на тренировке</string>
+    <string name="workout_motion_settings_blurb">Записывает движение браслета во время тренировки. Это первый шаг к распознаванию упражнений и подсчёту повторений.</string>
+    <string name="workout_motion_toggle">Записывать движение на тренировке</string>
+    <string name="workout_motion_toggle_detail">Показывает график движения в реальном времени во время тренировки и сохраняет запись на этом устройстве. Во время записи браслет расходует больше заряда. Записи появляются в Тестовом центре, в разделе «Сборщик сырых данных 5/MG», где их можно экспортировать или удалить.</string>
 </resources>
