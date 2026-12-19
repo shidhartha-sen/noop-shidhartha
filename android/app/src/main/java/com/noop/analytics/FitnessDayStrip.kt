@@ -104,8 +104,10 @@ object FitnessDayStrip {
 
     // ---- Civil-calendar arithmetic ----
 
-    /** Days since 1970-01-01 for a strict `yyyy-MM-dd` key; null when malformed or not a real date. */
-    /** Swift twin: `FitnessDayStrip.dayNumber`. */
+    /**
+     * Days since 1970-01-01 for a strict `yyyy-MM-dd` key; null when malformed or not a real date.
+     * Swift twin: `FitnessDayStrip.dayNumber`.
+     */
     internal fun dayNumber(key: String): Int? {
         val parts = key.split("-")
         if (parts.size != 3 || parts[0].length != 4 || parts[1].length != 2 || parts[2].length != 2) return null

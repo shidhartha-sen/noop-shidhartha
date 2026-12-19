@@ -22,12 +22,12 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.DirectionsRun
 import androidx.compose.material.icons.automirrored.filled.DirectionsWalk
+import androidx.compose.material.icons.automirrored.filled.EventNote
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Bedtime
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.EventNote
 import androidx.compose.material.icons.filled.FitnessCenter
 import androidx.compose.material.icons.filled.MoreHoriz
 import androidx.compose.material.icons.filled.Settings
@@ -182,7 +182,7 @@ private fun dayKeyOf(ts: Long): String =
 private fun FitnessHeader(onOpenHistory: () -> Unit, onStart: () -> Unit, onOpenSettings: () -> Unit) {
     var menu by remember { mutableStateOf(false) }
     Box(Modifier.fillMaxWidth()) {
-        CircleGlyph(Icons.Filled.EventNote, uiString(R.string.fitness_history), Modifier.align(Alignment.CenterStart), onOpenHistory)
+        CircleGlyph(Icons.AutoMirrored.Filled.EventNote, uiString(R.string.fitness_history), Modifier.align(Alignment.CenterStart), onOpenHistory)
         Text(
             uiString(R.string.nav_fitness),
             style = NoopType.title1,
