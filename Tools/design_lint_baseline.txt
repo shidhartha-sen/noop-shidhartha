@@ -1,0 +1,24 @@
+# Pre-existing design-rule sites, grandfathered so the gate starts green.
+# Format: <path> <rule> <count>. The gate fails when a file EXCEEDS its count for a rule,
+# or has any site for a rule not listed here. Ratchet DOWN as sites are fixed, never up.
+# Rules and their reasons: Tools/design_lint.py and docs/DESIGN_RULES.md.
+Strand/Liquid/LiquidPrimitives.swift card-shadow 1
+Strand/Liquid/LiquidTodayView.swift card-shadow 3
+Strand/Screens/BreathingView.swift card-shadow 1
+Strand/Screens/ChargeBreakdownFormat.swift card-shadow 1
+Strand/Screens/CoachView.swift card-gradient 1
+Strand/Screens/CoupledView.swift card-shadow 4
+Strand/Screens/HealthView.swift card-shadow 2
+Strand/Screens/HydrationView.swift card-shadow 1
+Strand/Screens/IntelligenceView.swift card-shadow 1
+Strand/Screens/JournalView.swift card-shadow 1
+Strand/Screens/LiveView.swift card-shadow 1
+Strand/Screens/MetricDetailBevel.swift card-shadow 1
+Strand/Screens/SleepView.swift card-shadow 2
+Strand/Screens/StressView.swift card-shadow 1
+Strand/Screens/WorkoutDetailView.swift card-shadow 1
+Strand/Screens/WorkoutsView.swift card-shadow 1
+android/app/src/main/java/com/noop/ui/AppRoot.kt android-font-size 1
+android/app/src/main/java/com/noop/ui/Components.kt android-font-size 2
+android/app/src/main/java/com/noop/ui/JournalScreen.kt android-font-size 7
+android/app/src/main/java/com/noop/ui/TodayScreen.kt android-font-size 1

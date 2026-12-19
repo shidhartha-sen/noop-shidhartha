@@ -1883,13 +1883,66 @@ extension MetricDetailView {
                                 windowed: [(day: String, value: Double)],
                                 windowFellBack: Bool) -> some View {
         let accent = metricAccent(metric)
-        let content = VStack(alignment: .leading, spacing: NoopMetrics.sectionGap) {
+        let pad = NoopMetrics.screenPadding
+        // DESIGN_RULES rule 14: the range control is the header of the section that follows the chart, so
+        // a LazyVStack pins it under the navigation bar once the page scrolls past it and leaves it in the
+        // flow otherwise. Padding is per child rather than on the stack so the pinned header's backdrop
+        // spans the full width.
+        let content = LazyVStack(alignment: .leading, spacing: NoopMetrics.sectionGap,
+                                 pinnedViews: [.sectionHeaders]) {
             VStack(alignment: .leading, spacing: NoopMetrics.space4) {
                 detailHeader(windowed: windowed, effectiveRange: effectiveRange)
                 detailChart(effectiveRange: effectiveRange, windowed: windowed, windowFellBack: windowFellBack)
                 if loaded && !windowed.isEmpty && !isStepsDetail {
                     MetricDetailChartLegend(accent: accent)
                 }
+            }
+            .padding(.horizontal, pad)
+            .padding(.top, pad)
+            Section {
+                VStack(alignment: .leading, spacing: NoopMetrics.sectionGap) {
+                    VStack(alignment: .leading, spacing: NoopMetrics.space4) {
+                        Text(verbatim: detailCaption(effectiveRange: effectiveRange, windowed: windowed,
+                                                     windowFellBack: windowFellBack))
+                            .font(StrandFont.footnote)
+                            .foregroundStyle(windowFellBack ? StrandPalette.statusWarning : StrandPalette.textTertiary)
+                            .frame(maxWidth: .infinity, alignment: .center)
+                            .multilineTextAlignment(.center)
+                        if hasLockedRanges {
+                            Text("Longer ranges unlock as more history builds.")
+                                .font(StrandFont.footnote)
+                                .foregroundStyle(StrandPalette.textTertiary)
+                                .frame(maxWidth: .infinity, alignment: .center)
+                        }
+                    }
+                    if loaded && !isStepsDetail {
+                        let anchored = anchoredSeries
+                        MetricDetailAveragesList(days: anchored.map(\.day), values: anchored.map(\.value),
+                                                 format: { fmt($0) }, accent: accent)
+                    }
+                    // #1848: the skin-temp note explains the series just plotted, so it sits right under it.
+                    if let note = skinTempNote {
+                        NoopCard {
+                            HStack(alignment: .top, spacing: 10) {
+                                Image(systemName: "info.circle")
+                                    .font(.system(size: 14, weight: .medium))
+                                    .foregroundStyle(StrandPalette.textTertiary)
+                                    .accessibilityHidden(true)
+                                Text(note)
+                                    .font(StrandFont.footnote)
+                                    .foregroundStyle(StrandPalette.textSecondary)
+                                    .fixedSize(horizontal: false, vertical: true)
+                            }
+                        }
+                    }
+                    if loaded && series.isEmpty { emptyHistoryHint }
+                    if let guide = MetricGuide.forKey(metric.key) {
+                        MetricGuideSections(title: metric.title, guide: guide, accent: accent)
+                    }
+                }
+                .padding(.horizontal, pad)
+                .padding(.bottom, pad)
+            } header: {
                 MetricDetailRangeStepper(
                     selected: coercedSelection,
                     isUnlocked: isUnlocked,
@@ -1899,47 +1952,13 @@ extension MetricDetailView {
                     onBack: { windowOffset += 1 },
                     onForward: { windowOffset = max(0, windowOffset - 1) }
                 )
-                Text(verbatim: detailCaption(effectiveRange: effectiveRange, windowed: windowed,
-                                             windowFellBack: windowFellBack))
-                    .font(StrandFont.footnote)
-                    .foregroundStyle(windowFellBack ? StrandPalette.statusWarning : StrandPalette.textTertiary)
-                    .frame(maxWidth: .infinity, alignment: .center)
-                    .multilineTextAlignment(.center)
-                if hasLockedRanges {
-                    Text("Longer ranges unlock as more history builds.")
-                        .font(StrandFont.footnote)
-                        .foregroundStyle(StrandPalette.textTertiary)
-                        .frame(maxWidth: .infinity, alignment: .center)
-                }
-            }
-            if loaded && !isStepsDetail {
-                let anchored = anchoredSeries
-                MetricDetailAveragesList(days: anchored.map(\.day), values: anchored.map(\.value),
-                                         format: { fmt($0) }, accent: accent)
-            }
-            // #1848: the skin-temp note explains the series just plotted, so it sits right under it.
-            if let note = skinTempNote {
-                NoopCard {
-                    HStack(alignment: .top, spacing: 10) {
-                        Image(systemName: "info.circle")
-                            .font(.system(size: 14, weight: .medium))
-                            .foregroundStyle(StrandPalette.textTertiary)
-                            .accessibilityHidden(true)
-                        Text(note)
-                            .font(StrandFont.footnote)
-                            .foregroundStyle(StrandPalette.textSecondary)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                }
-            }
-            if loaded && series.isEmpty { emptyHistoryHint }
-            if let guide = MetricGuide.forKey(metric.key) {
-                MetricGuideSections(title: metric.title, guide: guide, accent: accent)
+                .padding(.horizontal, pad)
+                .padding(.vertical, NoopMetrics.space2)
+                .background(.bar)
             }
         }
         return ScrollView {
             content
-                .padding(NoopMetrics.screenPadding)
                 .frame(maxWidth: .infinity, alignment: .leading)
         }
         // #697 parity: this screen builds its OWN ScrollView rather than going through ScreenScaffold, so
