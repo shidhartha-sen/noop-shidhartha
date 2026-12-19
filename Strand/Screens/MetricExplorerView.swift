@@ -93,18 +93,6 @@ private func metricDomain(_ m: MetricDescriptor) -> DomainTheme {
     }
 }
 
-/// A 0–100 score that reads naturally as a layered ring gauge in the hero (vs a bare
-/// headline number). Recovery / Rest / Blood-oxygen sit on a clean 0–100 axis.
-private func metricGaugeFraction(_ m: MetricDescriptor, value: Double) -> Double? {
-    switch m.key {
-    case "recovery", "sleep_performance", "spo2", "hours_vs_needed_pct",
-         "sleep_consistency", "restorative_pct", "sleep_efficiency":
-        return min(max(value / 100.0, 0), 1)
-    default:
-        return nil
-    }
-}
-
 // MARK: - Range
 
 /// The W/2W/3W/M/3M/6M/1Y/ALL window, driving the single SegmentedPillControl.
@@ -787,9 +775,11 @@ struct MetricDetailView: View {
     }
 
     @State private var range: ExploreRange = .month
-    /// Draw-in fraction for the hero ring gauge (0–100 scores). Set to the real fraction
-    /// in `.onAppear` with a soft ease, exactly as TodayView animates its rings.
-    @State private var heroAnimatedFraction: Double = 0
+    /// How many whole windows the page has stepped back from the newest reading (0 = the latest window).
+    /// The ‹ › buttons move it; picking a range resets it. ALL has no window to step.
+    @State private var windowOffset = 0
+    /// True while the History sheet (stats, readings and correlations) is up.
+    @State private var showHistory = false
     /// True while the Charge / Effort detail's small Info sheet is up.
     @State private var showInfo = false
     /// Full ascending series for this metric — ALL history.
@@ -837,9 +827,10 @@ struct MetricDetailView: View {
     /// point (not "now") — `.all` returns everything.
     private func slice(for r: ExploreRange) -> [(day: String, value: Double)] {
         guard let days = r.days else { return series }
-        guard let lastDay = series.last?.day, let last = parseDay(lastDay) else { return [] }
+        let base = anchoredSeries
+        guard let lastDay = base.last?.day, let last = parseDay(lastDay) else { return [] }
         let cutoff = last.addingTimeInterval(-Double(days - 1) * 86_400)
-        return series.filter { row in
+        return base.filter { row in
             guard let d = parseDay(row.day) else { return false }
             return d >= cutoff
         }
@@ -847,11 +838,22 @@ struct MetricDetailView: View {
 
     private var isStepsDetail: Bool { MetricDetailSteps.isMetric(metric.key) }
 
+    /// The history up to the end of the window the ‹ › buttons have stepped to: everything when the page
+    /// sits on the latest window, otherwise every reading on or before the newest day minus that many
+    /// whole windows. Each range's slice is then taken back from this series' last reading.
+    private var anchoredSeries: [(day: String, value: Double)] {
+        guard windowOffset > 0, let days = coercedSelection.days,
+              let lastDay = series.last?.day, let last = parseDay(lastDay) else { return series }
+        let anchorDay = strandDayParser.string(
+            from: last.addingTimeInterval(-Double(windowOffset * days) * 86_400))
+        return series.filter { $0.day <= anchorDay }
+    }
+
     /// The one series every visible steps summary consumes. Non-step metrics retain their existing raw
     /// daily window unchanged.
     private func presentedSeries(for r: ExploreRange) -> [(day: String, value: Double)] {
         guard isStepsDetail else { return slice(for: r) }
-        return MetricDetailSteps.presentation(readings: series, range: r).series
+        return MetricDetailSteps.presentation(readings: anchoredSeries, range: r).series
     }
 
     /// The range actually shown: the SELECTED range whenever its window holds ≥1
@@ -991,6 +993,10 @@ struct MetricDetailView: View {
         let rawWin = slice(for: effRange)
         let win = presentedSeries(for: effRange)
         let fellBack = effRange != range
+        if !embedded {
+            return AnyView(detailPage(effectiveRange: effRange, rawWindow: rawWin, windowed: win,
+                                      windowFellBack: fellBack))
+        }
         let content = VStack(alignment: .leading, spacing: NoopMetrics.sectionGap) {
                 if loaded && win.isEmpty {
                     // No data in the entire history — keep the range bar for context, then the
@@ -1038,19 +1044,13 @@ struct MetricDetailView: View {
                     // Scenic hero: the metric's current value as a layered ring gauge (0–100
                     // scores) or a big SF-Rounded headline, floated over the domain's starfield,
                     // with the range pill. Then the frosted chart / stat tiles / correlations.
-                    if embedded {
-                        // The host already shows this score as its hero; keep only the title, range pill and
-                        // caption, plus the locked-ranges hint the full hero carries.
-                        rangeBar(effectiveRange: effRange, windowed: win, windowFellBack: fellBack)
-                        if hasLockedRanges {
-                            Text("Longer ranges unlock as more history builds.")
-                                .font(StrandFont.footnote)
-                                .foregroundStyle(StrandPalette.textTertiary)
-                        }
-                    } else if isScoreHeroMetric {
-                        scoreHero(effectiveRange: effRange, windowed: win, windowFellBack: fellBack)
-                    } else {
-                        heroHeader(effectiveRange: effRange, windowed: win, windowFellBack: fellBack)
+                    // The host already shows this score as its hero; keep only the title, range pill and
+                    // caption, plus the locked-ranges hint.
+                    rangeBar(effectiveRange: effRange, windowed: win, windowFellBack: fellBack)
+                    if hasLockedRanges {
+                        Text("Longer ranges unlock as more history builds.")
+                            .font(StrandFont.footnote)
+                            .foregroundStyle(StrandPalette.textTertiary)
                     }
                     heroChart(effectiveRange: effRange, windowed: win, windowFellBack: fellBack)
                     // #1848: the skin-temp explorer's explanatory note (nil for every other metric and
@@ -1077,73 +1077,11 @@ struct MetricDetailView: View {
                     correlationCard
                 }
             }
-        if embedded {
-            // Hosted: the host owns scrolling, padding and the backdrop. Loading still keys on this view.
-            return AnyView(content
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .task(id: loadTaskID) { await load() }
-                .onChangeCompat(of: range) { _ in recomputeCorrelations() })
-        }
-        return AnyView(ScrollView {
-            content
-            .padding(NoopMetrics.screenPadding)
+        // Hosted: the host owns scrolling, padding and the backdrop. Loading still keys on this view.
+        return AnyView(content
             .frame(maxWidth: .infinity, alignment: .leading)
-        }
-        // #697 parity: this screen builds its OWN ScrollView rather than going through
-        // ScreenScaffold, so it never inherited the scaffold's horizontal-bounce suppression and
-        // could still rubber-band left-right on a purely vertical scroll. Same modifier, same
-        // guard. `.basedOnSize` permits horizontal bounce only when content genuinely overflows
-        // the width, so nothing that is meant to scroll sideways is affected. (#1532 follow-up)
-        #if os(iOS)
-        .scrollBounceBehavior(.basedOnSize, axes: .horizontal)
-        #endif
-        // Day-cycle-aware backdrop (#430 parity): the top sky band every liquid screen uses when the
-        // setting is on — or the FULL-viewport sky with the softer settle when "Sky behind cards" is also
-        // on (the LiquidTodayView treatment, so the transparent cards reveal it the whole way down); the
-        // plain canvas when off.
-        .background(alignment: .top) {
-            ZStack(alignment: .top) {
-                StrandPalette.surfaceBase
-                // Custom background image (#custom-background) OVERRIDES the sky, full-bleed.
-                if backgroundStore.isActive {
-                    BackgroundImageBackdrop()
-                } else if showDayCycleBackground {
-                    LiquidSkyStatic(hour: nil, settleStrength: skyBehindCards ? 0.78 : 1)
-                        .frame(maxWidth: .infinity)
-                        .frame(height: skyBehindCards ? nil : 240, alignment: .top)
-                        .allowsHitTesting(false)
-                        .accessibilityHidden(true)
-                }
-            }
-            .ignoresSafeArea()
-        }
-        .navigationTitle(metric.title)
-        // Charge and Effort pair Share with Info in the top bar, the way Sleep pairs Share with Alarms:
-        // neutral, in one group. Share sends the latest reading as one plain line; Info raises a small
-        // sheet saying in a few lines what the score is and what drives it.
-        .toolbar {
-            if isScoreHeroMetric && !embedded {
-                ToolbarItemGroup(placement: Self.actionsPlacement) {
-                    if let line = shareLine(latest(in: win)) {
-                        ShareLink(item: line) {
-                            Image(systemName: "square.and.arrow.up").foregroundStyle(StrandPalette.textPrimary)
-                        }
-                        .accessibilityLabel(Text("Share"))
-                        .tint(StrandPalette.textPrimary)
-                    }
-                    Button { showInfo = true } label: {
-                        Image(systemName: "info.circle").foregroundStyle(StrandPalette.textPrimary)
-                    }
-                    .accessibilityLabel(Text("How \(metric.title) is calculated"))
-                    .tint(StrandPalette.textPrimary)
-                }
-            }
-        }
-        .sheet(isPresented: $showInfo) { scoreInfoSheet }
-        .task(id: loadTaskID) { await load() }
-        // Range changes the window, hence the correlation inputs — recompute the
-        // cached scan rather than letting `correlationCard` run it inside body.
-        .onChangeCompat(of: range) { _ in recomputeCorrelations() })
+            .task(id: loadTaskID) { await load() }
+            .onChangeCompat(of: range) { _ in recomputeCorrelations() })
     }
 
     /// Two phases, because the screen used to wait for data it does not draw.
@@ -1386,213 +1324,6 @@ struct MetricDetailView: View {
     /// boxed in a panel. The range pill, reading count and lock hint follow beneath, as on every detail.
     private var isScoreHeroMetric: Bool {
         metric.key == HeroRingMetric.charge || metric.key == HeroRingMetric.effort
-    }
-
-    @ViewBuilder
-    private func scoreHero(effectiveRange: ExploreRange,
-                           windowed: [(day: String, value: Double)],
-                           windowFellBack: Bool) -> some View {
-        let latestPoint = latest(in: windowed)
-        let isEffort = metric.key == HeroRingMetric.effort
-        let whoopScale = isEffort && effortScale == .whoop
-        let shown = latestPoint.map { isEffort ? UnitFormatter.effortValue($0.value, scale: effortScale) : $0.value }
-        let maxValue: Double = whoopScale ? 21 : 100
-        let tint: Color = isEffort
-            ? StrandPalette.effortColor
-            : (latestPoint.map { StrandPalette.recoveryColor($0.value) } ?? StrandPalette.chargeColor)
-        let word: String? = shown.map { MetricScoreHeroWords.word(key: metric.key, value: $0, maxValue: maxValue) }
-        let asOf: String? = latestPoint.flatMap { parseDay($0.day) }.map { String(localized: "as of \(longDate($0))") }
-
-        VStack(spacing: 0) {
-            Text(metric.title)
-                .font(StrandFont.rounded(24, weight: .semibold))
-                .foregroundStyle(StrandPalette.textPrimary)
-                .padding(.top, 6)
-                .accessibilityAddTraits(.isHeader)
-
-            VStack(spacing: 8) {
-                LiquidScoreGauge(
-                    score: shown,
-                    tint: tint,
-                    diameter: 184,
-                    animated: true,
-                    maxValue: maxValue,
-                    decimals: whoopScale ? 1 : 0,
-                    captionText: whoopScale ? String(localized: "of 21") : String(localized: "of 100")
-                )
-                if let word {
-                    Text(word)
-                        .font(StrandFont.subhead.weight(.semibold))
-                        .foregroundStyle(StrandPalette.textSecondary)
-                }
-                if let asOf {
-                    Text(asOf)
-                        .font(StrandFont.footnote)
-                        .foregroundStyle(StrandPalette.textTertiary)
-                }
-            }
-            .padding(.top, 8)
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel(Text(verbatim: [metric.title, latestPoint.map { fmt($0.value) } ?? "—", word ?? ""].joined(separator: ", ")))
-
-            VStack(alignment: .leading, spacing: 8) {
-                SegmentedPillControl(ExploreRange.allCases, selection: selectionBinding,
-                                     adaptsToAvailableWidth: true,
-                                     isEnabled: isUnlocked) { $0.label }
-                let caption = rangeCaption(effectiveRange: effectiveRange,
-                                           windowed: windowed,
-                                           windowFellBack: windowFellBack)
-                Text(caption)
-                    .font(StrandFont.footnote)
-                    .foregroundStyle(windowFellBack ? StrandPalette.statusWarning : StrandPalette.textTertiary)
-                    .accessibilityLabel(caption)
-                if hasLockedRanges {
-                    Text("Longer ranges unlock as more history builds.")
-                        .font(StrandFont.footnote)
-                        .foregroundStyle(StrandPalette.textTertiary)
-                }
-            }
-            .padding(.top, NoopMetrics.sectionGap)
-        }
-        .frame(maxWidth: .infinity)
-    }
-
-    /// The detail's opening hero: the metric's latest value as either the signature liquid
-    /// LiquidVessel gauge (for 0–100 scores, filled to the score with the number counting up over
-    /// it) or a big count-up headline number, floated over a domain-tinted ScenicHeroBackground,
-    /// with the category overline, the "as of" line, and the range pill. Mirrors TodayView's
-    /// liquid score-hero idiom (and Health's Fitness-Age / Vitality vessels).
-    @ViewBuilder
-    private func heroHeader(effectiveRange: ExploreRange,
-                            windowed: [(day: String, value: Double)],
-                            windowFellBack: Bool) -> some View {
-        let domain = metricDomain(metric)
-        let latestPoint = latest(in: windowed)
-        let value = latestPoint?.value
-        let heroValue = latestPoint.map { fmt($0.value) } ?? "—"
-        let asOf: String = {
-            guard let day = latestPoint?.day else { return "—" }
-            if isStepsDetail {
-                return MetricDetailSteps.periodLabel(
-                    day: day, resolution: MetricDetailSteps.resolution(for: effectiveRange))
-            }
-            guard let d = parseDay(day) else { return "—" }
-            return String(localized: "as of \(longDate(d))")
-        }()
-        let fraction = value.flatMap { metricGaugeFraction(metric, value: $0) }
-
-        // Gap fix (2026-07-02): draw the starfield as the content's BACKGROUND, not as a
-        // stretching ZStack sibling — an unconstrained ScenicHeroBackground inside a ScrollView filled
-        // the whole viewport and left a huge blank band above the chart. As a .background it sizes to
-        // the hero content, so the number/ring sits directly under the range pill.
-        VStack(alignment: .leading, spacing: NoopMetrics.gap) {
-                // Category + title on their OWN full-width row so a long title ("Heart Rate Variability")
-                // is never crushed into a letter-per-line column by the range pill (2026-07-02).
-                if !isStepsDetail { VStack(alignment: .leading, spacing: 2) {
-                    Text(MetricCatalog.categoryDisplayName(metric.category).uppercased()).strandOverline()
-                    Text(metric.title)
-                        .font(StrandFont.title2)
-                        .foregroundStyle(StrandPalette.textPrimary)
-                        .fixedSize(horizontal: false, vertical: true)
-                } }
-                // Range control on its own row beneath the title.
-                SegmentedPillControl(ExploreRange.allCases, selection: selectionBinding,
-                                     adaptsToAvailableWidth: true,
-                                     isEnabled: isUnlocked) { $0.label }
-
-                // The headline read-out in the liquid language: for a 0–100 score, the signature
-                // LiquidVessel gauge filled to the score (the same hero idiom as Today's rings / Health's
-                // Fitness-Age + Vitality heroes), with the integer counting up over it and the unit + "as
-                // of" line beneath. For a non-score metric, a big count-up number. The vessel fills from 0
-                // to its fraction on appear (`heroAnimatedFraction`), so it settles once like TodayView's
-                // rings; the number ticks itself. A liquid accent on the ONE headline value, where it reads
-                // well — never over the chart below.
-                HStack {
-                    Spacer(minLength: 0)
-                    if let fraction, let v = value {
-                        VStack(spacing: 10) {
-                            ZStack {
-                                // The big hero vessel stays live (animated) — the one sloshing gauge on the
-                                // screen, exactly like the hero gauges on Today.
-                                LiquidVessel(value: heroAnimatedFraction, tint: domain.bright, animated: true)
-                                    .frame(width: 188, height: 188)
-                                    .accessibilityHidden(true)
-                                VStack(spacing: 2) {
-                                    CountUpNumber(value: v, font: StrandFont.rounded(48))
-                                        .foregroundStyle(.white)
-                                        .shadow(color: .black.opacity(0.5), radius: 6, y: 1)
-                                    if !metric.unit.isEmpty {
-                                        Text(metric.unit)
-                                            .font(StrandFont.footnote)
-                                            .foregroundStyle(.white.opacity(0.85))
-                                            .shadow(color: .black.opacity(0.5), radius: 4, y: 1)
-                                    }
-                                }
-                                .allowsHitTesting(false)
-                            }
-                            Text(asOf)
-                                .font(StrandFont.footnote)
-                                .foregroundStyle(StrandPalette.textTertiary)
-                        }
-                        // One VoiceOver stop for the hero read-out (the vessel is decorative above).
-                        .accessibilityElement(children: .ignore)
-                        .accessibilityLabel("\(heroValue), \(asOf)")
-                    } else if let v = value {
-                        VStack(spacing: 6) {
-                            CountUpText(value: v, format: { fmt($0) },
-                                        font: StrandFont.number(54),
-                                        color: StrandPalette.textPrimary)
-                                .lineLimit(1)
-                                .minimumScaleFactor(0.5)
-                            Text(asOf)
-                                .font(StrandFont.footnote)
-                                .foregroundStyle(StrandPalette.textTertiary)
-                        }
-                        .padding(.vertical, 18)
-                    } else {
-                        VStack(spacing: 6) {
-                            Text(heroValue)
-                                .font(StrandFont.number(54))
-                                .foregroundStyle(StrandPalette.textPrimary)
-                            Text(asOf)
-                                .font(StrandFont.footnote)
-                                .foregroundStyle(StrandPalette.textTertiary)
-                        }
-                        .padding(.vertical, 18)
-                    }
-                    Spacer(minLength: 0)
-                }
-
-                // The "N readings · range" caption (auto-widen flagged when it happens).
-                Text(rangeCaption(effectiveRange: effectiveRange,
-                                  windowed: windowed,
-                                  windowFellBack: windowFellBack))
-                    .font(StrandFont.footnote)
-                    .foregroundStyle(windowFellBack ? StrandPalette.statusWarning : StrandPalette.textTertiary)
-                    .accessibilityLabel(rangeCaption(effectiveRange: effectiveRange,
-                                                     windowed: windowed,
-                                                     windowFellBack: windowFellBack))
-                // The subtle reason the dimmed chips exist (#943); shown only while some are locked.
-                // Byte-identical wording to the Android HealthScreen's unlock hint.
-                if hasLockedRanges {
-                    Text("Longer ranges unlock as more history builds.")
-                        .font(StrandFont.footnote)
-                        .foregroundStyle(StrandPalette.textTertiary)
-                }
-            }
-        .padding(NoopMetrics.cardPadding)
-        .background {
-            NoopPanelSurface(tint: domain.color,
-                             cornerRadius: NoopMetrics.cardRadius,
-                             elevated: true)
-        }
-        // The hero shows the LATEST available point (range-independent), so the vessel fills once on
-        // appear (0 → its fraction) and settles — like TodayView's rings.
-        .onAppear {
-            withAnimation(.easeOut(duration: 0.9)) {
-                heroAnimatedFraction = fraction ?? 0
-            }
-        }
     }
 
     // MARK: Range bar
@@ -2131,5 +1862,427 @@ enum MetricScoreHeroWords {
         case ..<88:  return String(localized: "Strong")
         default:     return String(localized: "Peak")
         }
+    }
+}
+
+// MARK: - Detail page
+
+/// The pushed detail page: the value and its state, the smoothed chart, the range stepper, then what the
+/// metric is and how to improve it. Stats, the readings list and the correlation scan sit behind the
+/// History button, so the page leads with the one trend it is about.
+extension MetricDetailView {
+    /// The header's state line: a word for the scores, the baseline band for the vitals.
+    private struct DetailStatus {
+        let top: String
+        let bottom: String?
+        let tint: Color
+    }
+
+    fileprivate func detailPage(effectiveRange: ExploreRange,
+                                rawWindow: [(day: String, value: Double)],
+                                windowed: [(day: String, value: Double)],
+                                windowFellBack: Bool) -> some View {
+        let accent = metricAccent(metric)
+        let content = VStack(alignment: .leading, spacing: NoopMetrics.sectionGap) {
+            VStack(alignment: .leading, spacing: NoopMetrics.space4) {
+                detailHeader(windowed: windowed, effectiveRange: effectiveRange)
+                detailChart(effectiveRange: effectiveRange, windowed: windowed, windowFellBack: windowFellBack)
+                if loaded && !windowed.isEmpty && !isStepsDetail {
+                    MetricDetailChartLegend(accent: accent)
+                }
+                MetricDetailRangeStepper(
+                    selected: coercedSelection,
+                    isUnlocked: isUnlocked,
+                    canGoBack: canStepBack(rawWindow: rawWindow, effectiveRange: effectiveRange),
+                    canGoForward: windowOffset > 0,
+                    onSelect: { range = $0 },
+                    onBack: { windowOffset += 1 },
+                    onForward: { windowOffset = max(0, windowOffset - 1) }
+                )
+                Text(verbatim: detailCaption(effectiveRange: effectiveRange, windowed: windowed,
+                                             windowFellBack: windowFellBack))
+                    .font(StrandFont.footnote)
+                    .foregroundStyle(windowFellBack ? StrandPalette.statusWarning : StrandPalette.textTertiary)
+                    .frame(maxWidth: .infinity, alignment: .center)
+                    .multilineTextAlignment(.center)
+                if hasLockedRanges {
+                    Text("Longer ranges unlock as more history builds.")
+                        .font(StrandFont.footnote)
+                        .foregroundStyle(StrandPalette.textTertiary)
+                        .frame(maxWidth: .infinity, alignment: .center)
+                }
+            }
+            // #1848: the skin-temp note explains the series just plotted, so it sits right under it.
+            if let note = skinTempNote {
+                NoopCard {
+                    HStack(alignment: .top, spacing: 10) {
+                        Image(systemName: "info.circle")
+                            .font(.system(size: 14, weight: .medium))
+                            .foregroundStyle(StrandPalette.textTertiary)
+                            .accessibilityHidden(true)
+                        Text(note)
+                            .font(StrandFont.footnote)
+                            .foregroundStyle(StrandPalette.textSecondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+            }
+            if loaded && series.isEmpty { emptyHistoryHint }
+            if let guide = MetricGuide.forKey(metric.key) {
+                MetricGuideSections(title: metric.title, guide: guide, accent: accent)
+            }
+        }
+        return ScrollView {
+            content
+                .padding(NoopMetrics.screenPadding)
+                .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        // #697 parity: this screen builds its OWN ScrollView rather than going through ScreenScaffold, so
+        // it carries the scaffold's horizontal-bounce suppression itself.
+        #if os(iOS)
+        .scrollBounceBehavior(.basedOnSize, axes: .horizontal)
+        #endif
+        // Day-cycle-aware backdrop (#430 parity), the same one every liquid screen uses.
+        .background(alignment: .top) {
+            ZStack(alignment: .top) {
+                StrandPalette.surfaceBase
+                if backgroundStore.isActive {
+                    BackgroundImageBackdrop()
+                } else if showDayCycleBackground {
+                    LiquidSkyStatic(hour: nil, settleStrength: skyBehindCards ? 0.78 : 1)
+                        .frame(maxWidth: .infinity)
+                        .frame(height: skyBehindCards ? nil : 240, alignment: .top)
+                        .allowsHitTesting(false)
+                        .accessibilityHidden(true)
+                }
+            }
+            .ignoresSafeArea()
+        }
+        .navigationTitle(metric.title)
+        #if os(iOS)
+        .navigationBarTitleDisplayMode(.inline)
+        #endif
+        .toolbar {
+            ToolbarItemGroup(placement: Self.actionsPlacement) {
+                // Charge and Effort keep Share and Info beside History.
+                if isScoreHeroMetric {
+                    if let line = shareLine(latest(in: windowed)) {
+                        ShareLink(item: line) {
+                            Image(systemName: "square.and.arrow.up").foregroundStyle(StrandPalette.textPrimary)
+                        }
+                        .accessibilityLabel(Text("Share"))
+                        .tint(StrandPalette.textPrimary)
+                    }
+                    Button { showInfo = true } label: {
+                        Image(systemName: "info.circle").foregroundStyle(StrandPalette.textPrimary)
+                    }
+                    .accessibilityLabel(Text("How \(metric.title) is calculated"))
+                    .tint(StrandPalette.textPrimary)
+                }
+                Button { showHistory = true } label: {
+                    Image(systemName: "clock.arrow.circlepath").foregroundStyle(StrandPalette.textPrimary)
+                }
+                .accessibilityLabel(Text("History"))
+                .tint(StrandPalette.textPrimary)
+            }
+        }
+        .sheet(isPresented: $showInfo) { scoreInfoSheet }
+        .sheet(isPresented: $showHistory) {
+            historySheet(effectiveRange: effectiveRange, rawWindow: rawWindow, windowed: windowed)
+        }
+        .task(id: loadTaskID) { await load() }
+        .onChangeCompat(of: range) { _ in
+            windowOffset = 0
+            recomputeCorrelations()
+        }
+        .onChangeCompat(of: windowOffset) { _ in recomputeCorrelations() }
+    }
+
+    /// Big value, its date, and the state on the right; "No data" in both lines when there is nothing.
+    @ViewBuilder
+    private func detailHeader(windowed: [(day: String, value: Double)],
+                              effectiveRange: ExploreRange) -> some View {
+        let point = loaded ? windowed.last : nil
+        let formatted = point.map { fmt($0.value) }
+        let parts = formatted.map(Self.splitValue)
+        let noData = String(localized: "No data")
+        let dateLine: String = {
+            guard loaded else { return "—" }
+            guard let day = point?.day else { return noData }
+            if isStepsDetail {
+                return MetricDetailSteps.periodLabel(
+                    day: day, resolution: MetricDetailSteps.resolution(for: effectiveRange))
+            }
+            return parseDay(day).map(longDate) ?? day
+        }()
+        let status = point.flatMap(detailStatus)
+        HStack(alignment: .top, spacing: NoopMetrics.space3) {
+            VStack(alignment: .leading, spacing: 2) {
+                HStack(alignment: .firstTextBaseline, spacing: 4) {
+                    Text(verbatim: parts?.number ?? (loaded ? noData : "—"))
+                        .font(StrandFont.number(point == nil ? 34 : 44))
+                        .foregroundStyle(point == nil ? StrandPalette.textTertiary : StrandPalette.textPrimary)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.5)
+                    if let unit = parts?.unit {
+                        Text(verbatim: unit)
+                            .font(StrandFont.headline)
+                            .foregroundStyle(StrandPalette.textPrimary)
+                    }
+                }
+                Text(verbatim: dateLine)
+                    .font(StrandFont.subhead.weight(.medium))
+                    .foregroundStyle(StrandPalette.textSecondary)
+            }
+            Spacer(minLength: 0)
+            if let status {
+                VStack(alignment: .trailing, spacing: 2) {
+                    Text(verbatim: status.top)
+                        .font(StrandFont.headline)
+                        .foregroundStyle(status.tint)
+                    if let bottom = status.bottom {
+                        Text(verbatim: bottom)
+                            .font(StrandFont.subhead.weight(.medium))
+                            .foregroundStyle(StrandPalette.textSecondary)
+                    }
+                }
+                .multilineTextAlignment(.trailing)
+            }
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    /// "62 ms" → ("62", "ms"). A value with no unit keeps the whole string as its number.
+    fileprivate static func splitValue(_ s: String) -> (number: String, unit: String?) {
+        guard let space = s.firstIndex(of: " ") else { return (s, nil) }
+        return (String(s[..<space]), String(s[s.index(after: space)...]))
+    }
+
+    /// The scores' state word, or where a vital sits against the reader's normal. The vital band is the
+    /// same `VitalBands.band` call, with the same ranges, that the Today vital tiles make, so the two cannot
+    /// disagree about the same night.
+    private func detailStatus(_ p: (day: String, value: Double)) -> DetailStatus? {
+        switch metric.key {
+        case HeroRingMetric.charge, HeroRingMetric.effort, HeroRingMetric.rest:
+            let isEffort = metric.key == HeroRingMetric.effort
+            let whoop = isEffort && effortScale == .whoop
+            let shown = isEffort ? UnitFormatter.effortValue(p.value, scale: effortScale) : p.value
+            let word = MetricScoreHeroWords.word(key: metric.key, value: shown, maxValue: whoop ? 21 : 100)
+            let tint: Color = isEffort ? StrandPalette.effortColor
+                : (metric.key == HeroRingMetric.charge ? StrandPalette.recoveryColor(p.value) : metricAccent(metric))
+            return DetailStatus(top: word,
+                                bottom: whoop ? String(localized: "of 21") : String(localized: "of 100"),
+                                tint: tint)
+        default:
+            guard let result = vitalBand(p), result.band != .noData else { return nil }
+            let inRange = result.band == .inRange
+            let text: String
+            switch (inRange, result.basis) {
+            case (true, .personal):   text = String(localized: "Within baseline")
+            case (false, .personal):  text = String(localized: "Outside baseline")
+            case (true, .population): text = String(localized: "Typical range")
+            case (false, .population): text = String(localized: "Outside typical range")
+            }
+            return DetailStatus(top: text, bottom: nil,
+                                tint: inRange ? StrandPalette.textSecondary : StrandPalette.statusWarning)
+        }
+    }
+
+    private func vitalBand(_ p: (day: String, value: Double)) -> VitalBands.Result? {
+        let history = VitalBands.calendarSeries(series.filter { $0.day < p.day }.map { ($0.day, Optional($0.value)) })
+        switch metric.key {
+        case "hrv":
+            return VitalBands.band(value: p.value, history: history, populationRange: 40...120, cfg: Baselines.hrvCfg)
+        case "rhr":
+            return VitalBands.band(value: p.value, history: history, populationRange: 40...60, cfg: Baselines.restingHRCfg)
+        case "resp_rate":
+            return VitalBands.band(value: p.value, history: history, populationRange: 12...20, cfg: Baselines.respCfg)
+        case "spo2":
+            return VitalBands.band(value: p.value, history: [], populationRange: 95...100, cfg: nil)
+        case "skin_temp":
+            let absolute = VitalBands.isAbsoluteSkinTemp(p.value)
+            guard let cfg = absolute ? Baselines.metricCfg["skin_temp"] : VitalBands.skinTempDeviationCfg else { return nil }
+            return VitalBands.band(value: p.value,
+                                   history: VitalBands.skinTempHistory(matching: p.value, in: history),
+                                   populationRange: absolute ? 33...36 : (-0.6)...0.6,
+                                   cfg: cfg)
+        default:
+            return nil
+        }
+    }
+
+    @ViewBuilder
+    private func detailChart(effectiveRange: ExploreRange,
+                             windowed: [(day: String, value: Double)],
+                             windowFellBack: Bool) -> some View {
+        let height = NoopMetrics.chartHeight + 60
+        if !loaded {
+            ProgressView().tint(StrandPalette.accent)
+                .frame(maxWidth: .infinity).frame(height: height)
+        } else if windowed.isEmpty {
+            MetricDetailChartEmpty().frame(height: height)
+        } else if isStepsDetail {
+            // Steps keep their calendar-bucketed bar chart: a day, week or month is one observation there.
+            heroChart(effectiveRange: effectiveRange, windowed: windowed, windowFellBack: windowFellBack)
+        } else {
+            let points = detailPoints(windowed)
+            let reference = chartReference(windowed)
+            let span = windowed.map(\.value) + points.map(\.smoothed) + (reference.map { [$0] } ?? [])
+            MetricDetailChart(
+                points: points,
+                gradient: metricGradient(metric),
+                accent: metricAccent(metric),
+                valueRange: valueRange(span),
+                reference: reference,
+                valueFormat: { fmt($0) },
+                accessibilitySummary: [metric.title,
+                                       rangeCaption(effectiveRange: effectiveRange, windowed: windowed,
+                                                    windowFellBack: windowFellBack),
+                                       windowed.last.map { fmt($0.value) } ?? ""].joined(separator: ", ")
+            )
+            .frame(height: height)
+            if metric.key == "vo2max_est",
+               vo2MaxTrendHasBreak(days: windowed.map(\.day), sourceByDay: sourceByDay) {
+                Text("The line breaks where the estimation method changed or was not recorded.")
+                    .font(StrandFont.footnote)
+                    .foregroundStyle(StrandPalette.textTertiary)
+            }
+        }
+    }
+
+    /// The reader's normal for HRV and resting HR, zero for a skin-temperature deviation, else none.
+    private func chartReference(_ windowed: [(day: String, value: Double)]) -> Double? {
+        if let personalBaseline { return personalBaseline }
+        if metric.key == "skin_temp", let v = windowed.last?.value, !VitalBands.isAbsoluteSkinTemp(v) { return 0 }
+        return nil
+    }
+
+    /// The window's readings with their smoothed values. The mean also reads the six days before the
+    /// window, so its first points are not averaged over less than the rest. VO₂max smooths within each
+    /// estimator run only, since its line is never joined across one.
+    private func detailPoints(_ windowed: [(day: String, value: Double)]) -> [MetricDetailPoint] {
+        let days = windowed.map(\.day)
+        let segments = metric.key == "vo2max_est"
+            ? vo2MaxTrendSegmentIds(days: days, sourceByDay: sourceByDay)
+            : Array(repeating: "default", count: windowed.count)
+        var smoothed: [Double] = []
+        if metric.key == "vo2max_est" {
+            var start = 0
+            while start < windowed.count {
+                var end = start
+                while end + 1 < windowed.count && segments[end + 1] == segments[start] { end += 1 }
+                smoothed += MetricDetailSmoothing.trailingMean(days: Array(days[start...end]),
+                                                               values: windowed[start...end].map(\.value))
+                start = end + 1
+            }
+        } else {
+            let lead = smoothingLead(before: days.first)
+            let all = MetricDetailSmoothing.trailingMean(days: lead.map(\.day) + days,
+                                                         values: lead.map(\.value) + windowed.map(\.value))
+            smoothed = Array(all.suffix(windowed.count))
+        }
+        return windowed.indices.compactMap { i in
+            parseDay(days[i]).map {
+                MetricDetailPoint(day: days[i], date: $0, value: windowed[i].value,
+                                  smoothed: smoothed[i], segment: segments[i])
+            }
+        }
+    }
+
+    /// Readings in the six days before `day`, oldest first.
+    private func smoothingLead(before day: String?) -> [(day: String, value: Double)] {
+        guard let day, let end = MetricDetailSmoothing.epochDay(day) else { return [] }
+        return series.filter { row in
+            guard row.day < day, let e = MetricDetailSmoothing.epochDay(row.day) else { return false }
+            return end - e < MetricDetailSmoothing.windowDays
+        }
+    }
+
+    private func canStepBack(rawWindow: [(day: String, value: Double)], effectiveRange: ExploreRange) -> Bool {
+        guard effectiveRange != .all, let first = series.first?.day, let shownFirst = rawWindow.first?.day else {
+            return false
+        }
+        return shownFirst > first
+    }
+
+    /// "3 Feb – 4 Mar 2026 · 24 readings · month" under the stepper.
+    private func detailCaption(effectiveRange: ExploreRange,
+                               windowed: [(day: String, value: Double)],
+                               windowFellBack: Bool) -> String {
+        let count = rangeCaption(effectiveRange: effectiveRange, windowed: windowed, windowFellBack: windowFellBack)
+        guard let a = windowed.first.flatMap({ parseDay($0.day) }),
+              let b = windowed.last.flatMap({ parseDay($0.day) }) else { return count }
+        let f = DateFormatter()
+        f.locale = AppLanguage.activeLocale
+        f.timeZone = TimeZone(identifier: "UTC")
+        f.dateFormat = "d MMM"
+        return "\(f.string(from: a)) – \(longDate(b)) · \(count)"
+    }
+
+    /// What to do when this metric has no history at all.
+    @ViewBuilder
+    private var emptyHistoryHint: some View {
+        if metric.key == "fitness_age" {
+            // Fitness Age is COMPUTED on-device from resting HR + activity, so lead with the same "N more
+            // nights of wear" countdown the Health hub shows, plus a recompute from stored data.
+            VStack(alignment: .leading, spacing: NoopMetrics.space2) {
+                ComingSoon(what: "\(fitnessReadyLeadCopy(rhrDays: repo.days.suffix(7).compactMap { $0.restingHr }.count, hasAge: profile.age > 0, hasSex: !profile.sex.isEmpty))", symbol: "figure.run")
+                if refreshing {
+                    ProgressView().controlSize(.small).tint(StrandPalette.accent)
+                } else {
+                    Button {
+                        guard !refreshing else { return }
+                        refreshing = true
+                        Task {
+                            _ = await intelligence.recomputeFitnessAgeOnly()
+                            await load()
+                            refreshing = false
+                        }
+                    } label: {
+                        Label("Refresh Fitness Age", systemImage: "arrow.clockwise")
+                            .font(StrandFont.subhead)
+                            .foregroundStyle(StrandPalette.accent)
+                    }
+                    .tapButtonStyle(.plain)
+                }
+            }
+        } else {
+            ComingSoon(what: "Import your history first. A WHOOP export in Data Sources fills every metric you can explore here in about a minute.")
+        }
+    }
+
+    /// The History sheet: the window's stats, every reading with its source, and what correlates.
+    private func historySheet(effectiveRange: ExploreRange,
+                              rawWindow: [(day: String, value: Double)],
+                              windowed: [(day: String, value: Double)]) -> some View {
+        NavigationStack {
+            ScrollView {
+                VStack(alignment: .leading, spacing: NoopMetrics.sectionGap) {
+                    if loaded && !windowed.isEmpty {
+                        statRow(effectiveRange: effectiveRange, windowed: windowed)
+                        // Steps summaries are bucketed; the provenance table stays one row per observed day.
+                        readingsTable(windowed: isStepsDetail ? rawWindow : windowed)
+                    } else {
+                        MetricDetailChartEmpty().frame(height: 180)
+                    }
+                    correlationCard
+                }
+                .padding(NoopMetrics.screenPadding)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            .background(StrandPalette.surfaceBase.ignoresSafeArea())
+            .navigationTitle(Text("History"))
+            #if os(iOS)
+            .navigationBarTitleDisplayMode(.inline)
+            #endif
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button(String(localized: "Done")) { showHistory = false }
+                }
+            }
+        }
+        #if os(macOS)
+        .frame(minWidth: 520, minHeight: 620)
+        #endif
     }
 }

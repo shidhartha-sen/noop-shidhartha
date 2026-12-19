@@ -1,5 +1,9 @@
 package com.noop.ui
 
+import androidx.compose.material.icons.filled.History
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -2021,6 +2025,11 @@ fun VitalDetailScreen(vm: AppViewModel, key: String, embedded: Boolean = false) 
     }
     // Embedded (on the Sleep screen, under "Trends") it opens on a week; pushed as a page, on a month.
     var range by remember { mutableStateOf(if (embedded) VitalDetailRange.WEEK else VitalDetailRange.MONTH) }
+    // How many whole windows the page has stepped back from the newest reading (0 = the latest window).
+    // The ‹ › buttons move it; picking a range resets it. ALL has no window to step.
+    var windowOffset by remember(key) { mutableStateOf(0) }
+    // True while the History sheet (stats and every reading with its source) is up.
+    var showHistory by remember(key) { mutableStateOf(false) }
 
     // The subtitle tracks how much history the metric has, so we never promise a "historical trend" the
     // view isn't showing: Fitness Age with no reading yet -> what it still needs; ANY metric with a single
@@ -2046,17 +2055,24 @@ fun VitalDetailScreen(vm: AppViewModel, key: String, embedded: Boolean = false) 
     } else null
     if (showInfo && detail != null) MetricInfoSheet(key, detail.title) { showInfo = false }
     VitalDetailFrame(
-        trailing = if (scoreActions) ({
-            HeaderActionPair(
-                shareText = shareText,
-                icon = Icons.Outlined.Info,
-                label = uiString(R.string.l10n_today_screen_how_domain_label_is_calculated_8897768c, detail?.title ?: ""),
-                onClick = { showInfo = true },
-            )
+        trailing = if (scoreActions || !embedded) ({
+            Row(horizontalArrangement = Arrangement.spacedBy(Metrics.space8), verticalAlignment = Alignment.CenterVertically) {
+                if (scoreActions) {
+                    HeaderActionPair(
+                        shareText = shareText,
+                        icon = Icons.Outlined.Info,
+                        label = uiString(R.string.l10n_today_screen_how_domain_label_is_calculated_8897768c, detail?.title ?: ""),
+                        onClick = { showInfo = true },
+                    )
+                }
+                if (!embedded) HistoryHeaderButton(onClick = { showHistory = true })
+            }
         }) else null,
         embedded = embedded,
         title = detail?.title ?: if (isStepsDetail) uiString(R.string.l10n_health_screen_steps_cdde4f20) else "Vital Signs",
         subtitle = when {
+            // The page leads with the value and its date, which already say what the subtitle did.
+            !embedded -> null
             isStepsDetail -> uiString(R.string.steps_history)
             key == "fitness_age" && loadedPoints == 0 -> "What your Fitness Age still needs."
             loadedPoints == 1 -> "Your latest reading — trend to follow."
@@ -2075,6 +2091,10 @@ fun VitalDetailScreen(vm: AppViewModel, key: String, embedded: Boolean = false) 
             return@VitalDetailFrame
         }
         if (detail == null || detail.points.isEmpty()) {
+            if (!embedded) {
+                MetricDetailHeader(number = null, unit = null, dateLine = null, status = null)
+                MetricDetailChartEmpty(Modifier.height(Metrics.chartHeight))
+            }
             if (isStepsDetail) {
                 DataPendingNote(title = uiString(R.string.steps_empty_title), body = uiString(R.string.steps_empty_body))
                 return@VitalDetailFrame
@@ -2157,14 +2177,37 @@ fun VitalDetailScreen(vm: AppViewModel, key: String, embedded: Boolean = false) 
         // The trend chart, the "N readings" header, AND the readings table all derive from this ONE
         // windowed list, so the count and the rows can never disagree (task #8). filteredPoints is just
         // its (day, value) projection for the existing chart/stat code.
-        val filteredReadings = remember(detail, effectiveRange, isStepsDetail) {
-            if (isStepsDetail) filterStepReadings(detail.readings, effectiveRange)
-            else filterVitalReadings(detail.readings, effectiveRange)
+        // The history up to the window the ‹ › buttons stepped to; the range is then sliced back from its end.
+        val anchored = remember(detail, effectiveRange, windowOffset) {
+            anchorVitalReadings(detail.readings, effectiveRange, windowOffset)
         }
-        val stepsSeries = remember(detail, effectiveRange, isStepsDetail) {
-            if (isStepsDetail) projectStepsDetail(detail.readings, effectiveRange) else null
+        val filteredReadings = remember(anchored, effectiveRange, isStepsDetail) {
+            if (isStepsDetail) filterStepReadings(anchored, effectiveRange)
+            else filterVitalReadings(anchored, effectiveRange)
+        }
+        val stepsSeries = remember(anchored, effectiveRange, isStepsDetail) {
+            if (isStepsDetail) projectStepsDetail(anchored, effectiveRange) else null
         }
         val filteredPoints = stepsSeries?.points ?: filteredReadings.map { it.day to it.value }
+        if (!embedded) {
+            VitalDetailPage(
+                key = key,
+                detail = detail,
+                filteredReadings = filteredReadings,
+                stepsSeries = stepsSeries,
+                effectiveRange = effectiveRange,
+                unlockedRanges = unlockedRanges,
+                canGoForward = windowOffset > 0,
+                onSelectRange = { range = it; windowOffset = 0 },
+                onBack = { windowOffset += 1 },
+                onForward = { windowOffset = maxOf(0, windowOffset - 1) },
+                effortScale = effortScale,
+                showHistory = showHistory,
+                onDismissHistory = { showHistory = false },
+                strapId = vm.activeStrapId,
+            )
+            return@VitalDetailFrame
+        }
         if (filteredPoints.isEmpty() || (!isStepsDetail && filteredPoints.size < 2)) {
             DataPendingNote(
                 title = uiString(R.string.l10n_health_screen_not_enough_history_in_this_range_2da72f80),
@@ -2407,7 +2450,7 @@ fun VitalDetailScreen(vm: AppViewModel, key: String, embedded: Boolean = false) 
 private fun VitalDetailFrame(
     embedded: Boolean,
     title: String,
-    subtitle: String,
+    subtitle: String?,
     topBackground: (@Composable () -> Unit)?,
     fullBleedBackground: Boolean,
     trailing: (@Composable () -> Unit)? = null,
@@ -2428,6 +2471,195 @@ private fun VitalDetailFrame(
             trailing = trailing,
             content = content,
         )
+    }
+}
+
+/**
+ * The pushed detail page: the value and its state, the smoothed chart, the range stepper, then what the
+ * metric is and how to improve it. The window's stats and every reading with its source sit behind the
+ * History button, so the page leads with the one trend it is about. Twin of iOS `detailPage`.
+ */
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
+@Composable
+private fun VitalDetailPage(
+    key: String,
+    detail: VitalDetailModel,
+    filteredReadings: List<VitalReading>,
+    stepsSeries: StepsDetailUiSeries?,
+    effectiveRange: VitalDetailRange,
+    unlockedRanges: List<VitalDetailRange>,
+    canGoForward: Boolean,
+    onSelectRange: (VitalDetailRange) -> Unit,
+    onBack: () -> Unit,
+    onForward: () -> Unit,
+    effortScale: EffortScale,
+    showHistory: Boolean,
+    onDismissHistory: () -> Unit,
+    strapId: String,
+) {
+    val latest = filteredReadings.lastOrNull()
+    val longDate = remember { java.time.format.DateTimeFormatter.ofPattern("d MMM yyyy", java.util.Locale.getDefault()) }
+    val shortDate = remember { java.time.format.DateTimeFormatter.ofPattern("d MMM", java.util.Locale.getDefault()) }
+    fun fmtDay(day: String, f: java.time.format.DateTimeFormatter) =
+        runCatching { java.time.LocalDate.parse(day).format(f) }.getOrDefault(day)
+    val headValue = if (stepsSeries != null) stepsSeries.points.lastOrNull()?.second else latest?.value
+    val dateLine = when {
+        stepsSeries != null -> stepsSeries.selectionLabels.lastOrNull()
+        latest != null -> fmtDay(latest.day, longDate)
+        else -> null
+    }
+    val status = if (latest != null && stepsSeries == null) {
+        metricDetailStatus(key, detail.readings, latest.day, latest.value, effortScale, detail.color)
+    } else null
+    MetricDetailHeader(
+        number = headValue?.let { detail.format(it) },
+        unit = detail.unit,
+        dateLine = dateLine,
+        status = status,
+    )
+    when {
+        latest == null -> MetricDetailChartEmpty(Modifier.height(Metrics.chartHeight))
+        stepsSeries != null -> {
+            // Steps keep their calendar-bucketed bar chart: a day, week or month is one observation there.
+            Box(modifier = Modifier.clearAndSetSemantics { contentDescription = stepsSeries.accessibilitySummary }) {
+                BarChart(
+                    values = stepsSeries.points.map { it.second },
+                    modifier = Modifier.height(300.dp),
+                    color = detail.color,
+                    selectionEnabled = true,
+                    selectionLabels = stepsSeries.selectionLabels,
+                    axisStep = 5000.0,
+                    showValueLabels = effectiveRange == VitalDetailRange.WEEK || effectiveRange == VitalDetailRange.TWO_WEEK,
+                    largeSelectionReadout = true,
+                    formatValue = { value ->
+                        if (stepsSeries.granularity == com.noop.analytics.StepsDetailGranularity.DAILY) stepsBucketValueLabel(value, stepsSeries.granularity)
+                        else uiString(R.string.steps_chart_mean, java.text.NumberFormat.getIntegerInstance().format(value))
+                    },
+                )
+            }
+        }
+        else -> {
+            val segments = if (key == "vo2max_est") vo2MaxTrendSegmentIds(filteredReadings) else null
+            val points = remember(filteredReadings, detail.readings, segments) {
+                metricDetailPoints(filteredReadings, metricDetailLead(detail.readings, filteredReadings.first().day), segments)
+            }
+            val reference = remember(detail.readings, key, latest) {
+                vitalBaseline(key, detail.readings)
+                    ?: if (key == "skin" && !com.noop.analytics.VitalBands.isAbsoluteSkinTemp(latest.value)) 0.0 else null
+            }
+            val readingsLabel = pluralStringResource(R.plurals.metric_detail_readings, filteredReadings.size, filteredReadings.size)
+            MetricDetailChart(
+                points = points,
+                color = detail.color,
+                reference = reference,
+                formatValue = { detail.format(it) },
+                description = listOf(detail.title, readingsLabel, "${detail.format(latest.value)} ${detail.unit}".trim()).joinToString(", "),
+                modifier = Modifier.fillMaxWidth().height(Metrics.chartHeight + 60.dp),
+            )
+            if (key == "vo2max_est" && vo2MaxTrendHasBreak(filteredReadings)) {
+                Text(uiString(R.string.vo2max_method_change_caption), style = NoopType.footnote, color = Palette.textTertiary)
+            }
+            MetricDetailChartLegend(detail.color)
+        }
+    }
+    MetricDetailRangeStepper(
+        selected = effectiveRange,
+        unlocked = unlockedRanges,
+        canGoBack = effectiveRange != VitalDetailRange.ALL &&
+            (filteredReadings.firstOrNull()?.day ?: "") > (detail.readings.firstOrNull()?.day ?: ""),
+        canGoForward = canGoForward,
+        onSelect = onSelectRange,
+        onBack = onBack,
+        onForward = onForward,
+    )
+    if (latest != null) {
+        val first = filteredReadings.first()
+        val count = pluralStringResource(R.plurals.metric_detail_readings, filteredReadings.size, filteredReadings.size)
+        Text(
+            uiString(R.string.metric_detail_caption, fmtDay(first.day, shortDate), fmtDay(latest.day, longDate), count),
+            style = NoopType.footnote,
+            color = Palette.textTertiary,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.fillMaxWidth(),
+        )
+    }
+    if (unlockedRanges.size < VitalDetailRange.entries.size) {
+        Text(
+            uiString(if (stepsSeries != null) R.string.steps_ranges_hint else R.string.l10n_health_screen_longer_ranges_unlock_as_more_history_d7da5fee),
+            style = NoopType.footnote,
+            color = Palette.textTertiary,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.fillMaxWidth(),
+        )
+    }
+    detail.fallbackNote?.let { note ->
+        NoopCard { Text(note, style = NoopType.footnote, color = Palette.textSecondary) }
+    }
+    MetricGuide.forKey(key)?.let { MetricGuideSections(detail.title, it, detail.color) }
+
+    if (showHistory) {
+        val sheetState = androidx.compose.material3.rememberModalBottomSheetState(skipPartiallyExpanded = true)
+        androidx.compose.material3.ModalBottomSheet(
+            onDismissRequest = onDismissHistory,
+            sheetState = sheetState,
+            containerColor = Palette.surfaceBase,
+        ) {
+            val rows = remember(filteredReadings, detail, strapId) {
+                vitalReadingRows(filteredReadings, detail.unit, strapId, detail.format)
+            }
+            val values = (stepsSeries?.points?.map { it.second } ?: filteredReadings.map { it.value })
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .verticalScroll(androidx.compose.foundation.rememberScrollState())
+                    .padding(horizontal = Metrics.space16)
+                    .padding(bottom = Metrics.space24),
+                verticalArrangement = Arrangement.spacedBy(Metrics.space16),
+            ) {
+                Text(uiString(R.string.metric_detail_history), style = NoopType.headline, color = Palette.textPrimary)
+                if (values.isEmpty()) {
+                    MetricDetailChartEmpty(Modifier.height(180.dp))
+                } else {
+                    NoopCard {
+                        Row(modifier = Modifier.fillMaxWidth()) {
+                            listOf(
+                                uiString(R.string.steps_min) to values.minOrNull(),
+                                uiString(R.string.steps_avg) to values.average(),
+                                uiString(R.string.steps_max) to values.maxOrNull(),
+                            ).forEach { (label, v) ->
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Overline(label, color = Palette.textTertiary)
+                                    Text(
+                                        text = v?.let { "${detail.format(it)} ${detail.unit}".trim() } ?: "—",
+                                        style = NoopType.bodyNumber,
+                                        color = Palette.textPrimary,
+                                    )
+                                }
+                            }
+                        }
+                    }
+                    VitalReadingsTable(rows = rows)
+                }
+            }
+        }
+    }
+}
+
+/** The History control in the detail header, drawn like [HeaderActionPair]'s single button. */
+@Composable
+private fun HistoryHeaderButton(onClick: () -> Unit) {
+    val label = uiString(R.string.metric_detail_history)
+    Box(
+        modifier = Modifier
+            .size(44.dp)
+            .clip(CircleShape)
+            .background(Palette.cardTop)
+            .border(1.dp, Palette.cardHighlight, CircleShape)
+            .clickable(onClickLabel = label, onClick = onClick)
+            .semantics { contentDescription = label },
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(Icons.Filled.History, contentDescription = null, tint = Palette.textPrimary, modifier = Modifier.size(Metrics.iconSmall))
     }
 }
 
