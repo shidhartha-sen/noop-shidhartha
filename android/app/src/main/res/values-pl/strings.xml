@@ -3037,4 +3037,18 @@
     <string name="metric_guide_pace_night_to_night">Z nocy na noc</string>
     <string name="metric_guide_pace_weeks_4_8">4–8 tygodni</string>
     <string name="metric_guide_pace_weeks_2_6">2–6 tygodni</string>
+    <string name="settings_hub_screen_subtitle">Twoje wyniki, twoja opaska i działanie NOOP. Wszystko na tym telefonie.</string>
+    <string name="settings_hub_back">Wstecz</string>
+    <string name="settings_hub_features">Cechy</string>
+    <string name="settings_hub_experimental">Eksperymentalny</string>
+    <string name="settings_hub_profile_subtitle">Ciało, wiek i strefy tętna</string>
+    <string name="settings_hub_units_subtitle">Odległość, wzrost, waga itp.</string>
+    <string name="settings_hub_appearance_subtitle">Motyw, kolory i ikona aplikacji</string>
+    <string name="settings_hub_features_subtitle">Nawodnienie, dziennik i treningi</string>
+    <string name="settings_hub_strap_subtitle">Nazwa, połączenie i dziennik opaski</string>
+    <string name="settings_hub_recovery_subtitle">Ponownie ustal bazę regeneracji</string>
+    <string name="settings_hub_backup_subtitle">Eksportuj lub importuj wszystkie dane</string>
+    <string name="settings_hub_test_centre_subtitle">Testy, dziennik opaski i sondy</string>
+    <string name="settings_hub_experimental_subtitle">Wczesne funkcje i diagnostyka</string>
+    <string name="settings_hub_about_subtitle">Wersja, pomoc i podziękowania</string>
 </resources>

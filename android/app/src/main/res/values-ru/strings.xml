@@ -2916,4 +2916,18 @@
     <string name="metric_guide_pace_night_to_night">От ночи к ночи</string>
     <string name="metric_guide_pace_weeks_4_8">4–8 недель</string>
     <string name="metric_guide_pace_weeks_2_6">2–6 недель</string>
+    <string name="settings_hub_screen_subtitle">Ваши показатели, ваш браслет и как работает NOOP. Всё на этом телефоне.</string>
+    <string name="settings_hub_back">Назад</string>
+    <string name="settings_hub_features">Функции</string>
+    <string name="settings_hub_experimental">Экспериментальный</string>
+    <string name="settings_hub_profile_subtitle">Тело, возраст и зоны пульса</string>
+    <string name="settings_hub_units_subtitle">Расстояние, рост, вес и т. д.</string>
+    <string name="settings_hub_appearance_subtitle">Тема, цвета и значок приложения</string>
+    <string name="settings_hub_features_subtitle">Вода, дневник и тренировки</string>
+    <string name="settings_hub_strap_subtitle">Имя, подключение и журнал браслета</string>
+    <string name="settings_hub_recovery_subtitle">Заново определить базовое восстановление</string>
+    <string name="settings_hub_backup_subtitle">Экспорт или импорт всех ваших данных</string>
+    <string name="settings_hub_test_centre_subtitle">Тесты, журнал браслета и проверки</string>
+    <string name="settings_hub_experimental_subtitle">Ранние функции и диагностика</string>
+    <string name="settings_hub_about_subtitle">Версия, справка и благодарности</string>
 </resources>

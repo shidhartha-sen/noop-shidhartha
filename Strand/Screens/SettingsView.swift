@@ -245,82 +245,25 @@ struct SettingsView: View {
     /// cannot disagree about what "unset" means.
     @AppStorage(UpdateWatch.Keys.enabled) private var autoCheckUpdates = UpdateAvailability.defaultEnabled
     @Environment(\.openURL) private var openURL
-    /// Whether the "Advanced" disclosure (Recovery, Test Centre, experimental probes, Backup &
-    /// restore) is expanded. Default FALSE so a first-run user lands on the handful of everyday
-    /// sections (profile, units, appearance, strap, features) instead of the full wall of 11 cards
-    /// (S3). Nothing is removed; every section below stays one tap away by expanding this group.
-    /// Persisted so it remembers the user's choice; mirrors the Android `noop.settingsAdvancedOpen` key.
-    @AppStorage(SettingsDisclosureDefaults.advancedOpenKey) private var advancedOpen = SettingsDisclosureDefaults.advancedOpenDefault
 
     var body: some View {
         ScreenScaffold(title: "Settings",
                        subtitle: "Your numbers, your strap, and how NOOP works. All on \(Platform.deviceNounPhrase).",
                        // The day-of-sky liquid backdrop, matching Today / Health / Sleep / Trends / Devices:
                        // a fixed, full-bleed time-of-day sky behind the scroll content (it does not scroll).
-                       // Settings' own frosted cards sit on the dark canvas below the sky band, unchanged.
                        topBackground: liquidScaffoldSky()) {
-            // Settings reads airier than the dashboards: cards further apart, rows at Apple Settings text
-            // size (17 pt body) with roomier ~60 pt rows and hairline dividers.
-            VStack(alignment: .leading, spacing: NoopMetrics.sectionSpacing + NoopMetrics.space4) {
-                // Everyday sections stay expanded (S3): the ones a first-run user actually needs.
-                profileCard.staggeredAppear(index: 0)
-                unitsCard.staggeredAppear(index: 1)
-                appearanceCard.staggeredAppear(index: 2)
-                strapCard.staggeredAppear(index: 3)
-                #if os(iOS)
-                liveNotificationsCard.staggeredAppear(index: 3)
-                #endif
-                streakCard.staggeredAppear(index: 4)
-                featuresCard.staggeredAppear(index: 5)
-                #if os(iOS)
-                syncCard.staggeredAppear(index: 6)
-                #endif
-
-                // Lower-frequency sections collapse behind a single default-closed disclosure so the
-                // screen opens at ~6 sections instead of 11. Nothing is removed; every section here
-                // (Recovery / advanced scoring, Test Centre, the experimental probes + raw-capture, and
-                // Backup & restore) stays one tap away. Modelled on the Test Centre "Advanced" group.
-                SettingsDisclosureGroup(
-                    title: "Advanced",
-                    subtitle: "Recovery, HRV tuning, Test Centre, experimental probes, and backup. Tucked away to keep the everyday screen tidy.",
-                    isExpanded: $advancedOpen
-                ) {
-                    recoveryCard
-                    hrvCard   // #518: Continuous HRV capture + HRV window moved here out of the always-visible Strap card
-                    testCentreCard
-                    experimentalCard
-                    backupCard
-                }
-                .staggeredAppear(index: 6)
-
-                // About stays expanded at the foot (version, links and the help sheets people return to).
-                aboutCard.staggeredAppear(index: 7)
+            // The landing page is a grouped list: one row per section, each opening the page that holds
+            // its controls. Nothing was removed from Settings; every section moved one tap down.
+            VStack(alignment: .leading, spacing: NoopMetrics.space4) {
+                hubGroupYou.staggeredAppear(index: 0)
+                hubGroupStrap.staggeredAppear(index: 1)
+                hubGroupData.staggeredAppear(index: 2)
+                hubGroupLab.staggeredAppear(index: 3)
+                hubGroupAbout.staggeredAppear(index: 4)
             }
         }
-        .alert(backupAlertTitle, isPresented: $showBackupAlert) {
-            Button("OK", role: .cancel) { }
-        } message: {
-            Text(backupAlertMessage)
-        }
-        // Title and buttons reuse catalogue strings that already carry all nine locales, rather than
-        // minting new copy that would ship English everywhere until someone translated it. The message
-        // below is where the specifics live. (#1807)
-        .alert("Backup problem", isPresented: $showOversizeRestoreConfirm) {
-            Button("Restore") { runImport(allowOversize: true) }
-            Button("Cancel", role: .cancel) { }
-        } message: {
-            Text(oversizeRestoreMessage)
-        }
-        .confirmationDialog("Recalibrate your Charge baseline?",
-                            isPresented: $showRecalibrateConfirm, titleVisibility: .visible) {
-            Button("Recalibrate") { recalibrateHrvBaseline() }
-            Button("Cancel", role: .cancel) { }
-        } message: {
-            Text("This restarts the roughly 4-night build-up for Charge and your HRV baseline. Your history stays. Use it if a bad first week, like wearing it while sick, set your baseline off.")
-        }
-        // #174: the switch going OFF is the moment to offer the undo. Declining leaves the flags set and
-        // says so — which is still an improvement on the old behaviour, where the same tap silently left
-        // them set with no indication either way.
+        // #174: the switch going OFF is the moment to offer the undo. The R22 switch is reached from more
+        // than one page, so this dialog stays on the hub, which is in the navigation stack under all of them.
         .confirmationDialog("Clear the R22 flags on your strap?",
                             isPresented: $confirmingDeepDataDisable, titleVisibility: .visible) {
             Button("Clear flags on strap") { model.ble.disableWhoop5DeepData() }
@@ -328,35 +271,174 @@ struct SettingsView: View {
         } message: {
             Text("Turning this switch off only stops NOOP sending the unlock. The flags it already wrote stay on the strap until something clears them. NOOP can write the off value to all 16 now and read each one back so you can see what the strap actually stores. Needs the strap connected and bonded.")
         }
-        .confirmationDialog("Mark optical experiment phase",
-                            isPresented: $showOpticalPhasePicker, titleVisibility: .visible) {
-            ForEach(PuffinOpticalExperimentPhase.allCases, id: \.self) { phase in
-                Button(phase.displayName) { markOpticalPhase(phase) }
+    }
+
+    // MARK: - Hub
+
+    private var hubGroupYou: some View {
+        SettingsHubGroup {
+            hubLink("Profile", subtitle: "Body, age and heart rate zones",
+                    icon: "person.fill", tint: StrandPalette.tileBlue) {
+                settingsPage("Profile") { profileCard; streakCard }
+                    .sheet(isPresented: $showStepsCalibration) {
+                        StepsCalibrationSheet(repo: model.repo, onClose: { showStepsCalibration = false })
+                            .environmentObject(profile)
+                    }
             }
-            Button("Cancel", role: .cancel) { }
+            SettingsHubDivider()
+            hubLink("Units", subtitle: "Distance, height, weight, etc.",
+                    icon: "ruler.fill", tint: StrandPalette.tileAmber) {
+                settingsPage("Units") { unitsCard }
+            }
+            SettingsHubDivider()
+            hubLink("Appearance", subtitle: "Theme, colours and app icon",
+                    icon: "paintbrush.fill", tint: StrandPalette.tileIndigo) {
+                settingsPage("Appearance") { appearanceCard }
+            }
+            SettingsHubDivider()
+            hubLink("Features", subtitle: "Hydration, journal and workouts",
+                    icon: "square.grid.2x2.fill", tint: StrandPalette.tileViolet) {
+                settingsPage("Features") { featuresCard }
+            }
+        }
+    }
+
+    private var hubGroupStrap: some View {
+        SettingsHubGroup {
+            hubLink("Strap", subtitle: "Name, connection and strap log",
+                    icon: "antenna.radiowaves.left.and.right", tint: StrandPalette.tileSky) {
+                settingsPage("Strap") { strapCard }
+            }
+            #if os(iOS)
+            SettingsHubDivider()
+            hubLink("Live notifications", subtitle: "Lock Screen and Dynamic Island",
+                    icon: "bell.badge.fill", tint: StrandPalette.tileRed) {
+                settingsPage("Live notifications") { liveNotificationsCard }
+            }
+            SettingsHubDivider()
+            hubLink("Sync", subtitle: "While your strap history downloads",
+                    icon: "arrow.triangle.2.circlepath", tint: StrandPalette.tileGreen) {
+                settingsPage("Sync") { syncCard }
+            }
+            #endif
+        }
+    }
+
+    private var hubGroupData: some View {
+        SettingsHubGroup {
+            hubLink("Recovery", subtitle: "Re-learn your recovery baseline",
+                    icon: "heart.fill", tint: StrandPalette.tileCoral) {
+                settingsPage("Recovery") { recoveryCard }
+                    .confirmationDialog("Recalibrate your Charge baseline?",
+                                        isPresented: $showRecalibrateConfirm, titleVisibility: .visible) {
+                        Button("Recalibrate") { recalibrateHrvBaseline() }
+                        Button("Cancel", role: .cancel) { }
+                    } message: {
+                        Text("This restarts the roughly 4-night build-up for Charge and your HRV baseline. Your history stays. Use it if a bad first week, like wearing it while sick, set your baseline off.")
+                    }
+            }
+            SettingsHubDivider()
+            hubLink("HRV", subtitle: "Capture and averaging window",
+                    icon: "waveform.path.ecg", tint: StrandPalette.tilePink) {
+                settingsPage("HRV") { hrvCard }
+            }
+            SettingsHubDivider()
+            hubLink("Backup & restore", subtitle: "Export or import all your data",
+                    icon: "externaldrive.fill", tint: StrandPalette.tileOrange) {
+                settingsPage("Backup & restore") { backupCard }
+                    // Title and buttons reuse catalogue strings that already carry all nine
+                    // locales, rather than minting new copy. The message is where the specifics
+                    // live. (#1807)
+                    .alert("Backup problem", isPresented: $showOversizeRestoreConfirm) {
+                        Button("Restore") { runImport(allowOversize: true) }
+                        Button("Cancel", role: .cancel) { }
+                    } message: {
+                        Text(oversizeRestoreMessage)
+                    }
+            }
+        }
+    }
+
+    private var hubGroupLab: some View {
+        SettingsHubGroup {
+            hubLink("Test Centre", subtitle: "Tests, strap log and probes",
+                    icon: "testtube.2", tint: StrandPalette.tileYellow) {
+                TestCentreView()
+            }
+            SettingsHubDivider()
+            hubLink("Experimental", subtitle: "Early features and diagnostics",
+                    icon: "flask.fill", tint: StrandPalette.tileGray) {
+                settingsPage("Experimental", showsSectionHeaders: true) { experimentalCard }
+                    .confirmationDialog("Mark optical experiment phase",
+                                        isPresented: $showOpticalPhasePicker, titleVisibility: .visible) {
+                        ForEach(PuffinOpticalExperimentPhase.allCases, id: \.self) { phase in
+                            Button(phase.displayName) { markOpticalPhase(phase) }
+                        }
+                        Button("Cancel", role: .cancel) { }
+                    } message: {
+                        Text("A marker starts the selected phase and ends the previous one. This only timestamps the local capture file; it sends nothing to the strap.")
+                    }
+            }
+        }
+    }
+
+    private var hubGroupAbout: some View {
+        SettingsHubGroup {
+            hubLink("About", subtitle: "Version, help and credits",
+                    icon: "info.circle.fill", tint: StrandPalette.tileGray) {
+                settingsPage("About") { aboutCard }
+                    .sheet(isPresented: $showWhatsNew) {
+                        WhatsNewView(onClose: { showWhatsNew = false })
+                    }
+                    .sheet(isPresented: $showScoringGuide) {
+                        ScoringGuideView(onClose: { showScoringGuide = false })
+                    }
+                    .sheet(isPresented: $showHowNoopWorks) {
+                        HowNoopWorksView(onClose: { showHowNoopWorks = false })
+                    }
+                    .sheet(isPresented: $showAppleWatchSetup) {
+                        AppleWatchSetupView(onClose: { showAppleWatchSetup = false })
+                    }
+                    #if os(iOS)
+                    .sheet(isPresented: $showDiagnostics) {
+                        DiagnosticsSheet(onClose: { showDiagnostics = false })
+                    }
+                    #endif
+            }
+        }
+    }
+
+    /// One hub row that pushes `destination`.
+    private func hubLink<Destination: View>(_ title: LocalizedStringKey, subtitle: LocalizedStringKey,
+                                            icon: String, tint: Color,
+                                            @ViewBuilder destination: () -> Destination) -> some View {
+        NavigationLink(destination: destination()) {
+            SettingsHubRowLabel(systemImage: icon, tint: tint, title: title, subtitle: subtitle)
+        }
+        .tapButtonStyle(LiquidPressStyle())
+    }
+
+    /// A Settings page: the section's own title as the page header, then its card(s). A page that holds
+    /// one section hides that card's own header, so the title is not printed twice; a page that gathers
+    /// several sections keeps each one's header.
+    private func settingsPage<Content: View>(_ title: LocalizedStringKey, showsSectionHeaders: Bool = false,
+                                             @ViewBuilder content: () -> Content) -> some View {
+        let sections = content()
+        return ScreenScaffold(title: title) {
+            VStack(alignment: .leading, spacing: NoopMetrics.sectionSpacing + NoopMetrics.space4) {
+                sections
+            }
+            .environment(\.settingsSectionHeaderHidden, !showsSectionHeaders)
+        }
+        // The shared result alert. Several pages raise it (backup, app icon, recalibrate, sensor export),
+        // and only the page on screen exists, so attaching it here gives exactly one presenter.
+        .alert(backupAlertTitle, isPresented: $showBackupAlert) {
+            Button("OK", role: .cancel) { }
         } message: {
-            Text("A marker starts the selected phase and ends the previous one. This only timestamps the local capture file; it sends nothing to the strap.")
-        }
-        .sheet(isPresented: $showWhatsNew) {
-            WhatsNewView(onClose: { showWhatsNew = false })
-        }
-        .sheet(isPresented: $showScoringGuide) {
-            ScoringGuideView(onClose: { showScoringGuide = false })
-        }
-        .sheet(isPresented: $showHowNoopWorks) {
-            HowNoopWorksView(onClose: { showHowNoopWorks = false })
-        }
-        .sheet(isPresented: $showAppleWatchSetup) {
-            AppleWatchSetupView(onClose: { showAppleWatchSetup = false })
-        }
-        .sheet(isPresented: $showStepsCalibration) {
-            StepsCalibrationSheet(repo: model.repo, onClose: { showStepsCalibration = false })
-                .environmentObject(profile)
+            Text(backupAlertMessage)
         }
         #if os(iOS)
-        .sheet(isPresented: $showDiagnostics) {
-            DiagnosticsSheet(onClose: { showDiagnostics = false })
-        }
+        .navigationBarTitleDisplayMode(.inline)
         #endif
     }
 
@@ -2780,62 +2862,13 @@ struct SettingsView: View {
 
 // MARK: - Advanced disclosure (S3)
 
-/// The persisted defaults for the Settings "Advanced" disclosure. Pulled out so the one fact that must
-/// never regress, that a fresh install lands COLLAPSED, is a single testable constant. The key matches
+/// The persisted defaults for the former Settings "Advanced" disclosure. The landing page is now a
+/// grouped list with no disclosure, but the key stays reserved so an older backup that carries it, and
+/// the Android twin, keep agreeing on its name and default. A fresh install would land COLLAPSED. The key matches
 /// the Android `SettingsDisclosurePrefs.KEY` suffix so a backup/restore round-trip carries the choice.
 enum SettingsDisclosureDefaults {
     static let advancedOpenKey = "settingsAdvancedOpen"
     static let advancedOpenDefault = false
-}
-
-/// A collapsible group that tucks the lower-frequency settings sections behind one tap. It is NOT a
-/// section card itself (the cards it wraps keep their own `SettingsSection` chrome). It's just a
-/// header row + a default-collapsed reveal, modelled on the Test Centre "Advanced" group. Nothing is
-/// removed: collapsed simply means the wrapped sections aren't drawn until the row is tapped open.
-/// A custom header (not SwiftUI's `DisclosureGroup`) is used so it matches NOOP's near-black
-/// instrument look, which the system control's tint and inset don't.
-private struct SettingsDisclosureGroup<Content: View>: View {
-    let title: LocalizedStringKey
-    let subtitle: LocalizedStringKey
-    @Binding var isExpanded: Bool
-    @ViewBuilder var content: () -> Content
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: NoopMetrics.sectionSpacing) {
-            Button {
-                withAnimation(.easeInOut(duration: 0.2)) { isExpanded.toggle() }
-            } label: {
-                HStack(alignment: .center, spacing: NoopMetrics.space3) {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(title)
-                            .font(StrandFont.title2)
-                            .foregroundStyle(StrandPalette.textPrimary)
-                        Text(subtitle)
-                            .font(StrandFont.subhead)
-                            .foregroundStyle(StrandPalette.textSecondary)
-                            .fixedSize(horizontal: false, vertical: true)
-                            .multilineTextAlignment(.leading)
-                    }
-                    Spacer(minLength: NoopMetrics.space2)
-                    Image(systemName: "chevron.down")
-                        .font(.system(size: 14, weight: .semibold))
-                        .foregroundStyle(StrandPalette.textTertiary)
-                        .rotationEffect(.degrees(isExpanded ? 0 : -90))
-                        .accessibilityHidden(true)
-                }
-                .contentShape(Rectangle())
-            }
-            .tapButtonStyle(LiquidPressStyle())
-            .accessibilityLabel(title)
-            .accessibilityValue(isExpanded ? "Expanded" : "Collapsed")
-            .accessibilityHint("Shows the advanced settings sections")
-            .accessibilityAddTraits(.isButton)
-
-            if isExpanded {
-                content()
-            }
-        }
-    }
 }
 
 // MARK: - Section card
@@ -2848,9 +2881,13 @@ private struct SettingsSection<Content: View>: View {
     let blurb: LocalizedStringKey
     @ViewBuilder var content: () -> Content
 
+    /// Set on a Settings page that holds only this section: the page header already names it.
+    @Environment(\.settingsSectionHeaderHidden) private var headerHidden
+
     var body: some View {
         StrandCard(padding: NoopMetrics.space6) {
             VStack(alignment: .leading, spacing: NoopMetrics.space5) {
+                if !headerHidden {
                 VStack(alignment: .leading, spacing: NoopMetrics.space1) {
                     Text("Settings").strandOverline()
                     HStack(spacing: NoopMetrics.space2 + 2) {
@@ -2863,6 +2900,7 @@ private struct SettingsSection<Content: View>: View {
                             .foregroundStyle(StrandPalette.textPrimary)
                     }
                 }
+                }
                 Text(blurb)
                     .font(StrandFont.subhead)
                     .foregroundStyle(StrandPalette.textSecondary)
@@ -2870,6 +2908,18 @@ private struct SettingsSection<Content: View>: View {
                 content()
             }
         }
+    }
+}
+
+private struct SettingsSectionHeaderHiddenKey: EnvironmentKey {
+    static let defaultValue = false
+}
+
+extension EnvironmentValues {
+    /// True inside a Settings page that holds a single section, whose page header already names it.
+    var settingsSectionHeaderHidden: Bool {
+        get { self[SettingsSectionHeaderHiddenKey.self] }
+        set { self[SettingsSectionHeaderHiddenKey.self] = newValue }
     }
 }
 

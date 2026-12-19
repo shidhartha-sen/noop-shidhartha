@@ -3032,4 +3032,18 @@
     <string name="metric_guide_pace_night_to_night">Von Nacht zu Nacht</string>
     <string name="metric_guide_pace_weeks_4_8">4–8 Wochen</string>
     <string name="metric_guide_pace_weeks_2_6">2–6 Wochen</string>
+    <string name="settings_hub_screen_subtitle">Deine Werte, dein Band und wie NOOP funktioniert. Alles auf diesem Telefon.</string>
+    <string name="settings_hub_back">Zurück</string>
+    <string name="settings_hub_features">Funktionen</string>
+    <string name="settings_hub_experimental">Experimentell</string>
+    <string name="settings_hub_profile_subtitle">Körper, Alter und Herzfrequenzzonen</string>
+    <string name="settings_hub_units_subtitle">Distanz, Größe, Gewicht usw.</string>
+    <string name="settings_hub_appearance_subtitle">Design, Farben und App-Symbol</string>
+    <string name="settings_hub_features_subtitle">Trinken, Journal und Trainings</string>
+    <string name="settings_hub_strap_subtitle">Name, Verbindung und Band-Protokoll</string>
+    <string name="settings_hub_recovery_subtitle">Erholungs-Basiswert neu lernen</string>
+    <string name="settings_hub_backup_subtitle">Alle deine Daten exportieren oder importieren</string>
+    <string name="settings_hub_test_centre_subtitle">Tests, Band-Protokoll und Proben</string>
+    <string name="settings_hub_experimental_subtitle">Frühe Funktionen und Diagnose</string>
+    <string name="settings_hub_about_subtitle">Version, Hilfe und Danksagungen</string>
 </resources>

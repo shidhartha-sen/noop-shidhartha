@@ -2988,4 +2988,18 @@
     <string name="metric_guide_pace_night_to_night">每晚都在变</string>
     <string name="metric_guide_pace_weeks_4_8">4–8 周</string>
     <string name="metric_guide_pace_weeks_2_6">2–6 周</string>
+    <string name="settings_hub_screen_subtitle">你的数据、你的手环，以及 NOOP 的工作方式。全部在这部手机上。</string>
+    <string name="settings_hub_back">返回</string>
+    <string name="settings_hub_features">功能</string>
+    <string name="settings_hub_experimental">实验性</string>
+    <string name="settings_hub_profile_subtitle">身体、年龄和心率区间</string>
+    <string name="settings_hub_units_subtitle">距离、身高、体重等</string>
+    <string name="settings_hub_appearance_subtitle">主题、颜色和应用图标</string>
+    <string name="settings_hub_features_subtitle">饮水、日志和锻炼</string>
+    <string name="settings_hub_strap_subtitle">名称、连接和手环日志</string>
+    <string name="settings_hub_recovery_subtitle">重新学习你的恢复基线</string>
+    <string name="settings_hub_backup_subtitle">导出或导入你的全部数据</string>
+    <string name="settings_hub_test_centre_subtitle">测试、手环日志和探测</string>
+    <string name="settings_hub_experimental_subtitle">早期功能和诊断</string>
+    <string name="settings_hub_about_subtitle">版本、帮助和致谢</string>
 </resources>

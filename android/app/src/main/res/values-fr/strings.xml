@@ -3018,4 +3018,18 @@
     <string name="metric_guide_pace_night_to_night">D’une nuit à l’autre</string>
     <string name="metric_guide_pace_weeks_4_8">4 à 8 semaines</string>
     <string name="metric_guide_pace_weeks_2_6">2 à 6 semaines</string>
+    <string name="settings_hub_screen_subtitle">Vos chiffres, votre bracelet et le fonctionnement de NOOP. Tout sur ce téléphone.</string>
+    <string name="settings_hub_back">Retour</string>
+    <string name="settings_hub_features">Fonctionnalités</string>
+    <string name="settings_hub_experimental">Expérimental</string>
+    <string name="settings_hub_profile_subtitle">Corps, âge et zones de fréquence cardiaque</string>
+    <string name="settings_hub_units_subtitle">Distance, taille, poids, etc.</string>
+    <string name="settings_hub_appearance_subtitle">Thème, couleurs et icône de l’app</string>
+    <string name="settings_hub_features_subtitle">Hydratation, journal et entraînements</string>
+    <string name="settings_hub_strap_subtitle">Nom, connexion et journal du bracelet</string>
+    <string name="settings_hub_recovery_subtitle">Réapprendre votre référence de récupération</string>
+    <string name="settings_hub_backup_subtitle">Exporter ou importer toutes vos données</string>
+    <string name="settings_hub_test_centre_subtitle">Tests, journal du bracelet et sondes</string>
+    <string name="settings_hub_experimental_subtitle">Fonctions précoces et diagnostics</string>
+    <string name="settings_hub_about_subtitle">Version, aide et crédits</string>
 </resources>

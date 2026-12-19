@@ -3048,4 +3048,18 @@
     <string name="metric_guide_pace_night_to_night">Night to night</string>
     <string name="metric_guide_pace_weeks_4_8">4–8 weeks</string>
     <string name="metric_guide_pace_weeks_2_6">2–6 weeks</string>
+    <string name="settings_hub_screen_subtitle">Your numbers, your strap, and how NOOP works. All on this phone.</string>
+    <string name="settings_hub_back">Back</string>
+    <string name="settings_hub_features">Features</string>
+    <string name="settings_hub_experimental">Experimental</string>
+    <string name="settings_hub_profile_subtitle">Body, age and heart rate zones</string>
+    <string name="settings_hub_units_subtitle">Distance, height, weight, etc.</string>
+    <string name="settings_hub_appearance_subtitle">Theme, colours and app icon</string>
+    <string name="settings_hub_features_subtitle">Hydration, journal and workouts</string>
+    <string name="settings_hub_strap_subtitle">Name, connection and strap log</string>
+    <string name="settings_hub_recovery_subtitle">Re-learn your recovery baseline</string>
+    <string name="settings_hub_backup_subtitle">Export or import all your data</string>
+    <string name="settings_hub_test_centre_subtitle">Tests, strap log and probes</string>
+    <string name="settings_hub_experimental_subtitle">Early features and diagnostics</string>
+    <string name="settings_hub_about_subtitle">Version, help and credits</string>
 </resources>
