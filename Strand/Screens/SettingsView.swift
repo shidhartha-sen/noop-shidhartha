@@ -281,8 +281,7 @@ struct SettingsView: View {
 
     private var hubGroupYou: some View {
         SettingsHubGroup {
-            hubLink("Profile", subtitle: "Body, age and heart rate zones",
-                    icon: "person.fill", tint: StrandPalette.tileBlue) {
+            hubLink("Profile", icon: "person.fill", tint: StrandPalette.tileBlue) {
                 settingsPage("Profile") { profileCard; streakCard }
                     .sheet(isPresented: $showStepsCalibration) {
                         StepsCalibrationSheet(repo: model.repo, onClose: { showStepsCalibration = false })
@@ -290,18 +289,15 @@ struct SettingsView: View {
                     }
             }
             SettingsHubDivider()
-            hubLink("Units", subtitle: "Distance, height, weight, etc.",
-                    icon: "ruler.fill", tint: StrandPalette.tileAmber) {
+            hubLink("Units", icon: "ruler.fill", tint: StrandPalette.tileAmber) {
                 settingsPage("Units") { unitsCard }
             }
             SettingsHubDivider()
-            hubLink("Appearance", subtitle: "Theme, colours and app icon",
-                    icon: "paintbrush.fill", tint: StrandPalette.tileIndigo) {
+            hubLink("Appearance", icon: "paintbrush.fill", tint: StrandPalette.tileIndigo) {
                 settingsPage("Appearance") { appearanceCard }
             }
             SettingsHubDivider()
-            hubLink("Features", subtitle: "Hydration, journal and workouts",
-                    icon: "square.grid.2x2.fill", tint: StrandPalette.tileViolet) {
+            hubLink("Features", icon: "square.grid.2x2.fill", tint: StrandPalette.tileViolet) {
                 settingsPage("Features") { featuresCard }
             }
         }
@@ -309,19 +305,16 @@ struct SettingsView: View {
 
     private var hubGroupStrap: some View {
         SettingsHubGroup {
-            hubLink("Strap", subtitle: "Name, connection and strap log",
-                    icon: "antenna.radiowaves.left.and.right", tint: StrandPalette.tileSky) {
+            hubLink("Strap", icon: "antenna.radiowaves.left.and.right", tint: StrandPalette.tileSky) {
                 settingsPage("Strap") { strapCard }
             }
             #if os(iOS)
             SettingsHubDivider()
-            hubLink("Live notifications", subtitle: "Lock Screen and Dynamic Island",
-                    icon: "bell.badge.fill", tint: StrandPalette.tileRed) {
+            hubLink("Live notifications", icon: "bell.badge.fill", tint: StrandPalette.tileRed) {
                 settingsPage("Live notifications") { liveNotificationsCard }
             }
             SettingsHubDivider()
-            hubLink("Sync", subtitle: "While your strap history downloads",
-                    icon: "arrow.triangle.2.circlepath", tint: StrandPalette.tileGreen) {
+            hubLink("Sync", icon: "arrow.triangle.2.circlepath", tint: StrandPalette.tileGreen) {
                 settingsPage("Sync") { syncCard }
             }
             #endif
@@ -330,8 +323,7 @@ struct SettingsView: View {
 
     private var hubGroupData: some View {
         SettingsHubGroup {
-            hubLink("Recovery", subtitle: "Re-learn your recovery baseline",
-                    icon: "heart.fill", tint: StrandPalette.tileCoral) {
+            hubLink("Recovery", icon: "heart.fill", tint: StrandPalette.tileCoral) {
                 settingsPage("Recovery") { recoveryCard }
                     .confirmationDialog("Recalibrate your Charge baseline?",
                                         isPresented: $showRecalibrateConfirm, titleVisibility: .visible) {
@@ -342,13 +334,11 @@ struct SettingsView: View {
                     }
             }
             SettingsHubDivider()
-            hubLink("HRV", subtitle: "Capture and averaging window",
-                    icon: "waveform.path.ecg", tint: StrandPalette.tilePink) {
+            hubLink("HRV", icon: "waveform.path.ecg", tint: StrandPalette.tilePink) {
                 settingsPage("HRV") { hrvCard }
             }
             SettingsHubDivider()
-            hubLink("Backup & restore", subtitle: "Export or import all your data",
-                    icon: "externaldrive.fill", tint: StrandPalette.tileOrange) {
+            hubLink("Backup & restore", icon: "externaldrive.fill", tint: StrandPalette.tileOrange) {
                 settingsPage("Backup & restore") { backupCard }
                     // Title and buttons reuse catalogue strings that already carry all nine
                     // locales, rather than minting new copy. The message is where the specifics
@@ -365,13 +355,11 @@ struct SettingsView: View {
 
     private var hubGroupLab: some View {
         SettingsHubGroup {
-            hubLink("Test Centre", subtitle: "Tests, strap log and probes",
-                    icon: "testtube.2", tint: StrandPalette.tileYellow) {
+            hubLink("Test Centre", icon: "testtube.2", tint: StrandPalette.tileYellow) {
                 TestCentreView()
             }
             SettingsHubDivider()
-            hubLink("Experimental", subtitle: "Early features and diagnostics",
-                    icon: "flask.fill", tint: StrandPalette.tileGray) {
+            hubLink("Experimental", icon: "flask.fill", tint: StrandPalette.tileGray) {
                 settingsPage("Experimental", showsSectionHeaders: true) { experimentalCard }
                     .confirmationDialog("Mark optical experiment phase",
                                         isPresented: $showOpticalPhasePicker, titleVisibility: .visible) {
@@ -388,8 +376,7 @@ struct SettingsView: View {
 
     private var hubGroupAbout: some View {
         SettingsHubGroup {
-            hubLink("About", subtitle: "Version, help and credits",
-                    icon: "info.circle.fill", tint: StrandPalette.tileGray) {
+            hubLink("About", icon: "info.circle.fill", tint: StrandPalette.tileGray) {
                 settingsPage("About") { aboutCard }
                     .sheet(isPresented: $showWhatsNew) {
                         WhatsNewView(onClose: { showWhatsNew = false })
@@ -413,11 +400,11 @@ struct SettingsView: View {
     }
 
     /// One hub row that pushes `destination`.
-    private func hubLink<Destination: View>(_ title: LocalizedStringKey, subtitle: LocalizedStringKey,
+    private func hubLink<Destination: View>(_ title: LocalizedStringKey,
                                             icon: String, tint: Color,
                                             @ViewBuilder destination: () -> Destination) -> some View {
         NavigationLink(destination: destination()) {
-            SettingsHubRowLabel(systemImage: icon, tint: tint, title: title, subtitle: subtitle)
+            SettingsHubRowLabel(systemImage: icon, tint: tint, title: title)
         }
         .tapButtonStyle(LiquidPressStyle())
     }
@@ -1981,8 +1968,7 @@ struct SettingsView: View {
             SettingsHubGroup {
                 Button { showingTrendsReport = true } label: {
                     SettingsHubRowLabel(systemImage: "doc.richtext", tint: StrandPalette.tileBlue,
-                                        title: "Export trends report",
-                                        subtitle: "One-page PDF over a date range")
+                                        title: "Export trends report")
                 }
                 .tapButtonStyle(LiquidPressStyle())
             }

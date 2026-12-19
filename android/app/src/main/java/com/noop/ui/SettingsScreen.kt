@@ -4509,38 +4509,28 @@ private fun SettingsPageBackButton(onClick: () -> Unit) {
 @Composable
 private fun SettingsHub(onOpen: (SettingsPage) -> Unit, onOpenTestCentre: () -> Unit) {
     SettingsHubGroup {
-        SettingsHubRow(Icons.Filled.Person, Palette.tileBlue, uiString(SettingsPage.PROFILE.titleRes),
-            uiString(R.string.settings_hub_profile_subtitle)) { onOpen(SettingsPage.PROFILE) }
+        SettingsHubRow(Icons.Filled.Person, Palette.tileBlue, uiString(SettingsPage.PROFILE.titleRes), null) { onOpen(SettingsPage.PROFILE) }
         SettingsHubDivider()
-        SettingsHubRow(Icons.Filled.Straighten, Palette.tileAmber, uiString(SettingsPage.UNITS.titleRes),
-            uiString(R.string.settings_hub_units_subtitle)) { onOpen(SettingsPage.UNITS) }
+        SettingsHubRow(Icons.Filled.Straighten, Palette.tileAmber, uiString(SettingsPage.UNITS.titleRes), null) { onOpen(SettingsPage.UNITS) }
         SettingsHubDivider()
-        SettingsHubRow(Icons.Filled.Brush, Palette.tileIndigo, uiString(SettingsPage.APPEARANCE.titleRes),
-            uiString(R.string.settings_hub_appearance_subtitle)) { onOpen(SettingsPage.APPEARANCE) }
+        SettingsHubRow(Icons.Filled.Brush, Palette.tileIndigo, uiString(SettingsPage.APPEARANCE.titleRes), null) { onOpen(SettingsPage.APPEARANCE) }
         SettingsHubDivider()
-        SettingsHubRow(Icons.Filled.GridView, Palette.tileViolet, uiString(SettingsPage.FEATURES.titleRes),
-            uiString(R.string.settings_hub_features_subtitle)) { onOpen(SettingsPage.FEATURES) }
+        SettingsHubRow(Icons.Filled.GridView, Palette.tileViolet, uiString(SettingsPage.FEATURES.titleRes), null) { onOpen(SettingsPage.FEATURES) }
     }
     SettingsHubGroup {
-        SettingsHubRow(Icons.Filled.Sensors, Palette.tileSky, uiString(SettingsPage.STRAP.titleRes),
-            uiString(R.string.settings_hub_strap_subtitle)) { onOpen(SettingsPage.STRAP) }
+        SettingsHubRow(Icons.Filled.Sensors, Palette.tileSky, uiString(SettingsPage.STRAP.titleRes), null) { onOpen(SettingsPage.STRAP) }
     }
     SettingsHubGroup {
-        SettingsHubRow(Icons.Filled.Favorite, Palette.tileCoral, uiString(SettingsPage.RECOVERY.titleRes),
-            uiString(R.string.settings_hub_recovery_subtitle)) { onOpen(SettingsPage.RECOVERY) }
+        SettingsHubRow(Icons.Filled.Favorite, Palette.tileCoral, uiString(SettingsPage.RECOVERY.titleRes), null) { onOpen(SettingsPage.RECOVERY) }
         SettingsHubDivider()
-        SettingsHubRow(Icons.Filled.Storage, Palette.tileOrange, uiString(SettingsPage.BACKUP.titleRes),
-            uiString(R.string.settings_hub_backup_subtitle)) { onOpen(SettingsPage.BACKUP) }
+        SettingsHubRow(Icons.Filled.Storage, Palette.tileOrange, uiString(SettingsPage.BACKUP.titleRes), null) { onOpen(SettingsPage.BACKUP) }
     }
     SettingsHubGroup {
-        SettingsHubRow(Icons.Filled.Science, Palette.tileYellow, uiString(R.string.l10n_settings_screen_test_centre_37b36828),
-            uiString(R.string.settings_hub_test_centre_subtitle), onOpenTestCentre)
+        SettingsHubRow(Icons.Filled.Science, Palette.tileYellow, uiString(R.string.l10n_settings_screen_test_centre_37b36828), null, onOpenTestCentre)
         SettingsHubDivider()
-        SettingsHubRow(Icons.Filled.Biotech, Palette.tileGray, uiString(SettingsPage.EXPERIMENTAL.titleRes),
-            uiString(R.string.settings_hub_experimental_subtitle)) { onOpen(SettingsPage.EXPERIMENTAL) }
+        SettingsHubRow(Icons.Filled.Biotech, Palette.tileGray, uiString(SettingsPage.EXPERIMENTAL.titleRes), null) { onOpen(SettingsPage.EXPERIMENTAL) }
     }
     SettingsHubGroup {
-        SettingsHubRow(Icons.Filled.Info, Palette.tileGray, uiString(SettingsPage.ABOUT.titleRes),
-            uiString(R.string.settings_hub_about_subtitle)) { onOpen(SettingsPage.ABOUT) }
+        SettingsHubRow(Icons.Filled.Info, Palette.tileGray, uiString(SettingsPage.ABOUT.titleRes), null) { onOpen(SettingsPage.ABOUT) }
     }
 }

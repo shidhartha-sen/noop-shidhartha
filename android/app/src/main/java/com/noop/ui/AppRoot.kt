@@ -1062,15 +1062,14 @@ private fun MoreGroupHeader(title: String, expanded: Boolean, onToggle: () -> Un
 }
 
 /** One tappable destination row in the More page: the Settings hub's own [SettingsHubRow], with the
- *  destination's glyph on its [moreRowTint] tile and its [moreRowSubtitleRes] line, mirroring the iOS
- *  MoreRow. */
+ *  destination's glyph on its [moreRowTint] tile and its title alone, mirroring the iOS MoreRow. */
 @Composable
 private fun MoreRow(dest: Destination, onClick: () -> Unit) {
     SettingsHubRow(
         icon = dest.icon,
         tint = moreRowTint(dest),
         title = stringResource(dest.titleRes),
-        subtitle = moreRowSubtitleRes(dest)?.let { stringResource(it) },
+        subtitle = null,
         onClick = onClick,
     )
 }
@@ -1107,42 +1106,6 @@ private fun moreRowTint(dest: Destination): Color = when (dest) {
     Destination.PowerSaving -> Palette.tileGreen
     Destination.Settings -> Palette.tileGray
     else -> Palette.tileGray
-}
-
-/**
- * The grey line under a More row's title, in the Settings hub's voice. Every destination in
- * [drawerGroups] has one (pinned by BottomBarTabsTest); null only for a destination More never lists.
- * Test Centre reuses the Settings hub's own line, so the two rows that open it say the same thing.
- */
-@StringRes
-internal fun moreRowSubtitleRes(dest: Destination): Int? = when (dest) {
-    Destination.InsightsHub -> R.string.more_subtitle_insights_hub
-    Destination.Intelligence -> R.string.more_subtitle_intelligence
-    Destination.Insights -> R.string.more_subtitle_insights
-    Destination.Explore -> R.string.more_subtitle_explore
-    Destination.Compare -> R.string.more_subtitle_compare
-    Destination.Live -> R.string.more_subtitle_live
-    Destination.Workouts -> R.string.more_subtitle_workouts
-    Destination.Health -> R.string.more_subtitle_health
-    Destination.VitalSigns -> R.string.more_subtitle_vital_signs
-    Destination.LabBook -> R.string.more_subtitle_lab_book
-    Destination.Stress -> R.string.more_subtitle_stress
-    Destination.Breathe -> R.string.more_subtitle_breathe
-    Destination.Intervals -> R.string.more_subtitle_intervals
-    Destination.Rhythm -> R.string.more_subtitle_rhythm
-    Destination.FusedRecord -> R.string.more_subtitle_fused_record
-    Destination.AppleHealth -> R.string.more_subtitle_apple_health
-    Destination.DataSources -> R.string.more_subtitle_data_sources
-    Destination.BackupSync -> R.string.more_subtitle_backup_sync
-    Destination.Devices -> R.string.more_subtitle_devices
-    Destination.NoopLimitations -> R.string.more_subtitle_noop_limitations
-    Destination.Automations -> R.string.more_subtitle_automations
-    Destination.SmartAlarm -> R.string.more_subtitle_alarms
-    Destination.Notifications -> R.string.more_subtitle_notifications
-    Destination.TestCentre -> R.string.settings_hub_test_centre_subtitle
-    Destination.PowerSaving -> R.string.more_subtitle_power_saving
-    Destination.Settings -> R.string.more_subtitle_settings
-    else -> null
 }
 
 // MARK: - Glass bottom bar
