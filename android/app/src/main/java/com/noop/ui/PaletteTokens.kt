@@ -16,6 +16,8 @@ import androidx.compose.ui.graphics.Color
 //
 // Dark values mirror StrandPalette.swift's dark; light values are the approved "Warm Paper" set
 // (docs/superpowers/specs/2026-06-16-light-theme-design.md). Names/order match the Swift palette.
+// The surface baseline (surfaceBase, cardFlat, surfaceInset, hairline) is byte-identical to
+// NoopVisualStyle on Apple in BOTH themes and is pinned by SurfaceTokensTest (docs/DESIGN_RULES.md).
 
 data class PaletteTokens(
     val surfaceBase: Color,
@@ -115,7 +117,7 @@ data class PaletteTokens(
 // blue Effort, slate Rest, amber Stress. NO gold anywhere — accent/gold tokens point to WHOOP blue.
 val DarkTokens = PaletteTokens(
     surfaceBase = Color(0xFF1F2023), surfaceRaised = Color(0xFF25292C), surfaceOverlay = Color(0xFF1C1F26),
-    surfaceInset = Color(0xFF2E3037), hairline = Color(0xFF21304A), hairlineStrong = Color(0xFF2E3C57),
+    surfaceInset = Color(0xFF2E3037), hairline = Color(0xFF373A44), hairlineStrong = Color(0xFF2E3C57),
     textPrimary = Color(0xFFF4F6F8), textSecondary = Color(0xFFC8CFD8), textTertiary = Color(0xFF8A94A4),
     glowAmbient = Color(0xFF3A2D0A),
     // Brand accent: the "mint" accent world now resolves to the Effort blue (2026-11-28 UI refresh — teal
@@ -144,8 +146,8 @@ val DarkTokens = PaletteTokens(
 )
 
 val LightTokens = PaletteTokens(
-    surfaceBase = Color(0xFFEAE3D4), surfaceRaised = Color(0xFFFFFFFF), surfaceOverlay = Color(0xFFFFFFFF),
-    surfaceInset = Color(0xFFDFD8C8), hairline = Color(0xFFD8D0BD), hairlineStrong = Color(0xFFC7BCA4),
+    surfaceBase = Color(0xFFF3F4F6), surfaceRaised = Color(0xFFFFFFFF), surfaceOverlay = Color(0xFFFFFFFF),
+    surfaceInset = Color(0xFFE8E9ED), hairline = Color(0xFFD8DAE0), hairlineStrong = Color(0xFFC7BCA4),
     textPrimary = Color(0xFF1A2230), textSecondary = Color(0xFF4C5564), textTertiary = Color(0xFF7C8696),
     glowAmbient = Color(0xFFF0E4C0),
     // Light chrome accent: the "mint" accent world now resolves to the Effort blue (2026-11-28 UI refresh),
