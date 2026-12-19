@@ -129,6 +129,16 @@ struct RootTabView: View {
         )
     }
 
+    /// Show Trends where it lives on iPhone: the More tab, with Trends pushed onto that tab's stack as
+    /// if its row had been tapped. Replaces whatever More was showing, so the wearer lands on Trends
+    /// itself and More's Back returns to the list.
+    private func openTrendsInMore() {
+        var path = NavigationPath()
+        path.append(MoreDestination.trends)
+        tabPaths[4] = path
+        withAnimation(.timingCurve(0.22, 1, 0.36, 1, duration: 0.24)) { selectedTab = 4 }
+    }
+
     /// Open Coach: zoomed out of the bar's accessory on iOS 26, its tab page before that.
     private func openCoach() {
         if #available(iOS 26.0, *) {
@@ -155,9 +165,11 @@ struct RootTabView: View {
                 Tab("Today", systemImage: "square.grid.2x2", value: 0) {
                     tabRoot(todayTabRoot, path: $tabPaths[0], scrollSignal: scrollTop[0])
                 }
-                Tab("Trends", systemImage: "chart.line.uptrend.xyaxis", value: 1) {
-                    tabRoot(TrendsView(), path: $tabPaths[1], scrollSignal: scrollTop[1])
-                }
+                // Trends is not a tab: it is the first row of More (tag 1 is retired, like tag 2). With
+                // Trends here the bar held five tabs plus the round "+", one more than an iPhone bar fits,
+                // so iOS moved the overflow behind its OWN system More controller, which stacked a second
+                // back button over this app's More page. The routes that opened tag 1 now push Trends onto
+                // the More tab's stack instead (`openTrendsInMore`).
                 // Journal is a tab on iOS 26, where Coach lives in the accessory rather than the bar. Tag 5
                 // (not 3) keeps Coach's tag and the per-tab paths stable across versions. Tag 2 was the Sleep
                 // tab; Sleep now opens from Today's Rest gauge and sleep card, and the tag is left unused so
@@ -187,9 +199,7 @@ struct RootTabView: View {
                 Tab("Today", systemImage: "square.grid.2x2", value: 0) {
                     tabRoot(todayTabRoot, path: $tabPaths[0], scrollSignal: scrollTop[0])
                 }
-                Tab("Trends", systemImage: "chart.line.uptrend.xyaxis", value: 1) {
-                    tabRoot(TrendsView(), path: $tabPaths[1], scrollSignal: scrollTop[1])
-                }
+                // Trends lives under More here too, so every iOS version shows the same bar.
                 Tab("Fitness", systemImage: "figure.run", value: 6) {
                     tabRoot(FitnessView(openCoach: openCoach), path: $tabPaths[6], scrollSignal: scrollTop[6])
                 }
@@ -203,13 +213,12 @@ struct RootTabView: View {
                 }
             }
         } else {
-            // iOS 17: the classic bar, Coach in line with the others. The tags stay literal so
-            // `tabPaths` / `scrollTop` keep their indices whether or not Coach is shown.
+            // iOS 17: the classic bar, Coach in line with the others, Trends under More as on the newer
+            // bars. The tags stay literal so `tabPaths` / `scrollTop` keep their indices whether or not
+            // Coach is shown.
             TabView(selection: tabSelection) {
                 tabRoot(todayTabRoot, path: $tabPaths[0], scrollSignal: scrollTop[0])
                     .tabItem { Label("Today", systemImage: "square.grid.2x2") }.tag(0)
-                tabRoot(TrendsView(), path: $tabPaths[1], scrollSignal: scrollTop[1])
-                    .tabItem { Label("Trends", systemImage: "chart.line.uptrend.xyaxis") }.tag(1)
                 tabRoot(FitnessView(openCoach: openCoach), path: $tabPaths[6], scrollSignal: scrollTop[6])
                     .tabItem { Label("Fitness", systemImage: "figure.run") }.tag(6)
                 if coachEnabled {
@@ -302,8 +311,8 @@ struct RootTabView: View {
                 openCoach()
                 router.requestedDestination = nil
             case .trends:
-                // Trends is a primary tab on iPhone (not a pillar sheet) — switch to it.
-                withAnimation(.timingCurve(0.22, 1, 0.36, 1, duration: 0.24)) { selectedTab = 1 }
+                // Trends is the first row of More on iPhone (not a tab, not a pillar sheet): open it there.
+                openTrendsInMore()
                 router.requestedDestination = nil
             case .activeWorkout:
                 // The Today active-workout indicator opens Live through the quick-action Live sheet; once
@@ -406,8 +415,8 @@ struct RootTabView: View {
                 case .fusedRecord: FusedRecordHost()
                 case .rhythm: RhythmHost(onClose: { routedPillar = nil })
                 case .devices: DevicesView()
-                // .trends is never presented as a pillar sheet on iPhone (it's a primary tab — the
-                // requestedDestination handler switches `selectedTab` instead), but the switch must stay
+                // .trends is never presented as a pillar sheet on iPhone (the requestedDestination
+                // handler pushes it onto the More tab's stack instead), but the switch must stay
                 // exhaustive. Fall back to Trends inside the sheet host if it ever arrives here.
                 case .trends: TrendsView()
                 // .activeWorkout routes through the quick-action Live sheet (handled above); this keeps the
@@ -578,78 +587,94 @@ struct RootTabView: View {
         .environment(\.scrollToTopSignal, scrollSignal)
     }
 
-    // The "More" tab is the app's catch-all index. It was a plain SwiftUI `List` with system large-title
-    // + system title-case section headers, so it didn't match any other page (which all use ScreenScaffold
-    // + SectionHeader's UPPERCASE overline + the 28pt section rhythm). Rebuilt on the shared page chrome:
-    // ScreenScaffold for the title1 "More" + subtitle, a `SectionHeader` overline per group, and the group's
-    // rows in a single grouped NoopCard with hairline dividers — the same row idiom Settings/Health use.
+    // The "More" tab is the app's catch-all index, drawn as the Settings hub draws its own landing page:
+    // ScreenScaffold for the title1 "More" + subtitle, then one flat `SettingsHubGroup` card per group,
+    // each row a `SettingsHubRowLabel` (colour tile, headline title, subhead line, chevron) with
+    // `SettingsHubDivider` hairlines, and the cards spaced as the hub spaces them. The group names sit
+    // above their cards as the overline the Settings pages use, and still collapse.
     /// The More tab's root.
     private func moreTabRoot(path: Binding<NavigationPath>, scrollSignal: Int) -> some View {
         NavigationStack(path: path) {
             ScreenScaffold(title: "More", subtitle: "Everything else, one tap away",
                            onRefresh: { await repo.refresh() },
                            topBackground: liquidScaffoldSky()) {
-                moreSection("Insights") {
-                    MoreRow("What Moves You", "wand.and.sparkles", .insightsHub)
-                    MoreRow("Intelligence", "brain.head.profile", .intelligence)
-                    // K3: Coach promoted to a top-level tab — no longer listed under More.
-                    // Journal is a tab of its own on iOS 26; before that the bar has no room for it.
-                    if #available(iOS 26.0, *) {
-                        EmptyView()
-                    } else {
-                        MoreRow("Journal", "book.closed.fill", .journal)
-                    }
-                    MoreRow("Insights", "lightbulb.fill", .insights)
-                    MoreRow("Explore", "square.grid.2x2.fill", .explore)
-                    MoreRow("Compare", "rectangle.split.2x1.fill", .compare)
-                }
-                moreSection("Body") {
-                    MoreRow("Live", "waveform.path.ecg", .live)
-                    MoreRow("Workouts", "figure.run", .workouts)
-                    MoreRow("Lift Log", "dumbbell.fill", .liftLog)
-                    MoreRow("Health", "heart.text.square.fill", .health)
-                    MoreRow("Lab Book", "books.vertical.fill", .labBook)
-                    MoreRow("Stress", "bolt.heart.fill", .stress)
-                    MoreRow("Breathe", "wind", .breathe)
-                    MoreRow("Intervals", "timer", .intervals)
-                    // Experimental beat-to-beat regularity visualization — self-gates on its own consent.
-                    MoreRow("Rhythm", "waveform.path", .rhythm)
-                }
-                moreSection("Data") {
-                    MoreRow("Your Data, Fused", "square.stack.3d.up.fill", .fusedRecord)
-                    MoreRow("Apple Health", "heart.fill", .appleHealth)
-                    MoreRow("Mi Band", "figure.walk.motion", .miBand)
-                    MoreRow("Data Sources", "externaldrive.fill", .dataSources)
-                    MoreRow("Backup & Sync", "externaldrive.fill.badge.icloud", .backupSync)
-                    // #155: HealthKit-free Apple Health path for sideloaded installs (Siri Shortcut
-                    // reads the opt-in Documents/noop_sync.txt drop file).
-                    MoreRow("Shortcuts Export", "square.and.arrow.up.fill", .shortcutsExport)
-                    // The plain 4.0 vs 5.0/MG capability grid — what NOOP reads live off each strap.
-                    MoreRow("NOOP Limitations", "list.bullet.rectangle", .noopLimitations)
-                }
-                moreSection("App") {
+                VStack(alignment: .leading, spacing: NoopMetrics.space3) {
+                    moreSection("Insights", rows: moreInsightsRows)
+                    moreSection("Body", rows: [
+                        MoreRow("Live", "Heart rate and strap in real time",
+                                "waveform.path.ecg", StrandPalette.tileRed, .live),
+                        MoreRow("Workouts", "Sessions, effort and heart rate",
+                                "figure.run", StrandPalette.tileOrange, .workouts),
+                        MoreRow("Lift Log", "Programs, sessions and sets",
+                                "dumbbell.fill", StrandPalette.tileAmber, .liftLog),
+                        MoreRow("Health", "Live heart rate and vital signs",
+                                "heart.text.square.fill", StrandPalette.tilePink, .health),
+                        MoreRow("Lab Book", "Bloods, blood pressure and body numbers",
+                                "books.vertical.fill", StrandPalette.tileIndigo, .labBook),
+                        MoreRow("Stress", "Daytime stress and calm",
+                                "bolt.heart.fill", StrandPalette.tileYellow, .stress),
+                        MoreRow("Breathe", "Haptic-paced breathing",
+                                "wind", StrandPalette.tileSky, .breathe),
+                        MoreRow("Intervals", "Silent haptic interval timer",
+                                "timer", StrandPalette.tileGreen, .intervals),
+                        // Experimental beat-to-beat regularity visualization — self-gates on its own consent.
+                        MoreRow("Rhythm", "Beat-to-beat timing, experimental",
+                                "waveform.path", StrandPalette.tileViolet, .rhythm),
+                    ])
+                    moreSection("Data", rows: [
+                        MoreRow("Your Data, Fused", "Each metric from its best source",
+                                "square.stack.3d.up.fill", StrandPalette.tileIndigo, .fusedRecord),
+                        MoreRow("Apple Health", "Your Apple Health data, charted",
+                                "heart.fill", StrandPalette.tileRed, .appleHealth),
+                        MoreRow("Mi Band", "Your Mi Band data, charted",
+                                "figure.walk.motion", StrandPalette.tileAmber, .miBand),
+                        MoreRow("Data Sources", "Import your history",
+                                "externaldrive.fill", StrandPalette.tileBlue, .dataSources),
+                        MoreRow("Backup & Sync", "Backups to a folder you choose",
+                                "externaldrive.fill.badge.icloud", StrandPalette.tileOrange, .backupSync),
+                        // #155: HealthKit-free Apple Health path for sideloaded installs (Siri Shortcut
+                        // reads the opt-in Documents/noop_sync.txt drop file).
+                        MoreRow("Shortcuts Export", "Apple Health without HealthKit",
+                                "square.and.arrow.up.fill", StrandPalette.tileViolet, .shortcutsExport),
+                        // The plain 4.0 vs 5.0/MG capability grid — what NOOP reads live off each strap.
+                        MoreRow("NOOP Limitations", "What each WHOOP can read",
+                                "list.bullet.rectangle", StrandPalette.tileGray, .noopLimitations),
+                    ])
                     // #805/#811: the v7.3.1 #766 alarm consolidation moved Smart Alarm under a single
                     // "Alarms" sidebar entry (RootView .smartAlarm) but the regression dropped the row
-                    // from the iPhone More list, leaving Alarms unreachable on iPhone. Restore it here
-                    // (route to SmartAlarmView, the cross-platform iOS/macOS surface).
+                    // from the iPhone More list, leaving Alarms unreachable on iPhone. Restored here
+                    // (routes to SmartAlarmView, the cross-platform iOS/macOS surface).
                     //
                     // Notifications (RootView .notifications) is deliberately NOT added: that screen is
                     // macOS-only (it picks which Mac apps tap your wrist via NSWorkspace, imports AppKit,
                     // and project.yml excludes Screens/NotificationSettingsView.swift from the iOS target),
                     // so it can't compile or apply on iPhone. iPhone's wrist-alert controls live on the
                     // Automations screen instead. Its absence from the iPhone More list is correct.
-                    MoreRow("Alarms", "alarm.fill", .alarms)
-                    MoreRow("Automations", "wand.and.stars", .automations)
+                    //
                     // The Test Centre (the diagnostics + bug-report hub) gets a first-class home here, not
-                    // just buried in Settings, so the feedback loop is one tap from the More tab.
-                    MoreRow("Test Centre", "stethoscope", .testCentre)
-                    MoreRow("Siri & Shortcuts", "mic.fill", .siriShortcuts)
-                    // #477 lives here rather than inside Settings: the strap-battery levers are the
-                    // ones people reach for when a strap is running down, so they get their own row.
-                    MoreRow("Power saving", "battery.25", .powerSaving)
-                    MoreRow("Settings", "gearshape.fill", .settings)
+                    // just buried in Settings, so the feedback loop is one tap from the More tab. Power
+                    // saving (#477) lives here rather than inside Settings: the strap-battery levers are
+                    // the ones people reach for when a strap is running down, so they get their own row.
+                    moreSection("App", rows: [
+                        MoreRow("Alarms", "Wake alarm and wind-down reminder",
+                                "alarm.fill", StrandPalette.tileAmber, .alarms),
+                        MoreRow("Automations", "Make the strap do things",
+                                "wand.and.stars", StrandPalette.tileViolet, .automations),
+                        MoreRow("Test Centre", "Tests, strap log and probes",
+                                "stethoscope", StrandPalette.tileYellow, .testCentre),
+                        MoreRow("Siri & Shortcuts", "Run NOOP actions hands-free",
+                                "mic.fill", StrandPalette.tileIndigo, .siriShortcuts),
+                        MoreRow("Power saving", "Ease the load on a low battery",
+                                "battery.25", StrandPalette.tileGreen, .powerSaving),
+                        MoreRow("Settings", "Profile, strap, units and more",
+                                "gearshape.fill", StrandPalette.tileGray, .settings),
+                    ])
                 }
             }
+            // Trends is pushed from this stack now, and its cards push `TabRoute` values, so this stack
+            // registers those routes the way every tab root does (once: a second registration in the
+            // same stack double-pushes, #38).
+            .tabRouteDestinations()
             // The rows push MoreDestination VALUES so a re-tap of the More tab can pop them off the
             // bound path (#135/#198). Each destination keeps the per-screen wrapper the rows used to
             // apply inline (surfaceBase background, inline title bar, hidden bar background):
@@ -668,20 +693,45 @@ struct RootTabView: View {
         .environment(\.scrollToTopSignal, scrollSignal)
     }
 
-    /// One titled, COLLAPSIBLE group in the More index (S2): the app's overline (UPPERCASE) becomes a
-    /// tappable header with a disclosure chevron; tapping it expands/collapses the grouped rows card.
-    /// Insights + Body default open, Data + App default collapsed (the `expandedMoreSections` seed) so the
-    /// list is shorter at rest without dropping a single row. The grouped card is unchanged: a single
-    /// `NoopCard` holding a `VStack(spacing: 0)` whose `MoreRow`s draw their own hairlines, clipped to the
-    /// card's rounded shape so the last divider is trimmed inside the corners. Same idiom Settings/Health use.
+    /// The Insights group, first on the page and led by Trends (no longer a tab). Journal is a tab of its
+    /// own on iOS 26; before that the bar has no room for it, so it is listed here. K3: Coach is a
+    /// top-level tab and is not listed under More.
+    private var moreInsightsRows: [MoreRow] {
+        var rows = [
+            MoreRow("Trends", "Your metrics over time",
+                    "chart.line.uptrend.xyaxis", StrandPalette.tileBlue, .trends),
+            MoreRow("What Moves You", "What lifts or lowers your scores",
+                    "wand.and.sparkles", StrandPalette.tileViolet, .insightsHub),
+            MoreRow("Intelligence", "Your scores, worked out on-device",
+                    "brain.head.profile", StrandPalette.tileIndigo, .intelligence),
+        ]
+        if #unavailable(iOS 26.0) {
+            rows.append(MoreRow("Journal", "Your daily checklist",
+                                "book.closed.fill", StrandPalette.tileAmber, .journal))
+        }
+        rows += [
+            MoreRow("Insights", "How your habits and metrics relate",
+                    "lightbulb.fill", StrandPalette.tileYellow, .insights),
+            MoreRow("Explore", "Every metric, one tap deep",
+                    "square.grid.2x2.fill", StrandPalette.tileSky, .explore),
+            MoreRow("Compare", "Overlay metrics on one chart",
+                    "rectangle.split.2x1.fill", StrandPalette.tileGreen, .compare),
+        ]
+        return rows
+    }
+
+    /// One titled, COLLAPSIBLE group in the More index (S2). The name is the overline a Settings page
+    /// puts above its card, inset to the rows' edge, with a disclosure chevron; tapping it expands or
+    /// collapses the group's card. Insights + Body default open, Data + App default collapsed (the
+    /// `expandedMoreSections` seed) so the list is shorter at rest without dropping a single row. The card
+    /// is the Settings hub's own `SettingsHubGroup`, with a `SettingsHubDivider` between rows.
     @ViewBuilder
-    private func moreSection<Rows: View>(_ title: String,
-                                         @ViewBuilder rows: @escaping () -> Rows) -> some View {
+    private func moreSection(_ title: String, rows: [MoreRow]) -> some View {
         let isOpen = expandedMoreSections.contains(title)
-        VStack(alignment: .leading, spacing: 10) {
-            // Tappable overline header: the same ALL-CAPS tracked label as before, now with a trailing
-            // chevron that rotates open. A plain Button (not a SwiftUI DisclosureGroup) so the header keeps
-            // the exact strandOverline styling and the card layout below stays identical to before.
+        VStack(alignment: .leading, spacing: NoopMetrics.space2) {
+            // A plain Button (not a SwiftUI DisclosureGroup) so the header keeps the exact overline styling
+            // and the card below stays the hub's card. `title` stays the persisted key; only the shown
+            // label is localized.
             Button {
                 withAnimation(.timingCurve(0.22, 1, 0.36, 1, duration: 0.24)) {
                     // Persist the toggle via the CSV-backed @AppStorage so the choice survives leaving and
@@ -691,32 +741,30 @@ struct RootTabView: View {
                     expandedMoreSectionsCSV = MoreSectionPrefs.encode(open)
                 }
             } label: {
-                HStack(spacing: 6) {
-                    Text(title).strandOverline()
-                    Spacer(minLength: 8)
+                HStack(spacing: NoopMetrics.space2) {
+                    Text(LocalizedStringKey(title)).strandOverline()
+                    Spacer(minLength: NoopMetrics.space2)
                     Image(systemName: "chevron.down")
                         .font(.system(size: 11, weight: .semibold))
                         .foregroundStyle(StrandPalette.textTertiary)
                         .rotationEffect(.degrees(isOpen ? 0 : -90))
                 }
+                .padding(.horizontal, NoopMetrics.space4)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .contentShape(Rectangle())
             }
             .tapButtonStyle(.plain)
-            .accessibilityLabel(Text(title))
+            .accessibilityLabel(Text(LocalizedStringKey(title)))
+            .accessibilityAddTraits(.isHeader)
             .accessibilityValue(Text(isOpen ? String(localized: "Expanded") : String(localized: "Collapsed")))
             .accessibilityHint(Text(isOpen ? String(localized: "Double tap to collapse") : String(localized: "Double tap to expand")))
 
             if isOpen {
-                // Zero internal padding so each MoreRow owns its own comfortable insets + height; the rows
-                // supply their own hairline separators (drawn at the bottom of every row but the last via the
-                // divider overlay) so the group reads as one continuous grouped list, matching Settings/Health.
-                NoopCard(padding: 0) {
-                    VStack(spacing: 0) { rows() }
-                        // Clip the rows column to the card's rounded shape so the last row's bottom hairline is
-                        // trimmed inside the corners (the card draws its surface in the BACKGROUND and doesn't
-                        // clip content itself, so without this the final divider would run past the rounded edge).
-                        .clipShape(RoundedRectangle(cornerRadius: NoopMetrics.cardRadius, style: .continuous))
+                SettingsHubGroup {
+                    ForEach(Array(rows.enumerated()), id: \.element.route) { index, row in
+                        if index > 0 { SettingsHubDivider() }
+                        row
+                    }
                 }
             }
         }
@@ -728,13 +776,14 @@ struct RootTabView: View {
 /// per-screen chrome the old inline links applied lives at the single `navigationDestination(for:)`
 /// registration in `moreTab`.
 private enum MoreDestination: Hashable {
-    case insightsHub, intelligence, coach, insights, journal, explore, compare
+    case trends, insightsHub, intelligence, coach, insights, journal, explore, compare
     case live, workouts, liftLog, health, labBook, stress, breathe, intervals, rhythm
     case fusedRecord, appleHealth, miBand, dataSources, backupSync, shortcutsExport, noopLimitations
     case alarms, automations, testCentre, siriShortcuts, powerSaving, settings
 
     @ViewBuilder var destination: some View {
         switch self {
+        case .trends:          TrendsView()
         case .insightsHub:     InsightsHubView()
         case .intelligence:    IntelligenceView()
         case .coach:           CoachView()
@@ -769,54 +818,27 @@ private enum MoreDestination: Hashable {
 }
 
 
-/// One tappable destination row in the More index. A `NavigationLink` whose label is the standard app row:
-/// the SF Symbol icon tinted `StrandPalette.accent`, the title in the body text colour, a `Spacer`, and a
-/// trailing `chevron.right` in `textTertiary`. ~60pt min height + the row's own insets keep the whole row a
-/// comfortable tap target.
+/// One tappable destination row in the More index: a `NavigationLink` pushing `route`, labelled with the
+/// Settings hub's own row (`SettingsHubRowLabel`: a `tint` tile with a white `icon`, the title, the
+/// subtitle line and a chevron) and pressed with the hub's `LiquidPressStyle`, so a More row and a
+/// Settings row are the same row.
 private struct MoreRow: View {
     let title: LocalizedStringKey
+    let subtitle: LocalizedStringKey
     let icon: String
+    let tint: Color
     let route: MoreDestination
 
-    init(_ title: LocalizedStringKey, _ icon: String, _ route: MoreDestination) {
-        self.title = title; self.icon = icon; self.route = route
+    init(_ title: LocalizedStringKey, _ subtitle: LocalizedStringKey, _ icon: String, _ tint: Color,
+         _ route: MoreDestination) {
+        self.title = title; self.subtitle = subtitle; self.icon = icon; self.tint = tint; self.route = route
     }
 
     var body: some View {
         NavigationLink(value: route) {
-            HStack(spacing: 14) {
-                // Pin the icon to the accent explicitly. A plain inherited tint gets re-resolved by iOS to
-                // its default blue a beat after first render — so the icons flashed green→blue (#184). The
-                // explicit foregroundStyle on the image overrides that; the title keeps the primary colour.
-                Image(systemName: icon)
-                    .font(.system(size: 15, weight: .regular))
-                    .foregroundStyle(StrandPalette.accent)
-                    .frame(width: 26, alignment: .center)
-                Text(title)
-                    .font(StrandFont.subhead)
-                    .foregroundStyle(StrandPalette.textPrimary)
-                Spacer(minLength: 8)
-                Image(systemName: "chevron.right")
-                    .font(.system(size: 13, weight: .semibold))
-                    .foregroundStyle(StrandPalette.textTertiary)
-            }
-            // Roomy rows, matching Settings: about 60 pt tall with air above and below the title, and a
-            // wider inset from the card edge.
-            .padding(.horizontal, NoopMetrics.space5)
-            .padding(.vertical, NoopMetrics.space2)
-            .frame(minHeight: 60)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .contentShape(Rectangle())
-            // Hairline under every row, starting under the title (the system grouped-list inset); the
-            // grouped container clips the last one's overflow so the bottom edge stays clean.
-            .overlay(alignment: .bottom) {
-                Rectangle()
-                    .fill(StrandPalette.hairline)
-                    .frame(height: 0.5)
-                    .padding(.leading, NoopMetrics.space5 + 26 + 14)
-            }
+            SettingsHubRowLabel(systemImage: icon, tint: tint, title: title, subtitle: subtitle)
         }
-        .tapButtonStyle(.plain)
+        .tapButtonStyle(LiquidPressStyle())
     }
 }
 
