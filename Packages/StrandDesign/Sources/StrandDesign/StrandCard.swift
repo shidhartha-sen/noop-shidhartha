@@ -2,12 +2,10 @@ import SwiftUI
 
 // MARK: - Frosted card surface (Titanium & Gold) + StrandCard
 //
-// The card surface: a flat `surfaceRaised` fill, continuous rounded corners and a
-// single 1px `hairline` border, plus a soft resting drop shadow under the highlight rim. The TINTED variant deepens into a navy bevel
-// (150° #15243C → #0B1424) under a faint per-domain hue wash + a hue-biased border.
+// The card surface: one flat `cardFlat` fill with continuous rounded corners, and no
+// border, gradient, highlight or shadow (docs/DESIGN_RULES.md rules 9-10).
 // `.frostedCardSurface(tint:…)` is the one place the look lives so StrandCard /
-// NoopCard / ad-hoc surfaces all share it. Pass a domain tint (or nil for the neutral
-// flat raised surface).
+// NoopCard / ad-hoc surfaces all share it. `tint` is kept for source compatibility.
 
 public extension View {
     /// Apply the frosted-card surface as a background. `tint` colours the diagonal
@@ -23,7 +21,6 @@ public extension View {
 
 /// The frosted-card background fill and border. Standalone so it can be a
 /// `.background { }` (animation never reaches the card's content subtree — #104).
-/// A soft resting drop shadow lifts it off the canvas (drawn by NoopPanelSurface).
 public struct FrostedCardSurface: View {
     public var tint: Color?
     public var cornerRadius: CGFloat

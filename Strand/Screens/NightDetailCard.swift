@@ -46,7 +46,7 @@ struct NightDetailCard: View {
         // gauge: icon, label (with its comparison to the typical night underneath), value.
         return VStack(spacing: 0) {
             ContributorPointer()
-                .fill(StrandPalette.surfaceRaised)
+                .fill(StrandPalette.cardFlat)
                 .frame(width: 22, height: 10)
             NoopCard(padding: 0) {
                 VStack(spacing: 0) {

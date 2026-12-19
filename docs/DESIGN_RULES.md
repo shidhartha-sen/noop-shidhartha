@@ -48,15 +48,39 @@ louder and lower.
 
 ## Surfaces
 
-9. **Cards are flat.** One fill (`cardFlat`), `NoopMetrics.cardRadius` continuous corners, no border,
-   no gradient, no highlight rim, no shadow. Use `NoopCard` / `NoopCard {}` on Android rather than
-   painting a card in a screen.
-10. **Shadows are for things that float.** A tooltip, a menu or a dragged item may cast one. A card on
-    the page never does.
-11. **Grouped lists look like Settings.** Rows in a rounded card, each row an icon tile, a `headline`
-    title, an optional `subhead` description and a chevron, with hairline dividers between rows. Use
-    `SettingsHubGroup` / `SettingsHubRowLabel` (Android `SettingsHubGroup` / `SettingsHubRow`).
-12. **Spacing comes from `NoopMetrics` / `Metrics`.** No magic numbers for padding, gaps or radii.
+The surface tokens are the baseline every screen builds on. They have the same values on Apple
+(`StrandPalette` / `NoopMetrics`) and Android (`Palette` / `Metrics`), in both themes, and
+`SurfaceTokensTests` / `SurfaceTokensTest` pin them.
+
+| Token | Dark | Light | Use |
+|---|---|---|---|
+| `surfaceBase` | `#1F2023` | `#F3F4F6` | The page background behind everything |
+| `cardFlat` | `#33353C` | `#FFFFFF` | The one resting card fill: `NoopCard`, Journal, Settings groups |
+| `surfaceInset` | `#2E3037` | `#E8E9ED` | A control or well inside a card: a field, a segmented track, a selected row |
+| `hairline` | `#373A44` | `#D8DAE0` | Dividers between rows, and an outline only where a shape has no fill |
+| `cardRadius` | 28 | 28 | Every card's corner, continuous on Apple |
+| `cardPadding` | 16 | 16 | Inside every card |
+
+9. **Cards are flat.** One `cardFlat` fill, `cardRadius` corners, no border, no gradient, no highlight
+   rim, no shadow. Use `NoopCard` (Apple `NoopCard` / `StrandCard`, Android `NoopCard`) instead of
+   painting a card in a screen; when a shape has to be drawn by hand, fill it with `cardFlat`.
+   - Do: `NoopCard { … }`.
+   - Don't: `.background(LinearGradient(…), in: RoundedRectangle(cornerRadius: NoopMetrics.cardRadius))`,
+     or `surfaceRaised` as a card fill. `surfaceRaised` is for sheets, menus and buttons.
+10. **Shadows are for things that float.** A tooltip, a menu, a sheet or a dragged item may cast one
+    (`NoopPanelSurface(elevated: true)`). A card on the page never does, and neither does its content.
+    - Do: an elevated tooltip over a chart.
+    - Don't: `.shadow(…)` on a card or a row to make it stand out; use spacing and type instead.
+11. **Grouped lists look like Settings.** Rows in a `cardFlat` card, each row an icon tile, a `headline`
+    title, an optional `subhead` description and a chevron, with `hairline` dividers inset under the text.
+    Use `SettingsHubGroup` / `SettingsHubRowLabel` (Android `SettingsHubGroup` / `SettingsHubRow`).
+12. **Spacing and radii come from `NoopMetrics` / `Metrics`.** No magic numbers for padding, gaps or
+    corners. A card inside a card is not a card: use `surfaceInset` with `tileRadius` / `cornerSm`.
+
+`Tools/design_lint.py` enforces rules 1, 2, 9 and 10 on every pull request (the "Design rules" step in
+`source-hygiene.yml`). Existing sites are grandfathered per file in `Tools/design_lint_baseline.txt`;
+the gate fails only on new ones. Lower an entry when you fix a site; raise one only with a reason in the
+pull request.
 
 ## Controls
 
