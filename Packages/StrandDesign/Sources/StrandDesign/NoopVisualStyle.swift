@@ -55,7 +55,7 @@ public enum NoopVisualStyle {
     public static let sectionGap: CGFloat = 26
 }
 
-/// Shared card/panel treatment: one flat `cardFlat` surface on every platform (2026-11-28).
+/// Shared card/panel treatment: one flat `cardFlat` surface on every platform.
 /// `tint` is accepted for source compatibility; `elevated` adds a shadow for floating surfaces.
 public struct NoopPanelSurface: View {
     public var tint: Color?
@@ -76,28 +76,14 @@ public struct NoopPanelSurface: View {
     }
 
     public var body: some View {
-        // 2026-11-28 reference look: every panel is a lit glass card, a vertical cardTop -> cardFlat ->
-        // cardBottom ramp with a soft inner top highlight and the cardEdge line. `tint` stays in the API so
-        // no caller changes. An `elevated` surface (a floating chart tooltip over a card of the same fill)
-        // keeps a shadow so it still reads as above what it covers.
-        let shape = RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
-        shape
-            .fill(LinearGradient(stops: [
-                .init(color: NoopVisualStyle.cardTop, location: 0),
-                .init(color: NoopVisualStyle.cardFlat, location: 0.22),
-                .init(color: NoopVisualStyle.cardBottom, location: 1),
-            ], startPoint: .top, endPoint: .bottom))
-            .overlay(shape.strokeBorder(NoopVisualStyle.cardEdge, lineWidth: 0.8))
-            .overlay(
-                shape.inset(by: 0.5).stroke(
-                    LinearGradient(colors: [NoopVisualStyle.cardHighlight, .clear],
-                                   startPoint: .top, endPoint: .center),
-                    lineWidth: 1
-                )
-            )
-            // Every lit card carries a soft resting drop shadow under its highlight rim so it reads as
-            // lifted off the canvas; an `elevated` surface (a floating tooltip) gets the deeper one.
-            .shadow(color: .black.opacity(elevated ? 0.34 : 0.22), radius: elevated ? 14 : 8, x: 0, y: elevated ? 6 : 4)
+        // A card is flat: one `cardFlat` fill and continuous corners, with no border, no gradient, no
+        // highlight rim and no shadow (docs/DESIGN_RULES.md, rules 9-10), the surface the Journal and
+        // Settings cards already use. `tint` stays in the API so no caller changes. Only an `elevated`
+        // surface (a floating chart tooltip over a card of the same fill) keeps a shadow, because it
+        // floats above what it covers.
+        RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+            .fill(NoopVisualStyle.cardFlat)
+            .shadow(color: .black.opacity(elevated ? 0.34 : 0), radius: elevated ? 14 : 0, x: 0, y: elevated ? 6 : 0)
             .opacity(surfaceOpacity)
     }
 }
