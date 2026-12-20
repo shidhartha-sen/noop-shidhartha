@@ -52,6 +52,32 @@ object WorkoutMotionRecorder {
     private val _finishedSets = MutableStateFlow<List<TrackedSet>>(emptyList())
     /** Sets that have ended in this workout, oldest first. */
     val finishedSets: StateFlow<List<TrackedSet>> = _finishedSets.asStateFlow()
+    /** The live status, in the order the screen checks it. Twin of Swift `WorkoutMotionRecorder.Phase`. */
+    sealed class Phase {
+        /** No motion data from the strap yet. */
+        object Waiting : Phase()
+        /** Data is arriving and nothing is moving. */
+        object Ready : Phase()
+        /** Repeating movement the detector is watching, not yet a set. */
+        object Movement : Phase()
+        /** The motion looks like walking, so it is not counted. */
+        object Walking : Phase()
+        /** A set is under way and the matcher is not sure what it is. */
+        object Analyzing : Phase()
+        /** A set is under way and the matcher is sure: the exercise's catalog id. */
+        data class Likely(val exerciseId: String) : Phase()
+        /** A set just ended, shown for [SET_DONE_SHOWN_MS]. */
+        data class SetDone(val number: Int, val reps: Int) : Phase()
+    }
+
+    /** How long the status line holds a finished set before going back to ready. */
+    const val SET_DONE_SHOWN_MS = 8_000L
+
+    private val _phase = MutableStateFlow<Phase>(Phase.Waiting)
+    /** What the live screen's status line says right now. Worked out once a frame from the detector. */
+    val phase: StateFlow<Phase> = _phase.asStateFlow()
+    private var lastSetEndMs: Long? = null
+
     private var detector = RepDetector()
     /** The last 10 minutes of 6-axis points, for fingerprinting a set when it ends. */
     private val points = ArrayList<ExerciseMatcher.Point>()
@@ -130,6 +156,32 @@ object WorkoutMotionRecorder {
         points.addAll(ExerciseMatcher.points(ts, columns))
         if (points.size > POINTS_KEPT) points.subList(0, points.size - POINTS_KEPT).clear()
         apply(detector.ingest(ts, columns))
+        updatePhase(ts * 1_000L + 999L)
+    }
+
+    /** Throw away the set in progress, for when the user says it was not a set. Nothing of it is kept. */
+    @Synchronized
+    fun discardCurrentSet() {
+        if (_currentSet.value == null) return
+        detector.discardSet()
+        _currentSet.value = null
+        repTimes.clear()
+        updatePhase(lastSetEndMs ?: 0L)
+    }
+
+    private fun updatePhase(nowMs: Long) {
+        val set = _currentSet.value
+        val last = _finishedSets.value.lastOrNull()
+        val end = lastSetEndMs
+        val guess = set?.suggestion
+        _phase.value = when {
+            set != null -> if (guess != null && guess.confident) Phase.Likely(guess.exerciseId) else Phase.Analyzing
+            _envelope.value.isEmpty() -> Phase.Waiting
+            detector.isWalking -> Phase.Walking
+            detector.pendingReps > 0 -> Phase.Movement
+            last != null && end != null && nowMs - end < SET_DONE_SHOWN_MS -> Phase.SetDone(last.number, last.reps)
+            else -> Phase.Ready
+        }
     }
 
     private fun resetTracking() {
@@ -138,11 +190,14 @@ object WorkoutMotionRecorder {
         _finishedSets.value = emptyList()
         points.clear()
         repTimes.clear()
+        lastSetEndMs = null
+        _phase.value = Phase.Waiting
     }
 
     /** Fold detector events into what the screen shows. The detector is the only source of set and rep
      *  numbers, so the count on screen is always the detector's count. */
     private fun apply(events: List<RepDetector.Event>) {
+        var repsAdded = false
         for (event in events) {
             when (event.kind) {
                 RepDetector.Kind.SET_START -> {
@@ -152,6 +207,7 @@ object WorkoutMotionRecorder {
                 RepDetector.Kind.REP -> {
                     _currentSet.value = _currentSet.value?.copy(reps = event.reps)
                     repTimes.add(event.atMs)
+                    repsAdded = true
                 }
                 RepDetector.Kind.SET_END -> {
                     var set = _currentSet.value ?: continue
@@ -171,8 +227,18 @@ object WorkoutMotionRecorder {
                     _finishedSets.value = _finishedSets.value + set
                     _currentSet.value = null
                     repTimes.clear()
+                    lastSetEndMs = event.atMs
+                    repsAdded = false
                 }
             }
+        }
+        // Guess the exercise live, from the reps so far, so the screen can say what it looks like before
+        // the set ends. Needs three reps, the same as a finished set's fingerprint.
+        val set = _currentSet.value
+        val store = library
+        if (repsAdded && set != null && store != null) {
+            val vector = ExerciseMatcher.fingerprint(points, repTimes)
+            if (vector != null) _currentSet.value = set.copy(suggestion = store.match(vector))
         }
     }
 

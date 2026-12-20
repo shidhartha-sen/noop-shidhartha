@@ -30,6 +30,29 @@ final class WorkoutMotionRecorder: ObservableObject {
     @Published private(set) var currentSet: TrackedSet?
     /// Sets that have ended in this workout, oldest first.
     @Published private(set) var finishedSets: [TrackedSet] = []
+    /// What the live screen's status line says right now. Worked out once a frame from the detector.
+    @Published private(set) var phase: Phase = .waiting
+
+    /// The live status, in the order the screen checks it.
+    enum Phase: Equatable {
+        /// No motion data from the strap yet.
+        case waiting
+        /// Data is arriving and nothing is moving.
+        case ready
+        /// Repeating movement the detector is watching, not yet a set.
+        case movement
+        /// The motion looks like walking, so it is not counted.
+        case walking
+        /// A set is under way and the matcher is not sure what it is.
+        case analyzing
+        /// A set is under way and the matcher is sure: the exercise's catalog id.
+        case likely(String)
+        /// A set just ended, shown for `setDoneShownMs`.
+        case setDone(number: Int, reps: Int)
+    }
+
+    /// How long the status line holds a finished set before going back to ready.
+    static let setDoneShownMs: Int64 = 8_000
 
     /// A set the detector found. `endMs` is nil while it is still going. Once it ends, `libraryId` is its
     /// entry in `ExerciseLibraryStore` (nil when it was too short to fingerprint) and `suggestion` the
@@ -47,6 +70,7 @@ final class WorkoutMotionRecorder: ObservableObject {
     /// The last 10 minutes of 6-axis points, for fingerprinting a set when it ends.
     private var points: [ExerciseMatcher.Point] = []
     private var repTimes: [Int64] = []
+    private var lastSetEndMs: Int64?
     private static let pointsKept = 10 * 60 * RepDetector.pointsPerSecond
 
     var isRecording: Bool { sessionId != nil }
@@ -127,6 +151,34 @@ final class WorkoutMotionRecorder: ObservableObject {
             if points.count > Self.pointsKept { points.removeFirst(points.count - Self.pointsKept) }
             apply(detector.ingest(baseTs: Int64(ts), columns: columns))
         }
+        updatePhase(nowMs: Int64(ts) * 1_000 + 999)
+    }
+
+    /// Throw away the set in progress, for when the user says it was not a set. Nothing of it is kept.
+    func discardCurrentSet() {
+        guard currentSet != nil else { return }
+        detector.discardSet()
+        currentSet = nil
+        repTimes = []
+        updatePhase(nowMs: lastSetEndMs ?? 0)
+    }
+
+    private func updatePhase(nowMs: Int64) {
+        let next: Phase
+        if let set = currentSet {
+            if let guess = set.suggestion, guess.confident { next = .likely(guess.exerciseId) } else { next = .analyzing }
+        } else if envelope.isEmpty {
+            next = .waiting
+        } else if detector.isWalking {
+            next = .walking
+        } else if detector.pendingReps > 0 {
+            next = .movement
+        } else if let last = finishedSets.last, let end = lastSetEndMs, nowMs - end < Self.setDoneShownMs {
+            next = .setDone(number: last.number, reps: last.reps)
+        } else {
+            next = .ready
+        }
+        if next != phase { phase = next }
     }
 
     private func resetTracking() {
@@ -135,11 +187,23 @@ final class WorkoutMotionRecorder: ObservableObject {
         finishedSets = []
         points = []
         repTimes = []
+        lastSetEndMs = nil
+        phase = .waiting
     }
 
     /// Fold detector events into what the screen shows. The detector is the only source of set and rep
     /// numbers, so the count on screen is always the detector's count.
     private func apply(_ events: [RepDetector.Event]) {
+        var repsAdded = false
+        defer {
+            // Guess the exercise live, from the reps so far, so the screen can say what it looks like
+            // before the set ends. Needs three reps, the same as a finished set's fingerprint.
+            if repsAdded, var set = currentSet,
+               let vector = ExerciseMatcher.fingerprint(points: points, repMs: repTimes) {
+                set.suggestion = library.match(vector)
+                currentSet = set
+            }
+        }
         for event in events {
             switch event.kind {
             case .setStart:
@@ -148,6 +212,7 @@ final class WorkoutMotionRecorder: ObservableObject {
             case .rep:
                 currentSet?.reps = event.reps
                 repTimes.append(event.atMs)
+                repsAdded = true
             case .setEnd:
                 guard var set = currentSet else { continue }
                 set.reps = event.reps
@@ -164,6 +229,8 @@ final class WorkoutMotionRecorder: ObservableObject {
                 finishedSets.append(set)
                 currentSet = nil
                 repTimes = []
+                lastSetEndMs = event.atMs
+                repsAdded = false
             }
         }
     }

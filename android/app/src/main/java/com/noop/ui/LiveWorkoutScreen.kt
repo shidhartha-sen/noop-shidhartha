@@ -46,10 +46,30 @@ import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.DirectionsWalk
+import androidx.compose.material.icons.filled.AutoAwesome
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.DeleteOutline
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.FitnessCenter
+import androidx.compose.material.icons.filled.GraphicEq
+import androidx.compose.material.icons.filled.Sensors
+import androidx.compose.material.icons.filled.Verified
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.ui.graphics.vector.ImageVector
 import com.noop.analytics.HrZones
 import com.noop.ble.StandardHrSource
 import kotlinx.coroutines.delay
@@ -78,6 +98,9 @@ fun LiveWorkoutScreen(vm: AppViewModel, onClose: () -> Unit) {
     // read ALONGSIDE HR by the SourceCoordinator's isolated StandardHrSource. Empty (all-null) when no such
     // sensor is feeding, so the readout below hides entirely — a plain HR-only workout looks unchanged. HR
     // / zone / effort above are untouched.
+    // Workout motion: while it records, the rep count becomes the hero and a status pill sits above the
+    // bottom edge. Null when nothing is recording, which leaves the screen exactly as before.
+    val motionSession by WorkoutMotionRecorder.sessionId.collectAsStateWithLifecycle()
     val sensor by remember(context) {
         (context.applicationContext as com.noop.NoopApplication).sourceCoordinator.sensorMetrics
     }.collectAsStateWithLifecycle()
@@ -132,11 +155,14 @@ fun LiveWorkoutScreen(vm: AppViewModel, onClose: () -> Unit) {
         // with its values clipped. Make the column scrollable so the whole stack stays fully readable when it
         // doesn't fit, and add navigationBarsPadding so the bottom row/button clear the Android 15 gesture
         // inset. When everything DOES fit there's nothing to scroll, so it looks unchanged.
+        // The page scrolls; the workout-motion status pill, when recording, stays pinned under it so what the
+        // strap is picking up is always in view.
+        Column(modifier = Modifier.fillMaxSize().navigationBarsPadding()) {
         Column(
             modifier = Modifier
-                .fillMaxSize()
+                .weight(1f)
+                .fillMaxWidth()
                 .verticalScroll(rememberScrollState())
-                .navigationBarsPadding()
                 .padding(28.dp),
             verticalArrangement = Arrangement.spacedBy(20.dp),
         ) {
@@ -165,6 +191,10 @@ fun LiveWorkoutScreen(vm: AppViewModel, onClose: () -> Unit) {
                 }
             }
 
+            if (motionSession != null) {
+                // Workout motion: the rep count of the set in progress is the hero, heart rate one line under it.
+                WorkoutMotionHero(bpm = bpm)
+            } else {
             // Centered TIME hero — the elapsed clock, promoted out of the header into the glanceable stack.
             Column(
                 modifier = Modifier.fillMaxWidth(),
@@ -183,6 +213,7 @@ fun LiveWorkoutScreen(vm: AppViewModel, onClose: () -> Unit) {
 
             // Centered live-HR hero — tinted to the current zone; the zone label sits on the zone rail below.
             HeroHeartRate(bpm = bpm, zone = zone)
+            }
 
             // The accumulating Effort — same liveStrain source and 0–21 / 0–100 scale, rendered as a centered
             // free metric to sit alongside TIME and HEART RATE. Keeps the "of N" scale the iOS redesign dropped.
@@ -242,6 +273,8 @@ fun LiveWorkoutScreen(vm: AppViewModel, onClose: () -> Unit) {
                     contentPadding = PaddingValues(vertical = 14.dp),
                 ) { Text(uiString(R.string.workout_action_end), style = NoopType.headline) }
             }
+        }
+        WorkoutStatusPill(modifier = Modifier.padding(horizontal = Metrics.space16, vertical = Metrics.space12))
         }
     }
 
@@ -450,17 +483,173 @@ private fun zoneName(zone: Int): String = when (zone) {
 }
 
 /**
- * The Experimental "Tracking workout" card. Renders nothing unless a motion recording is running. Shows the
- * set in progress with its rep count, which ticks up as `RepDetector` reports each rep done, the finished
- * sets, and the last 10 seconds of `Whoop5RawImu.motionEnvelope`. Also re-arms the strap's raw stream after a reconnect. Twin of the
- * Swift `WorkoutMotionCardIfRecording`.
+ * While workout motion records, the live screen's hero: the rep count of the set in progress, huge, with
+ * heart rate as one line under it. With no set under way it shows how to start. Twin of the Swift
+ * `WorkoutMotionHeroOr`.
+ */
+@Composable
+private fun WorkoutMotionHero(bpm: Int?) {
+    val currentSet by WorkoutMotionRecorder.currentSet.collectAsStateWithLifecycle()
+    val finishedSets by WorkoutMotionRecorder.finishedSets.collectAsStateWithLifecycle()
+    WorkoutMotionHeroContent(currentSet, finishedSets.size, bpm)
+}
+
+/** The hero's layout, from plain values so it can be drawn without a recording. */
+@Composable
+internal fun WorkoutMotionHeroContent(currentSet: WorkoutMotionRecorder.TrackedSet?, finishedCount: Int, bpm: Int?) {
+    Column(
+        modifier = Modifier.fillMaxWidth().padding(vertical = Metrics.space16),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(Metrics.space8),
+    ) {
+        val set = currentSet
+        if (set != null) {
+            Overline(stringResource(R.string.workout_motion_set_number, set.number), color = Palette.textSecondary)
+            Text(set.reps.toString(), style = NoopType.number(120f, FontWeight.Bold), color = Palette.textPrimary)
+            Overline(stringResource(R.string.workout_motion_reps), color = Palette.textSecondary)
+        } else {
+            Text("0", style = NoopType.number(120f, FontWeight.Bold), color = Palette.textTertiary,
+                modifier = Modifier.clearAndSetSemantics { })
+            Text(
+                if (finishedCount == 0) stringResource(R.string.workout_motion_start_moving)
+                else stringResource(R.string.workout_motion_ready_for_set, finishedCount + 1),
+                style = NoopType.title2, color = Palette.textPrimary,
+            )
+            Text(
+                stringResource(R.string.workout_motion_auto_hint),
+                style = NoopType.subhead, color = Palette.textSecondary, textAlign = TextAlign.Center,
+            )
+        }
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(Metrics.space4),
+            modifier = Modifier.padding(top = Metrics.space16).semantics(mergeDescendants = true) { },
+        ) {
+            Text(bpm?.toString() ?: "—", style = NoopType.number(28f), color = Palette.textPrimary)
+            Icon(Icons.Filled.Favorite, contentDescription = null, tint = Palette.metricRose,
+                modifier = Modifier.size(Metrics.iconSmall))
+        }
+    }
+}
+
+/**
+ * The live status of workout motion, pinned under the page: what the strap is picking up right now, from
+ * waiting for data, through movement and analysing, to what the set looks like. While a set is under way a
+ * delete button throws it away, for a set that was not one. Renders nothing unless a recording is running.
+ * Twin of the Swift `WorkoutStatusPillIfRecording`.
+ */
+@Composable
+private fun WorkoutStatusPill(modifier: Modifier = Modifier) {
+    val context = LocalContext.current
+    val sessionId by WorkoutMotionRecorder.sessionId.collectAsStateWithLifecycle()
+    val phase by WorkoutMotionRecorder.phase.collectAsStateWithLifecycle()
+    val currentSet by WorkoutMotionRecorder.currentSet.collectAsStateWithLifecycle()
+    val finishedSets by WorkoutMotionRecorder.finishedSets.collectAsStateWithLifecycle()
+    val library = remember { ExerciseLibraryStore.from(context) }
+    if (sessionId == null) return
+    val likely = (phase as? WorkoutMotionRecorder.Phase.Likely)?.let { library.nameOf(it.exerciseId) }
+    WorkoutStatusPillContent(
+        phase = phase, likelyName = likely, firstSet = finishedSets.isEmpty(), setUnderWay = currentSet != null,
+        onDiscard = { WorkoutMotionRecorder.discardCurrentSet() }, modifier = modifier,
+    )
+}
+
+/** The pill's layout, from plain values so it can be drawn without a recording. [likelyName] is the
+ *  display name for a [WorkoutMotionRecorder.Phase.Likely]. */
+@Composable
+internal fun WorkoutStatusPillContent(
+    phase: WorkoutMotionRecorder.Phase,
+    likelyName: String?,
+    firstSet: Boolean,
+    setUnderWay: Boolean,
+    onDiscard: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val p = phase
+    val working = p is WorkoutMotionRecorder.Phase.Movement || p is WorkoutMotionRecorder.Phase.Analyzing ||
+        p is WorkoutMotionRecorder.Phase.Likely
+    val tint = when (p) {
+        is WorkoutMotionRecorder.Phase.Movement, is WorkoutMotionRecorder.Phase.Analyzing,
+        is WorkoutMotionRecorder.Phase.Likely -> Palette.accent
+        is WorkoutMotionRecorder.Phase.SetDone -> Palette.statusPositive
+        else -> Palette.textSecondary
+    }
+    val icon: ImageVector = when (p) {
+        is WorkoutMotionRecorder.Phase.Waiting -> Icons.Filled.Sensors
+        is WorkoutMotionRecorder.Phase.Ready -> Icons.Filled.FitnessCenter
+        is WorkoutMotionRecorder.Phase.Movement -> Icons.Filled.GraphicEq
+        is WorkoutMotionRecorder.Phase.Walking -> Icons.AutoMirrored.Filled.DirectionsWalk
+        is WorkoutMotionRecorder.Phase.Analyzing -> Icons.Filled.AutoAwesome
+        is WorkoutMotionRecorder.Phase.Likely -> Icons.Filled.Verified
+        is WorkoutMotionRecorder.Phase.SetDone -> Icons.Filled.CheckCircle
+    }
+    val title = when (p) {
+        is WorkoutMotionRecorder.Phase.Waiting -> stringResource(R.string.workout_motion_waiting)
+        is WorkoutMotionRecorder.Phase.Ready -> stringResource(
+            if (firstSet) R.string.workout_motion_waiting_set else R.string.workout_motion_waiting_next,
+        )
+        is WorkoutMotionRecorder.Phase.Movement -> stringResource(R.string.workout_motion_movement)
+        is WorkoutMotionRecorder.Phase.Walking -> stringResource(R.string.workout_motion_walking)
+        is WorkoutMotionRecorder.Phase.Analyzing -> stringResource(R.string.workout_motion_analyzing)
+        is WorkoutMotionRecorder.Phase.Likely -> stringResource(R.string.workout_motion_likely, likelyName ?: p.exerciseId)
+        is WorkoutMotionRecorder.Phase.SetDone -> stringResource(R.string.workout_motion_set_done, p.number)
+    }
+    // A slow pulse on the border while the detector is working. Compose follows the system animation
+    // scale, so it holds still when animations are turned off.
+    val pulse by rememberInfiniteTransition(label = "motionPill").animateFloat(
+        initialValue = 0.25f, targetValue = 0.9f,
+        animationSpec = infiniteRepeatable(tween(1_200, easing = LinearEasing), RepeatMode.Reverse),
+        label = "motionPillBorder",
+    )
+    val shape = RoundedCornerShape(Metrics.cornerSm + Metrics.space8)
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(Metrics.space12),
+        modifier = modifier
+            .fillMaxWidth()
+            .clip(shape)
+            .background(Palette.surfaceRaised)
+            .border(1.5.dp, if (working) Palette.accent.copy(alpha = pulse) else Palette.hairline, shape)
+            .padding(Metrics.space8),
+    ) {
+        Box(
+            contentAlignment = Alignment.Center,
+            modifier = Modifier.size(44.dp).clip(RoundedCornerShape(Metrics.cornerSm))
+                .background(tint.copy(alpha = 0.16f)),
+        ) { Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(22.dp)) }
+        Column(modifier = Modifier.weight(1f)) {
+            Text(title, style = NoopType.headline, color = Palette.textPrimary, maxLines = 1,
+                overflow = TextOverflow.Ellipsis)
+            if (p is WorkoutMotionRecorder.Phase.SetDone) {
+                Text(
+                    LocalContext.current.resources.getQuantityString(R.plurals.exercise_reps_count, p.reps, p.reps),
+                    style = NoopType.footnote, color = Palette.textSecondary,
+                )
+            }
+        }
+        if (setUnderWay) {
+            IconButton(
+                onClick = onDiscard,
+                modifier = Modifier.size(44.dp).clip(RoundedCornerShape(Metrics.cornerSm))
+                    .background(Palette.textPrimary.copy(alpha = 0.08f)),
+            ) {
+                Icon(Icons.Filled.DeleteOutline, contentDescription = stringResource(R.string.workout_motion_discard_set),
+                    tint = Palette.textSecondary)
+            }
+        }
+    }
+}
+
+/**
+ * The sets this workout has finished, with the last 10 seconds of `Whoop5RawImu.motionEnvelope` above
+ * them. Renders nothing unless a motion recording is running. Also re-arms the strap's raw stream after a
+ * reconnect. Twin of the Swift `WorkoutMotionCardIfRecording`.
  */
 @Composable
 private fun WorkoutMotionCard(vm: AppViewModel) {
     val context = LocalContext.current
     val sessionId by WorkoutMotionRecorder.sessionId.collectAsStateWithLifecycle()
     val envelope by WorkoutMotionRecorder.envelope.collectAsStateWithLifecycle()
-    val currentSet by WorkoutMotionRecorder.currentSet.collectAsStateWithLifecycle()
     val finishedSets by WorkoutMotionRecorder.finishedSets.collectAsStateWithLifecycle()
     val live by vm.live.collectAsStateWithLifecycle()
     LaunchedEffect(live.bonded) {
@@ -470,33 +659,9 @@ private fun WorkoutMotionCard(vm: AppViewModel) {
     NoopCard {
         Column(verticalArrangement = Arrangement.spacedBy(Metrics.space8)) {
             Overline(stringResource(R.string.workout_motion_title), color = Palette.textSecondary)
-            val set = currentSet
-            if (set != null) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier.fillMaxWidth().semantics(mergeDescendants = true) { },
-                ) {
-                    Text(
-                        stringResource(R.string.workout_motion_set_number, set.number),
-                        style = NoopType.title2, color = Palette.textPrimary,
-                        modifier = Modifier.weight(1f),
-                    )
-                    Column(horizontalAlignment = Alignment.End) {
-                        Text(set.reps.toString(), style = NoopType.title1.copy(fontFeatureSettings = "tnum"), color = Palette.accent)
-                        Overline(stringResource(R.string.workout_motion_reps), color = Palette.textSecondary)
-                    }
-                }
-            } else {
-                Text(
-                    stringResource(
-                        if (envelope.isEmpty()) R.string.workout_motion_waiting else R.string.workout_motion_waiting_set,
-                    ),
-                    style = NoopType.subhead, color = Palette.textSecondary,
-                )
-            }
             if (envelope.isNotEmpty()) {
                 val line = Palette.accent
-                Canvas(modifier = Modifier.fillMaxWidth().height(64.dp).clearAndSetSemantics { }) {
+                Canvas(modifier = Modifier.fillMaxWidth().height(48.dp).clearAndSetSemantics { }) {
                     val capacity = WorkoutMotionRecorder.WINDOW_POINTS
                     if (envelope.size < 2) return@Canvas
                     // Floor of 0.5 g so a still strap draws a flat line instead of magnified noise.
@@ -513,11 +678,14 @@ private fun WorkoutMotionCard(vm: AppViewModel) {
                         style = Stroke(width = 2.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
                 }
             }
-            if (finishedSets.isNotEmpty()) WorkoutFinishedSets(finishedSets)
-            Text(
-                stringResource(R.string.workout_motion_caption),
-                style = NoopType.footnote, color = Palette.textTertiary,
-            )
+            if (finishedSets.isEmpty()) {
+                Text(
+                    stringResource(R.string.workout_motion_caption),
+                    style = NoopType.footnote, color = Palette.textTertiary,
+                )
+            } else {
+                WorkoutFinishedSets(finishedSets)
+            }
         }
     }
 }

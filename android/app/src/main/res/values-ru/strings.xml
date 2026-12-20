@@ -2999,6 +2999,16 @@
     <string name="workout_motion_set_header">Подход</string>
     <string name="workout_motion_reps">Повт.</string>
     <string name="workout_motion_time">Время</string>
+    <string name="workout_motion_start_moving">Начинай двигаться</string>
+    <string name="workout_motion_ready_for_set">Готов к подходу %1$d</string>
+    <string name="workout_motion_auto_hint">Подходы и повторения определяются автоматически во время тренировки.</string>
+    <string name="workout_motion_waiting_next">Ожидание следующего подхода</string>
+    <string name="workout_motion_movement">Обнаружено движение…</string>
+    <string name="workout_motion_walking">Ходьба. Не засчитывается</string>
+    <string name="workout_motion_analyzing">Анализ…</string>
+    <string name="workout_motion_likely">Похоже на %1$s</string>
+    <string name="workout_motion_set_done">Подход %1$d завершён</string>
+    <string name="workout_motion_discard_set">Отменить этот подход</string>
     <string name="exercise_cancel">Отмена</string>
     <string name="exercise_done">Готово</string>
     <string name="exercise_pick_title">Назовите этот подход</string>

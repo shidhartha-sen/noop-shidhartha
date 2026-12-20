@@ -3071,6 +3071,16 @@
     <string name="workout_motion_set_header">组</string>
     <string name="workout_motion_reps">次数</string>
     <string name="workout_motion_time">时间</string>
+    <string name="workout_motion_start_moving">开始运动</string>
+    <string name="workout_motion_ready_for_set">准备第 %1$d 组</string>
+    <string name="workout_motion_auto_hint">训练时会自动识别组数和次数。</string>
+    <string name="workout_motion_waiting_next">等待下一组</string>
+    <string name="workout_motion_movement">检测到动作…</string>
+    <string name="workout_motion_walking">步行中，不计数</string>
+    <string name="workout_motion_analyzing">正在分析…</string>
+    <string name="workout_motion_likely">可能是%1$s</string>
+    <string name="workout_motion_set_done">第 %1$d 组完成</string>
+    <string name="workout_motion_discard_set">舍弃这一组</string>
     <string name="exercise_cancel">取消</string>
     <string name="exercise_done">完成</string>
     <string name="exercise_pick_title">命名这一组</string>

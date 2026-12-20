@@ -3,7 +3,7 @@ package com.noop.analytics
 // RepDetector.kt — live rep and set detection over the WHOOP 5/MG 100 Hz raw IMU (workout motion).
 // Kotlin twin of StrandAnalytics/RepDetector.swift: same constants, same steps, same order of
 // arithmetic, pinned bit for bit to the Swift output by RepDetectorTest. See the Swift file for the full
-// method notes. Instrumentation behind the Experimental workout-motion toggle; validated on synthetic
+// method notes, including the steady-rhythm start and the walking (footstep jolt) gate. Instrumentation behind the Experimental workout-motion toggle; validated on synthetic
 // signals only, and it must not feed any score.
 
 /** Streaming rep and set detector. Twin of Swift `RepDetector`. */
@@ -27,6 +27,16 @@ class RepDetector {
     private var setReps = 0
     private var lastRepMs = 0L
     private var lastPointMs: Long? = null
+    private val jolts = ArrayDeque<Boolean>()
+    /** Whether the point [step] is about to take carries a jolt; set by [ingest] just before. */
+    private var jolted = false
+
+    /** True while the recent motion looks like walking, so it is not being counted. */
+    var isWalking = false
+        private set
+
+    /** Reps seen that have not yet opened a set: movement the detector is watching. */
+    val pendingReps: Int get() = candidates.size
 
     /** Feed one 1-second buffer: [baseTs] is its strap unix second and [columns] the raw i16 layout
      *  [ax×100, ay×100, az×100, gx×100, gy×100, gz×100]. Returns what happened during it, oldest first.
@@ -40,6 +50,16 @@ class RepDetector {
                 for (i in bin * 10 until (bin + 1) * 10) sum += columns[axis * 100 + i].toInt()
                 sum.toDouble() / 10.0
             }
+            var jolt = 0
+            for (axis in 0 until 3) {
+                for (i in bin * 10 until (bin + 1) * 10) {
+                    if (i < 1 || i > 98) continue
+                    val d = columns[axis * 100 + i + 1].toInt() - 2 * columns[axis * 100 + i].toInt() +
+                        columns[axis * 100 + i - 1].toInt()
+                    jolt += kotlin.math.abs(d)
+                }
+            }
+            jolted = jolt >= JOLT_THRESHOLD
             events += step(baseTs * 1_000L + bin * 100L, point)
         }
         return events
@@ -52,6 +72,19 @@ class RepDetector {
         return listOf(Event(Kind.SET_END, setNumber, setReps, lastRepMs))
     }
 
+    /** Drop the set in progress without ending it, for a set the user says was not one. Its number is used
+     *  again by the next set. Twin of Swift `RepDetector.discardSet`. */
+    fun discardSet() {
+        if (!setActive) return
+        setActive = false
+        setNumber -= 1
+        setReps = 0
+        lockedAxis = null
+        high = null
+        riseMs = null
+        candidates = mutableListOf()
+    }
+
     private fun step(t: Long, point: DoubleArray): List<Event> {
         val events = mutableListOf<Event>()
         val last = lastPointMs
@@ -62,9 +95,12 @@ class RepDetector {
             riseMs = null
             lastCompletionMs = null
             candidates = mutableListOf()
+            jolts.clear()
             if (!setActive) lockedAxis = null
         }
         lastPointMs = t
+        jolts.addLast(jolted)
+        if (jolts.size > WINDOW_POINTS) jolts.removeFirst()
         for (axis in 0 until 3) {
             axes[axis].addLast(point[axis])
             if (axes[axis].size > WINDOW_POINTS) axes[axis].removeFirst()
@@ -88,6 +124,9 @@ class RepDetector {
         val low = axes[axis].min()
         val top = axes[axis].max()
         val range = top - low
+        var joltCount = 0
+        for (j in jolts) if (j) joltCount += 1
+        isWalking = joltCount >= WALKING_JOLTS && range < WALKING_MAX_RANGE
         if (range < MINIMUM_RANGE) {
             high = null
             riseMs = null
@@ -112,6 +151,10 @@ class RepDetector {
             val previous = lastCompletionMs
             if (previous != null && t - previous < MINIMUM_REP_MS) return events
             lastCompletionMs = t
+            if (isWalking) {
+                if (!setActive) candidates = mutableListOf()
+                return events
+            }
             if (setActive) {
                 setReps += 1
                 lastRepMs = t
@@ -120,6 +163,15 @@ class RepDetector {
                 candidates.add(Candidate(rise, t))
                 if (candidates.size >= 2 && t - candidates[candidates.size - 2].doneMs > MAXIMUM_REP_GAP_MS) {
                     candidates = mutableListOf(Candidate(rise, t))
+                }
+                if (candidates.size >= REPS_TO_START_SET) {
+                    val n = candidates.size
+                    val a = candidates[n - 2].doneMs - candidates[n - 3].doneMs
+                    val b = candidates[n - 1].doneMs - candidates[n - 2].doneMs
+                    if (maxOf(a, b) > STEADY_RATIO * minOf(a, b)) {
+                        candidates.removeAt(0)
+                        return events
+                    }
                 }
                 if (candidates.size >= REPS_TO_START_SET) {
                     setActive = true
@@ -155,5 +207,13 @@ class RepDetector {
         const val SET_END_PAUSE_MS = 5_000L
         /** A gap in the data longer than this starts the window over. */
         const val DATA_GAP_MS = 2_000L
+        /** Summed absolute second differences over one point's 10 samples, all axes, that mark a jolt. */
+        const val JOLT_THRESHOLD = 2_400
+        /** Jolted points in the 4-second window that, with a small swing, mean walking. */
+        const val WALKING_JOLTS = 6
+        /** The swing below which jolting motion is walking rather than exercise: 1 g. */
+        const val WALKING_MAX_RANGE = 4096.0
+        /** The opening reps' longest gap may be at most this many times their shortest. */
+        const val STEADY_RATIO = 2L
     }
 }
