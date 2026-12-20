@@ -38,6 +38,8 @@ final class ExerciseLibraryStore: ObservableObject {
     func entry(_ id: String) -> ExerciseLibrary.Entry? { entries.first { $0.id == id } }
 
     var pending: [ExerciseLibrary.Entry] { entries.filter { $0.exerciseId == nil } }
+    /// Whether any set has been named, so there is something to recognise a new set by.
+    var hasNamedExercises: Bool { entries.contains { $0.exerciseId != nil } }
 
     /// Best guess for a fingerprint from the sets named so far.
     func match(_ vector: [Double]) -> ExerciseMatcher.Match? {
