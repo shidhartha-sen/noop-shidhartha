@@ -686,6 +686,8 @@ private struct WorkoutStatusPillIfRecording: View {
     @ObservedObject var recorder: WorkoutMotionRecorder
     @ObservedObject private var library = ExerciseLibraryStore.shared
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    /// Low Power Mode and NOOP's own reduce-motion setting pose the working border still too.
+    @ObservedObject private var motion = NoopMotionState.shared
     @State private var labelling: String?
 
     var body: some View {
@@ -751,7 +753,8 @@ private struct WorkoutStatusPillIfRecording: View {
             .overlay {
                 if Self.isWorking(phase) {
                     WorkingBorder(cornerRadius: NoopMetrics.chipRadius + NoopMetrics.space2,
-                                  color: StrandPalette.accent, animated: !reduceMotion)
+                                  color: StrandPalette.accent, animated: !motion.poseStill(reduceMotion))
+                    .id(motion.poseStill(reduceMotion))
                 }
             }
             .animation(.easeOut(duration: 0.2), value: phase)
@@ -806,8 +809,8 @@ private struct WorkoutStatusPillIfRecording: View {
     }
 }
 
-/// A border that sweeps a bright arc around the pill while the detector is working. Static when the user
-/// asks for reduced motion.
+/// A border that sweeps a bright arc around the pill while the detector is working. Static when the
+/// quiet-motion gate is on; the caller rebuilds it when the gate changes so a running sweep stops.
 private struct WorkingBorder: View {
     let cornerRadius: CGFloat
     let color: Color

@@ -609,12 +609,16 @@ internal fun WorkoutStatusPillContent(
         is WorkoutMotionRecorder.Phase.Unlabelled -> stringResource(R.string.workout_motion_tap_to_label, p.number)
         else -> null
     }
-    // A slow pulse on the border while the detector is working. Compose follows the system animation
-    // scale, so it holds still when animations are turned off.
-    val pulse by rememberInfiniteTransition().animateFloat(
-        initialValue = 0.25f, targetValue = 0.9f,
-        animationSpec = infiniteRepeatable(tween(1_200, easing = LinearEasing), RepeatMode.Reverse),
-    )
+    // A slow pulse on the border while the detector is working. Posed still (no frame loop at all) under
+    // battery saver, Remove animations, or NOOP's own reduce-motion setting.
+    val pulse = if (working && !rememberPoseStill()) {
+        rememberInfiniteTransition().animateFloat(
+            initialValue = 0.25f, targetValue = 0.9f,
+            animationSpec = infiniteRepeatable(tween(1_200, easing = LinearEasing), RepeatMode.Reverse),
+        ).value
+    } else {
+        0.9f
+    }
     val shape = RoundedCornerShape(Metrics.cornerSm + Metrics.space8)
     Row(
         verticalAlignment = Alignment.CenterVertically,
