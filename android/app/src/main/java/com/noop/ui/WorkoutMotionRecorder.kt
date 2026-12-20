@@ -1,6 +1,8 @@
 package com.noop.ui
 
 import android.content.Context
+import com.noop.analytics.ExerciseLibrary
+import com.noop.analytics.ExerciseMatcher
 import com.noop.analytics.RepDetector
 import com.noop.ble.WhoopBleClient
 import com.noop.protocol.Whoop5RawImu
@@ -15,8 +17,9 @@ import kotlinx.coroutines.flow.asStateFlow
  * storage the 5/MG Raw Data Collector uses, so the recording can be exported from there. It also keeps
  * the last 10 seconds of a motion envelope for the live workout graph.
  *
- * Sets and reps are detected live by [RepDetector], with no training and no exercise names yet. This is
- * still instrumentation: the count has been checked on synthetic motion only, not yet on a real strap. Twin of Swift `WorkoutMotionRecorder`.
+ * Sets and reps are detected live by [RepDetector]. Each finished set is fingerprinted into
+ * [ExerciseLibraryStore], where the user names it, and [ExerciseMatcher] guesses the next one's name from
+ * the sets named so far. Still instrumentation: checked on synthetic motion only, not on a real strap. Twin of Swift `WorkoutMotionRecorder`.
  */
 object WorkoutMotionRecorder {
     /** Settings › Experimental toggle. Same key on Apple. */
@@ -32,7 +35,16 @@ object WorkoutMotionRecorder {
     val envelope: StateFlow<List<Double>> = _envelope.asStateFlow()
 
     /** A set the detector found. [endMs] is null while it is still going. */
-    data class TrackedSet(val number: Int, val reps: Int, val startMs: Long, val endMs: Long?)
+    data class TrackedSet(
+        val number: Int,
+        val reps: Int,
+        val startMs: Long,
+        val endMs: Long?,
+        /** Its entry in [ExerciseLibraryStore] once it ends; null when too short to fingerprint. */
+        val libraryId: String? = null,
+        /** The matcher's best guess when it ended. */
+        val suggestion: ExerciseMatcher.Match? = null,
+    )
 
     private val _currentSet = MutableStateFlow<TrackedSet?>(null)
     /** The set in progress, as [RepDetector] reports it: reps tick up the moment each one completes. */
@@ -41,6 +53,11 @@ object WorkoutMotionRecorder {
     /** Sets that have ended in this workout, oldest first. */
     val finishedSets: StateFlow<List<TrackedSet>> = _finishedSets.asStateFlow()
     private var detector = RepDetector()
+    /** The last 10 minutes of 6-axis points, for fingerprinting a set when it ends. */
+    private val points = ArrayList<ExerciseMatcher.Point>()
+    private val repTimes = ArrayList<Long>()
+    private const val POINTS_KEPT = 10 * 60 * RepDetector.POINTS_PER_SECOND
+    private var library: ExerciseLibraryStore? = null
 
     fun isEnabled(context: Context): Boolean = NoopPrefs.of(context).getBoolean(ENABLED_KEY, false)
 
@@ -63,6 +80,7 @@ object WorkoutMotionRecorder {
             return
         }
         collector.setComment(id, COMMENT_PREFIX + sport)
+        library = ExerciseLibraryStore.from(context)
         _envelope.value = emptyList()
         resetTracking()
         _sessionId.value = id
@@ -74,13 +92,15 @@ object WorkoutMotionRecorder {
     fun resumeIfNeeded(context: Context, ble: WhoopBleClient, bonded: Boolean) {
         if (!bonded) return
         val id = _sessionId.value ?: ownActiveSession(context)?.also { _sessionId.value = it } ?: return
+        if (library == null) library = ExerciseLibraryStore.from(context)
         ble.startGroundTruthImuCapture(id)
     }
 
     /** Stop with the workout. [keep] is false when the workout itself was deleted, so its motion goes too. */
     @Synchronized
     fun stop(context: Context, ble: WhoopBleClient, keep: Boolean) {
-        val id = _sessionId.value ?: ownActiveSession(context) ?: return
+        val id = _sessionId.value ?: ownActiveSession(context)?.also { _sessionId.value = it } ?: return
+        if (library == null) library = ExerciseLibraryStore.from(context)
         apply(detector.finish())
         _sessionId.value = null
         _envelope.value = emptyList()
@@ -88,7 +108,10 @@ object WorkoutMotionRecorder {
         val collector = GroundTruthCollector.from(context)
         collector.stop()
         ble.stopGroundTruthImuCapture()
-        if (!keep) collector.deleteSession(id)
+        if (!keep) {
+            collector.deleteSession(id)
+            ExerciseLibraryStore.from(context).removeSession(id)
+        }
     }
 
     /** How far a buffer's strap timestamp may sit from now and still count as live. History replayed
@@ -104,6 +127,8 @@ object WorkoutMotionRecorder {
         val bins = Whoop5RawImu.motionEnvelope(frame) ?: return
         _envelope.value = appendWindow(_envelope.value, bins, WINDOW_POINTS)
         val columns = Whoop5RawImu.rawColumns(frame) ?: return
+        points.addAll(ExerciseMatcher.points(ts, columns))
+        if (points.size > POINTS_KEPT) points.subList(0, points.size - POINTS_KEPT).clear()
         apply(detector.ingest(ts, columns))
     }
 
@@ -111,6 +136,8 @@ object WorkoutMotionRecorder {
         detector = RepDetector()
         _currentSet.value = null
         _finishedSets.value = emptyList()
+        points.clear()
+        repTimes.clear()
     }
 
     /** Fold detector events into what the screen shows. The detector is the only source of set and rep
@@ -118,14 +145,32 @@ object WorkoutMotionRecorder {
     private fun apply(events: List<RepDetector.Event>) {
         for (event in events) {
             when (event.kind) {
-                RepDetector.Kind.SET_START ->
+                RepDetector.Kind.SET_START -> {
                     _currentSet.value = TrackedSet(event.set, 0, event.atMs, null)
-                RepDetector.Kind.REP ->
+                    repTimes.clear()
+                }
+                RepDetector.Kind.REP -> {
                     _currentSet.value = _currentSet.value?.copy(reps = event.reps)
+                    repTimes.add(event.atMs)
+                }
                 RepDetector.Kind.SET_END -> {
-                    val set = _currentSet.value ?: continue
-                    _finishedSets.value = _finishedSets.value + set.copy(reps = event.reps, endMs = event.atMs)
+                    var set = _currentSet.value ?: continue
+                    set = set.copy(reps = event.reps, endMs = event.atMs)
+                    val sessionId = _sessionId.value
+                    val store = library
+                    val vector = ExerciseMatcher.fingerprint(points, repTimes)
+                    if (sessionId != null && store != null && vector != null) {
+                        val entry = ExerciseLibrary.Entry(
+                            id = java.util.UUID.randomUUID().toString(), exerciseId = null,
+                            createdAt = event.atMs / 1000, namedAt = null, sessionId = sessionId,
+                            startMs = set.startMs, endMs = event.atMs, reps = event.reps, vector = vector,
+                        )
+                        set = set.copy(suggestion = store.match(vector), libraryId = entry.id)
+                        store.add(entry)
+                    }
+                    _finishedSets.value = _finishedSets.value + set
                     _currentSet.value = null
+                    repTimes.clear()
                 }
             }
         }

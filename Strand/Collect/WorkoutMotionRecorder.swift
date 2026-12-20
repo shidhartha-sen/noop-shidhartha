@@ -8,8 +8,10 @@ import WhoopProtocol
 /// same storage the 5/MG Raw Data Collector uses, so the recording can be exported from there. It also
 /// keeps the last 10 seconds of a motion envelope for the live workout graph.
 ///
-/// Sets and reps are detected live by `RepDetector`, with no training and no exercise names yet. This is
-/// still instrumentation: the count has been checked on synthetic motion only, not yet on a real strap. Twin of Android's
+/// Sets and reps are detected live by `RepDetector`. Each finished set is fingerprinted into
+/// `ExerciseLibraryStore`, where the user names it, and `ExerciseMatcher` guesses the name of the next
+/// one from the sets named so far. Still instrumentation: checked on synthetic motion only, not yet on a
+/// real strap. Twin of Android's
 /// `WorkoutMotionRecorder`.
 @MainActor
 final class WorkoutMotionRecorder: ObservableObject {
@@ -29,24 +31,34 @@ final class WorkoutMotionRecorder: ObservableObject {
     /// Sets that have ended in this workout, oldest first.
     @Published private(set) var finishedSets: [TrackedSet] = []
 
-    /// A set the detector found. `endMs` is nil while it is still going.
+    /// A set the detector found. `endMs` is nil while it is still going. Once it ends, `libraryId` is its
+    /// entry in `ExerciseLibraryStore` (nil when it was too short to fingerprint) and `suggestion` the
+    /// matcher's best guess at the time.
     struct TrackedSet: Equatable {
         let number: Int
         var reps: Int
         let startMs: Int64
         var endMs: Int64?
+        var libraryId: String?
+        var suggestion: ExerciseMatcher.Match?
     }
 
     private var detector = RepDetector()
+    /// The last 10 minutes of 6-axis points, for fingerprinting a set when it ends.
+    private var points: [ExerciseMatcher.Point] = []
+    private var repTimes: [Int64] = []
+    private static let pointsKept = 10 * 60 * RepDetector.pointsPerSecond
 
     var isRecording: Bool { sessionId != nil }
 
     private let store: RawDataSessionStore
+    private let library: ExerciseLibraryStore
 
-    /// `nil` builds the default store here, inside the main actor, because a default argument would be
+    /// `nil` builds the default stores here, inside the main actor, because a default argument would be
     /// evaluated outside it.
-    init(store: RawDataSessionStore? = nil) {
+    init(store: RawDataSessionStore? = nil, library: ExerciseLibraryStore? = nil) {
         self.store = store ?? RawDataSessionStore()
+        self.library = library ?? .shared
     }
 
     static var isEnabled: Bool { UserDefaults.standard.bool(forKey: enabledKey) }
@@ -93,7 +105,10 @@ final class WorkoutMotionRecorder: ObservableObject {
         resetTracking()
         await ble.stopGroundTruthRawCapture()
         store.stop()
-        if !keep { store.removeMetadata(id) }
+        if !keep {
+            store.removeMetadata(id)
+            library.removeSession(id)
+        }
     }
 
     /// How far a buffer's strap timestamp may sit from now and still count as live. History replayed
@@ -108,6 +123,8 @@ final class WorkoutMotionRecorder: ObservableObject {
         envelope.append(contentsOf: bins)
         if envelope.count > Self.windowPoints { envelope.removeFirst(envelope.count - Self.windowPoints) }
         if let columns = Whoop5RawImu.rawColumns(frame) {
+            points.append(contentsOf: ExerciseMatcher.points(baseTs: Int64(ts), columns: columns))
+            if points.count > Self.pointsKept { points.removeFirst(points.count - Self.pointsKept) }
             apply(detector.ingest(baseTs: Int64(ts), columns: columns))
         }
     }
@@ -116,6 +133,8 @@ final class WorkoutMotionRecorder: ObservableObject {
         detector = RepDetector()
         currentSet = nil
         finishedSets = []
+        points = []
+        repTimes = []
     }
 
     /// Fold detector events into what the screen shows. The detector is the only source of set and rep
@@ -125,14 +144,26 @@ final class WorkoutMotionRecorder: ObservableObject {
             switch event.kind {
             case .setStart:
                 currentSet = TrackedSet(number: event.set, reps: 0, startMs: event.atMs, endMs: nil)
+                repTimes = []
             case .rep:
                 currentSet?.reps = event.reps
+                repTimes.append(event.atMs)
             case .setEnd:
                 guard var set = currentSet else { continue }
                 set.reps = event.reps
                 set.endMs = event.atMs
+                if let sessionId, let vector = ExerciseMatcher.fingerprint(points: points, repMs: repTimes) {
+                    let entry = ExerciseLibrary.Entry(
+                        id: UUID().uuidString, exerciseId: nil, createdAt: event.atMs / 1000, namedAt: nil,
+                        sessionId: sessionId, startMs: set.startMs, endMs: event.atMs, reps: event.reps,
+                        vector: vector)
+                    set.suggestion = library.match(vector)
+                    library.add(entry)
+                    set.libraryId = entry.id
+                }
                 finishedSets.append(set)
                 currentSet = nil
+                repTimes = []
             }
         }
     }

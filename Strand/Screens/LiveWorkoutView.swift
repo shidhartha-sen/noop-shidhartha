@@ -654,7 +654,7 @@ private struct WorkoutMotionCardIfRecording: View {
                                 .accessibilityHidden(true)
                         }
                         if !recorder.finishedSets.isEmpty {
-                            WorkoutFinishedSets(sets: recorder.finishedSets)
+                            WorkoutFinishedSets(sets: recorder.finishedSets, library: .shared)
                         }
                         Text("Sets and reps are counted live from your strap's motion.")
                             .font(StrandFont.footnote)
@@ -674,9 +674,11 @@ private struct WorkoutMotionCardIfRecording: View {
 /// Twin of Android's `WorkoutFinishedSets`.
 private struct WorkoutFinishedSets: View {
     let sets: [WorkoutMotionRecorder.TrackedSet]
+    @ObservedObject var library: ExerciseLibraryStore
+    @State private var naming: String?
 
     var body: some View {
-        VStack(spacing: NoopMetrics.space1) {
+        VStack(spacing: NoopMetrics.space2) {
             HStack {
                 Text("SET")
                 Spacer()
@@ -687,19 +689,49 @@ private struct WorkoutFinishedSets: View {
             .foregroundStyle(StrandPalette.textTertiary)
             ForEach(sets, id: \.number) { set in
                 let seconds = max(0, Int(((set.endMs ?? set.startMs) - set.startMs) / 1000))
-                HStack {
-                    Text("Set \(set.number)")
-                        .foregroundStyle(StrandPalette.textPrimary)
-                    Spacer()
-                    Text(verbatim: "\(set.reps)")
-                        .foregroundStyle(StrandPalette.textPrimary)
-                        .frame(width: 56, alignment: .trailing)
-                    Text(ActiveWorkoutClock.clock(seconds))
-                        .foregroundStyle(StrandPalette.textSecondary)
-                        .frame(width: 56, alignment: .trailing)
+                Button {
+                    naming = set.libraryId
+                } label: {
+                    HStack(alignment: .firstTextBaseline) {
+                        VStack(alignment: .leading, spacing: 0) {
+                            Text("Set \(set.number)")
+                                .foregroundStyle(StrandPalette.textPrimary)
+                            nameLine(set)
+                                .font(StrandFont.footnote)
+                        }
+                        Spacer()
+                        Text(verbatim: "\(set.reps)")
+                            .foregroundStyle(StrandPalette.textPrimary)
+                            .frame(width: 56, alignment: .trailing)
+                        Text(ActiveWorkoutClock.clock(seconds))
+                            .foregroundStyle(StrandPalette.textSecondary)
+                            .frame(width: 56, alignment: .trailing)
+                    }
+                    .font(StrandFont.subhead).monospacedDigit()
+                    .contentShape(Rectangle())
                 }
-                .font(StrandFont.subhead).monospacedDigit()
+                .buttonStyle(.plain)
+                .disabled(set.libraryId == nil)
                 .accessibilityElement(children: .combine)
+            }
+        }
+        .sheet(isPresented: Binding(get: { naming != nil }, set: { if !$0 { naming = nil } })) {
+            if let naming { ExercisePickerSheet(entryId: naming, library: library) }
+        }
+    }
+
+    /// What the set is called: the name the user gave it, the matcher's guess when it is sure, or a prompt.
+    @ViewBuilder private func nameLine(_ set: WorkoutMotionRecorder.TrackedSet) -> some View {
+        if let id = set.libraryId {
+            if let named = library.entry(id)?.exerciseId {
+                Text(verbatim: library.name(of: named))
+                    .foregroundStyle(StrandPalette.accent)
+            } else if let guess = set.suggestion, guess.confident {
+                Text("Looks like \(library.name(of: guess.exerciseId)). Tap to confirm")
+                    .foregroundStyle(StrandPalette.textSecondary)
+            } else {
+                Text("Tap to name")
+                    .foregroundStyle(StrandPalette.textSecondary)
             }
         }
     }

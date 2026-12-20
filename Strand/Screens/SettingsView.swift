@@ -2000,9 +2000,22 @@ struct SettingsView: View {
                     .font(StrandFont.subhead)
                     .foregroundStyle(StrandPalette.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
+                if workoutMotionEnabled {
+                    Button("Your exercises") { showingExerciseLibrary = true }
+                        .buttonStyle(.bordered)
+                        .tint(StrandPalette.accent)
+                    Text("Name the sets it detected. The more sets you name, the better it guesses the next one.")
+                        .font(StrandFont.footnote)
+                        .foregroundStyle(StrandPalette.textTertiary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
             }
         }
+        .sheet(isPresented: $showingExerciseLibrary) {
+            ExerciseLibraryView(library: .shared)
+        }
     }
+    @State private var showingExerciseLibrary = false
 
     /// Opt-in liquid Today redesign (default ON in this build). Off falls back to the
     /// classic dashboard immediately, no rebuild. Same data either way.
