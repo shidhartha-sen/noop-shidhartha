@@ -47,8 +47,14 @@ struct LiveWorkoutView: View {
             VStack(alignment: .leading, spacing: NoopMetrics.sectionSpacing) {
                 let cards: [AnyView] = [
                     AnyView(header),
-                    AnyView(timeBlock),
-                    AnyView(heartRateBlock),
+                    // While workout motion is recording, the rep count is the hero and heart rate shrinks
+                    // to a line under it; otherwise this is the usual TIME and HEART RATE stack. A leaf
+                    // that observes only the motion recorder, so its frames re-render the hero alone.
+                    AnyView(WorkoutMotionHeroOr(recorder: .shared, fallback: AnyView(
+                        VStack(spacing: NoopMetrics.sectionSpacing) {
+                            timeBlock
+                            heartRateBlock
+                        }))),
                     AnyView(effortGauge),
                     AnyView(zoneSection),
                     AnyView(statsGrid),
@@ -56,8 +62,8 @@ struct LiveWorkoutView: View {
                     // observation, so a GPS fix re-renders only this card. Renders nothing until the first
                     // accepted fix, so non-GPS / denied sessions leave the stack unchanged.
                     AnyView(DistancePaceRowIfPresent(recorder: model.gpsRecorder)),
-                    // Experimental workout motion (stage 1): a self-gating leaf that observes only the
-                    // motion recorder, so a 1 Hz IMU frame re-renders this graph and nothing else.
+                    // Experimental workout motion: the sets finished so far, a self-gating leaf that
+                    // observes only the motion recorder.
                     AnyView(WorkoutMotionCardIfRecording(recorder: .shared)),
                 ]
                 ForEach(Array(cards.enumerated()), id: \.offset) { index, card in
@@ -81,7 +87,12 @@ struct LiveWorkoutView: View {
         // Floating end / elapsed / sport-type controls sit in the bottom safe area so the scroll
         // content never owns the chrome and the timer can stay screen-centered.
         .safeAreaInset(edge: .bottom, spacing: 0) {
-            bottomControlRow
+            VStack(spacing: 0) {
+                // The live status of workout motion sits just above the controls, where the eye already
+                // goes, so the page never has to be scrolled to see what the strap is picking up.
+                WorkoutStatusPillIfRecording(recorder: .shared)
+                bottomControlRow
+            }
         }
         // A scenic Effort-tinted backdrop behind the whole in-exercise screen, fading to the base — the
         // live workout reads as an Effort-world hero, not a flat panel.
@@ -601,10 +612,230 @@ private struct DistancePaceRowIfPresent: View {
     }
 }
 
-/// The Experimental "Tracking workout" card. Renders nothing unless a motion recording is running. Shows
-/// the set in progress with its rep count, which ticks up as `RepDetector` reports each rep done, the
-/// finished sets, and the last 10 seconds of `Whoop5RawImu.motionEnvelope`. It also re-arms the strap's raw stream after a reconnect,
-/// which is why it, and not the parent, observes `LiveState`. Twin of Android's `WorkoutMotionCard`.
+/// While workout motion records, the live screen's hero: the rep count of the set in progress, huge,
+/// with what the set looks like under it and heart rate as one line below. With no set under way it shows
+/// how to start. Shows `fallback`, the usual time and heart-rate stack, when nothing is recording. Twin of
+/// Android's `WorkoutMotionHero`.
+private struct WorkoutMotionHeroOr: View {
+    @ObservedObject var recorder: WorkoutMotionRecorder
+    let fallback: AnyView
+    @EnvironmentObject private var model: AppModel
+
+    var body: some View {
+        if recorder.isRecording {
+            VStack(spacing: NoopMetrics.space2) {
+                if let set = recorder.currentSet {
+                    Text("Set \(set.number)")
+                        .textCase(.uppercase)
+                        .font(StrandFont.overline).tracking(StrandFont.overlineTracking)
+                        .foregroundStyle(StrandPalette.textSecondary)
+                    Text(verbatim: "\(set.reps)")
+                        .font(StrandFont.rounded(120, weight: .bold)).monospacedDigit()
+                        .foregroundStyle(StrandPalette.textPrimary)
+                        .contentTransition(.numericText())
+                        .animation(.easeOut(duration: 0.2), value: set.reps)
+                        .accessibilityLabel(Text("\(set.reps) reps"))
+                    Text("REPS")
+                        .font(StrandFont.overline).tracking(StrandFont.overlineTracking)
+                        .foregroundStyle(StrandPalette.textSecondary)
+                } else {
+                    Text(verbatim: "0")
+                        .font(StrandFont.rounded(120, weight: .bold)).monospacedDigit()
+                        .foregroundStyle(StrandPalette.textTertiary)
+                        .accessibilityHidden(true)
+                    Group {
+                        if recorder.finishedSets.isEmpty {
+                            Text("Start moving")
+                        } else {
+                            Text("Ready for set \(recorder.finishedSets.count + 1)")
+                        }
+                    }
+                    .font(StrandFont.title2)
+                    .foregroundStyle(StrandPalette.textPrimary)
+                    Text("Sets and reps are detected automatically as you train.")
+                        .font(StrandFont.subhead)
+                        .foregroundStyle(StrandPalette.textSecondary)
+                        .multilineTextAlignment(.center)
+                }
+                HStack(spacing: NoopMetrics.space1) {
+                    Text(verbatim: model.bpm.map { "\($0)" } ?? "—")
+                        .font(StrandFont.number(28)).monospacedDigit()
+                        .foregroundStyle(StrandPalette.textPrimary)
+                    Image(systemName: "heart.fill")
+                        .font(.system(size: 16, weight: .semibold))
+                        .foregroundStyle(StrandPalette.metricRose)
+                }
+                .padding(.top, NoopMetrics.space4)
+                .accessibilityElement(children: .combine)
+                .accessibilityLabel(Text("Heart rate"))
+                .accessibilityValue(Text(verbatim: model.bpm.map { "\($0) bpm" } ?? "—"))
+            }
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, NoopMetrics.space4)
+        } else {
+            fallback
+        }
+    }
+}
+
+/// The live status of workout motion, as one pill above the workout controls: what the strap is picking
+/// up right now, from waiting for data, through movement and analysing, to what the set looks like. While
+/// a set is under way a trash button throws it away, for a set that was not one. Twin of Android's
+/// `WorkoutStatusPill`.
+private struct WorkoutStatusPillIfRecording: View {
+    @ObservedObject var recorder: WorkoutMotionRecorder
+    @ObservedObject private var library = ExerciseLibraryStore.shared
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    /// Low Power Mode and NOOP's own reduce-motion setting pose the working border still too.
+    @ObservedObject private var motion = NoopMotionState.shared
+    @State private var labelling: String?
+
+    var body: some View {
+        if recorder.isRecording {
+            let phase = recorder.phase
+            // A tap only does something on a set waiting for its label. A gesture rather than a Button, so
+            // the trash button inside the pill keeps working while a set is under way.
+            pill(phase)
+                .contentShape(Rectangle())
+                .onTapGesture {
+                    if case .unlabelled(_, let id) = phase { labelling = id }
+                }
+                .accessibilityAddTraits(Self.isUnlabelled(phase) ? .isButton : [])
+                .sheet(isPresented: Binding(get: { labelling != nil }, set: { if !$0 { labelling = nil } })) {
+                if let labelling { ExercisePickerSheet(entryId: labelling, library: library) }
+            }
+        }
+    }
+
+    private func pill(_ phase: WorkoutMotionRecorder.Phase) -> some View {
+            HStack(spacing: NoopMetrics.space3) {
+                Image(systemName: Self.symbol(phase))
+                    .font(.system(size: 18, weight: .semibold))
+                    .foregroundStyle(Self.tint(phase))
+                    .frame(width: 44, height: 44)
+                    .background(Self.tint(phase).opacity(0.16),
+                                in: RoundedRectangle(cornerRadius: NoopMetrics.chipRadius, style: .continuous))
+                VStack(alignment: .leading, spacing: 2) {
+                    title(phase)
+                        .font(StrandFont.headline)
+                        .foregroundStyle(StrandPalette.textPrimary)
+                    Group {
+                        switch phase {
+                        case .setDone(_, let reps): Text("\(reps) reps")
+                        case .unknown: Text("Label it when the set ends")
+                        case .unlabelled(let number, _): Text("Tap to label set \(number)")
+                        default: EmptyView()
+                        }
+                    }
+                    .font(StrandFont.footnote)
+                    .foregroundStyle(StrandPalette.textSecondary)
+                }
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                if recorder.currentSet != nil {
+                    Button { recorder.discardCurrentSet() } label: {
+                        Image(systemName: "trash")
+                            .font(.system(size: 16, weight: .semibold))
+                            .foregroundStyle(StrandPalette.textSecondary)
+                            .frame(width: 44, height: 44)
+                            .background(StrandPalette.textPrimary.opacity(0.08),
+                                        in: RoundedRectangle(cornerRadius: NoopMetrics.chipRadius, style: .continuous))
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(Text("Discard this set"))
+                }
+            }
+            .padding(NoopMetrics.space2)
+            .background {
+                NoopPanelSurface(cornerRadius: NoopMetrics.chipRadius + NoopMetrics.space2, elevated: true)
+            }
+            .overlay {
+                if Self.isWorking(phase) {
+                    WorkingBorder(cornerRadius: NoopMetrics.chipRadius + NoopMetrics.space2,
+                                  color: StrandPalette.accent, animated: !motion.poseStill(reduceMotion))
+                    .id(motion.poseStill(reduceMotion))
+                }
+            }
+            .animation(.easeOut(duration: 0.2), value: phase)
+            .accessibilityElement(children: .contain)
+            .padding(.horizontal, NoopMetrics.space4)
+            .padding(.top, NoopMetrics.space2)
+    }
+
+    private static func isUnlabelled(_ phase: WorkoutMotionRecorder.Phase) -> Bool {
+        if case .unlabelled = phase { return true }
+        return false
+    }
+
+    @ViewBuilder private func title(_ phase: WorkoutMotionRecorder.Phase) -> some View {
+        switch phase {
+        case .waiting: Text("Waiting for motion from your strap")
+        case .ready:
+            if recorder.finishedSets.isEmpty { Text("Waiting for your first set") } else { Text("Waiting for your next set") }
+        case .movement: Text("Movement detected…")
+        case .analyzing: Text("Analyzing…")
+        case .likely(let id): Text("Likely \(library.name(of: id))")
+        case .unknown, .unlabelled: Text("Couldn't detect")
+        case .setDone(let number, _): Text("Set \(number) done")
+        }
+    }
+
+    private static func isWorking(_ phase: WorkoutMotionRecorder.Phase) -> Bool {
+        switch phase {
+        case .movement, .analyzing, .likely: return true
+        default: return false
+        }
+    }
+
+    private static func symbol(_ phase: WorkoutMotionRecorder.Phase) -> String {
+        switch phase {
+        case .waiting: return "antenna.radiowaves.left.and.right"
+        case .ready: return "figure.strengthtraining.traditional"
+        case .movement: return "waveform.path"
+        case .analyzing: return "sparkles"
+        case .likely: return "checkmark.seal.fill"
+        case .unknown, .unlabelled: return "questionmark.circle"
+        case .setDone: return "checkmark.circle.fill"
+        }
+    }
+
+    private static func tint(_ phase: WorkoutMotionRecorder.Phase) -> Color {
+        switch phase {
+        case .waiting, .ready: return StrandPalette.textSecondary
+        case .movement, .analyzing, .likely, .unknown, .unlabelled: return StrandPalette.accent
+        case .setDone: return StrandPalette.statusPositive
+        }
+    }
+}
+
+/// A border that sweeps a bright arc around the pill while the detector is working. Static when the
+/// quiet-motion gate is on; the caller rebuilds it when the gate changes so a running sweep stops.
+private struct WorkingBorder: View {
+    let cornerRadius: CGFloat
+    let color: Color
+    let animated: Bool
+    @State private var angle = 0.0
+
+    var body: some View {
+        RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+            .strokeBorder(
+                AngularGradient(colors: [color.opacity(0.05), color.opacity(0.9), color.opacity(0.05)],
+                                center: .center, angle: .degrees(angle)),
+                lineWidth: 1.5)
+            .onAppear {
+                guard animated else { return }
+                withAnimation(.linear(duration: 2.4).repeatForever(autoreverses: false)) { angle = 360 }
+            }
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
+    }
+}
+
+/// The sets this workout has finished, with the last 10 seconds of `Whoop5RawImu.motionEnvelope` above
+/// them. Renders nothing unless a motion recording is running. It also re-arms the strap's raw stream
+/// after a reconnect, which is why it, and not the parent, observes `LiveState`. Twin of Android's
+/// `WorkoutMotionCard`.
 private struct WorkoutMotionCardIfRecording: View {
     @ObservedObject var recorder: WorkoutMotionRecorder
     @EnvironmentObject private var model: AppModel
@@ -618,47 +849,19 @@ private struct WorkoutMotionCardIfRecording: View {
                         Text("TRACKING WORKOUT")
                             .font(StrandFont.overline).tracking(StrandFont.overlineTracking)
                             .foregroundStyle(StrandPalette.textSecondary)
-                        if let set = recorder.currentSet {
-                            HStack(alignment: .firstTextBaseline) {
-                                Text("Set \(set.number)")
-                                    .font(StrandFont.title2)
-                                    .foregroundStyle(StrandPalette.textPrimary)
-                                Spacer()
-                                VStack(alignment: .trailing, spacing: 0) {
-                                    Text(verbatim: "\(set.reps)")
-                                        .font(StrandFont.title1).monospacedDigit()
-                                        .foregroundStyle(StrandPalette.accent)
-                                        .contentTransition(.numericText())
-                                        .animation(.easeOut(duration: 0.2), value: set.reps)
-                                    Text("REPS")
-                                        .font(StrandFont.overline).tracking(StrandFont.overlineTracking)
-                                        .foregroundStyle(StrandPalette.textSecondary)
-                                }
-                            }
-                            .accessibilityElement(children: .combine)
-                        } else {
-                            Group {
-                                if recorder.envelope.isEmpty {
-                                    Text("Waiting for motion from your strap")
-                                } else {
-                                    Text("Waiting for your first set")
-                                }
-                            }
-                            .font(StrandFont.subhead)
-                            .foregroundStyle(StrandPalette.textSecondary)
-                        }
                         if !recorder.envelope.isEmpty {
                             WorkoutMotionGraph(points: recorder.envelope,
                                                capacity: WorkoutMotionRecorder.windowPoints)
-                                .frame(height: 64)
+                                .frame(height: 48)
                                 .accessibilityHidden(true)
                         }
-                        if !recorder.finishedSets.isEmpty {
+                        if recorder.finishedSets.isEmpty {
+                            Text("Sets and reps are counted live from your strap's motion.")
+                                .font(StrandFont.footnote)
+                                .foregroundStyle(StrandPalette.textTertiary)
+                        } else {
                             WorkoutFinishedSets(sets: recorder.finishedSets, library: .shared)
                         }
-                        Text("Sets and reps are counted live from your strap's motion.")
-                            .font(StrandFont.footnote)
-                            .foregroundStyle(StrandPalette.textTertiary)
                     }
                 }
             }

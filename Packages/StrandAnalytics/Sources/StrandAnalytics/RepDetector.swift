@@ -5,7 +5,15 @@
 //     one), with those three reps reported straight after it;
 //   • a REP DONE at the moment each further rep completes;
 //   • a SET ENDING once the wrist has made no rep for `setEndPauseMs`.
-// It does not name the exercise. That needs a trained model and is a later stage.
+// It does not name the exercise; `ExerciseMatcher` does that from the sets the user has named.
+//
+// Two guards keep ordinary movement out. The three opening reps must keep a steady rhythm: no gap between
+// them more than twice another, so fidgeting, which is uneven, opens no set. And WALKING is recognised and
+// ignored. An arm swinging while walking has a rhythm too, but every footstep also jolts the wrist. A jolt
+// is a burst of the accelerometer's second difference at the full 100 Hz, which a smooth curl or press
+// barely moves. When at least `walkingJolts` of the last 40 points carry one and the swing is under 1 g,
+// the motion is taken as walking: no set opens, and reps inside a set stop counting. Jumping jacks also
+// land hard, but they swing the arm overhead, well past 1 g, so they still count.
 //
 // How a rep is seen. Accelerometer samples are averaged into 10 points a second per axis (gravity
 // included). Over the last 4 seconds, the axis with the widest swing is the one that carries the movement:
@@ -58,6 +66,15 @@ public struct RepDetector {
     public static let setEndPauseMs: Int64 = 5_000
     /// A gap in the data longer than this starts the window over.
     public static let dataGapMs: Int64 = 2_000
+    /// Sum of absolute second differences over one point's 10 samples, all three axes, that marks a jolt.
+    /// A still strap sums to about 500 from sensor noise.
+    public static let joltThreshold = 2_400
+    /// Jolted points in the 4-second window that, with a small swing, mean walking.
+    public static let walkingJolts = 6
+    /// The swing below which jolting motion is walking rather than exercise: 1 g.
+    public static let walkingMaxRange = 4096.0
+    /// The opening reps' longest gap may be at most this many times their shortest.
+    public static let steadyRatio: Int64 = 2
 
     private var axes: [[Double]] = [[], [], []]
     private var lockedAxis: Int?
@@ -70,6 +87,14 @@ public struct RepDetector {
     private var setReps = 0
     private var lastRepMs: Int64 = 0
     private var lastPointMs: Int64?
+    private var jolts: [Bool] = []
+    /// Whether the point `step` is about to take carries a jolt; set by `ingest` just before.
+    private var jolted = false
+
+    /// True while the recent motion looks like walking, so it is not being counted.
+    public private(set) var isWalking = false
+    /// Reps seen that have not yet opened a set: movement the detector is watching.
+    public var pendingReps: Int { candidates.count }
 
     public init() {}
 
@@ -85,6 +110,15 @@ public struct RepDetector {
                 for i in (bin * 10)..<((bin + 1) * 10) { sums[axis] += Int(columns[axis * 100 + i]) }
             }
             let point = sums.map { Double($0) / 10.0 }
+            var jolt = 0
+            for axis in 0..<3 {
+                for i in (bin * 10)..<((bin + 1) * 10) where i >= 1 && i <= 98 {
+                    let d = Int(columns[axis * 100 + i + 1]) - 2 * Int(columns[axis * 100 + i])
+                        + Int(columns[axis * 100 + i - 1])
+                    jolt += abs(d)
+                }
+            }
+            jolted = jolt >= Self.joltThreshold
             events += step(atMs: baseTs * 1_000 + Int64(bin) * 100, point: point)
         }
         return events
@@ -98,6 +132,19 @@ public struct RepDetector {
         return [Event(kind: .setEnd, set: setNumber, reps: setReps, atMs: lastRepMs)]
     }
 
+    /// Drop the set in progress without ending it, for a set the user says was not one. Its number is
+    /// used again by the next set. Twin of Kotlin `RepDetector.discardSet`.
+    public mutating func discardSet() {
+        guard setActive else { return }
+        setActive = false
+        setNumber -= 1
+        setReps = 0
+        lockedAxis = nil
+        high = nil
+        riseMs = nil
+        candidates = []
+    }
+
     /// Advance by one 10 Hz point. Twin of Kotlin `RepDetector.step`.
     private mutating func step(atMs t: Int64, point: [Double]) -> [Event] {
         var events: [Event] = []
@@ -108,9 +155,12 @@ public struct RepDetector {
             riseMs = nil
             lastCompletionMs = nil
             candidates = []
+            jolts = []
             if !setActive { lockedAxis = nil }
         }
         lastPointMs = t
+        jolts.append(jolted)
+        if jolts.count > Self.windowPoints { jolts.removeFirst() }
         for axis in 0..<3 {
             axes[axis].append(point[axis])
             if axes[axis].count > Self.windowPoints { axes[axis].removeFirst() }
@@ -133,6 +183,9 @@ public struct RepDetector {
         if let locked = lockedAxis { axis = locked }
         let low = axes[axis].min() ?? 0, top = axes[axis].max() ?? 0
         let range = top - low
+        var joltCount = 0
+        for j in jolts where j { joltCount += 1 }
+        isWalking = joltCount >= Self.walkingJolts && range < Self.walkingMaxRange
         guard range >= Self.minimumRange else {
             high = nil
             riseMs = nil
@@ -155,6 +208,10 @@ public struct RepDetector {
             riseMs = nil
             if let previous = lastCompletionMs, t - previous < Self.minimumRepMs { return events }
             lastCompletionMs = t
+            if isWalking {
+                if !setActive { candidates = [] }
+                return events
+            }
             if setActive {
                 setReps += 1
                 lastRepMs = t
@@ -164,6 +221,15 @@ public struct RepDetector {
                 if candidates.count >= 2,
                    t - candidates[candidates.count - 2].doneMs > Self.maximumRepGapMs {
                     candidates = [(rise, t)]
+                }
+                if candidates.count >= Self.repsToStartSet {
+                    let n = candidates.count
+                    let a = candidates[n - 2].doneMs - candidates[n - 3].doneMs
+                    let b = candidates[n - 1].doneMs - candidates[n - 2].doneMs
+                    if max(a, b) > Self.steadyRatio * min(a, b) {
+                        candidates.removeFirst()
+                        return events
+                    }
                 }
                 if candidates.count >= Self.repsToStartSet {
                     setActive = true

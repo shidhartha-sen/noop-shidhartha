@@ -26,6 +26,9 @@ class ExerciseLibraryStore private constructor(directory: File, catalogJson: Str
 
     fun entry(id: String): ExerciseLibrary.Entry? = _entries.value.firstOrNull { it.id == id }
 
+    /** Whether any set has been named, so there is something to recognise a new set by. */
+    val hasNamedExercises: Boolean get() = _entries.value.any { it.exerciseId != null }
+
     fun pending(): List<ExerciseLibrary.Entry> = _entries.value.filter { it.exerciseId == null }
 
     /** Best guess for a fingerprint from the sets named so far. */
