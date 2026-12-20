@@ -88,6 +88,23 @@ class ExerciseMatcherTest {
 
     @Test fun ignoresBuffersOfTheWrongSize() = assertTrue(ExerciseMatcher.points(0, ShortArray(599)).isEmpty())
 
+    /** A later peak inside the warp band costs nothing; one past it still does. */
+    @Test fun warpingForgivesAChangeOfPaceInsideTheRep() {
+        fun bump(step: Int) = DoubleArray(ExerciseMatcher.VECTOR_LENGTH).also { it[3 + step] = 1.0 }
+        assertEquals(0.0, ExerciseMatcher.distance(bump(5), bump(7)), 0.0)
+        assertEquals(Math.sqrt(2.0), ExerciseMatcher.distance(bump(5), bump(10)), 0.0)
+    }
+
+    /** With one exercise named there is no runner-up, so only a close match is confident. */
+    @Test fun oneNamedExerciseNeedsACloseMatch() {
+        val named = DoubleArray(ExerciseMatcher.VECTOR_LENGTH)
+        val near = named.copyOf().also { it[it.size - 1] = 0.3 }
+        val far = named.copyOf().also { it[it.size - 1] = 0.7 }
+        val library = listOf(ExerciseMatcher.Example("curl", named))
+        assertEquals(true, ExerciseMatcher.match(near, library)?.confident)
+        assertEquals(false, ExerciseMatcher.match(far, library)?.confident)
+    }
+
     @Test fun distanceOfDifferentLengthsIsInfinite() =
         assertEquals(Double.POSITIVE_INFINITY, ExerciseMatcher.distance(doubleArrayOf(1.0), doubleArrayOf(1.0, 2.0)), 0.0)
 
@@ -95,11 +112,11 @@ class ExerciseMatcherTest {
         val EXPECTED = """
 len 106
 fp 3f39d9143feb0306,bffb708fe5ae1926,3ff076c83c1a3e29,bf3327ae147ae148,3f42fb851eb851ec,3f357c28f5c28f5b,bf243ae147ae147b,bf283ae147ae147a,bf11bd70a3d70a3b,3f2f2147ae147ae3,bf18c7ae147ae145,3f272147ae147ae0,bf1119999999999a,3f267d70a3d70a3d,befcb851eb851eb0,bf23bfffffffffff,bf1edc28f5c28f5b,bf0fa3d70a3d70a3,bf3231eb851eb852,bfd994d2e147ae15,bfd29180f5c28f5b,bfc712499999999a,bfb231ef5c28f5c2,3fa4a4ee147ae150,3fc30ccae147ae16,3fd08c6051eb8520,3fd7a44bd70a3d71,3fd9a06051eb8520,3fd2956fae147ae2,3fc723f3d70a3d72,3fb2238147ae147d,bfa46407ae147add,bfc32c7ccccccccc,bfd097e75c28f5c2,bfd7a5be66666665,3fa12fa3d70a3d7a,3fbfb119999999a0,3fcba7e8f5c28f60,3fd3b1f99999999b,3fd55950a3d70a3e,3fceed8cccccccd0,3fc332f333333336,3fadcad70a3d70aa,bfa1005c28f5c286,bfbfdfc7ae147add,bfcb9fb0a3d70a3b,bfd3a90147ae147a,bfd557f70a3d70a2,bfcef0f851eb851d,bfc33587ae147ade,bfadf83333333326,bfe1bd311eb851eb,bfd9ce7bd70a3d70,bfd000b428f5c28f,bfb8ed88f5c28f5d,3fac3a5eb851eb86,3fca8f5000000000,3fd70c93851eb852,3fe06b6b0a3d70a3,3fe1c58733333333,3fd9c88947ae147a,3fcfecc0a3d70a3d,3fb8eb1ae147ae15,bfac1ac000000000,bfcaa10c28f5c290,bfd710623d70a3d8,bfe066f3ae147ae2,bf163851eb851eb3,bf436ae147ae147b,bf3bcb851eb851eb,3ef7c28f5c28f5ce,bf3c9851eb851eb6,3f1df0a3d70a3d73,3f3eecccccccccce,3f40be147ae147ae,bf3e83d70a3d70a3,bee5999999999980,3f35f70a3d70a3d6,3f36866666666666,bf2411eb851eb852,3f20bae147ae147b,3f2587ae147ae146,3f14051eb851eb88,3f416d70a3d70a3e,bf30fc28f5c28f5b,3f428c28f5c28f5c,3f2607ae147ae147,bf34d33333333333,3ecb851eb851ec1a,bf0da3d70a3d70a2,3f1ef0a3d70a3d75,bef4e147ae147ae0,3f1ac7ae147ae148,bf16800000000000,3f1dfae147ae1476,bf33dd70a3d70a3d,bef628f5c28f5c26,bf3e95c28f5c28f3,bf134cccccccccd1,3f4853bd8ce80d43,3fd0163f008a3f3e,3fcacafa91649595,3fd65440a9b951f7,3f4a55ff7d67869a,3f510ed76630c443,3ff0000000000000
-curl -> curl 3fc256db2db3b853 400b1a38468513ed true
-squat -> squat 3fbbb7e98059aef1 400a3b96293b05fd true
-press -> press 3fc1ed960545bb1f 3ffdade3599accbc true
-pushup -> pushup 3fbd1b9ed672e326 3ffcb7f87a0a7662 true
-row -> press 4006f79e63fb6339 40077a986cf9377d false
+curl -> curl 3fc256db2db3b853 400b1a38468513ec true
+squat -> squat 3fbbb7e98059aef2 400a3b96293b05fa true
+press -> press 3fc1ed960545bb20 3ffda7903fb71e4f true
+pushup -> pushup 3fbd1b9ed672e326 3ffcb7f87a0a7663 true
+row -> press 4006cb056653af69 40077a986cf9377e false
 loo 16 16 16 16
 tworeps nil
 empty nil
