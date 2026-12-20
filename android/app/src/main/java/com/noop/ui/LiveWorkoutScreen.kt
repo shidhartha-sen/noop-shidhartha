@@ -52,7 +52,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.noop.analytics.HrZones
 import com.noop.ble.StandardHrSource
 import kotlinx.coroutines.delay
-import java.util.Locale
 
 /**
  * Live workout mode (#238) — the in-exercise screen: a big live heart rate, the current HR zone,
