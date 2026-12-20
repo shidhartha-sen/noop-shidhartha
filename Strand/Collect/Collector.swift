@@ -382,7 +382,10 @@ final class Collector {
         rawCapture.open(at: monotonic(), duration: seconds)
     }
 
-    private func recordGroundTruthImu(_ frame: [UInt8]) {
+    /// Hand one frame to the 5/MG raw-IMU consumers: the Raw Data Collector's session files and the
+    /// workout motion recorder. Both ignore anything that isn't a raw IMU buffer. Called from `ingest` on
+    /// the WHOOP 4.0 path and directly from the 5/MG notify loop, which never calls `ingest`.
+    func recordGroundTruthImu(_ frame: [UInt8]) {
         _ = ImuSessionFileStore.shared.append(deviceId: deviceId, frame: frame,
             receivedAtMs: Int64(Date().timeIntervalSince1970 * 1_000))
         WorkoutMotionRecorder.shared.ingest(frame: frame)
