@@ -38,6 +38,10 @@ object ExerciseMatcher {
     const val TEMPO_WEIGHT = 0.5
     const val CONFIDENT_DISTANCE = 1.0
     const val CONFIDENT_MARGIN = 0.15
+    /** With only one exercise named there is no runner-up, so a match must be at least this close instead. */
+    const val SINGLE_EXERCISE_DISTANCE = 0.5
+    /** How many points one rep's shape may shift against the other's when warping. */
+    const val WARP_BAND = 3
     const val EXAMPLES_PER_EXERCISE = 100
 
     /** Average a 1-second raw buffer into ten 6-axis points. Twin of Swift `ExerciseMatcher.points`. */
@@ -115,15 +119,44 @@ object ExerciseMatcher {
         return vector
     }
 
-    /** Straight-line distance; infinite when lengths differ. Twin of Swift `ExerciseMatcher.distance`. */
+    /** Distance between two fingerprints; infinite when lengths differ. The rep-shape block is compared by
+     *  dynamic time warping and everything else point by point. Twin of Swift `ExerciseMatcher.distance`. */
     fun distance(a: DoubleArray, b: DoubleArray): Double {
         if (a.size != b.size) return Double.POSITIVE_INFINITY
+        val shapeStart = 3
+        val shapeEnd = 3 + 6 * SHAPE_POINTS
+        val warped = a.size == VECTOR_LENGTH
         var sum = 0.0
         for (i in a.indices) {
+            if (warped && i >= shapeStart && i < shapeEnd) continue
             val d = a[i] - b[i]
             sum += d * d
         }
+        if (warped) sum += shapeWarpCost(a, b, shapeStart)
         return Math.sqrt(sum)
+    }
+
+    /** Smallest summed squared cost of lining up two rep shapes within `WARP_BAND` steps; never more than
+     *  the point-by-point cost. Twin of Swift `ExerciseMatcher.shapeWarpCost`. */
+    private fun shapeWarpCost(a: DoubleArray, b: DoubleArray, start: Int): Double {
+        val n = SHAPE_POINTS
+        val cost = DoubleArray(n * n) { Double.POSITIVE_INFINITY }
+        for (i in 0 until n) {
+            for (j in maxOf(0, i - WARP_BAND)..minOf(n - 1, i + WARP_BAND)) {
+                var local = 0.0
+                for (axis in 0 until 6) {
+                    val d = a[start + axis * n + i] - b[start + axis * n + j]
+                    local += d * d
+                }
+                var best = Double.POSITIVE_INFINITY
+                if (i == 0 && j == 0) best = 0.0
+                if (i > 0 && cost[(i - 1) * n + j] < best) best = cost[(i - 1) * n + j]
+                if (j > 0 && cost[i * n + j - 1] < best) best = cost[i * n + j - 1]
+                if (i > 0 && j > 0 && cost[(i - 1) * n + j - 1] < best) best = cost[(i - 1) * n + j - 1]
+                cost[i * n + j] = local + best
+            }
+        }
+        return cost[n * n - 1]
     }
 
     /** Every named exercise with its closest example's distance, closest first; ties by id.
@@ -149,6 +182,8 @@ object ExerciseMatcher {
         var confident = top.distance <= CONFIDENT_DISTANCE
         if (confident && runnerUp != null) {
             confident = runnerUp > 0 && (runnerUp - top.distance) / runnerUp >= CONFIDENT_MARGIN
+        } else if (confident) {
+            confident = top.distance <= SINGLE_EXERCISE_DISTANCE
         }
         return Match(top.exerciseId, top.distance, runnerUp, confident)
     }

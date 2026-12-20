@@ -6,6 +6,12 @@
 // compared with every named fingerprint and given the name of the closest one. When nothing is close, or
 // two exercises are nearly as close as each other, the match is "not sure" and the app asks instead.
 //
+// The rep shapes are compared with DYNAMIC TIME WARPING rather than point by point. Each rep is already
+// stretched to the same 16 points, but people rarely move at an even pace: a curl can rise fast and lower
+// slowly. DTW lets one rep's points line up with nearby points of the other, within a band of
+// `warpBand` points, so a change of pace inside the rep is not mistaken for a different movement. The
+// other parts of the fingerprint are still compared point by point.
+//
 // This is a nearest-neighbour model over the user's own examples, so it improves as they name more sets
 // and it only knows exercises they have named. No training step, no server.
 //
@@ -72,6 +78,11 @@ public enum ExerciseMatcher {
     public static let confidentDistance = 1.0
     /// The runner-up must be at least this much further away, as a fraction of its distance.
     public static let confidentMargin = 0.15
+    /// With only one exercise named there is no runner-up to weigh a match against, so it must be at least
+    /// this close instead. Unvalidated starting value.
+    public static let singleExerciseDistance = 0.5
+    /// How many points one rep's shape may shift against the other's when warping.
+    public static let warpBand = 3
     /// Named examples kept per exercise. The oldest go first.
     public static let examplesPerExercise = 100
 
@@ -150,16 +161,47 @@ public enum ExerciseMatcher {
         return vector
     }
 
-    /// Straight-line distance between two fingerprints; infinite when their lengths differ.
+    /// Distance between two fingerprints; infinite when their lengths differ. The rep-shape block is
+    /// compared by dynamic time warping and everything else point by point, and the two squared costs
+    /// are added before the square root. A vector of any other length is compared point by point.
     /// Twin of Kotlin `ExerciseMatcher.distance`.
     public static func distance(_ a: [Double], _ b: [Double]) -> Double {
         guard a.count == b.count else { return .infinity }
+        let shapeStart = 3, shapeEnd = 3 + 6 * shapePoints
+        let warped = a.count == vectorLength
         var sum = 0.0
         for i in 0..<a.count {
+            if warped && i >= shapeStart && i < shapeEnd { continue }
             let d = a[i] - b[i]
             sum += d * d
         }
+        if warped { sum += shapeWarpCost(a, b, start: shapeStart) }
         return sum.squareRoot()
+    }
+
+    /// The smallest summed squared cost of lining up two rep shapes, each `shapePoints` steps of six axes
+    /// stored axis by axis from `start`, when a step may pair with any step up to `warpBand` away and the
+    /// pairing never goes back in time. Never more than the point-by-point cost, which is one of the paths.
+    /// Twin of Kotlin `ExerciseMatcher.shapeWarpCost`.
+    private static func shapeWarpCost(_ a: [Double], _ b: [Double], start: Int) -> Double {
+        let n = shapePoints
+        var cost = [Double](repeating: .infinity, count: n * n)
+        for i in 0..<n {
+            for j in max(0, i - warpBand)...min(n - 1, i + warpBand) {
+                var local = 0.0
+                for axis in 0..<6 {
+                    let d = a[start + axis * n + i] - b[start + axis * n + j]
+                    local += d * d
+                }
+                var best = Double.infinity
+                if i == 0 && j == 0 { best = 0.0 }
+                if i > 0 && cost[(i - 1) * n + j] < best { best = cost[(i - 1) * n + j] }
+                if j > 0 && cost[i * n + j - 1] < best { best = cost[i * n + j - 1] }
+                if i > 0 && j > 0 && cost[(i - 1) * n + j - 1] < best { best = cost[(i - 1) * n + j - 1] }
+                cost[i * n + j] = local + best
+            }
+        }
+        return cost[n * n - 1]
     }
 
     /// Every named exercise with its closest example's distance, closest first; ties by id.
@@ -184,6 +226,8 @@ public enum ExerciseMatcher {
         var confident = top.distance <= confidentDistance
         if confident, let other = runnerUp {
             confident = other > 0 && (other - top.distance) / other >= confidentMargin
+        } else if confident {
+            confident = top.distance <= singleExerciseDistance
         }
         return Match(exerciseId: top.exerciseId, distance: top.distance,
                      runnerUpDistance: runnerUp, confident: confident)
