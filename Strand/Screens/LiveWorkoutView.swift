@@ -601,9 +601,9 @@ private struct DistancePaceRowIfPresent: View {
     }
 }
 
-/// Live motion graph for the Experimental workout motion recording (stage 1). Renders nothing unless a
-/// recording is running. Plots the last 10 seconds of `Whoop5RawImu.motionEnvelope`: near zero when
-/// still, higher the harder the wrist moves. It also re-arms the strap's raw stream after a reconnect,
+/// The Experimental "Tracking workout" card. Renders nothing unless a motion recording is running. Shows
+/// the set in progress with its rep count, which ticks up as `RepDetector` reports each rep done, the
+/// finished sets, and the last 10 seconds of `Whoop5RawImu.motionEnvelope`. It also re-arms the strap's raw stream after a reconnect,
 /// which is why it, and not the parent, observes `LiveState`. Twin of Android's `WorkoutMotionCard`.
 private struct WorkoutMotionCardIfRecording: View {
     @ObservedObject var recorder: WorkoutMotionRecorder
@@ -615,21 +615,48 @@ private struct WorkoutMotionCardIfRecording: View {
             if recorder.isRecording {
                 NoopCard(padding: NoopMetrics.cardInnerPadding) {
                     VStack(alignment: .leading, spacing: NoopMetrics.space2) {
-                        Text("MOTION")
+                        Text("TRACKING WORKOUT")
                             .font(StrandFont.overline).tracking(StrandFont.overlineTracking)
                             .foregroundStyle(StrandPalette.textSecondary)
-                        if recorder.envelope.isEmpty {
-                            Text("Waiting for motion from your strap")
-                                .font(StrandFont.subhead)
-                                .foregroundStyle(StrandPalette.textSecondary)
-                                .frame(maxWidth: .infinity, minHeight: 64, alignment: .leading)
+                        if let set = recorder.currentSet {
+                            HStack(alignment: .firstTextBaseline) {
+                                Text("Set \(set.number)")
+                                    .font(StrandFont.title2)
+                                    .foregroundStyle(StrandPalette.textPrimary)
+                                Spacer()
+                                VStack(alignment: .trailing, spacing: 0) {
+                                    Text(verbatim: "\(set.reps)")
+                                        .font(StrandFont.title1).monospacedDigit()
+                                        .foregroundStyle(StrandPalette.accent)
+                                        .contentTransition(.numericText())
+                                        .animation(.easeOut(duration: 0.2), value: set.reps)
+                                    Text("REPS")
+                                        .font(StrandFont.overline).tracking(StrandFont.overlineTracking)
+                                        .foregroundStyle(StrandPalette.textSecondary)
+                                }
+                            }
+                            .accessibilityElement(children: .combine)
                         } else {
+                            Group {
+                                if recorder.envelope.isEmpty {
+                                    Text("Waiting for motion from your strap")
+                                } else {
+                                    Text("Waiting for your first set")
+                                }
+                            }
+                            .font(StrandFont.subhead)
+                            .foregroundStyle(StrandPalette.textSecondary)
+                        }
+                        if !recorder.envelope.isEmpty {
                             WorkoutMotionGraph(points: recorder.envelope,
                                                capacity: WorkoutMotionRecorder.windowPoints)
                                 .frame(height: 64)
                                 .accessibilityHidden(true)
                         }
-                        Text("Recording strap motion with this workout.")
+                        if !recorder.finishedSets.isEmpty {
+                            WorkoutFinishedSets(sets: recorder.finishedSets)
+                        }
+                        Text("Sets and reps are counted live from your strap's motion.")
                             .font(StrandFont.footnote)
                             .foregroundStyle(StrandPalette.textTertiary)
                     }
@@ -639,6 +666,41 @@ private struct WorkoutMotionCardIfRecording: View {
         .onAppear { recorder.resumeIfNeeded(ble: model.ble, bonded: live.bonded) }
         .onChangeCompat(of: live.bonded) { bonded in
             recorder.resumeIfNeeded(ble: model.ble, bonded: bonded)
+        }
+    }
+}
+
+/// The sets this workout has finished, as a small table: set number, reps and how long the set took.
+/// Twin of Android's `WorkoutFinishedSets`.
+private struct WorkoutFinishedSets: View {
+    let sets: [WorkoutMotionRecorder.TrackedSet]
+
+    var body: some View {
+        VStack(spacing: NoopMetrics.space1) {
+            HStack {
+                Text("SET")
+                Spacer()
+                Text("REPS").frame(width: 56, alignment: .trailing)
+                Text("TIME").frame(width: 56, alignment: .trailing)
+            }
+            .font(StrandFont.overline).tracking(StrandFont.overlineTracking)
+            .foregroundStyle(StrandPalette.textTertiary)
+            ForEach(sets, id: \.number) { set in
+                let seconds = max(0, Int(((set.endMs ?? set.startMs) - set.startMs) / 1000))
+                HStack {
+                    Text("Set \(set.number)")
+                        .foregroundStyle(StrandPalette.textPrimary)
+                    Spacer()
+                    Text(verbatim: "\(set.reps)")
+                        .foregroundStyle(StrandPalette.textPrimary)
+                        .frame(width: 56, alignment: .trailing)
+                    Text(ActiveWorkoutClock.clock(seconds))
+                        .foregroundStyle(StrandPalette.textSecondary)
+                        .frame(width: 56, alignment: .trailing)
+                }
+                .font(StrandFont.subhead).monospacedDigit()
+                .accessibilityElement(children: .combine)
+            }
         }
     }
 }

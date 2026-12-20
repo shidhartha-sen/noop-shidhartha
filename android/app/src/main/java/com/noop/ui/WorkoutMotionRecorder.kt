@@ -1,6 +1,7 @@
 package com.noop.ui
 
 import android.content.Context
+import com.noop.analytics.RepDetector
 import com.noop.ble.WhoopBleClient
 import com.noop.protocol.Whoop5RawImu
 import com.noop.testcentre.GroundTruthCollector
@@ -14,8 +15,8 @@ import kotlinx.coroutines.flow.asStateFlow
  * storage the 5/MG Raw Data Collector uses, so the recording can be exported from there. It also keeps
  * the last 10 seconds of a motion envelope for the live workout graph.
  *
- * Nothing is inferred from the motion yet: no exercise, no reps. This is instrumentation, which later
- * stages (marked sets, taught exercises) are built and validated on. Twin of Swift `WorkoutMotionRecorder`.
+ * Sets and reps are detected live by [RepDetector], with no training and no exercise names yet. This is
+ * still instrumentation: the count has been checked on synthetic motion only, not yet on a real strap. Twin of Swift `WorkoutMotionRecorder`.
  */
 object WorkoutMotionRecorder {
     /** Settings › Experimental toggle. Same key on Apple. */
@@ -29,6 +30,17 @@ object WorkoutMotionRecorder {
     val sessionId: StateFlow<String?> = _sessionId.asStateFlow()
     private val _envelope = MutableStateFlow<List<Double>>(emptyList())
     val envelope: StateFlow<List<Double>> = _envelope.asStateFlow()
+
+    /** A set the detector found. [endMs] is null while it is still going. */
+    data class TrackedSet(val number: Int, val reps: Int, val startMs: Long, val endMs: Long?)
+
+    private val _currentSet = MutableStateFlow<TrackedSet?>(null)
+    /** The set in progress, as [RepDetector] reports it: reps tick up the moment each one completes. */
+    val currentSet: StateFlow<TrackedSet?> = _currentSet.asStateFlow()
+    private val _finishedSets = MutableStateFlow<List<TrackedSet>>(emptyList())
+    /** Sets that have ended in this workout, oldest first. */
+    val finishedSets: StateFlow<List<TrackedSet>> = _finishedSets.asStateFlow()
+    private var detector = RepDetector()
 
     fun isEnabled(context: Context): Boolean = NoopPrefs.of(context).getBoolean(ENABLED_KEY, false)
 
@@ -52,6 +64,7 @@ object WorkoutMotionRecorder {
         }
         collector.setComment(id, COMMENT_PREFIX + sport)
         _envelope.value = emptyList()
+        resetTracking()
         _sessionId.value = id
     }
 
@@ -68,8 +81,10 @@ object WorkoutMotionRecorder {
     @Synchronized
     fun stop(context: Context, ble: WhoopBleClient, keep: Boolean) {
         val id = _sessionId.value ?: ownActiveSession(context) ?: return
+        apply(detector.finish())
         _sessionId.value = null
         _envelope.value = emptyList()
+        resetTracking()
         val collector = GroundTruthCollector.from(context)
         collector.stop()
         ble.stopGroundTruthImuCapture()
@@ -81,12 +96,39 @@ object WorkoutMotionRecorder {
     const val LIVE_TOLERANCE_SECONDS = 10L
 
     /** Feed one complete frame from the live seam. Ignores everything that isn't a live raw IMU buffer. */
+    @Synchronized
     fun ingest(frame: ByteArray, nowMs: Long = System.currentTimeMillis()) {
         if (_sessionId.value == null) return
         val ts = Whoop5RawImu.baseTs(frame) ?: return
         if (kotlin.math.abs(nowMs / 1_000L - ts) > LIVE_TOLERANCE_SECONDS) return
         val bins = Whoop5RawImu.motionEnvelope(frame) ?: return
         _envelope.value = appendWindow(_envelope.value, bins, WINDOW_POINTS)
+        val columns = Whoop5RawImu.rawColumns(frame) ?: return
+        apply(detector.ingest(ts, columns))
+    }
+
+    private fun resetTracking() {
+        detector = RepDetector()
+        _currentSet.value = null
+        _finishedSets.value = emptyList()
+    }
+
+    /** Fold detector events into what the screen shows. The detector is the only source of set and rep
+     *  numbers, so the count on screen is always the detector's count. */
+    private fun apply(events: List<RepDetector.Event>) {
+        for (event in events) {
+            when (event.kind) {
+                RepDetector.Kind.SET_START ->
+                    _currentSet.value = TrackedSet(event.set, 0, event.atMs, null)
+                RepDetector.Kind.REP ->
+                    _currentSet.value = _currentSet.value?.copy(reps = event.reps)
+                RepDetector.Kind.SET_END -> {
+                    val set = _currentSet.value ?: continue
+                    _finishedSets.value = _finishedSets.value + set.copy(reps = event.reps, endMs = event.atMs)
+                    _currentSet.value = null
+                }
+            }
+        }
     }
 
     /** The graph window after adding [bins]: oldest points drop off so at most [capacity] remain. */

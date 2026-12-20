@@ -3112,9 +3112,14 @@
     <string name="more_subtitle_notifications">Opaska wibruje przy powiadomieniach</string>
     <string name="more_subtitle_power_saving">Mniejsze obciążenie przy słabej baterii</string>
     <string name="more_subtitle_settings">Profil, opaska, jednostki i więcej</string>
-    <string name="workout_motion_title">Ruch</string>
+    <string name="workout_motion_title">Śledzenie treningu</string>
     <string name="workout_motion_waiting">Czekam na dane ruchu z opaski</string>
-    <string name="workout_motion_caption">Ruch opaski jest nagrywany razem z tym treningiem.</string>
+    <string name="workout_motion_caption">Serie i powtórzenia są liczone na żywo na podstawie ruchu opaski.</string>
+    <string name="workout_motion_waiting_set">Czekam na pierwszą serię</string>
+    <string name="workout_motion_set_number">Seria %1$d</string>
+    <string name="workout_motion_set_header">Seria</string>
+    <string name="workout_motion_reps">Powt.</string>
+    <string name="workout_motion_time">Czas</string>
     <string name="workout_motion_settings_title">Eksperymentalne · Ruch podczas treningu</string>
     <string name="workout_motion_settings_blurb">Nagrywa ruch opaski podczas treningu, to pierwszy krok do rozpoznawania ćwiczeń i liczenia powtórzeń.</string>
     <string name="workout_motion_toggle">Nagrywaj ruch podczas treningu</string>
