@@ -58,7 +58,7 @@ import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.DirectionsWalk
+import androidx.compose.material.icons.automirrored.filled.HelpOutline
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.DeleteOutline
@@ -548,9 +548,13 @@ private fun WorkoutStatusPill(modifier: Modifier = Modifier) {
     val library = remember { ExerciseLibraryStore.from(context) }
     if (sessionId == null) return
     val likely = (phase as? WorkoutMotionRecorder.Phase.Likely)?.let { library.nameOf(it.exerciseId) }
+    var labelling by remember { mutableStateOf<String?>(null) }
+    labelling?.let { id -> ExercisePickerDialog(entryId = id, onDismiss = { labelling = null }) }
     WorkoutStatusPillContent(
         phase = phase, likelyName = likely, firstSet = finishedSets.isEmpty(), setUnderWay = currentSet != null,
-        onDiscard = { WorkoutMotionRecorder.discardCurrentSet() }, modifier = modifier,
+        onDiscard = { WorkoutMotionRecorder.discardCurrentSet() },
+        onLabel = { labelling = it },
+        modifier = modifier,
     )
 }
 
@@ -563,6 +567,7 @@ internal fun WorkoutStatusPillContent(
     firstSet: Boolean,
     setUnderWay: Boolean,
     onDiscard: () -> Unit,
+    onLabel: (String) -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     val p = phase
@@ -570,7 +575,8 @@ internal fun WorkoutStatusPillContent(
         p is WorkoutMotionRecorder.Phase.Likely
     val tint = when (p) {
         is WorkoutMotionRecorder.Phase.Movement, is WorkoutMotionRecorder.Phase.Analyzing,
-        is WorkoutMotionRecorder.Phase.Likely -> Palette.accent
+        is WorkoutMotionRecorder.Phase.Likely, is WorkoutMotionRecorder.Phase.Unknown,
+        is WorkoutMotionRecorder.Phase.Unlabelled -> Palette.accent
         is WorkoutMotionRecorder.Phase.SetDone -> Palette.statusPositive
         else -> Palette.textSecondary
     }
@@ -578,9 +584,10 @@ internal fun WorkoutStatusPillContent(
         is WorkoutMotionRecorder.Phase.Waiting -> Icons.Filled.Sensors
         is WorkoutMotionRecorder.Phase.Ready -> Icons.Filled.FitnessCenter
         is WorkoutMotionRecorder.Phase.Movement -> Icons.Filled.GraphicEq
-        is WorkoutMotionRecorder.Phase.Walking -> Icons.AutoMirrored.Filled.DirectionsWalk
         is WorkoutMotionRecorder.Phase.Analyzing -> Icons.Filled.AutoAwesome
         is WorkoutMotionRecorder.Phase.Likely -> Icons.Filled.Verified
+        is WorkoutMotionRecorder.Phase.Unknown, is WorkoutMotionRecorder.Phase.Unlabelled ->
+            Icons.AutoMirrored.Filled.HelpOutline
         is WorkoutMotionRecorder.Phase.SetDone -> Icons.Filled.CheckCircle
     }
     val title = when (p) {
@@ -589,10 +596,18 @@ internal fun WorkoutStatusPillContent(
             if (firstSet) R.string.workout_motion_waiting_set else R.string.workout_motion_waiting_next,
         )
         is WorkoutMotionRecorder.Phase.Movement -> stringResource(R.string.workout_motion_movement)
-        is WorkoutMotionRecorder.Phase.Walking -> stringResource(R.string.workout_motion_walking)
         is WorkoutMotionRecorder.Phase.Analyzing -> stringResource(R.string.workout_motion_analyzing)
         is WorkoutMotionRecorder.Phase.Likely -> stringResource(R.string.workout_motion_likely, likelyName ?: p.exerciseId)
         is WorkoutMotionRecorder.Phase.SetDone -> stringResource(R.string.workout_motion_set_done, p.number)
+        is WorkoutMotionRecorder.Phase.Unknown, is WorkoutMotionRecorder.Phase.Unlabelled ->
+            stringResource(R.string.workout_motion_not_detected)
+    }
+    val subtitle = when (p) {
+        is WorkoutMotionRecorder.Phase.SetDone ->
+            LocalContext.current.resources.getQuantityString(R.plurals.exercise_reps_count, p.reps, p.reps)
+        is WorkoutMotionRecorder.Phase.Unknown -> stringResource(R.string.workout_motion_label_when_done)
+        is WorkoutMotionRecorder.Phase.Unlabelled -> stringResource(R.string.workout_motion_tap_to_label, p.number)
+        else -> null
     }
     // A slow pulse on the border while the detector is working. Compose follows the system animation
     // scale, so it holds still when animations are turned off.
@@ -610,6 +625,9 @@ internal fun WorkoutStatusPillContent(
             .clip(shape)
             .background(Palette.surfaceRaised)
             .border(1.5.dp, if (working) Palette.accent.copy(alpha = pulse) else Palette.hairline, shape)
+            .clickable(enabled = p is WorkoutMotionRecorder.Phase.Unlabelled) {
+                (p as? WorkoutMotionRecorder.Phase.Unlabelled)?.let { onLabel(it.entryId) }
+            }
             .padding(Metrics.space8),
     ) {
         Box(
@@ -620,12 +638,7 @@ internal fun WorkoutStatusPillContent(
         Column(modifier = Modifier.weight(1f)) {
             Text(title, style = NoopType.headline, color = Palette.textPrimary, maxLines = 1,
                 overflow = TextOverflow.Ellipsis)
-            if (p is WorkoutMotionRecorder.Phase.SetDone) {
-                Text(
-                    LocalContext.current.resources.getQuantityString(R.plurals.exercise_reps_count, p.reps, p.reps),
-                    style = NoopType.footnote, color = Palette.textSecondary,
-                )
-            }
+            if (subtitle != null) Text(subtitle, style = NoopType.footnote, color = Palette.textSecondary)
         }
         if (setUnderWay) {
             IconButton(

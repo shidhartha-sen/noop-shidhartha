@@ -41,18 +41,24 @@ final class WorkoutMotionRecorder: ObservableObject {
         case ready
         /// Repeating movement the detector is watching, not yet a set.
         case movement
-        /// The motion looks like walking, so it is not counted.
-        case walking
         /// A set is under way and the matcher is not sure what it is.
         case analyzing
         /// A set is under way and the matcher is sure: the exercise's catalog id.
         case likely(String)
+        /// A set is under way and it cannot tell what it is: nothing is named yet, or it is still unsure
+        /// after `unsureAfterReps` reps.
+        case unknown
+        /// The last set ended without a name or a confident guess and waits for the user to label it:
+        /// its number and its `ExerciseLibraryStore` entry. Held until it is named or another set ends.
+        case unlabelled(number: Int, entryId: String)
         /// A set just ended, shown for `setDoneShownMs`.
         case setDone(number: Int, reps: Int)
     }
 
     /// How long the status line holds a finished set before going back to ready.
     static let setDoneShownMs: Int64 = 8_000
+    /// Reps after which a set the matcher is still unsure of is shown as not detected.
+    static let unsureAfterReps = 6
 
     /// A set the detector found. `endMs` is nil while it is still going. Once it ends, `libraryId` is its
     /// entry in `ExerciseLibraryStore` (nil when it was too short to fingerprint) and `suggestion` the
@@ -166,13 +172,20 @@ final class WorkoutMotionRecorder: ObservableObject {
     private func updatePhase(nowMs: Int64) {
         let next: Phase
         if let set = currentSet {
-            if let guess = set.suggestion, guess.confident { next = .likely(guess.exerciseId) } else { next = .analyzing }
+            if let guess = set.suggestion, guess.confident {
+                next = .likely(guess.exerciseId)
+            } else if !library.hasNamedExercises || set.reps >= Self.unsureAfterReps {
+                next = .unknown
+            } else {
+                next = .analyzing
+            }
         } else if envelope.isEmpty {
             next = .waiting
-        } else if detector.isWalking {
-            next = .walking
-        } else if detector.pendingReps > 0 {
+        } else if detector.pendingReps > 0 && !detector.isWalking {
             next = .movement
+        } else if let last = finishedSets.last, let id = last.libraryId, library.entry(id)?.exerciseId == nil,
+                  last.suggestion?.confident != true {
+            next = .unlabelled(number: last.number, entryId: id)
         } else if let last = finishedSets.last, let end = lastSetEndMs, nowMs - end < Self.setDoneShownMs {
             next = .setDone(number: last.number, reps: last.reps)
         } else {

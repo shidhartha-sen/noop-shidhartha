@@ -3131,12 +3131,14 @@
     <string name="workout_motion_set_header">Set</string>
     <string name="workout_motion_reps">Reps</string>
     <string name="workout_motion_time">Time</string>
+    <string name="workout_motion_not_detected">Couldn\'t detect</string>
+    <string name="workout_motion_label_when_done">Label it when the set ends</string>
+    <string name="workout_motion_tap_to_label">Tap to label set %1$d</string>
     <string name="workout_motion_start_moving">Start moving</string>
     <string name="workout_motion_ready_for_set">Ready for set %1$d</string>
     <string name="workout_motion_auto_hint">Sets and reps are detected automatically as you train.</string>
     <string name="workout_motion_waiting_next">Waiting for your next set</string>
     <string name="workout_motion_movement">Movement detected…</string>
-    <string name="workout_motion_walking">Walking. Not counted</string>
     <string name="workout_motion_analyzing">Analyzing…</string>
     <string name="workout_motion_likely">Likely %1$s</string>
     <string name="workout_motion_set_done">Set %1$d done</string>

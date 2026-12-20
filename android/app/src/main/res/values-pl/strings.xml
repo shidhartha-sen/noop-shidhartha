@@ -3120,12 +3120,14 @@
     <string name="workout_motion_set_header">Seria</string>
     <string name="workout_motion_reps">Powt.</string>
     <string name="workout_motion_time">Czas</string>
+    <string name="workout_motion_not_detected">Nie rozpoznano</string>
+    <string name="workout_motion_label_when_done">Nazwij ją po zakończeniu serii</string>
+    <string name="workout_motion_tap_to_label">Dotknij, aby nazwać serię %1$d</string>
     <string name="workout_motion_start_moving">Zacznij się ruszać</string>
     <string name="workout_motion_ready_for_set">Gotowy do serii %1$d</string>
     <string name="workout_motion_auto_hint">Serie i powtórzenia są wykrywane automatycznie podczas treningu.</string>
     <string name="workout_motion_waiting_next">Czekam na kolejną serię</string>
     <string name="workout_motion_movement">Wykryto ruch…</string>
-    <string name="workout_motion_walking">Chodzenie. Nie liczy się</string>
     <string name="workout_motion_analyzing">Analizuję…</string>
     <string name="workout_motion_likely">Prawdopodobnie %1$s</string>
     <string name="workout_motion_set_done">Seria %1$d ukończona</string>

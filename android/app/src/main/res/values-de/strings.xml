@@ -3115,12 +3115,14 @@
     <string name="workout_motion_set_header">Satz</string>
     <string name="workout_motion_reps">Wdh.</string>
     <string name="workout_motion_time">Zeit</string>
+    <string name="workout_motion_not_detected">Nicht erkannt</string>
+    <string name="workout_motion_label_when_done">Benenne ihn, wenn der Satz endet</string>
+    <string name="workout_motion_tap_to_label">Tippe, um Satz %1$d zu benennen</string>
     <string name="workout_motion_start_moving">Leg los</string>
     <string name="workout_motion_ready_for_set">Bereit für Satz %1$d</string>
     <string name="workout_motion_auto_hint">Sätze und Wiederholungen werden beim Training automatisch erkannt.</string>
     <string name="workout_motion_waiting_next">Warte auf deinen nächsten Satz</string>
     <string name="workout_motion_movement">Bewegung erkannt…</string>
-    <string name="workout_motion_walking">Gehen. Wird nicht gezählt</string>
     <string name="workout_motion_analyzing">Wird analysiert…</string>
     <string name="workout_motion_likely">Vermutlich %1$s</string>
     <string name="workout_motion_set_done">Satz %1$d fertig</string>

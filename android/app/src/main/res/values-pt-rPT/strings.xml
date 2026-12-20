@@ -3094,12 +3094,14 @@
     <string name="workout_motion_set_header">Série</string>
     <string name="workout_motion_reps">Repetições</string>
     <string name="workout_motion_time">Tempo</string>
+    <string name="workout_motion_not_detected">Não detetado</string>
+    <string name="workout_motion_label_when_done">Identifica-a quando a série terminar</string>
+    <string name="workout_motion_tap_to_label">Toca para identificar a série %1$d</string>
     <string name="workout_motion_start_moving">Começa a mexer-te</string>
     <string name="workout_motion_ready_for_set">Pronto para a série %1$d</string>
     <string name="workout_motion_auto_hint">As séries e repetições são detetadas automaticamente enquanto treinas.</string>
     <string name="workout_motion_waiting_next">À espera da tua próxima série</string>
     <string name="workout_motion_movement">Movimento detetado…</string>
-    <string name="workout_motion_walking">A andar. Não conta</string>
     <string name="workout_motion_analyzing">A analisar…</string>
     <string name="workout_motion_likely">Provavelmente %1$s</string>
     <string name="workout_motion_set_done">Série %1$d concluída</string>

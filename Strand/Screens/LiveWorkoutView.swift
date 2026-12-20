@@ -686,10 +686,26 @@ private struct WorkoutStatusPillIfRecording: View {
     @ObservedObject var recorder: WorkoutMotionRecorder
     @ObservedObject private var library = ExerciseLibraryStore.shared
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var labelling: String?
 
     var body: some View {
         if recorder.isRecording {
             let phase = recorder.phase
+            // A tap only does something on a set waiting for its label. A gesture rather than a Button, so
+            // the trash button inside the pill keeps working while a set is under way.
+            pill(phase)
+                .contentShape(Rectangle())
+                .onTapGesture {
+                    if case .unlabelled(_, let id) = phase { labelling = id }
+                }
+                .accessibilityAddTraits(Self.isUnlabelled(phase) ? .isButton : [])
+                .sheet(isPresented: Binding(get: { labelling != nil }, set: { if !$0 { labelling = nil } })) {
+                if let labelling { ExercisePickerSheet(entryId: labelling, library: library) }
+            }
+        }
+    }
+
+    private func pill(_ phase: WorkoutMotionRecorder.Phase) -> some View {
             HStack(spacing: NoopMetrics.space3) {
                 Image(systemName: Self.symbol(phase))
                     .font(.system(size: 18, weight: .semibold))
@@ -701,11 +717,16 @@ private struct WorkoutStatusPillIfRecording: View {
                     title(phase)
                         .font(StrandFont.headline)
                         .foregroundStyle(StrandPalette.textPrimary)
-                    if case .setDone(_, let reps) = phase {
-                        Text("\(reps) reps")
-                            .font(StrandFont.footnote)
-                            .foregroundStyle(StrandPalette.textSecondary)
+                    Group {
+                        switch phase {
+                        case .setDone(_, let reps): Text("\(reps) reps")
+                        case .unknown: Text("Label it when the set ends")
+                        case .unlabelled(let number, _): Text("Tap to label set \(number)")
+                        default: EmptyView()
+                        }
                     }
+                    .font(StrandFont.footnote)
+                    .foregroundStyle(StrandPalette.textSecondary)
                 }
                 .lineLimit(1)
                 .minimumScaleFactor(0.8)
@@ -737,7 +758,11 @@ private struct WorkoutStatusPillIfRecording: View {
             .accessibilityElement(children: .contain)
             .padding(.horizontal, NoopMetrics.space4)
             .padding(.top, NoopMetrics.space2)
-        }
+    }
+
+    private static func isUnlabelled(_ phase: WorkoutMotionRecorder.Phase) -> Bool {
+        if case .unlabelled = phase { return true }
+        return false
     }
 
     @ViewBuilder private func title(_ phase: WorkoutMotionRecorder.Phase) -> some View {
@@ -746,9 +771,9 @@ private struct WorkoutStatusPillIfRecording: View {
         case .ready:
             if recorder.finishedSets.isEmpty { Text("Waiting for your first set") } else { Text("Waiting for your next set") }
         case .movement: Text("Movement detected…")
-        case .walking: Text("Walking. Not counted")
         case .analyzing: Text("Analyzing…")
         case .likely(let id): Text("Likely \(library.name(of: id))")
+        case .unknown, .unlabelled: Text("Couldn't detect")
         case .setDone(let number, _): Text("Set \(number) done")
         }
     }
@@ -765,17 +790,17 @@ private struct WorkoutStatusPillIfRecording: View {
         case .waiting: return "antenna.radiowaves.left.and.right"
         case .ready: return "figure.strengthtraining.traditional"
         case .movement: return "waveform.path"
-        case .walking: return "figure.walk"
         case .analyzing: return "sparkles"
         case .likely: return "checkmark.seal.fill"
+        case .unknown, .unlabelled: return "questionmark.circle"
         case .setDone: return "checkmark.circle.fill"
         }
     }
 
     private static func tint(_ phase: WorkoutMotionRecorder.Phase) -> Color {
         switch phase {
-        case .waiting, .ready, .walking: return StrandPalette.textSecondary
-        case .movement, .analyzing, .likely: return StrandPalette.accent
+        case .waiting, .ready: return StrandPalette.textSecondary
+        case .movement, .analyzing, .likely, .unknown, .unlabelled: return StrandPalette.accent
         case .setDone: return StrandPalette.statusPositive
         }
     }

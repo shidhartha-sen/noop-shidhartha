@@ -60,18 +60,24 @@ object WorkoutMotionRecorder {
         object Ready : Phase()
         /** Repeating movement the detector is watching, not yet a set. */
         object Movement : Phase()
-        /** The motion looks like walking, so it is not counted. */
-        object Walking : Phase()
         /** A set is under way and the matcher is not sure what it is. */
         object Analyzing : Phase()
         /** A set is under way and the matcher is sure: the exercise's catalog id. */
         data class Likely(val exerciseId: String) : Phase()
+        /** A set is under way and it cannot tell what it is: nothing is named yet, or it is still unsure
+         *  after [UNSURE_AFTER_REPS] reps. */
+        object Unknown : Phase()
+        /** The last set ended without a name or a confident guess and waits for the user to label it: its
+         *  number and its [ExerciseLibraryStore] entry. Held until it is named or another set ends. */
+        data class Unlabelled(val number: Int, val entryId: String) : Phase()
         /** A set just ended, shown for [SET_DONE_SHOWN_MS]. */
         data class SetDone(val number: Int, val reps: Int) : Phase()
     }
 
     /** How long the status line holds a finished set before going back to ready. */
     const val SET_DONE_SHOWN_MS = 8_000L
+    /** Reps after which a set the matcher is still unsure of is shown as not detected. */
+    const val UNSURE_AFTER_REPS = 6
 
     private val _phase = MutableStateFlow<Phase>(Phase.Waiting)
     /** What the live screen's status line says right now. Worked out once a frame from the detector. */
@@ -174,11 +180,18 @@ object WorkoutMotionRecorder {
         val last = _finishedSets.value.lastOrNull()
         val end = lastSetEndMs
         val guess = set?.suggestion
+        val store = library
+        val lastId = last?.libraryId
         _phase.value = when {
-            set != null -> if (guess != null && guess.confident) Phase.Likely(guess.exerciseId) else Phase.Analyzing
+            set != null -> when {
+                guess != null && guess.confident -> Phase.Likely(guess.exerciseId)
+                store == null || !store.hasNamedExercises || set.reps >= UNSURE_AFTER_REPS -> Phase.Unknown
+                else -> Phase.Analyzing
+            }
             _envelope.value.isEmpty() -> Phase.Waiting
-            detector.isWalking -> Phase.Walking
-            detector.pendingReps > 0 -> Phase.Movement
+            detector.pendingReps > 0 && !detector.isWalking -> Phase.Movement
+            last != null && lastId != null && store?.entry(lastId)?.exerciseId == null &&
+                last.suggestion?.confident != true -> Phase.Unlabelled(last.number, lastId)
             last != null && end != null && nowMs - end < SET_DONE_SHOWN_MS -> Phase.SetDone(last.number, last.reps)
             else -> Phase.Ready
         }
