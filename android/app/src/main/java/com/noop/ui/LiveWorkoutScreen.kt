@@ -45,12 +45,14 @@ import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.noop.analytics.HrZones
 import com.noop.ble.StandardHrSource
 import kotlinx.coroutines.delay
+import java.util.Locale
 
 /**
  * Live workout mode (#238) — the in-exercise screen: a big live heart rate, the current HR zone,
@@ -448,9 +450,9 @@ private fun zoneName(zone: Int): String = when (zone) {
 }
 
 /**
- * Live motion graph for the Experimental workout motion recording (stage 1). Renders nothing unless a
- * recording is running. Plots the last 10 seconds of `Whoop5RawImu.motionEnvelope`: near zero when still,
- * higher the harder the wrist moves. Also re-arms the strap's raw stream after a reconnect. Twin of the
+ * The Experimental "Tracking workout" card. Renders nothing unless a motion recording is running. Shows the
+ * set in progress with its rep count, which ticks up as `RepDetector` reports each rep done, the finished
+ * sets, and the last 10 seconds of `Whoop5RawImu.motionEnvelope`. Also re-arms the strap's raw stream after a reconnect. Twin of the
  * Swift `WorkoutMotionCardIfRecording`.
  */
 @Composable
@@ -458,6 +460,8 @@ private fun WorkoutMotionCard(vm: AppViewModel) {
     val context = LocalContext.current
     val sessionId by WorkoutMotionRecorder.sessionId.collectAsStateWithLifecycle()
     val envelope by WorkoutMotionRecorder.envelope.collectAsStateWithLifecycle()
+    val currentSet by WorkoutMotionRecorder.currentSet.collectAsStateWithLifecycle()
+    val finishedSets by WorkoutMotionRecorder.finishedSets.collectAsStateWithLifecycle()
     val live by vm.live.collectAsStateWithLifecycle()
     LaunchedEffect(live.bonded) {
         WorkoutMotionRecorder.resumeIfNeeded(context.applicationContext, vm.ble, live.bonded)
@@ -466,13 +470,31 @@ private fun WorkoutMotionCard(vm: AppViewModel) {
     NoopCard {
         Column(verticalArrangement = Arrangement.spacedBy(Metrics.space8)) {
             Overline(stringResource(R.string.workout_motion_title), color = Palette.textSecondary)
-            if (envelope.isEmpty()) {
-                Text(
-                    stringResource(R.string.workout_motion_waiting),
-                    style = NoopType.subhead, color = Palette.textSecondary,
-                    modifier = Modifier.fillMaxWidth().height(64.dp),
-                )
+            val set = currentSet
+            if (set != null) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.fillMaxWidth().semantics(mergeDescendants = true) { },
+                ) {
+                    Text(
+                        stringResource(R.string.workout_motion_set_number, set.number),
+                        style = NoopType.title2, color = Palette.textPrimary,
+                        modifier = Modifier.weight(1f),
+                    )
+                    Column(horizontalAlignment = Alignment.End) {
+                        Text(set.reps.toString(), style = NoopType.title1.copy(fontFeatureSettings = "tnum"), color = Palette.accent)
+                        Overline(stringResource(R.string.workout_motion_reps), color = Palette.textSecondary)
+                    }
+                }
             } else {
+                Text(
+                    stringResource(
+                        if (envelope.isEmpty()) R.string.workout_motion_waiting else R.string.workout_motion_waiting_set,
+                    ),
+                    style = NoopType.subhead, color = Palette.textSecondary,
+                )
+            }
+            if (envelope.isNotEmpty()) {
                 val line = Palette.accent
                 Canvas(modifier = Modifier.fillMaxWidth().height(64.dp).clearAndSetSemantics { }) {
                     val capacity = WorkoutMotionRecorder.WINDOW_POINTS
@@ -491,10 +513,42 @@ private fun WorkoutMotionCard(vm: AppViewModel) {
                         style = Stroke(width = 2.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
                 }
             }
+            if (finishedSets.isNotEmpty()) WorkoutFinishedSets(finishedSets)
             Text(
                 stringResource(R.string.workout_motion_caption),
                 style = NoopType.footnote, color = Palette.textTertiary,
             )
+        }
+    }
+}
+
+/** The sets this workout has finished, as a small table: set number, reps and how long the set took.
+ *  Twin of the Swift `WorkoutFinishedSets`. */
+@Composable
+private fun WorkoutFinishedSets(sets: List<WorkoutMotionRecorder.TrackedSet>) {
+    val digits = NoopType.subhead.copy(fontFeatureSettings = "tnum")
+    Column(verticalArrangement = Arrangement.spacedBy(Metrics.space4)) {
+        Row(modifier = Modifier.fillMaxWidth()) {
+            Overline(stringResource(R.string.workout_motion_set_header), color = Palette.textTertiary,
+                modifier = Modifier.weight(1f))
+            Box(Modifier.width(56.dp), contentAlignment = Alignment.CenterEnd) {
+                Overline(stringResource(R.string.workout_motion_reps), color = Palette.textTertiary)
+            }
+            Box(Modifier.width(56.dp), contentAlignment = Alignment.CenterEnd) {
+                Overline(stringResource(R.string.workout_motion_time), color = Palette.textTertiary)
+            }
+        }
+        sets.forEach { set ->
+            val seconds = maxOf(0L, ((set.endMs ?: set.startMs) - set.startMs) / 1000L)
+            Row(modifier = Modifier.fillMaxWidth().semantics(mergeDescendants = true) { }) {
+                Text(stringResource(R.string.workout_motion_set_number, set.number),
+                    style = digits, color = Palette.textPrimary, modifier = Modifier.weight(1f))
+                Text(set.reps.toString(), style = digits, color = Palette.textPrimary,
+                    modifier = Modifier.width(56.dp), textAlign = TextAlign.End)
+                Text(String.format(Locale.ROOT, "%d:%02d", seconds / 60, seconds % 60),
+                    style = digits, color = Palette.textSecondary,
+                    modifier = Modifier.width(56.dp), textAlign = TextAlign.End)
+            }
         }
     }
 }

@@ -1,5 +1,6 @@
 import Combine
 import Foundation
+import StrandAnalytics
 import WhoopProtocol
 
 /// Workout motion recording, stage 1 (Experimental, default off). While a manual workout runs on a
@@ -7,8 +8,8 @@ import WhoopProtocol
 /// same storage the 5/MG Raw Data Collector uses, so the recording can be exported from there. It also
 /// keeps the last 10 seconds of a motion envelope for the live workout graph.
 ///
-/// Nothing is inferred from the motion yet: no exercise, no reps. This is instrumentation, which is
-/// what later stages (marked sets, taught exercises) are built and validated on. Twin of Android's
+/// Sets and reps are detected live by `RepDetector`, with no training and no exercise names yet. This is
+/// still instrumentation: the count has been checked on synthetic motion only, not yet on a real strap. Twin of Android's
 /// `WorkoutMotionRecorder`.
 @MainActor
 final class WorkoutMotionRecorder: ObservableObject {
@@ -23,6 +24,20 @@ final class WorkoutMotionRecorder: ObservableObject {
 
     @Published private(set) var sessionId: String?
     @Published private(set) var envelope: [Double] = []
+    /// The set in progress, as `RepDetector` reports it: reps tick up the moment each one completes.
+    @Published private(set) var currentSet: TrackedSet?
+    /// Sets that have ended in this workout, oldest first.
+    @Published private(set) var finishedSets: [TrackedSet] = []
+
+    /// A set the detector found. `endMs` is nil while it is still going.
+    struct TrackedSet: Equatable {
+        let number: Int
+        var reps: Int
+        let startMs: Int64
+        var endMs: Int64?
+    }
+
+    private var detector = RepDetector()
 
     var isRecording: Bool { sessionId != nil }
 
@@ -50,6 +65,7 @@ final class WorkoutMotionRecorder: ObservableObject {
         store.setComment(Self.commentPrefix + sport, sessionId: session.id)
         sessionId = session.id
         envelope = []
+        resetTracking()
     }
 
     /// Re-arm after a relaunch or reconnect while a workout is still running. The BLE layer rejects a
@@ -71,8 +87,10 @@ final class WorkoutMotionRecorder: ObservableObject {
             if let active = store.active, active.comment.hasPrefix(Self.commentPrefix) { sessionId = active.id }
         }
         guard let id = sessionId else { return }
+        apply(detector.finish())
         sessionId = nil
         envelope = []
+        resetTracking()
         await ble.stopGroundTruthRawCapture()
         store.stop()
         if !keep { store.removeMetadata(id) }
@@ -89,5 +107,33 @@ final class WorkoutMotionRecorder: ObservableObject {
               let bins = Whoop5RawImu.motionEnvelope(frame) else { return }
         envelope.append(contentsOf: bins)
         if envelope.count > Self.windowPoints { envelope.removeFirst(envelope.count - Self.windowPoints) }
+        if let columns = Whoop5RawImu.rawColumns(frame) {
+            apply(detector.ingest(baseTs: Int64(ts), columns: columns))
+        }
+    }
+
+    private func resetTracking() {
+        detector = RepDetector()
+        currentSet = nil
+        finishedSets = []
+    }
+
+    /// Fold detector events into what the screen shows. The detector is the only source of set and rep
+    /// numbers, so the count on screen is always the detector's count.
+    private func apply(_ events: [RepDetector.Event]) {
+        for event in events {
+            switch event.kind {
+            case .setStart:
+                currentSet = TrackedSet(number: event.set, reps: 0, startMs: event.atMs, endMs: nil)
+            case .rep:
+                currentSet?.reps = event.reps
+            case .setEnd:
+                guard var set = currentSet else { continue }
+                set.reps = event.reps
+                set.endMs = event.atMs
+                finishedSets.append(set)
+                currentSet = nil
+            }
+        }
     }
 }

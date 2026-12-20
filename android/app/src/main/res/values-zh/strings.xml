@@ -3063,9 +3063,14 @@
     <string name="more_subtitle_notifications">应用通知时手环振动</string>
     <string name="more_subtitle_power_saving">电量低时减轻手环负担</string>
     <string name="more_subtitle_settings">个人资料、手环、单位等</string>
-    <string name="workout_motion_title">动作</string>
+    <string name="workout_motion_title">正在追踪训练</string>
     <string name="workout_motion_waiting">正在等待手环的动作数据</string>
-    <string name="workout_motion_caption">正在随本次训练记录手环动作。</string>
+    <string name="workout_motion_caption">根据手环的动作实时计算组数和次数。</string>
+    <string name="workout_motion_waiting_set">等待你的第一组</string>
+    <string name="workout_motion_set_number">第 %1$d 组</string>
+    <string name="workout_motion_set_header">组</string>
+    <string name="workout_motion_reps">次数</string>
+    <string name="workout_motion_time">时间</string>
     <string name="workout_motion_settings_title">实验性 · 训练动作</string>
     <string name="workout_motion_settings_blurb">在训练期间记录手环的动作，这是识别动作和计数的第一步。</string>
     <string name="workout_motion_toggle">记录训练动作</string>

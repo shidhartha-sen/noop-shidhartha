@@ -2991,9 +2991,14 @@
     <string name="more_subtitle_notifications">Вибрация браслета при уведомлениях</string>
     <string name="more_subtitle_power_saving">Меньше нагрузки при низком заряде</string>
     <string name="more_subtitle_settings">Профиль, браслет, единицы и другое</string>
-    <string name="workout_motion_title">Движение</string>
+    <string name="workout_motion_title">Отслеживание тренировки</string>
     <string name="workout_motion_waiting">Ожидание данных движения с браслета</string>
-    <string name="workout_motion_caption">Движение браслета записывается вместе с этой тренировкой.</string>
+    <string name="workout_motion_caption">Подходы и повторения считаются в реальном времени по движению браслета.</string>
+    <string name="workout_motion_waiting_set">Ожидание первого подхода</string>
+    <string name="workout_motion_set_number">Подход %1$d</string>
+    <string name="workout_motion_set_header">Подход</string>
+    <string name="workout_motion_reps">Повт.</string>
+    <string name="workout_motion_time">Время</string>
     <string name="workout_motion_settings_title">Экспериментально · Движение на тренировке</string>
     <string name="workout_motion_settings_blurb">Записывает движение браслета во время тренировки. Это первый шаг к распознаванию упражнений и подсчёту повторений.</string>
     <string name="workout_motion_toggle">Записывать движение на тренировке</string>

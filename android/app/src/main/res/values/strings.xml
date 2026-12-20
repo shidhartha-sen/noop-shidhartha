@@ -3123,9 +3123,14 @@
     <string name="more_subtitle_notifications">Strap buzzes for app alerts</string>
     <string name="more_subtitle_power_saving">Ease the load on a low battery</string>
     <string name="more_subtitle_settings">Profile, strap, units and more</string>
-    <string name="workout_motion_title">Motion</string>
+    <string name="workout_motion_title">Tracking workout</string>
     <string name="workout_motion_waiting">Waiting for motion from your strap</string>
-    <string name="workout_motion_caption">Recording strap motion with this workout.</string>
+    <string name="workout_motion_caption">Sets and reps are counted live from your strap\'s motion.</string>
+    <string name="workout_motion_waiting_set">Waiting for your first set</string>
+    <string name="workout_motion_set_number">Set %1$d</string>
+    <string name="workout_motion_set_header">Set</string>
+    <string name="workout_motion_reps">Reps</string>
+    <string name="workout_motion_time">Time</string>
     <string name="workout_motion_settings_title">Experimental · Workout motion</string>
     <string name="workout_motion_settings_blurb">Records your strap\'s motion during a workout, the first step toward recognising exercises and counting reps.</string>
     <string name="workout_motion_toggle">Record workout motion</string>
