@@ -3129,6 +3129,7 @@ fun SettingsScreen(
         // --- Workout motion, stage 1 (default off, 5/MG only). Records the strap's raw motion during a
         // workout and shows it as a live graph. Same key Apple reads (WorkoutMotionRecorder.ENABLED_KEY).
         if (showFiveMGControls) {
+            var showExerciseLibrary by remember { mutableStateOf(false) }
             SettingsCard(
                 icon = Icons.Filled.Science,
                 title = stringResource(R.string.workout_motion_settings_title),
@@ -3143,7 +3144,14 @@ fun SettingsScreen(
                         WorkoutMotionRecorder.setEnabled(context, it)
                     },
                 )
+                if (workoutMotionEnabled) {
+                    OutlinedButton(onClick = { showExerciseLibrary = true }) {
+                        Text(stringResource(R.string.exercise_library_title), style = NoopType.body, color = Palette.accent)
+                    }
+                    Text(stringResource(R.string.exercise_library_hint), style = NoopType.footnote, color = Palette.textTertiary)
+                }
             }
+            if (showExerciseLibrary) ExerciseLibraryDialog(onDismiss = { showExerciseLibrary = false })
         }
 
         // --- Diagnostics (every model) --- the raw-sensor CSV export is split out of the 5/MG card so it

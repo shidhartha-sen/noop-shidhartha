@@ -1,5 +1,6 @@
 package com.noop.ui
 
+import androidx.compose.foundation.clickable
 import com.noop.R
 import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.Canvas
@@ -526,7 +527,12 @@ private fun WorkoutMotionCard(vm: AppViewModel) {
 @Composable
 private fun WorkoutFinishedSets(sets: List<WorkoutMotionRecorder.TrackedSet>) {
     val digits = NoopType.subhead.copy(fontFeatureSettings = "tnum")
-    Column(verticalArrangement = Arrangement.spacedBy(Metrics.space4)) {
+    val context = LocalContext.current
+    val library = remember { ExerciseLibraryStore.from(context) }
+    val entries by library.entries.collectAsStateWithLifecycle()
+    var naming by remember { mutableStateOf<String?>(null) }
+    naming?.let { id -> ExercisePickerDialog(entryId = id, onDismiss = { naming = null }) }
+    Column(verticalArrangement = Arrangement.spacedBy(Metrics.space8)) {
         Row(modifier = Modifier.fillMaxWidth()) {
             Overline(stringResource(R.string.workout_motion_set_header), color = Palette.textTertiary,
                 modifier = Modifier.weight(1f))
@@ -539,9 +545,28 @@ private fun WorkoutFinishedSets(sets: List<WorkoutMotionRecorder.TrackedSet>) {
         }
         sets.forEach { set ->
             val seconds = maxOf(0L, ((set.endMs ?: set.startMs) - set.startMs) / 1000L)
-            Row(modifier = Modifier.fillMaxWidth().semantics(mergeDescendants = true) { }) {
-                Text(stringResource(R.string.workout_motion_set_number, set.number),
-                    style = digits, color = Palette.textPrimary, modifier = Modifier.weight(1f))
+            val libraryId = set.libraryId
+            Row(
+                modifier = Modifier.fillMaxWidth()
+                    .clickable(enabled = libraryId != null) { naming = libraryId }
+                    .semantics(mergeDescendants = true) { },
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(stringResource(R.string.workout_motion_set_number, set.number),
+                        style = digits, color = Palette.textPrimary)
+                    if (libraryId != null) {
+                        val named = entries.firstOrNull { it.id == libraryId }?.exerciseId
+                        val guess = set.suggestion
+                        when {
+                            named != null -> Text(library.nameOf(named), style = NoopType.footnote, color = Palette.accent)
+                            guess != null && guess.confident -> Text(
+                                stringResource(R.string.exercise_looks_like, library.nameOf(guess.exerciseId)),
+                                style = NoopType.footnote, color = Palette.textSecondary,
+                            )
+                            else -> Text(stringResource(R.string.exercise_tap_to_name), style = NoopType.footnote, color = Palette.textSecondary)
+                        }
+                    }
+                }
                 Text(set.reps.toString(), style = digits, color = Palette.textPrimary,
                     modifier = Modifier.width(56.dp), textAlign = TextAlign.End)
                 Text(elapsedClock(seconds),
