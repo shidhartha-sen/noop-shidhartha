@@ -29,7 +29,7 @@ final class ExerciseLibraryStore: ObservableObject {
         var byId: [String: ExerciseCatalog.Entry] = [:]
         for e in catalog { byId[e.id] = e }
         catalogById = byId
-        entries = (try? Data(contentsOf: file)).map(ExerciseLibrary.decode) ?? []
+        entries = (try? Data(contentsOf: file)).map { ExerciseLibrary.decode($0) } ?? []
     }
 
     /// The display name for a catalog id; the id itself if the catalog no longer has it.
