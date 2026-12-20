@@ -7555,6 +7555,11 @@ extension BLEManager: @preconcurrency CBPeripheralDelegate {
                     // BEFORE the offload branch so it catches the burst; no-op unless capture is on.
                     puffinDeepBufferLog.appendIfDeepBuffer(frame: frame, char: characteristic.uuid, isOffload: isOffload)
                     stopUnexpectedRealtimeImu(frame, isOffload: isOffload)
+                    // Raw IMU for the Raw Data Collector and the workout motion card. Every frame, offload included,
+                    // as Android does: both consumers decode-gate, and the motion recorder drops replayed history
+                    // by timestamp. This loop never calls `collector.ingest`, so without it no 5/MG raw IMU
+                    // frame reached either of them.
+                    collector?.recordGroundTruthImu(frame)
                     // #423: the queryable twin of that diagnostics line — persist the decoded 100 Hz 6-axis
                     if isOffload {
                         // Same policy as WHOOP4: historical offload frames are bulk sync traffic.
