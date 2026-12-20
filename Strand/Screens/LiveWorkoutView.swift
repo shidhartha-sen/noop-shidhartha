@@ -694,7 +694,7 @@ private struct WorkoutFinishedSets: View {
                     Text(verbatim: "\(set.reps)")
                         .foregroundStyle(StrandPalette.textPrimary)
                         .frame(width: 56, alignment: .trailing)
-                    Text(String(format: "%d:%02d", seconds / 60, seconds % 60))
+                    Text(ActiveWorkoutClock.clock(seconds))
                         .foregroundStyle(StrandPalette.textSecondary)
                         .frame(width: 56, alignment: .trailing)
                 }

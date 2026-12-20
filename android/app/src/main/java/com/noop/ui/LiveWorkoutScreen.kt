@@ -545,7 +545,7 @@ private fun WorkoutFinishedSets(sets: List<WorkoutMotionRecorder.TrackedSet>) {
                     style = digits, color = Palette.textPrimary, modifier = Modifier.weight(1f))
                 Text(set.reps.toString(), style = digits, color = Palette.textPrimary,
                     modifier = Modifier.width(56.dp), textAlign = TextAlign.End)
-                Text(String.format(Locale.ROOT, "%d:%02d", seconds / 60, seconds % 60),
+                Text(elapsedClock(seconds),
                     style = digits, color = Palette.textSecondary,
                     modifier = Modifier.width(56.dp), textAlign = TextAlign.End)
             }
