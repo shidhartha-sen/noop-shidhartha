@@ -303,9 +303,9 @@ private struct AlertSection<Content: View>: View {
     @ViewBuilder var content: () -> Content
 
     var body: some View {
-        StrandCard(padding: 20, tint: StrandPalette.accent) {
-            VStack(alignment: .leading, spacing: NoopMetrics.space4) {
-                VStack(alignment: .leading, spacing: 2) {
+        StrandCard(padding: NoopMetrics.cardPadding, tint: StrandPalette.accent) {
+            VStack(alignment: .leading, spacing: NoopMetrics.gap) {
+                VStack(alignment: .leading, spacing: NoopMetrics.labelGap) {
                     Text("\(overline)").strandOverline()
                     HStack(spacing: NoopMetrics.space2 + 2) {
                         Image(systemName: icon)
@@ -336,14 +336,14 @@ private struct FormToggleRow: View {
     @Binding var isOn: Bool
 
     var body: some View {
-        HStack(alignment: .center, spacing: 16) {
-            VStack(alignment: .leading, spacing: 2) {
+        HStack(alignment: .center, spacing: NoopMetrics.gap) {
+            VStack(alignment: .leading, spacing: NoopMetrics.labelGap) {
                 Text(label)
-                    .font(StrandFont.body)
+                    .font(StrandFont.headline)
                     .foregroundStyle(StrandPalette.textPrimary)
                 Text(help)
-                    .font(StrandFont.footnote)
-                    .foregroundStyle(StrandPalette.textTertiary)
+                    .font(StrandFont.subhead)
+                    .foregroundStyle(StrandPalette.textSecondary)
             }
             Spacer()
             Toggle("", isOn: $isOn)
