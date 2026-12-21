@@ -2046,8 +2046,8 @@ extension MetricDetailView {
         }()
         let status = point.flatMap(detailStatus)
         HStack(alignment: .top, spacing: NoopMetrics.space3) {
-            VStack(alignment: .leading, spacing: NoopMetrics.labelGap) {
-                HStack(alignment: .firstTextBaseline, spacing: NoopMetrics.unitGap) {
+            VStack(alignment: .leading, spacing: 2) {
+                HStack(alignment: .firstTextBaseline, spacing: 4) {
                     Text(verbatim: parts?.number ?? (loaded ? noData : "—"))
                         .font(StrandFont.number(point == nil ? 34 : 44))
                         .foregroundStyle(point == nil ? StrandPalette.textTertiary : StrandPalette.textPrimary)
@@ -2055,8 +2055,8 @@ extension MetricDetailView {
                         .minimumScaleFactor(0.5)
                     if let unit = parts?.unit {
                         Text(verbatim: unit)
-                            .font(StrandFont.subhead)
-                            .foregroundStyle(StrandPalette.textSecondary)
+                            .font(StrandFont.headline)
+                            .foregroundStyle(StrandPalette.textPrimary)
                     }
                 }
                 Text(verbatim: dateLine)
@@ -2065,7 +2065,7 @@ extension MetricDetailView {
             }
             Spacer(minLength: 0)
             if let status {
-                VStack(alignment: .trailing, spacing: NoopMetrics.labelGap) {
+                VStack(alignment: .trailing, spacing: 2) {
                     Text(verbatim: status.top)
                         .font(StrandFont.headline)
                         .foregroundStyle(status.tint)

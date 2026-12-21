@@ -440,16 +440,11 @@ object Metrics {
     val cornerPill = 50.dp
     // Settings hub rows: the filled icon tile and its corner, and the row's minimum height. Twins of
     // NoopMetrics.settingsTile* on Apple.
-    val settingsTileSize = 30.dp
-    val settingsTileRadius = 7.dp
-    val rowMinHeight = 64.dp
-    val rowPadding = space12
-    val settingsRowMinHeight = rowMinHeight
+    val settingsTileSize = 34.dp
+    val settingsTileRadius = 9.dp
+    val settingsRowMinHeight = 60.dp
     val cardPadding = 16.dp
     val gap = 12.dp           // gap between cards
-    val statPadding = space14
-    val labelGap = space4
-    val unitGap = space4
     val sectionGap = 28.dp    // gap between sections
     // #765: the ONE inter-card vertical spacing for a screen's top-level scroll rows. Both ScreenScaffold
     // and LazyScreenScaffold use this for `spacedBy(...)`, so every Today/Explore card sits on the same
@@ -531,11 +526,10 @@ object NoopType {
     val caption = TextStyle(fontFamily = sans, fontWeight = FontWeight.Normal, fontSize = 12.sp)
     val footnote = TextStyle(fontFamily = sans, fontWeight = FontWeight.Normal, fontSize = 13.sp)
 
-    const val overlineTracking = 0.45f
-    /** Compact uppercase labels, shared with StrandFont. */
+    /** Overline 12 / SemiBold, +1.4 tracking, ALL-CAPS at use site. */
     val overline = TextStyle(
         fontFamily = sans, fontWeight = FontWeight.SemiBold, fontSize = 12.sp,
-        letterSpacing = overlineTracking.sp,
+        letterSpacing = 1.4.sp,
     )
 
     /** Mono 13 — raw / log views. */
@@ -553,13 +547,13 @@ object NoopType {
 
     val bodyNumber = TextStyle(fontFamily = sans, fontWeight = FontWeight.Medium, fontSize = 17.sp, fontFeatureSettings = "tnum")
     val captionNumber = TextStyle(fontFamily = sans, fontWeight = FontWeight.Medium, fontSize = 12.sp, fontFeatureSettings = "tnum")
-    val statValue = number(34f)
     val metricInline = number(15f)
     val chartValue = number(18f)
     val chartValueLarge = number(22f)
     val tileValue = number(24f)
     val tileValueLarge = number(26f)
 
+    const val overlineTracking = 1.4f
 }
 
 // MARK: - Material3 bridge

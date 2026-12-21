@@ -295,13 +295,13 @@ struct JournalView: View {
     }
 
     private func entryRow(_ item: JournalCatalogItem) -> some View {
-        HStack(spacing: NoopMetrics.gap) {
+        HStack(spacing: NoopMetrics.space3) {
             Text(verbatim: JournalItemStyle.emoji(for: item))
                 .font(.system(size: 22))
                 .frame(width: 30)
                 .accessibilityHidden(true)
             Text(verbatim: JournalItemStyle.label(for: item))
-                .font(StrandFont.headline)
+                .font(StrandFont.rounded(17, weight: .semibold))
                 .foregroundStyle(StrandPalette.textPrimary)
                 .lineLimit(2)
             Spacer(minLength: NoopMetrics.space2)
@@ -321,8 +321,12 @@ struct JournalView: View {
                 }
             }
         }
-        .noopRowInsets()
-        .noopControlSurface()
+        .padding(.horizontal, NoopMetrics.space4)
+        .padding(.vertical, NoopMetrics.space3)
+        .frame(minHeight: 64)
+        .background(StrandPalette.cardFlat, in: RoundedRectangle(cornerRadius: NoopMetrics.cardRadius, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: NoopMetrics.cardRadius, style: .continuous)
+            .strokeBorder(StrandPalette.hairline, lineWidth: 1))
     }
 
     private func numericControl(_ item: JournalCatalogItem) -> some View {
@@ -360,9 +364,14 @@ struct JournalView: View {
     /// The card every row sits on, shared by the answer view and the edit view so the two read as one.
     private func rowCard<Content: View>(highlighted: Bool = false,
                                         @ViewBuilder _ content: () -> Content) -> some View {
-        HStack(spacing: NoopMetrics.gap) { content() }
-            .noopRowInsets()
-            .noopControlSurface(highlighted: highlighted)
+        HStack(spacing: NoopMetrics.space3) { content() }
+            .padding(.horizontal, NoopMetrics.space4)
+            .padding(.vertical, NoopMetrics.space3)
+            .frame(minHeight: 64)
+            .background(StrandPalette.cardFlat, in: RoundedRectangle(cornerRadius: NoopMetrics.cardRadius, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: NoopMetrics.cardRadius, style: .continuous)
+                .strokeBorder(highlighted ? StrandPalette.accent : StrandPalette.hairline,
+                              lineWidth: highlighted ? 2 : 1))
     }
 
     /// The edit list in catalog order: each group's header, then its items. Every group shows, empty
@@ -514,7 +523,7 @@ struct JournalView: View {
                         .font(.system(size: 22))
                         .accessibilityHidden(true)
                     Text(verbatim: JournalItemStyle.label(for: item))
-                        .font(StrandFont.headline)
+                        .font(StrandFont.rounded(17, weight: .semibold))
                         .foregroundStyle(StrandPalette.textPrimary)
                         .lineLimit(2)
                         .multilineTextAlignment(.leading)
@@ -589,7 +598,7 @@ struct JournalView: View {
                             .font(.system(size: 22))
                             .accessibilityHidden(true)
                         Text(verbatim: JournalItemStyle.label(for: item))
-                            .font(StrandFont.headline)
+                            .font(StrandFont.rounded(17, weight: .semibold))
                             .foregroundStyle(StrandPalette.textTertiary)
                             .lineLimit(2)
                         Spacer(minLength: 0)
@@ -607,7 +616,7 @@ struct JournalView: View {
         } label: {
             VStack(spacing: NoopMetrics.space1) {
                 Text("Copy entries from yesterday")
-                    .font(StrandFont.headline)
+                    .font(StrandFont.rounded(17, weight: .semibold))
                     .foregroundStyle(StrandPalette.textPrimary)
                 Text("Only yes/no answers are copied")
                     .font(StrandFont.footnote)

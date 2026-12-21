@@ -14,17 +14,6 @@ final class SurfaceTokensTests: XCTestCase {
         XCTAssertEqual(x.b, y.b, accuracy: 0.01, file: file, line: line)
     }
 
-    func testReadingHierarchy() {
-        XCTAssertEqual(NoopMetrics.rowMinHeight, 64)
-        XCTAssertEqual(NoopMetrics.rowPadding, 12)
-        XCTAssertEqual(NoopMetrics.settingsRowMinHeight, NoopMetrics.rowMinHeight)
-        XCTAssertEqual(NoopMetrics.gap, 12)
-        XCTAssertEqual(NoopMetrics.statPadding, 14)
-        XCTAssertEqual(NoopMetrics.labelGap, 4)
-        XCTAssertEqual(NoopMetrics.unitGap, 4)
-        XCTAssertEqual(StrandFont.overlineTracking, 0.45)
-    }
-
     func testSurfaceColours() {
         assertSame(StrandPalette.surfaceBase, Color(light: "#F3F4F6", dark: "#1F2023"))
         assertSame(StrandPalette.cardFlat, Color(light: "#FFFFFF", dark: "#33353C"))

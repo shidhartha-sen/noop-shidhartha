@@ -80,7 +80,7 @@ struct MarkerEditorView: View {
         VStack(alignment: .leading, spacing: NoopMetrics.gap) {
             SectionHeader("Marker", overline: "what are you logging?")
             NoopCard {
-                VStack(alignment: .leading, spacing: NoopMetrics.gap) {
+                VStack(alignment: .leading, spacing: 12) {
                     if addingCustom {
                         customMarkerFields
                     } else if let selection {
@@ -125,7 +125,7 @@ struct MarkerEditorView: View {
                     choose(def)
                 } label: {
                     HStack(spacing: 10) {
-                        VStack(alignment: .leading, spacing: NoopMetrics.labelGap) {
+                        VStack(alignment: .leading, spacing: 1) {
                             Text(def.displayName)
                                 .font(StrandFont.subhead)
                                 .foregroundStyle(StrandPalette.textPrimary)
@@ -178,7 +178,7 @@ struct MarkerEditorView: View {
     }
 
     private var customMarkerFields: some View {
-        VStack(alignment: .leading, spacing: NoopMetrics.gap) {
+        VStack(alignment: .leading, spacing: 12) {
             field(String(localized: "Name")) {
                 TextField("e.g. Magnesium", text: $customName)
                     .textFieldStyle(.plain)
@@ -289,7 +289,7 @@ struct MarkerEditorView: View {
     }
 
     private var bloodPressureFields: some View {
-        VStack(alignment: .leading, spacing: NoopMetrics.gap) {
+        VStack(alignment: .leading, spacing: 12) {
             HStack(spacing: 14) {
                 field(String(localized: "Systolic")) {
                     numberBox(placeholder: String(localized: "e.g. 120"), text: $valueText, unit: "mmHg", field: .value)

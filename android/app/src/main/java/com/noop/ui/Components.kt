@@ -104,22 +104,12 @@ import kotlin.math.cos
 import kotlin.math.min
 import kotlin.math.sin
 
-// Journal entries and navigation rows grow with their content.
-internal fun Modifier.noopRowInsets(): Modifier = heightIn(min = Metrics.rowMinHeight)
-    .padding(horizontal = Metrics.cardPadding, vertical = Metrics.rowPadding)
+// MARK: - Locked component system (ported from StrandDesign/Components.swift + StrandCard.swift)
+//
+// Every screen composes ONLY these. Fixed dimensions + one spacing scale guarantee
+// the uniform, instrument-grade look from the reference.
 
-internal fun Modifier.noopControlSurface(highlighted: Boolean = false): Modifier {
-    val shape = RoundedCornerShape(Metrics.cardRadius)
-    return clip(shape)
-        .background(Palette.cardFlat)
-        .border(
-            if (highlighted) Metrics.divider * 2 else Metrics.divider,
-            if (highlighted) Palette.accent else Palette.hairline,
-            shape,
-        )
-}
-
-// MARK: - Shared reading cards
+// MARK: - Frosted card surface (Titanium & Gold) + NoopCard
 //
 // The card surface: one flat cardFlat fill with rounded corners, and no border, gradient,
 // highlight or shadow (docs/DESIGN_RULES.md rules 9-10). `Modifier.frostedCardSurface(tint = …)`
@@ -263,7 +253,6 @@ fun SectionHeader(
 ) {
     Column(
         modifier = modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(Metrics.labelGap),
     ) {
         if (overline != null || trailing != null) {
             Row(
@@ -582,9 +571,9 @@ fun StatTile(
     status: RangeStatus? = null,
     sparkline: List<Double>? = null,
 ) {
-    NoopCard(modifier = modifier.height(Metrics.tileHeight), padding = Metrics.statPadding, tint = tint ?: accent) {
+    NoopCard(modifier = modifier.height(Metrics.tileHeight), padding = 14.dp, tint = tint ?: accent) {
         Column {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Metrics.labelGap)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 if (icon != null) {
                     Icon(icon, contentDescription = null, tint = if (accent == Palette.textPrimary) Palette.textTertiary else accent,
                         modifier = Modifier.size(14.dp))
@@ -604,15 +593,15 @@ fun StatTile(
                     // the pre-refresh absolute minimum so the larger numeral shrinks rather than ellipsizes.
                     AutoSizeValue(
                         value,
-                        style = NoopType.statValue,
+                        style = NoopType.number(34f),
                         color = accent,
                         minScale = 0.45f,
                         modifier = Modifier.weight(1f, fill = false),
                     )
                     if (unit != null) {
                         Text(
-                            unit, style = NoopType.subhead, color = Palette.textSecondary, maxLines = 1,
-                            modifier = Modifier.padding(start = Metrics.unitGap, bottom = Metrics.space6),
+                            unit, style = NoopType.subhead, color = Palette.textTertiary, maxLines = 1,
+                            modifier = Modifier.padding(start = 3.dp, bottom = 6.dp),
                         )
                     }
                 }
@@ -1415,11 +1404,11 @@ fun ScreenScaffold(
                 Row(verticalAlignment = Alignment.Top) {
                     if (leading != null) {
                         leading()
-                        Spacer(Modifier.width(Metrics.gap))
+                        Spacer(Modifier.width(12.dp))
                     }
                     Column(
                         modifier = Modifier.weight(1f),
-                        verticalArrangement = Arrangement.spacedBy(Metrics.labelGap),
+                        verticalArrangement = Arrangement.spacedBy(2.dp),
                     ) {
                         if (title != null) {
                             Text(title, style = NoopType.title1, color = Palette.textPrimary)
@@ -1528,11 +1517,11 @@ fun LazyScreenScaffold(
                 Row(verticalAlignment = Alignment.Top) {
                     if (leading != null) {
                         leading()
-                        Spacer(Modifier.width(Metrics.gap))
+                        Spacer(Modifier.width(12.dp))
                     }
                     Column(
                         modifier = Modifier.weight(1f),
-                        verticalArrangement = Arrangement.spacedBy(Metrics.labelGap),
+                        verticalArrangement = Arrangement.spacedBy(2.dp),
                     ) {
                         if (title != null) {
                             Text(title, style = NoopType.title1, color = Palette.textPrimary)

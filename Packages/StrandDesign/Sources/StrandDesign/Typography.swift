@@ -108,16 +108,14 @@ public enum StrandFont {
         .system(size: size, weight: weight, design: .monospaced)
     }
 
-    public static let statValue = number(34)
-
-    /// Tracking for compact uppercase labels, shared with Compose.
+    /// The recommended tracking for overline text (wide ALL-CAPS labels, ≈ 0.13em).
     public static let overlineTracking: CGFloat = 0.45
 }
 
 // MARK: - Text helpers
 
 public extension Text {
-    /// Style as an overline label: uppercase semibold with secondary ink.
+    /// Style as an overline label: ALL-CAPS, bold, +1.4 tracking, tertiary text.
     func strandOverline() -> some View {
         self.font(StrandFont.overline)
             .tracking(StrandFont.overlineTracking)

@@ -158,7 +158,7 @@ fun MarkerEditorScreen(
             // --- Marker picker ---
             SectionHeader("Marker", overline = "what are you logging?")
             NoopCard {
-                Column(verticalArrangement = Arrangement.spacedBy(Metrics.gap)) {
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     when {
                         addingCustom -> {
                             EditorField("Name") {
@@ -203,9 +203,9 @@ fun MarkerEditorScreen(
             if (selection != null || addingCustom) {
                 SectionHeader("Reading", overline = "your number, date and any note")
                 NoopCard {
-                    Column(verticalArrangement = Arrangement.spacedBy(Metrics.gap)) {
+                    Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
                         if (isBloodPressure) {
-                            Row(horizontalArrangement = Arrangement.spacedBy(Metrics.gap)) {
+                            Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                                 EditorField("Systolic", modifier = Modifier.weight(1f)) {
                                     NumberBox(valueText, { valueText = it }, "e.g. 120", "mmHg")
                                 }
