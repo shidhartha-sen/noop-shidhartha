@@ -95,14 +95,18 @@ class ExerciseMatcherTest {
         assertEquals(Math.sqrt(2.0), ExerciseMatcher.distance(bump(5), bump(10)), 0.0)
     }
 
-    /** With one exercise named there is no runner-up, so only a close match is confident. */
-    @Test fun oneNamedExerciseNeedsACloseMatch() {
-        val named = DoubleArray(ExerciseMatcher.VECTOR_LENGTH)
-        val near = named.copyOf().also { it[it.size - 1] = 0.3 }
-        val far = named.copyOf().also { it[it.size - 1] = 0.7 }
-        val library = listOf(ExerciseMatcher.Example("curl", named))
-        assertEquals(true, ExerciseMatcher.match(near, library)?.confident)
-        assertEquals(false, ExerciseMatcher.match(far, library)?.confident)
+    /** The cut-off is relative to how big the movement is. */
+    @Test fun confidenceIsRelativeToTheSizeOfTheMovement() {
+        fun set(swing: Double, tempo: Double) = DoubleArray(ExerciseMatcher.VECTOR_LENGTH).also {
+            for (i in 3 until ExerciseMatcher.VECTOR_LENGTH - 1) it[i] = swing
+            it[ExerciseMatcher.VECTOR_LENGTH - 1] = tempo
+        }
+        val small = listOf(ExerciseMatcher.Example("curl", set(0.1, 0.0)))
+        assertEquals(true, ExerciseMatcher.match(set(0.1, 0.3), small)?.confident)
+        assertEquals(false, ExerciseMatcher.match(set(0.1, 0.7), small)?.confident)
+        val big = listOf(ExerciseMatcher.Example("jacks", set(1.0, 0.0)))
+        assertEquals(true, ExerciseMatcher.match(set(1.0, 0.7), big)?.confident)
+        assertEquals(5.0, ExerciseMatcher.size(doubleArrayOf(3.0, 4.0)), 0.0)
     }
 
     @Test fun distanceOfDifferentLengthsIsInfinite() =

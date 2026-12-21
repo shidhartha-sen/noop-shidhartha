@@ -34,14 +34,21 @@ final class ExerciseMatcherTests: XCTestCase {
         XCTAssertEqual(ExerciseMatcher.distance(bump(at: 5), bump(at: 10)), 2.0.squareRoot())
     }
 
-    /// With one exercise named there is no runner-up, so only a close match is confident.
-    func testOneNamedExerciseNeedsACloseMatch() {
-        let named = [Double](repeating: 0, count: ExerciseMatcher.vectorLength)
-        var near = named; near[ExerciseMatcher.vectorLength - 1] = 0.3
-        var far = named; far[ExerciseMatcher.vectorLength - 1] = 0.7
-        let library = [ExerciseMatcher.Example(exerciseId: "curl", vector: named)]
-        XCTAssertEqual(ExerciseMatcher.match(near, library: library)?.confident, true)
-        XCTAssertEqual(ExerciseMatcher.match(far, library: library)?.confident, false)
+    /// The cut-off is relative to how big the movement is: the same difference is "not sure" for a small
+    /// movement and confident for one ten times bigger, which is what lets jumping jacks match each other.
+    func testConfidenceIsRelativeToTheSizeOfTheMovement() {
+        func set(_ swing: Double, tempo: Double) -> [Double] {
+            var v = [Double](repeating: 0, count: ExerciseMatcher.vectorLength)
+            for i in 3..<(ExerciseMatcher.vectorLength - 1) { v[i] = swing }
+            v[ExerciseMatcher.vectorLength - 1] = tempo
+            return v
+        }
+        let small = [ExerciseMatcher.Example(exerciseId: "curl", vector: set(0.1, tempo: 0))]
+        XCTAssertEqual(ExerciseMatcher.match(set(0.1, tempo: 0.3), library: small)?.confident, true)
+        XCTAssertEqual(ExerciseMatcher.match(set(0.1, tempo: 0.7), library: small)?.confident, false)
+        let big = [ExerciseMatcher.Example(exerciseId: "jacks", vector: set(1.0, tempo: 0))]
+        XCTAssertEqual(ExerciseMatcher.match(set(1.0, tempo: 0.7), library: big)?.confident, true)
+        XCTAssertEqual(ExerciseMatcher.size([3, 4]), 5)
     }
 
     static let expected = """
