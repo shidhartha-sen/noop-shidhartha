@@ -1503,7 +1503,7 @@ internal fun WorkoutDetailSheet(vm: AppViewModel, row: WorkoutRow, onDismiss: ()
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 20.dp)
                 .padding(bottom = 32.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp),
+            verticalArrangement = Arrangement.spacedBy(Metrics.gap),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(
@@ -1714,7 +1714,7 @@ private fun HeartRateRecoveryCard(result: HeartRateRecovery.Result) {
             trailing = uiString(R.string.l10n_workouts_screen_peak_hr_bpm_516, result.endHr),
         )
         NoopCard(tint = Palette.metricRose) {
-            Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(Metrics.gap)) {
                 Row(modifier = Modifier.fillMaxWidth()) {
                     RecoveryStat(
                         uiString(R.string.l10n_workouts_screen_hrr_one_minute_516),

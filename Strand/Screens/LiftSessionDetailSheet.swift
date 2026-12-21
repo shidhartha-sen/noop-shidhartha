@@ -186,8 +186,8 @@ struct LiftSessionDetailSheet: View {
     }
 
     private func tile(_ label: String, _ value: String, _ caption: String) -> some View {
-        NoopCard(padding: 14) {
-            VStack(alignment: .leading, spacing: 3) {
+        NoopCard(padding: NoopMetrics.statPadding) {
+            VStack(alignment: .leading, spacing: NoopMetrics.labelGap) {
                 Text(label).strandOverline()
                 Text(value)
                     .font(StrandFont.title2)
@@ -241,7 +241,7 @@ struct LiftSessionDetailSheet: View {
                 Divider().background(StrandPalette.textTertiary.opacity(0.2))
 
                 HStack(alignment: .firstTextBaseline, spacing: NoopMetrics.gap) {
-                    VStack(alignment: .leading, spacing: 2) {
+                    VStack(alignment: .leading, spacing: NoopMetrics.labelGap) {
                         Text("Best set").strandOverline()
                         Text(bestSetText(summary))
                             .font(StrandFont.bodyNumber)
@@ -255,7 +255,7 @@ struct LiftSessionDetailSheet: View {
                         }
                     }
                     Spacer(minLength: 0)
-                    VStack(alignment: .trailing, spacing: 2) {
+                    VStack(alignment: .trailing, spacing: NoopMetrics.labelGap) {
                         Text("Volume").strandOverline()
                         Text(LiftFormat.weight(summary.volumeKg, system: unitSystem))
                             .font(StrandFont.bodyNumber)
@@ -347,7 +347,7 @@ struct LiftSessionDetailSheet: View {
                 }
             } else {
                 NoopCard {
-                    VStack(alignment: .leading, spacing: 8) {
+                    VStack(alignment: .leading, spacing: NoopMetrics.space2) {
                         ForEach(ordered, id: \.self) { muscle in
                             HStack(spacing: NoopMetrics.rowSpacing) {
                                 Text(muscle.displayName)
@@ -389,7 +389,7 @@ struct LiftSessionDetailSheet: View {
         return VStack(alignment: .leading, spacing: NoopMetrics.gap) {
             SectionHeader("How hard it felt", overline: "RPE")
             NoopCard {
-                VStack(alignment: .leading, spacing: 8) {
+                VStack(alignment: .leading, spacing: NoopMetrics.space2) {
                     HStack {
                         Text("Mean RPE")
                             .font(StrandFont.body)
