@@ -36,10 +36,11 @@ object ExerciseMatcher {
     const val RAW_SCALE = 4096.0
     const val GRAVITY_WEIGHT = 2.0
     const val TEMPO_WEIGHT = 0.5
-    const val CONFIDENT_DISTANCE = 1.0
+    /** A match further than this fraction of the set's own [size] is "not sure". See the Swift twin. */
+    const val CONFIDENT_DISTANCE = 0.6
     const val CONFIDENT_MARGIN = 0.15
-    /** With only one exercise named there is no runner-up, so a match must be at least this close instead. */
-    const val SINGLE_EXERCISE_DISTANCE = 0.5
+    /** The cut-off when only one exercise is named. See the Swift twin. */
+    const val SINGLE_EXERCISE_DISTANCE = 0.6
     /** How many points one rep's shape may shift against the other's when warping. */
     const val WARP_BAND = 3
     const val EXAMPLES_PER_EXERCISE = 100
@@ -173,17 +174,26 @@ object ExerciseMatcher {
             .sortedWith(compareBy<Ranked> { it.distance }.thenBy { it.exerciseId })
     }
 
+    /** How big a set's movement is: the length of its rep-shape and spread parts. A vector of any other
+     *  length is measured whole. Twin of Swift `ExerciseMatcher.size`. */
+    fun size(vector: DoubleArray): Double {
+        val from = if (vector.size == VECTOR_LENGTH) 3 else 0
+        val until = if (vector.size == VECTOR_LENGTH) VECTOR_LENGTH - 1 else vector.size
+        var sum = 0.0
+        for (i in from until until) sum += vector[i] * vector[i]
+        return Math.sqrt(sum)
+    }
+
     /** The best match for a set, or null when nothing has been named. Twin of Swift `ExerciseMatcher.match`. */
     fun match(vector: DoubleArray, library: List<Example>): Match? {
         val ranking = ranked(vector, library)
         val top = ranking.firstOrNull() ?: return null
         if (!top.distance.isFinite()) return null
         val runnerUp = if (ranking.size > 1) ranking[1].distance else null
-        var confident = top.distance <= CONFIDENT_DISTANCE
+        val cutoff = if (runnerUp == null) SINGLE_EXERCISE_DISTANCE else CONFIDENT_DISTANCE
+        var confident = top.distance <= cutoff * size(vector)
         if (confident && runnerUp != null) {
             confident = runnerUp > 0 && (runnerUp - top.distance) / runnerUp >= CONFIDENT_MARGIN
-        } else if (confident) {
-            confident = top.distance <= SINGLE_EXERCISE_DISTANCE
         }
         return Match(top.exerciseId, top.distance, runnerUp, confident)
     }

@@ -74,13 +74,16 @@ public enum ExerciseMatcher {
     public static let gravityWeight = 2.0
     /// Weight of the rep time in seconds.
     public static let tempoWeight = 0.5
-    /// A match further than this is "not sure". Unvalidated starting value.
-    public static let confidentDistance = 1.0
+    /// A match further than this fraction of the set's own `size` is "not sure". Relative, because a big
+    /// movement such as a jumping jack varies more in absolute terms than a small one. Set from one user's
+    /// recordings: a second set of jumping jacks came out at 0.25 to 0.46 of its size from the third rep on,
+    /// and every gym set and fidget at 1.6 or more.
+    public static let confidentDistance = 0.6
     /// The runner-up must be at least this much further away, as a fraction of its distance.
     public static let confidentMargin = 0.15
-    /// With only one exercise named there is no runner-up to weigh a match against, so it must be at least
-    /// this close instead. Unvalidated starting value.
-    public static let singleExerciseDistance = 0.5
+    /// The cut-off when only one exercise is named, so there is no runner-up to weigh a match against. The
+    /// same as `confidentDistance` on the data so far; kept apart so it can be tuned on its own.
+    public static let singleExerciseDistance = 0.6
     /// How many points one rep's shape may shift against the other's when warping.
     public static let warpBand = 3
     /// Named examples kept per exercise. The oldest go first.
@@ -217,17 +220,24 @@ public enum ExerciseMatcher {
             .sorted { $0.distance != $1.distance ? $0.distance < $1.distance : $0.exerciseId < $1.exerciseId }
     }
 
+    /// How big a set's movement is: the length of its rep-shape and spread parts, which grow with the swing.
+    /// Gravity and tempo are left out because they say where the arm is and how fast, not how far it moves.
+    /// A vector of any other length is measured whole. Twin of Kotlin `ExerciseMatcher.size`.
+    public static func size(_ vector: [Double]) -> Double {
+        let parts = vector.count == vectorLength ? vector[3..<(vectorLength - 1)] : vector[...]
+        return parts.reduce(0.0) { $0 + $1 * $1 }.squareRoot()
+    }
+
     /// The best match for a set, or nil when nothing has been named yet.
     /// Twin of Kotlin `ExerciseMatcher.match`.
     public static func match(_ vector: [Double], library: [Example]) -> Match? {
         let ranking = ranked(vector, library: library)
         guard let top = ranking.first, top.distance.isFinite else { return nil }
         let runnerUp = ranking.count > 1 ? ranking[1].distance : nil
-        var confident = top.distance <= confidentDistance
+        let cutoff = runnerUp == nil ? singleExerciseDistance : confidentDistance
+        var confident = top.distance <= cutoff * size(vector)
         if confident, let other = runnerUp {
             confident = other > 0 && (other - top.distance) / other >= confidentMargin
-        } else if confident {
-            confident = top.distance <= singleExerciseDistance
         }
         return Match(exerciseId: top.exerciseId, distance: top.distance,
                      runnerUpDistance: runnerUp, confident: confident)
