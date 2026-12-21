@@ -522,7 +522,7 @@ struct MetricGuideSections: View {
     let accent: Color
 
     var body: some View {
-        VStack(alignment: .leading, spacing: NoopMetrics.sectionGap) {
+        VStack(alignment: .leading, spacing: NoopMetrics.space6) {
             hairline
             VStack(alignment: .leading, spacing: NoopMetrics.space4) {
                 Text("How to improve").strandOverline().accessibilityAddTraits(.isHeader)
@@ -534,7 +534,7 @@ struct MetricGuideSections: View {
                             .foregroundStyle(accent)
                             .frame(width: 30)
                             .accessibilityHidden(true)
-                        VStack(alignment: .leading, spacing: NoopMetrics.labelGap) {
+                        VStack(alignment: .leading, spacing: 2) {
                             Text(verbatim: tip.title)
                                 .font(StrandFont.headline)
                                 .foregroundStyle(StrandPalette.textPrimary)

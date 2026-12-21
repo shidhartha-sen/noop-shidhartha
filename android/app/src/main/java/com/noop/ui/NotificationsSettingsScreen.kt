@@ -19,7 +19,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -562,7 +561,7 @@ private fun CallsCard(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .heightIn(min = 48.dp),
+                    .height(48.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
@@ -718,7 +717,7 @@ private fun AppRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .heightIn(min = 48.dp)
+            .height(48.dp)
             // An enabled app reads as a selected row: a soft accentMuted wash behind it.
             .clip(RoundedCornerShape(Metrics.cornerSm))
             .then(if (enabled) Modifier.background(Palette.accentMuted) else Modifier)
@@ -959,9 +958,9 @@ private fun AlertSection(
     overline: String = "Alerts",
     content: @Composable () -> Unit,
 ) {
-    NoopCard(padding = Metrics.cardPadding, tint = Palette.accent) {
-        Column(verticalArrangement = Arrangement.spacedBy(Metrics.gap)) {
-            Column(verticalArrangement = Arrangement.spacedBy(Metrics.labelGap)) {
+    NoopCard(padding = 20.dp, tint = Palette.accent) {
+        Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Overline(overline)
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     Icon(icon, contentDescription = null, tint = Palette.accent, modifier = Modifier.size(18.dp))
@@ -989,12 +988,12 @@ private fun FormToggleRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .heightIn(min = 48.dp),
+            .height(48.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Metrics.labelGap)) {
-            Text(label, style = NoopType.headline, color = Palette.textPrimary)
-            Text(help, style = NoopType.subhead, color = Palette.textSecondary)
+        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(label, style = NoopType.body, color = Palette.textPrimary)
+            Text(help, style = NoopType.footnote, color = Palette.textTertiary)
         }
         Spacer(Modifier.width(16.dp))
         NoopSwitch(checked = checked, onChange = onChange, enabled = enabled, label = label)

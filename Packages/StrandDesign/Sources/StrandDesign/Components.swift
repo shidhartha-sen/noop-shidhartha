@@ -1,23 +1,9 @@
 import SwiftUI
 
-// MARK: - Shared measurements
-
-public extension View {
-    /// Journal's entry and the Settings navigation row share a minimum, never a fixed height.
-    func noopRowInsets() -> some View {
-        padding(.horizontal, NoopMetrics.cardPadding)
-            .padding(.vertical, NoopMetrics.rowPadding)
-            .frame(minHeight: NoopMetrics.rowMinHeight)
-    }
-
-    /// Outline a standalone input, or a whole group of related controls once.
-    func noopControlSurface(highlighted: Bool = false) -> some View {
-        let shape = RoundedRectangle(cornerRadius: NoopMetrics.cardRadius, style: .continuous)
-        return background(StrandPalette.cardFlat, in: shape)
-            .overlay(shape.strokeBorder(highlighted ? StrandPalette.accent : StrandPalette.hairline,
-                                        lineWidth: highlighted ? 2 : 1).allowsHitTesting(false))
-    }
-}
+// MARK: - The locked component system
+//
+// Every screen composes ONLY these. Fixed dimensions + one spacing scale guarantee
+// the uniform, instrument-grade look from the reference. Do not invent ad-hoc cards.
 
 public enum NoopMetrics {
     public static let cardRadius: CGFloat = NoopVisualStyle.cardRadius
@@ -28,12 +14,6 @@ public enum NoopMetrics {
     public static let gap: CGFloat = NoopVisualStyle.itemGap
     public static let sectionGap: CGFloat = NoopVisualStyle.sectionGap
     public static let screenPadding: CGFloat = NoopVisualStyle.pagePadding
-    public static let rowMinHeight: CGFloat = 64
-    public static let rowPadding: CGFloat = space3
-    public static let screenRowSpacing: CGFloat = space5
-    public static let statPadding: CGFloat = 14
-    public static let labelGap: CGFloat = 4
-    public static let unitGap: CGFloat = 4
     public static let tileHeight: CGFloat = 112  // holds the 34pt value numeral
     // Key Metrics grid: one fixed height every tile snaps to, so a sparkline-and-caption tile and a
     // plain value tile read the same. maxHeight: .infinity can't equalise them inside a LazyVGrid (the
@@ -94,9 +74,9 @@ public enum NoopMetrics {
     /// Vertical gap between top-level page sections.
     public static let sectionSpacing: CGFloat = NoopVisualStyle.sectionGap
     /// Interior padding inside a card's content (matches `cardPadding`).
-    public static let cardInnerPadding: CGFloat = cardPadding
+    public static let cardInnerPadding: CGFloat = 16
     /// Vertical gap between stacked elements INSIDE a card.
-    public static let cardInnerSpacing: CGFloat = gap
+    public static let cardInnerSpacing: CGFloat = 12
     /// Vertical gap between rows in a list-style card.
     public static let rowSpacing: CGFloat = 10
     /// Standard interactive-control height (buttons, fields, segmented controls).
@@ -202,7 +182,7 @@ public struct SectionHeader: View {
     }
     public var body: some View {
         HStack(alignment: .firstTextBaseline) {
-            VStack(alignment: .leading, spacing: NoopMetrics.labelGap) {
+            VStack(alignment: .leading, spacing: 2) {
                 if let overline { Text(overline).strandOverline() }
                 Text(title).font(StrandFont.title2).foregroundStyle(StrandPalette.textPrimary)
             }
@@ -251,11 +231,11 @@ public struct StatTile<Accessory: View>: View {
     public var body: some View {
         // The tile borrows its accent as a faint card wash, so each metric tile reads as
         // part of its colour world while staying legible on the deep blue-black.
-        NoopCard(padding: NoopMetrics.statPadding, tint: accent) {
+        NoopCard(padding: 14, tint: accent) {
             VStack(alignment: .leading, spacing: 0) {
                 // Header row: the metric label, and (right-aligned) the optional accessory laid out in
                 // flow so it reserves its own space rather than floating over the value below (#495).
-                HStack(alignment: .top, spacing: NoopMetrics.labelGap) {
+                HStack(alignment: .top, spacing: 4) {
                     if let icon {
                         Image(systemName: icon)
                             .font(.system(size: 11, weight: .semibold))
@@ -266,12 +246,12 @@ public struct StatTile<Accessory: View>: View {
                     accessory()
                 }
                 Spacer(minLength: 4)
-                HStack(alignment: .firstTextBaseline, spacing: NoopMetrics.unitGap) {
+                HStack(alignment: .firstTextBaseline, spacing: 6) {
                     // The value keeps its caller's accent (it carries state on many tiles). 0.45 keeps the
                     // pre-refresh absolute floor so the larger numeral shrinks rather than truncating.
-                    Text(value).font(StrandFont.statValue).foregroundStyle(accent).lineLimit(1).minimumScaleFactor(0.45)
+                    Text(value).font(StrandFont.number(34)).foregroundStyle(accent).lineLimit(1).minimumScaleFactor(0.45)
                     if let unit {
-                        Text(unit).font(StrandFont.subhead).foregroundStyle(StrandPalette.textSecondary).lineLimit(1)
+                        Text(unit).font(StrandFont.subhead).foregroundStyle(StrandPalette.textTertiary).lineLimit(1)
                     }
                     Spacer(minLength: 0)
                     // Trend chip — the delta as a tinted pill with a direction arrow.

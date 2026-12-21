@@ -946,7 +946,7 @@ fun SettingsScreen(
         CompositionLocalProvider(LocalSettingsSectionHeaderHidden provides (page?.singleSection == true)) {
         Column(
             verticalArrangement = Arrangement.spacedBy(
-                if (page == null) Metrics.space12 else Metrics.sectionGap,
+                if (page == null) Metrics.space12 else Metrics.sectionGap + Metrics.space8,
             ),
         ) {
 
@@ -966,7 +966,7 @@ fun SettingsScreen(
         val streaks by vm.streaks.collectAsStateWithLifecycle()
         SettingsHubGroup {
             Column(
-                modifier = Modifier.noopRowInsets(),
+                modifier = Modifier.padding(horizontal = Metrics.space16, vertical = Metrics.space16),
                 verticalArrangement = Arrangement.spacedBy(Metrics.space4),
             ) {
                 Text(uiString(R.string.settings_streak_title), style = NoopType.headline, color = Palette.textPrimary)
@@ -989,14 +989,14 @@ fun SettingsScreen(
             Row(
                 modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(Metrics.space16),
+                horizontalArrangement = Arrangement.spacedBy(16.dp),
             ) {
                 ProfileAvatar(size = 64.dp, contentDescription = uiString(R.string.l10n_settings_screen_profile_photo_33f385bb))
                 Column(
                     modifier = Modifier.weight(1f),
-                    verticalArrangement = Arrangement.spacedBy(Metrics.space8),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(Metrics.gap)) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                         NoopButton(
                             text = if (ProfileAvatarStore.hasAvatar) "Change photo" else "Choose photo",
                             kind = NoopButtonKind.Secondary,
@@ -1295,7 +1295,7 @@ fun SettingsScreen(
                         }
                         .padding(vertical = 4.dp),
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(Metrics.space16),
+                    horizontalArrangement = Arrangement.spacedBy(16.dp),
                 ) {
                     Text(uiString(R.string.l10n_settings_screen_steps_estimate_ce7a604d), style = NoopType.body, color = Palette.textPrimary, modifier = Modifier.weight(1f))
                     Text(
@@ -1460,7 +1460,7 @@ fun SettingsScreen(
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(Metrics.space16),
+                    horizontalArrangement = Arrangement.spacedBy(16.dp),
                 ) {
                     Text(
                         uiString(R.string.l10n_settings_screen_effort_exponential_scale),
@@ -1684,7 +1684,7 @@ fun SettingsScreen(
             // below — which is how a full-width segmented control is meant to be laid out.
             Column(
                 modifier = Modifier.fillMaxWidth().heightIn(min = 44.dp).padding(vertical = 4.dp),
-                verticalArrangement = Arrangement.spacedBy(Metrics.space10),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 Text("Sleep chart", style = NoopType.body, color = Palette.textPrimary)
                 SegmentedPillControl(
@@ -1744,7 +1744,7 @@ fun SettingsScreen(
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(Metrics.space16),
+                horizontalArrangement = Arrangement.spacedBy(16.dp),
             ) {
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
@@ -1780,7 +1780,7 @@ fun SettingsScreen(
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(Metrics.space16),
+                horizontalArrangement = Arrangement.spacedBy(16.dp),
             ) {
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
@@ -1819,7 +1819,7 @@ fun SettingsScreen(
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(Metrics.space16),
+                horizontalArrangement = Arrangement.spacedBy(16.dp),
             ) {
                 Column(modifier = Modifier.weight(1f)) {
                     Text("Transparent cards", style = NoopType.headline, color = Palette.textPrimary)
@@ -1848,11 +1848,11 @@ fun SettingsScreen(
 
             // Card transparency: scale every frosted card's glass toward the background. Live-preview (the
             // cards on THIS screen update as you drag) via CardAppearance; saved on release. Default solid.
-            Column(verticalArrangement = Arrangement.spacedBy(Metrics.space2)) {
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(Metrics.space16),
+                    horizontalArrangement = Arrangement.spacedBy(16.dp),
                 ) {
                     Text(
                         uiString(R.string.l10n_settings_screen_card_transparency_c5c7b4f3),
@@ -1962,7 +1962,7 @@ fun SettingsScreen(
                             .background(Palette.surfaceInset)
                             .padding(horizontal = 14.dp, vertical = 8.dp),
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(Metrics.space4),
+                        horizontalArrangement = Arrangement.spacedBy(4.dp),
                     ) {
                         Text(scaleLabel(BottomBarStyleStore.scale), style = NoopType.subhead,
                              color = Palette.textPrimary)
@@ -1985,7 +1985,7 @@ fun SettingsScreen(
             SettingsRowDivider()
             // Transparency, in the eight steps the store defines. The slider writes on every change so the
             // bar updates live underneath the sheet - the whole point is seeing it against your own screen.
-            Column(verticalArrangement = Arrangement.spacedBy(Metrics.space4)) {
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(uiString(R.string.l10n_settings_screen_bar_transparency_3f648fbb), style = NoopType.subhead, color = Palette.textPrimary)
                 Text(uiString(R.string.l10n_settings_screen_how_see_through_the_bar_is_ddb0c208), style = NoopType.footnote, color = Palette.textTertiary)
                 Slider(
@@ -2022,7 +2022,7 @@ fun SettingsScreen(
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(Metrics.gap),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 NoopButton(
                     text = if (BackgroundImageStore.hasImage) "Replace from Photos" else "Choose from Photos",
@@ -2047,9 +2047,9 @@ fun SettingsScreen(
                 // with. The first (accent-ringed) one is the active background.
                 val recents = BackgroundImageStore.recents
                 if (recents.isNotEmpty()) {
-                    Column(verticalArrangement = Arrangement.spacedBy(Metrics.space6)) {
+                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         Text("Recent", style = NoopType.footnote, color = Palette.textSecondary)
-                        Row(horizontalArrangement = Arrangement.spacedBy(Metrics.space10)) {
+                        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                             recents.forEachIndexed { i, r ->
                                 BackgroundRecentThumb(
                                     thumb = BackgroundImageStore.thumbnails.getOrNull(i),
@@ -2075,7 +2075,7 @@ fun SettingsScreen(
                 // label|control row the adaptsToAvailableWidth pill fills the width and starves the label
                 // to ~0px, which wrapped "Scaling" one letter per line and blew the row up to a tall
                 // empty gap. A stacked label sidesteps that entirely.
-                Column(verticalArrangement = Arrangement.spacedBy(Metrics.space6)) {
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Text("Scaling", style = NoopType.footnote, color = Palette.textSecondary)
                     SegmentedPillControl(
                         items = BackgroundFillMode.entries,
@@ -2141,10 +2141,10 @@ fun SettingsScreen(
             title = uiString(R.string.l10n_settings_screen_strap_02b88eeb),
             blurb = "NOOP pairs directly with your WHOOP over Bluetooth: no WHOOP app, no cloud.",
         ) {
-            Column(verticalArrangement = Arrangement.spacedBy(Metrics.space16)) {
+            Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(Metrics.gap),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
                     StatePill(
                         title = strapStatusTitle(live.encryptedBond, live.bonded, live.connected),
@@ -2168,7 +2168,7 @@ fun SettingsScreen(
                     style = NoopType.subhead,
                     color = Palette.textSecondary,
                 )
-                Row(horizontalArrangement = Arrangement.spacedBy(Metrics.gap)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     NoopButton(
                         text = if (live.scanning) "Searching…" else "Re-scan",
                         leadingIcon = Icons.Filled.Refresh,
@@ -2202,7 +2202,7 @@ fun SettingsScreen(
                 val fiveMgRenameUnlocked = TestCentre.from(context).active(TestDomain.CONNECTION)
                 if (live.connected && live.whoop5Detected) {
                     var nameDraft5 by remember(live.advertisingName) { mutableStateOf(live.advertisingName ?: "") }
-                    Column(verticalArrangement = Arrangement.spacedBy(Metrics.space8)) {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text(uiString(R.string.l10n_settings_screen_strap_name_350de547), style = NoopType.subhead, color = Palette.textPrimary)
                         Text(
                             uiString(
@@ -2229,7 +2229,7 @@ fun SettingsScreen(
                                     unfocusedContainerColor = Palette.surfaceInset,
                                 ),
                             )
-                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Metrics.gap)) {
+                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                                 NoopButton(
                                     text = uiString(R.string.l10n_settings_screen_rename_d3f4cb89),
                                     leadingIcon = Icons.Filled.Edit,
@@ -2259,7 +2259,7 @@ fun SettingsScreen(
                 // for a second-hand band stuck on the previous owner's name. Reversible.
                 if (live.connected && !live.whoop5Detected) {
                     var nameDraft by remember(live.advertisingName) { mutableStateOf(live.advertisingName ?: "") }
-                    Column(verticalArrangement = Arrangement.spacedBy(Metrics.space8)) {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text(uiString(R.string.l10n_settings_screen_strap_name_350de547), style = NoopType.subhead, color = Palette.textPrimary)
                         Text(
                             uiString(R.string.l10n_settings_screen_rename_your_strap_s_bluetooth_name_6032668b),
@@ -2282,7 +2282,7 @@ fun SettingsScreen(
                                 unfocusedContainerColor = Palette.surfaceInset,
                             ),
                         )
-                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Metrics.gap)) {
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                             NoopButton(
                                 text = uiString(R.string.l10n_settings_screen_rename_d3f4cb89),
                                 leadingIcon = Icons.Filled.Edit,
@@ -2302,7 +2302,7 @@ fun SettingsScreen(
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(Metrics.space16),
+                    horizontalArrangement = Arrangement.spacedBy(16.dp),
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
@@ -2339,7 +2339,7 @@ fun SettingsScreen(
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(Metrics.space16),
+                    horizontalArrangement = Arrangement.spacedBy(16.dp),
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
@@ -2378,7 +2378,7 @@ fun SettingsScreen(
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(Metrics.space16),
+                    horizontalArrangement = Arrangement.spacedBy(16.dp),
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
@@ -2460,7 +2460,7 @@ fun SettingsScreen(
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(Metrics.space16),
+                            horizontalArrangement = Arrangement.spacedBy(16.dp),
                         ) {
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
@@ -2536,7 +2536,7 @@ fun SettingsScreen(
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(Metrics.space16),
+                    horizontalArrangement = Arrangement.spacedBy(16.dp),
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
@@ -2573,7 +2573,7 @@ fun SettingsScreen(
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(Metrics.space16),
+                        horizontalArrangement = Arrangement.spacedBy(16.dp),
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
@@ -2686,7 +2686,7 @@ fun SettingsScreen(
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(Metrics.space10),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
                     ) {
                         Icon(
                             Icons.Filled.Info,
@@ -2714,7 +2714,7 @@ fun SettingsScreen(
         // The lower-frequency sections that used to sit behind the "Advanced" disclosure: self-hosted
         // push, diagnostics, the raw-capture export and the Trends report.
         if (page == SettingsPage.EXPERIMENTAL) {
-        Column(verticalArrangement = Arrangement.spacedBy(Metrics.sectionGap)) {
+        Column(verticalArrangement = Arrangement.spacedBy(Metrics.sectionGap + Metrics.space8)) {
         SettingsCard(
             icon = Icons.Filled.CloudSync,
             title = uiString(R.string.nav_self_hosted_push),
@@ -2737,11 +2737,11 @@ fun SettingsScreen(
             title = uiString(R.string.l10n_settings_screen_experimental_whoop_5_mg_41ef7041),
             blurb = "Normal WHOOP 5/MG recording and history sync are supported. These remaining controls are developer experiments for unmapped protocol features; they are not required for everyday use.",
         ) {
-            Column(verticalArrangement = Arrangement.spacedBy(Metrics.space10)) {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(Metrics.space16),
+                    horizontalArrangement = Arrangement.spacedBy(16.dp),
                 ) {
                     Text(
                         uiString(R.string.l10n_settings_screen_try_whoop_5_mg_protocol_probes_1d584653),
@@ -2777,7 +2777,7 @@ fun SettingsScreen(
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(Metrics.space16),
+                    horizontalArrangement = Arrangement.spacedBy(16.dp),
                 ) {
                     Text(
                         uiString(R.string.l10n_settings_screen_broadcast_strap_hr_garmin_ant_a39d0654),
@@ -2814,7 +2814,7 @@ fun SettingsScreen(
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(Metrics.space16),
+                    horizontalArrangement = Arrangement.spacedBy(16.dp),
                 ) {
                     Text(
                         uiString(R.string.l10n_settings_screen_ask_android_to_pair_experimental_250a81e9),
@@ -2848,7 +2848,7 @@ fun SettingsScreen(
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(Metrics.space16),
+                    horizontalArrangement = Arrangement.spacedBy(16.dp),
                 ) {
                     Text(
                         uiString(R.string.l10n_settings_screen_try_history_sync_without_pairing_experimental_54c31ea2),
@@ -2883,7 +2883,7 @@ fun SettingsScreen(
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(Metrics.space16),
+                    horizontalArrangement = Arrangement.spacedBy(16.dp),
                 ) {
                     Text(
                         uiString(R.string.l10n_settings_screen_send_hello_despite_bond_refusal_experimental_2f8de795),
@@ -2919,7 +2919,7 @@ fun SettingsScreen(
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(Metrics.space16),
+                    horizontalArrangement = Arrangement.spacedBy(16.dp),
                 ) {
                     Text(
                         uiString(R.string.l10n_settings_screen_ecg_raw_data_gate_whoop_mg_only),
@@ -2957,7 +2957,7 @@ fun SettingsScreen(
                         style = NoopType.caption,
                         color = Palette.statusWarning,
                     )
-                    Row(horizontalArrangement = Arrangement.spacedBy(Metrics.gap)) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                         NoopButton(
                             text = uiString(R.string.l10n_settings_screen_ecg_gate_turn_on),
                             kind = NoopButtonKind.Primary,
@@ -2988,7 +2988,7 @@ fun SettingsScreen(
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(Metrics.space16),
+                    horizontalArrangement = Arrangement.spacedBy(16.dp),
                 ) {
                     Text(
                         uiString(R.string.l10n_settings_screen_unlock_whoop_5_mg_deep_data_2f2bd226),
@@ -3161,13 +3161,13 @@ fun SettingsScreen(
             title = uiString(R.string.l10n_settings_screen_diagnostics_3af2279f),
             blurb = "A read-only export of the decoded sensor streams NOOP already stores. Works on any strap. Nothing is written to your device, and nothing is uploaded.",
         ) {
-            Column(verticalArrangement = Arrangement.spacedBy(Metrics.space10)) {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 // --- Sleep staging (V2) — the DEFAULT engine after the 44-subject benchmark; toggle off to
                 //     fall back to V1. Every model. (V7 Pillar 3b) ---
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(Metrics.space16),
+                    horizontalArrangement = Arrangement.spacedBy(16.dp),
                 ) {
                     Text(
                         uiString(R.string.l10n_settings_screen_sleep_staging_v2_a4176770),
@@ -3203,7 +3203,7 @@ fun SettingsScreen(
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(Metrics.space16),
+                    horizontalArrangement = Arrangement.spacedBy(16.dp),
                 ) {
                     Text(
                         uiString(R.string.l10n_settings_screen_motion_aware_wake_refinement_67a91e47),
@@ -3250,7 +3250,7 @@ fun SettingsScreen(
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(Metrics.space16),
+                    horizontalArrangement = Arrangement.spacedBy(16.dp),
                 ) {
                     Text(
                         "Blood Oxygen: strap estimate",
@@ -3296,7 +3296,7 @@ fun SettingsScreen(
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(Metrics.space16),
+                    horizontalArrangement = Arrangement.spacedBy(16.dp),
                 ) {
                     Text(
                         "Stress: personal daytime baseline",
@@ -3381,7 +3381,7 @@ fun SettingsScreen(
             title = uiString(R.string.l10n_settings_screen_health_wellness_93475778),
             blurb = "Optional, on-device wellness signals. Each is off by default, computed only on this phone from data you already have, and never a medical diagnosis.",
         ) {
-            Column(verticalArrangement = Arrangement.spacedBy(Metrics.space16)) {
+            Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
                 SettingsToggleRow(
                     title = uiString(R.string.l10n_settings_screen_illness_heads_up_97e10035),
                     detail = "Watches your resting heart rate, HRV and skin temperature for the pattern that often shows up before you feel unwell, and surfaces a gentle heads-up. An observation about your own numbers, not a diagnosis.",
@@ -3545,8 +3545,8 @@ fun SettingsScreen(
             title = uiString(R.string.l10n_settings_screen_charge_d4e1aee4),
             blurb = "Recovery is NOOP's daily readiness score, learned from your own HRV, resting heart rate and more over time. Your history stays.",
         ) {
-            Column(verticalArrangement = Arrangement.spacedBy(Metrics.space10)) {
-                Column(verticalArrangement = Arrangement.spacedBy(Metrics.space2)) {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Text(uiString(R.string.l10n_settings_screen_recalibrate_charge_baseline_52a05a26), style = NoopType.subhead, color = Palette.textPrimary)
                     Text(
                         uiString(R.string.l10n_settings_screen_restarts_the_roughly_4_night_build_84f9f8d0),
@@ -3714,13 +3714,13 @@ fun SettingsScreen(
             title = uiString(R.string.l10n_settings_screen_backup_restore_a1616284),
             blurb = "Move all your NOOP data to another phone. Export saves everything (history, sleeps, workouts, settings) to a single file you can copy across; import replaces this phone's data with a backup.",
         ) {
-            Column(verticalArrangement = Arrangement.spacedBy(Metrics.space16)) {
+            Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
                 // Three equal-width buttons share the row (each takes a third via weight) — mirrors the
                 // iOS Backup card's three fullWidth NoopButtonStyle buttons. The busy spinner sits BELOW
                 // the row (not inside it) so it never steals a button's share of the width.
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(Metrics.gap),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
                     NoopButton(
                         text = uiString(R.string.l10n_settings_screen_export_0a116345),
@@ -3774,7 +3774,7 @@ fun SettingsScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .semantics(mergeDescendants = true) {},
-                    horizontalArrangement = Arrangement.spacedBy(Metrics.space8),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     Icon(
                         Icons.Filled.Warning,
@@ -3818,10 +3818,10 @@ fun SettingsScreen(
             title = uiString(R.string.l10n_settings_screen_about_6b21fb79),
             blurb = "NOOP: all your data, none of the cloud.",
         ) {
-            Column(verticalArrangement = Arrangement.spacedBy(Metrics.space16)) {
+            Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(Metrics.space10),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
                     Text("NOOP", style = NoopType.title2, color = Palette.textPrimary)
                     Text(uiString(R.string.settings_version_label, BuildConfig.VERSION_NAME), style = NoopType.subhead, color = Palette.textSecondary)
@@ -3850,7 +3850,7 @@ fun SettingsScreen(
                         .padding(horizontal = 14.dp, vertical = 12.dp)
                         .semantics { contentDescription = uiString(R.string.l10n_settings_screen_project_home_and_source_on_github_a067ed35) },
                 ) {
-                    Column(verticalArrangement = Arrangement.spacedBy(Metrics.space2)) {
+                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                         Text(uiString(R.string.l10n_settings_screen_project_home_source_994627c1), style = NoopType.body, color = Palette.textPrimary)
                         Text(
                             uiString(R.string.l10n_settings_screen_github_code_releases_issues_and_the_50b41e25),
@@ -3872,10 +3872,10 @@ fun SettingsScreen(
                 var autoCheck by remember {
                     mutableStateOf(com.noop.update.UpdateWatch.isEnabled(context))
                 }
-                Column(verticalArrangement = Arrangement.spacedBy(Metrics.space8)) {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(Metrics.space10),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
                     ) {
                         OutlinedButton(
                             onClick = {
@@ -3921,7 +3921,7 @@ fun SettingsScreen(
                     // feature — the same placement as the Swift twin.
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(Metrics.space10),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
                         modifier = Modifier.fillMaxWidth(),
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
@@ -3961,7 +3961,7 @@ fun SettingsScreen(
                                 .background(Palette.surfaceInset)
                                 .border(1.dp, Palette.accent.copy(alpha = 0.3f), RoundedCornerShape(Metrics.cornerSm))
                                 .padding(12.dp),
-                            verticalArrangement = Arrangement.spacedBy(Metrics.space8),
+                            verticalArrangement = Arrangement.spacedBy(8.dp),
                         ) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Text(
@@ -4021,7 +4021,7 @@ fun SettingsScreen(
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(Metrics.space10),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
                     ) {
                         Icon(
                             Icons.Filled.Campaign,
@@ -4061,7 +4061,7 @@ fun SettingsScreen(
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(Metrics.space10),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
                     ) {
                         Icon(
                             Icons.Filled.Science,
@@ -4102,7 +4102,7 @@ fun SettingsScreen(
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(Metrics.space10),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
                     ) {
                         Icon(
                             Icons.AutoMirrored.Filled.MenuBook,
@@ -4130,7 +4130,7 @@ fun SettingsScreen(
                         .background(Palette.surfaceInset)
                         .border(1.dp, Palette.statusWarning.copy(alpha = 0.25f), RoundedCornerShape(Metrics.cornerSm))
                         .padding(12.dp),
-                    horizontalArrangement = Arrangement.spacedBy(Metrics.space10),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
                     verticalAlignment = Alignment.Top,
                 ) {
                     Icon(
@@ -4148,7 +4148,7 @@ fun SettingsScreen(
 
                 SettingsRowDivider()
 
-                Column(verticalArrangement = Arrangement.spacedBy(Metrics.space6)) {
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Overline("Built on")
                     SettingsAttributionRow(repo = "my-whoop", note = "WHOOP 4.0 protocol")
                     SettingsAttributionRow(repo = "goose", note = "WHOOP 5.0 protocol")
@@ -4333,7 +4333,7 @@ private fun AccentCustomPicker(hex: String, onHexChange: (String) -> Unit) {
 
     Column(
         modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
-        verticalArrangement = Arrangement.spacedBy(Metrics.gap),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         // Saturation (x) × brightness (y) square, tinted by the current hue.
         BoxWithConstraints(
@@ -4426,7 +4426,7 @@ private fun ThemePresetDropdown(current: ThemePreset, onSelect: (ThemePreset) ->
                 .background(Palette.surfaceInset)
                 .padding(horizontal = 14.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(Metrics.space4),
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
         ) {
             Text(current.label, style = NoopType.subhead, color = Palette.textPrimary)
             Icon(Icons.Filled.ArrowDropDown, contentDescription = null, tint = Palette.textSecondary)
