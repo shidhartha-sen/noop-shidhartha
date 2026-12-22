@@ -123,8 +123,8 @@ xcodegen generate && xcodebuild -project Strand.xcodeproj -scheme Strand \
 ### What each CI job covers — and the gaps
 | Workflow | Covers | Runner | Default state |
 |---|---|---|---|
-| `swift-packages.yml` | ONE job (`packages`), one step per package so a single macOS runner covers all of them: `swift build` + `swift test` over **`Packages/**`** (WhoopProtocol, OuraProtocol, PolarProtocol, WhoopStore, StrandAnalytics, StrandImport, StrandDesign, NoopLocalAccess), then **`Tools/SleepBench`, `Tools/SleepPSG`, `Tools/Backfill`** — Backfill has no test target, so it is build-only. Path-filtered to those directories. | macos-15 | **active** |
-| `app-build.yml` | Builds the **app targets** (`Strand` macOS + `NOOPiOS` iOS) **and runs `StrandTests`** on the macOS/`Strand` leg only — the iOS leg is compile-only. iOS leg needs **macos-26** (iOS 26 SDK / `glassEffect`). | macos-15 / macos-26 | **active** — auto-runs on PRs touching its paths (`Strand/**`, `StrandTests/**`, `StrandiOS*/**`, `NOOPWatch*/**`, `Packages/**`, `project.yml`). NO push trigger, so a direct commit to `main` needs a manual dispatch. |
+| `swift-packages.yml` | ONE job (`packages`) on **Linux**, one step per package: `swift build` + `swift test` over **`Packages/**`** (WhoopProtocol, OuraProtocol, PolarProtocol, WhoopStore, StrandAnalytics, StrandImport, NoopLocalAccess) with the snapshot-enabled SQLite from [`docs/BUILD.md`](docs/BUILD.md), then **`Tools/SleepBench`, `Tools/SleepPSG`, `Tools/Backfill`** — Backfill has no test target, so it is build-only. `StrandDesign` needs SwiftUI, so its suite runs in `app-build.yml`'s macOS leg instead. Path-filtered to those directories. | ubuntu (`swift:6.0.3-noble` container) | **active** |
+| `app-build.yml` | Builds the **app targets** (`Strand` macOS + `NOOPiOS` iOS) **and runs `StrandTests`** plus the `StrandDesign` package suite on the macOS/`Strand` leg only — the iOS leg is compile-only. iOS leg needs a macOS 26 image (iOS 26 SDK / `glassEffect`); it uses the Intel one, whose pool is less starved. | macos-15 / macos-26-intel | **active** — auto-runs on PRs touching its paths (`Strand/**`, `StrandTests/**`, `StrandiOS*/**`, `NOOPWatch*/**`, `Packages/**`, `project.yml`). NO push trigger, so a direct commit to `main` needs a manual dispatch. |
 | `android.yml` | `assembleFullDebug` + `testFullDebugUnitTest` | ubuntu | **active**, path-filtered to `android/**` |
 | `source-hygiene.yml` | Doc comments that bind to nothing (`Tools/doc_comment_lint.py`) | ubuntu | **active** |
 | `i18n-coverage.yml` | Diff-scoped translation gate (`Tools/i18n_audit.py --ci`) | ubuntu | **active** |
@@ -146,8 +146,8 @@ The workflow has no push trigger; a direct non-release commit to `main` needs an
   it, all four build AND test: `StrandAnalytics` (1523), `WhoopStore` (439), `StrandImport` (249) and
   `NoopLocalAccess` (9). Without those flags they fail with `sqlite3.h not found` (GRDB's CSQLite). `StrandDesign`
   needs SwiftUI and is macOS-only. Android JVM unit tests **do** run on Linux.
-  **None of this is CI-enforced** — `swift-packages.yml` is macOS-only, so Linux support is honour-system
-  and a change can break it silently.
+  `swift-packages.yml` runs these on Linux, so Linux support for every package but `StrandDesign` is
+  CI-enforced.
 - **App targets** (`Strand`, `NOOPiOS`) need **Xcode on macOS**; `StrandTests` runs only under
   `xcodebuild … test` on macOS — locally, or via `app-build.yml`, which does run it on the `Strand` leg.
   The workflow runs automatically on relevant PRs; verify its macOS test step passed on the current

@@ -152,3 +152,12 @@ jobs:
           -destination 'platform=macOS'
           CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO
           test
+
+      # Packages/StrandDesign is SwiftUI, so swift-packages.yml (Linux) cannot build it. Its suite runs here,
+      # on the macOS runner this leg already holds, rather than claiming a scarce runner of its own. This
+      # workflow's path filter is a superset of what that suite reads: Packages/** plus every app UI
+      # directory its QuietMotionCoverageTests census scans.
+      - name: Test StrandDesign package
+        if: ${{ !cancelled() && matrix.scheme == 'Strand' }}
+        run: swift build && swift test
+        working-directory: Packages/StrandDesign
