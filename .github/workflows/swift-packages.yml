@@ -46,8 +46,14 @@ jobs:
   # attempts") before they ever started, and an 11-leg matrix needed 11 separate runner grants. A single
   # job needs one. Each package is its own step, and `if: !cancelled()` keeps a failure in one from
   # hiding the result of the rest.
+  #
+  # The Intel (x64) image rather than the Apple-silicon `macos-15`. Even as one job, the Apple-silicon
+  # pool kept leaving it unassigned: from 2026-12-01 to 2026-12-22 this job was cancelled 107 times
+  # with no step run ("not acquired by Runner", alongside GitHub's notice "Due to capacity constraints,
+  # jobs targeting macOS arm64 runners may experience longer queue times"), 26 of them on main. The
+  # x64 image has the same default Xcode. The app-build iOS leg made the same move in #55.
   packages:
-    runs-on: macos-15
+    runs-on: macos-15-intel
     timeout-minutes: 90
     steps:
       - name: Checkout
