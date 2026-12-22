@@ -3151,4 +3151,24 @@
     <string name="workout_motion_settings_blurb">Enregistre le mouvement de ton bracelet pendant un entraînement, la première étape pour reconnaître les exercices et compter les répétitions.</string>
     <string name="workout_motion_toggle">Enregistrer le mouvement d\'entraînement</string>
     <string name="workout_motion_toggle_detail">Affiche un graphique de mouvement en direct pendant l\'entraînement et enregistre la capture sur cet appareil. Consomme plus de batterie du bracelet pendant l\'enregistrement. Les enregistrements apparaissent dans le Centre de test, sous Collecteur de données brutes 5/MG, où tu peux les exporter ou les supprimer.</string>
+    <string name="label_recorded_workouts">Entraînements enregistrés</string>
+    <string name="label_recorded_empty">Les entraînements que tu enregistres apparaissent ici. Ouvres-en un pour ajouter une série manquée ou retirer une série qui n’était pas un exercice.</string>
+    <string name="label_title">Annoter l’entraînement</string>
+    <string name="label_strip_hint">Touche une période de mouvement pour la sélectionner, ou fais glisser sur n’importe quel passage.</string>
+    <string name="label_strip_description">Mouvement de l’entraînement</string>
+    <string name="label_found_header">Séries détectées</string>
+    <string name="label_found_empty">Aucune série détectée dans cet entraînement.</string>
+    <string name="label_mine_header">Tes annotations</string>
+    <string name="label_mine_empty">Rien d’annoté pour l’instant.</string>
+    <string name="label_nothing_selected">Rien de sélectionné</string>
+    <string name="label_clear">Effacer</string>
+    <string name="label_as_exercise">Annoter comme exercice</string>
+    <string name="label_not_exercise">Pas un exercice</string>
+    <string name="label_no_name">Pas encore de nom</string>
+    <string name="label_exercise">Exercice</string>
+    <string name="label_choose">Choisir</string>
+    <string name="label_save">Enregistrer</string>
+    <string name="label_delete">Supprimer l’annotation</string>
+    <string name="label_fewer_reps">Moins de répétitions</string>
+    <string name="label_more_reps">Plus de répétitions</string>
 </resources>

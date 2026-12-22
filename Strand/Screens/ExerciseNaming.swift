@@ -7,16 +7,18 @@ import StrandDesign
 // with the matcher's best guesses on top. Picking one asks for a confirmation first, because every named
 // set teaches the matcher, and a wrong name teaches it wrong. Twin of Android's `ExerciseNaming.kt`.
 
-/// Pick the exercise a detected set was. `entryId` is its `ExerciseLibraryStore` entry.
+/// Pick the exercise a detected set was. `entryId` is its `ExerciseLibraryStore` entry. With `onChoose`
+/// set the pick is handed back instead, for labelling a stretch the detector never made a set of.
 struct ExercisePickerSheet: View {
-    let entryId: String
+    let entryId: String?
     @ObservedObject var library: ExerciseLibraryStore
+    var onChoose: ((String) -> Void)? = nil
     @Environment(\.dismiss) private var dismiss
 
     @State private var query = ""
     @State private var chosen: ExerciseCatalog.Entry?
 
-    private var entry: ExerciseLibrary.Entry? { library.entry(entryId) }
+    private var entry: ExerciseLibrary.Entry? { entryId.flatMap { library.entry($0) } }
 
     var body: some View {
         NavigationStack {
@@ -63,7 +65,7 @@ struct ExercisePickerSheet: View {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Cancel") { dismiss() }
                 }
-                if entry?.exerciseId != nil {
+                if let entryId, entry?.exerciseId != nil {
                     ToolbarItem(placement: .destructiveAction) {
                         Button("Clear name") {
                             library.name(entryId, as: nil)
@@ -76,7 +78,9 @@ struct ExercisePickerSheet: View {
                    isPresented: Binding(get: { chosen != nil }, set: { if !$0 { chosen = nil } })) {
                 Button("Cancel", role: .cancel) { chosen = nil }
                 Button("Name it") {
-                    if let chosen { library.name(entryId, as: chosen.id) }
+                    if let chosen {
+                        if let onChoose { onChoose(chosen.id) } else if let entryId { library.name(entryId, as: chosen.id) }
+                    }
                     chosen = nil
                     dismiss()
                 }
@@ -148,6 +152,7 @@ struct ExerciseLibraryView: View {
     @ObservedObject var library: ExerciseLibraryStore
     @Environment(\.dismiss) private var dismiss
     @State private var naming: String?
+    @StateObject private var recordings = RawDataSessionStore()
 
     var body: some View {
         NavigationStack {
@@ -187,8 +192,10 @@ struct ExerciseLibraryView: View {
                 } header: {
                     Text("Named")
                 }
+                RecordedWorkoutsSection(library: library, recordings: recordings)
             }
             .navigationTitle("Your exercises")
+            .onAppear { recordings.reload() }
             #if os(iOS)
             .navigationBarTitleDisplayMode(.inline)
             #endif

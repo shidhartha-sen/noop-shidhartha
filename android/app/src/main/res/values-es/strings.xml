@@ -3152,4 +3152,24 @@
     <string name="workout_motion_settings_blurb">Graba el movimiento de tu pulsera durante un entrenamiento, el primer paso para reconocer ejercicios y contar repeticiones.</string>
     <string name="workout_motion_toggle">Grabar el movimiento del entrenamiento</string>
     <string name="workout_motion_toggle_detail">Muestra un gráfico de movimiento en directo durante el entrenamiento y guarda la grabación en este dispositivo. Gasta más batería de la pulsera mientras graba. Las grabaciones aparecen en Centro de pruebas, en Recopilador de datos sin procesar 5/MG, donde puedes exportarlas o eliminarlas.</string>
+    <string name="label_recorded_workouts">Entrenamientos grabados</string>
+    <string name="label_recorded_empty">Los entrenamientos que grabas aparecen aquí. Abre uno para añadir una serie que se le escapó o descartar una que no fue ejercicio.</string>
+    <string name="label_title">Etiquetar entrenamiento</string>
+    <string name="label_strip_hint">Toca un tramo de movimiento para seleccionarlo, o arrastra sobre cualquier tramo.</string>
+    <string name="label_strip_description">Movimiento del entrenamiento</string>
+    <string name="label_found_header">Series detectadas</string>
+    <string name="label_found_empty">No detectó series en este entrenamiento.</string>
+    <string name="label_mine_header">Tus etiquetas</string>
+    <string name="label_mine_empty">Aún no hay nada etiquetado.</string>
+    <string name="label_nothing_selected">Nada seleccionado</string>
+    <string name="label_clear">Quitar</string>
+    <string name="label_as_exercise">Etiquetar como ejercicio</string>
+    <string name="label_not_exercise">No es un ejercicio</string>
+    <string name="label_no_name">Aún sin nombre</string>
+    <string name="label_exercise">Ejercicio</string>
+    <string name="label_choose">Elegir</string>
+    <string name="label_save">Guardar</string>
+    <string name="label_delete">Eliminar etiqueta</string>
+    <string name="label_fewer_reps">Menos repeticiones</string>
+    <string name="label_more_reps">Más repeticiones</string>
 </resources>

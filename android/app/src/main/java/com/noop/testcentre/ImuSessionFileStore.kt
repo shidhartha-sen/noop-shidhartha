@@ -124,6 +124,17 @@ class ImuSessionFileStore(private val context: Context) {
             }
     }
 
+    /** One number per recorded second for the labelling timeline: the widest accelerometer swing, in g,
+     *  seconds ascending. Twin of Swift `ImuSessionFileStore.motionStrip`. */
+    fun motionStrip(id: String, from: Long, to: Long): Pair<LongArray, DoubleArray> = synchronized(lock) {
+        val byTs = java.util.TreeMap<Long, Double>()
+        for (record in readRecords(id, from, to, includePending = true)) {
+            if (byTs.containsKey(record.ts)) continue
+            com.noop.analytics.WorkoutTimeline.intensity(record.columns)?.let { byTs[record.ts] = it }
+        }
+        byTs.keys.toLongArray() to byTs.values.toDoubleArray()
+    }
+
     private fun readRecords(id: String, from: Long, to: Long, includePending: Boolean): List<Record> {
         val rows = segmentFiles(id).flatMap { decodeFile(it.readBytes()) }.filter { it.ts in from..to }.toMutableList()
         if (includePending) rows += pending.filterKeys { it.startsWith("$id/") }.values.flatten().filter { it.ts in from..to }

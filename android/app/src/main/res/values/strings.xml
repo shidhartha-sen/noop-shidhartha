@@ -3181,4 +3181,24 @@
     <string name="workout_motion_settings_blurb">Records your strap\'s motion during a workout, the first step toward recognising exercises and counting reps.</string>
     <string name="workout_motion_toggle">Record workout motion</string>
     <string name="workout_motion_toggle_detail">Shows a live motion graph while a workout runs and saves the recording on this device. Uses more strap battery while recording. Recordings appear in Test Centre under 5/MG Raw Data Collector, where you can export or delete them.</string>
+    <string name="label_recorded_workouts">Recorded workouts</string>
+    <string name="label_recorded_empty">Workouts you record show up here. Open one to add a set it missed or strike off one that was not exercise.</string>
+    <string name="label_title">Label workout</string>
+    <string name="label_strip_hint">Tap a burst of movement to select it, or drag across any stretch.</string>
+    <string name="label_strip_description">Workout motion</string>
+    <string name="label_found_header">Sets it found</string>
+    <string name="label_found_empty">It found no sets in this workout.</string>
+    <string name="label_mine_header">Your labels</string>
+    <string name="label_mine_empty">Nothing labelled yet.</string>
+    <string name="label_nothing_selected">Nothing selected</string>
+    <string name="label_clear">Clear</string>
+    <string name="label_as_exercise">Label as exercise</string>
+    <string name="label_not_exercise">Not an exercise</string>
+    <string name="label_no_name">No name yet</string>
+    <string name="label_exercise">Exercise</string>
+    <string name="label_choose">Choose</string>
+    <string name="label_save">Save</string>
+    <string name="label_delete">Delete label</string>
+    <string name="label_fewer_reps">Fewer reps</string>
+    <string name="label_more_reps">More reps</string>
 </resources>

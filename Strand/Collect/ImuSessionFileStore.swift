@@ -1,5 +1,6 @@
 import Compression
 import Foundation
+import StrandAnalytics
 import WhoopProtocol
 
 /// Canonical decoded 100 Hz IMU storage: UTC half-hour files with appendable 30-second zlib blocks.
@@ -99,6 +100,17 @@ final class ImuSessionFileStore {
             return ExportSegment(name: "imu-\(Self.utcName(bucket)).imus", data: encode(bucket: bucket, records: rows),
                 startTs: Int(first.ts), endTs: Int(last.ts), sampleCount: rows.count * Self.sampleRate)
         }
+    }
+
+    /// One number per recorded second for the labelling timeline: the widest accelerometer swing, in g,
+    /// seconds ascending. Twin of Android's `ImuSessionFileStore.motionStrip`.
+    func motionStrip(_ id: String, from: Int, to: Int) -> (seconds: [Int64], g: [Double]) {
+        var byTs: [Int64: Double] = [:]
+        for record in readRecords(id, from: from, to: to, includePending: true) where byTs[record.ts] == nil {
+            if let g = WorkoutTimeline.intensity(columns: record.columns) { byTs[record.ts] = g }
+        }
+        let seconds = byTs.keys.sorted()
+        return (seconds, seconds.map { byTs[$0] ?? 0 })
     }
 
     private func readRecords(_ id: String, from: Int, to: Int, includePending: Bool) -> [Record] {

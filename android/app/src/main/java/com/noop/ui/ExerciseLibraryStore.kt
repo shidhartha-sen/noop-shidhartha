@@ -68,14 +68,18 @@ class ExerciseLibraryStore internal constructor(directory: File, catalogJson: St
     fun labelsIn(sessionId: String): List<WorkoutLabels.Label> = WorkoutLabels.inSession(sessionId, _labels.value)
 
     /** Label a stretch of a workout: an exercise with its reps, or [exerciseId] null for not an exercise.
-     *  Replaces whatever label it overlaps. */
-    fun label(sessionId: String, startMs: Long, endMs: Long, exerciseId: String?, reps: Int) = commitLabels(
-        WorkoutLabels.adding(
-            WorkoutLabels.Label(java.util.UUID.randomUUID().toString().uppercase(), sessionId, startMs, endMs,
-                exerciseId, reps, System.currentTimeMillis() / 1000),
-            _labels.value,
-        ),
-    )
+     *  Replaces whatever label it overlaps. A set the detector found that the new label covers takes its
+     *  answer: named for an exercise, or dropped from the waiting list when it was not an exercise. A set
+     *  already named keeps its name. */
+    fun label(sessionId: String, startMs: Long, endMs: Long, exerciseId: String?, reps: Int) {
+        val added = WorkoutLabels.Label(java.util.UUID.randomUUID().toString().uppercase(), sessionId, startMs, endMs,
+            exerciseId, reps, System.currentTimeMillis() / 1000)
+        commitLabels(WorkoutLabels.adding(added, _labels.value))
+        for (found in _entries.value.filter { it.sessionId == sessionId }) {
+            if (WorkoutLabels.covering(sessionId, found.startMs, found.endMs, _labels.value)?.id != added.id) continue
+            if (exerciseId != null) name(found.id, exerciseId) else if (found.exerciseId == null) remove(found.id)
+        }
+    }
 
     fun removeLabel(id: String) = commitLabels(WorkoutLabels.removing(id, _labels.value))
 

@@ -3174,4 +3174,24 @@
     <string name="workout_motion_settings_blurb">Nagrywa ruch opaski podczas treningu, to pierwszy krok do rozpoznawania ćwiczeń i liczenia powtórzeń.</string>
     <string name="workout_motion_toggle">Nagrywaj ruch podczas treningu</string>
     <string name="workout_motion_toggle_detail">Pokazuje wykres ruchu na żywo podczas treningu i zapisuje nagranie na tym urządzeniu. Podczas nagrywania zużywa więcej baterii opaski. Nagrania pojawiają się w Centrum Testowym, w sekcji Kolektor danych surowych 5/MG, gdzie możesz je wyeksportować lub usunąć.</string>
+    <string name="label_recorded_workouts">Nagrane treningi</string>
+    <string name="label_recorded_empty">Tutaj pojawiają się nagrane treningi. Otwórz jeden, aby dodać pominiętą serię lub skreślić taką, która nie była ćwiczeniem.</string>
+    <string name="label_title">Oznacz trening</string>
+    <string name="label_strip_hint">Dotknij fragmentu ruchu, aby go zaznaczyć, lub przeciągnij po dowolnym odcinku.</string>
+    <string name="label_strip_description">Ruch podczas treningu</string>
+    <string name="label_found_header">Wykryte serie</string>
+    <string name="label_found_empty">W tym treningu nie wykryto serii.</string>
+    <string name="label_mine_header">Twoje oznaczenia</string>
+    <string name="label_mine_empty">Nic jeszcze nie oznaczono.</string>
+    <string name="label_nothing_selected">Nic nie zaznaczono</string>
+    <string name="label_clear">Wyczyść</string>
+    <string name="label_as_exercise">Oznacz jako ćwiczenie</string>
+    <string name="label_not_exercise">To nie ćwiczenie</string>
+    <string name="label_no_name">Jeszcze bez nazwy</string>
+    <string name="label_exercise">Ćwiczenie</string>
+    <string name="label_choose">Wybierz</string>
+    <string name="label_save">Zapisz</string>
+    <string name="label_delete">Usuń oznaczenie</string>
+    <string name="label_fewer_reps">Mniej powtórzeń</string>
+    <string name="label_more_reps">Więcej powtórzeń</string>
 </resources>

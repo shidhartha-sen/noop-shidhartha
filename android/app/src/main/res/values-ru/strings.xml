@@ -3053,4 +3053,24 @@
     <string name="workout_motion_settings_blurb">Записывает движение браслета во время тренировки. Это первый шаг к распознаванию упражнений и подсчёту повторений.</string>
     <string name="workout_motion_toggle">Записывать движение на тренировке</string>
     <string name="workout_motion_toggle_detail">Показывает график движения в реальном времени во время тренировки и сохраняет запись на этом устройстве. Во время записи браслет расходует больше заряда. Записи появляются в Тестовом центре, в разделе «Сборщик сырых данных 5/MG», где их можно экспортировать или удалить.</string>
+    <string name="label_recorded_workouts">Записанные тренировки</string>
+    <string name="label_recorded_empty">Здесь появляются записанные тренировки. Откройте одну, чтобы добавить пропущенный подход или вычеркнуть тот, что не был упражнением.</string>
+    <string name="label_title">Разметить тренировку</string>
+    <string name="label_strip_hint">Коснитесь участка движения, чтобы выделить его, или проведите по любому отрезку.</string>
+    <string name="label_strip_description">Движение на тренировке</string>
+    <string name="label_found_header">Найденные подходы</string>
+    <string name="label_found_empty">В этой тренировке подходы не найдены.</string>
+    <string name="label_mine_header">Ваша разметка</string>
+    <string name="label_mine_empty">Пока ничего не размечено.</string>
+    <string name="label_nothing_selected">Ничего не выделено</string>
+    <string name="label_clear">Сбросить</string>
+    <string name="label_as_exercise">Отметить как упражнение</string>
+    <string name="label_not_exercise">Не упражнение</string>
+    <string name="label_no_name">Пока без названия</string>
+    <string name="label_exercise">Упражнение</string>
+    <string name="label_choose">Выбрать</string>
+    <string name="label_save">Сохранить</string>
+    <string name="label_delete">Удалить отметку</string>
+    <string name="label_fewer_reps">Меньше повторений</string>
+    <string name="label_more_reps">Больше повторений</string>
 </resources>
