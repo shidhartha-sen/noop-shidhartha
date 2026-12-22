@@ -41,8 +41,8 @@ on:
       - '.github/workflows/app-build.yml'
   # No `push: main` leg. Every change reaches main through a PR, which the trigger above already
   # gates, so a push run rebuilt content that had just been built - on macOS runners, which GitHub
-  # bills at 10x Linux for a two-runner matrix (macos-15 for both the universal macOS leg and,
-  # via Xcode 26, the iOS leg). A RELEASE pushes straight to main with no PR, but fork-release.yml builds both
+  # bills at 10x Linux for a two-runner matrix (macos-15-intel for the universal macOS leg, macos-26-intel
+  # for the iOS 26 SDK). A RELEASE pushes straight to main with no PR, but fork-release.yml builds both
   # Strand and NOOPiOS itself, so that path keeps its own compile gate. The gap this leaves is a
   # direct non-release push to main; `workflow_dispatch` below covers checking one on demand.
   # `pr:` builds a PR's MERGE RESULT without pushing anything. Checking "does this PR compile once
@@ -78,19 +78,21 @@ jobs:
           - scheme: Strand
             destination: 'generic/platform=macOS'
             extra_args: 'ARCHS="x86_64 arm64" ONLY_ACTIVE_ARCH=NO'
-            runner: macos-15
+            runner: macos-15-intel
           # iOS needs the iOS 26 SDK (Liquid Glass's `glassEffect`, landed 2026-07-07), which macos-15's
-          # DEFAULT Xcode (16.4) doesn't ship. The leg used to run on macos-26 for that reason, but
-          # macos-26 hosted runners are scarce: on 2026-12-21/22 iOS legs sat 15 minutes unassigned and
-          # were cancelled ("The job was not acquired by Runner"), three times in a row on one PR, with
-          # no step run. macos-15 images also carry Xcode 26.x beside the default, so this leg stays on
-          # the plentiful macos-15 pool and switches to Xcode 26 in the step below instead.
-          # fork-testing-build.yml / fork-release.yml still use macos-26 for their NOOPiOS legs.
+          # default Xcode doesn't ship, so this leg runs on a macOS 26 image.
+          #
+          # Both legs use the Intel (x64) images rather than the Apple-silicon `macos-15` / `macos-26`.
+          # The Apple-silicon pool has been short of hosted runners: on 2026-12-21/22 legs sat 15 minutes
+          # unassigned and were cancelled with "The job was not acquired by Runner" and GitHub's notice
+          # "Due to capacity constraints, jobs targeting macOS arm64 runners may experience longer queue
+          # times", repeatedly, with no step run, on PRs and on main alike. The x64 images carry the same
+          # Xcode sets, and the macOS leg builds the universal binary from either architecture.
+          # fork-testing-build.yml / fork-release.yml still use the Apple-silicon labels.
           - scheme: NOOPiOS
             destination: 'generic/platform=iOS Simulator'
             extra_args: ''
-            runner: macos-15
-            xcode: /Applications/Xcode_26.3.app
+            runner: macos-26-intel
     steps:
       - name: Checkout
         uses: actions/checkout@v5
@@ -122,13 +124,6 @@ jobs:
             echo "Built: ${GITHUB_REF_NAME} as-is"
           fi
           git log --oneline -1
-
-      # Only legs that name an Xcode switch; the macOS leg keeps the image default.
-      - name: Select Xcode
-        if: matrix.xcode != ''
-        run: |
-          sudo xcode-select -s '${{ matrix.xcode }}'
-          xcodebuild -version
 
       - name: Install XcodeGen
         run: brew install xcodegen
