@@ -5,6 +5,14 @@
 # release is produced and anonymized by hand. The packages, by contrast, build
 # and test on their own with plain SwiftPM — no Xcode project, no signing, no
 # secrets — which makes them a safe, self-contained CI check that leaks nothing.
+#
+# It runs on LINUX, not macOS. Hosted macOS runners were so scarce on this fork that this job was
+# cancelled unstarted 107 times in three weeks ("The job was not acquired by Runner"), 26 of them on
+# main, and an Intel macOS label fared no better. Every package here except StrandDesign is plain
+# SwiftPM with no Apple UI framework, and builds and tests on Linux with the snapshot-enabled SQLite
+# from docs/BUILD.md. StrandDesign needs SwiftUI, so its suite runs in app-build.yml's macOS leg
+# instead, on the macOS runner that leg already holds. app-build's path filter covers Packages/** and
+# every app UI directory that StrandDesign's QuietMotionCoverageTests scans.
 name: Swift Packages CI
 
 on:
@@ -41,56 +49,74 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  # ONE macOS job for every package, not a matrix leg per package. Hosted macOS runners have been so
-  # scarce on this fork that queued legs were cancelled ("not acquired by Runner ... even after multiple
-  # attempts") before they ever started, and an 11-leg matrix needed 11 separate runner grants. A single
-  # job needs one. Each package is its own step, and `if: !cancelled()` keeps a failure in one from
-  # hiding the result of the rest.
+  # ONE job for every package, each its own step; `if: !cancelled()` keeps a failure in one from hiding
+  # the result of the rest.
   packages:
-    runs-on: macos-15
+    runs-on: ubuntu-24.04
+    # The same toolchain this suite has been verified with on Linux.
+    container: swift:6.0.3-noble
     timeout-minutes: 90
+    env:
+      SQLITE_DIR: /opt/sqlite-snapshot
+      LD_LIBRARY_PATH: /opt/sqlite-snapshot
+      SPM_FLAGS: -Xcc -I/opt/sqlite-snapshot -Xlinker -L/opt/sqlite-snapshot
     steps:
       - name: Checkout
         uses: actions/checkout@v5
 
+      # GRDB uses SQLite's snapshot API, which distribution builds omit. Same recipe and checksum as
+      # docs/BUILD.md; keep the two in step.
+      - name: Snapshot-enabled SQLite
+        run: |
+          apt-get update -q && apt-get install -yq --no-install-recommends curl unzip ca-certificates
+          mkdir -p "$SQLITE_DIR"
+          curl -fsSLo "$SQLITE_DIR/sqlite.zip" https://sqlite.org/2026/sqlite-amalgamation-3530400.zip
+          unzip -p "$SQLITE_DIR/sqlite.zip" sqlite-amalgamation-3530400/sqlite3.c > "$SQLITE_DIR/sqlite3.c"
+          unzip -p "$SQLITE_DIR/sqlite.zip" sqlite-amalgamation-3530400/sqlite3.h > "$SQLITE_DIR/sqlite3.h"
+          echo "b1dd5d74ec7f29055a6684fa06fb3c2f6821c87dd38f9a458dfd2e8a1db28189  $SQLITE_DIR/sqlite3.c" | sha256sum --check
+          # The swift image has no `cc`; clang ships with the toolchain.
+          clang -shared -fPIC -O2 -DSQLITE_ENABLE_SNAPSHOT=1 "$SQLITE_DIR/sqlite3.c" -o "$SQLITE_DIR/libsqlite3.so.0"
+          ln -sf libsqlite3.so.0 "$SQLITE_DIR/libsqlite3.so"
+          # ZIPFoundation (StrandImport, Backfill) puts the system library directory AHEAD of our -L on the
+          # link line, so a distribution libsqlite3.so there (libsqlite3-dev) would be linked instead and
+          # fail on the snapshot symbols. The swift image ships only the runtime libsqlite3.so.0; remove
+          # any link-time copy anyway so the snapshot build is the only one the linker can find.
+          rm -f /usr/lib/*-linux-gnu/libsqlite3.so /usr/lib/*-linux-gnu/libsqlite3.a
+          swift --version
+
       - name: WhoopProtocol
         if: ${{ !cancelled() }}
-        run: swift build && swift test
+        run: swift build $SPM_FLAGS && swift test $SPM_FLAGS
         working-directory: Packages/WhoopProtocol
 
       - name: OuraProtocol
         if: ${{ !cancelled() }}
-        run: swift build && swift test
+        run: swift build $SPM_FLAGS && swift test $SPM_FLAGS
         working-directory: Packages/OuraProtocol
 
       - name: PolarProtocol
         if: ${{ !cancelled() }}
-        run: swift build && swift test
+        run: swift build $SPM_FLAGS && swift test $SPM_FLAGS
         working-directory: Packages/PolarProtocol
 
       - name: WhoopStore
         if: ${{ !cancelled() }}
-        run: swift build && swift test
+        run: swift build $SPM_FLAGS && swift test $SPM_FLAGS
         working-directory: Packages/WhoopStore
 
       - name: StrandAnalytics
         if: ${{ !cancelled() }}
-        run: swift build && swift test
+        run: swift build $SPM_FLAGS && swift test $SPM_FLAGS
         working-directory: Packages/StrandAnalytics
 
       - name: StrandImport
         if: ${{ !cancelled() }}
-        run: swift build && swift test
+        run: swift build $SPM_FLAGS && swift test $SPM_FLAGS
         working-directory: Packages/StrandImport
-
-      - name: StrandDesign
-        if: ${{ !cancelled() }}
-        run: swift build && swift test
-        working-directory: Packages/StrandDesign
 
       - name: NoopLocalAccess
         if: ${{ !cancelled() }}
-        run: swift build && swift test
+        run: swift build $SPM_FLAGS && swift test $SPM_FLAGS
         working-directory: Packages/NoopLocalAccess
 
       # The Tools/ SwiftPM packages, which path-depend on Packages/ above and were built by nothing.
@@ -108,9 +134,9 @@ jobs:
         if: ${{ !cancelled() }}
         # Only SleepBench has a test target; `swift test` on a package without one fails, so it is guarded.
         run: |
-          swift build
+          swift build $SPM_FLAGS
           if grep -q 'testTarget' Package.swift; then
-            swift test
+            swift test $SPM_FLAGS
           else
             echo "no test target in Tools/SleepBench - build-only"
           fi
@@ -120,9 +146,9 @@ jobs:
         if: ${{ !cancelled() }}
         # Only SleepBench has a test target; `swift test` on a package without one fails, so it is guarded.
         run: |
-          swift build
+          swift build $SPM_FLAGS
           if grep -q 'testTarget' Package.swift; then
-            swift test
+            swift test $SPM_FLAGS
           else
             echo "no test target in Tools/SleepPSG - build-only"
           fi
@@ -132,9 +158,9 @@ jobs:
         if: ${{ !cancelled() }}
         # Only SleepBench has a test target; `swift test` on a package without one fails, so it is guarded.
         run: |
-          swift build
+          swift build $SPM_FLAGS
           if grep -q 'testTarget' Package.swift; then
-            swift test
+            swift test $SPM_FLAGS
           else
             echo "no test target in Tools/Backfill - build-only"
           fi

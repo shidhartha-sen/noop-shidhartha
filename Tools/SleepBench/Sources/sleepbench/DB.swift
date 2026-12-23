@@ -1,5 +1,9 @@
 import Foundation
+#if canImport(SQLite3)
 import SQLite3
+#else
+import CSQLite // Linux: GRDB's SQLite module; Apple's SQLite3 module exists only on Apple platforms
+#endif
 import StrandAnalytics
 import WhoopProtocol
 import WhoopStore
