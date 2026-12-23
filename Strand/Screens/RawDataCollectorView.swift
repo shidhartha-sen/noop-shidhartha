@@ -304,6 +304,7 @@ struct RawDataCollectorView: View {
         let sensorAvailable = !segments.isEmpty || history.split(separator: 0x0A).count > 1
         var entries = store.exportEntries(for: session, sensorAvailable: sensorAvailable)
         entries.append(.init(name: "history-sensors.csv", data: history))
+        entries.append(.init(name: "labels.json", data: ExerciseLibraryStore.shared.labelsExport(session.id)))
         // A live capture can only produce its first complete one-second frame after startup.
         // Historical windows must still cover the exact requested start.
         let firstImuTs = segments.map(\.startTs).min().flatMap { $0 <= from + 1 ? $0 : nil }

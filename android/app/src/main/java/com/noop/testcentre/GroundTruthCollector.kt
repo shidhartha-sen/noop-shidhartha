@@ -350,6 +350,9 @@ class GroundTruthCollector private constructor(private val context: Context) {
             out.putNextEntry(ZipEntry("events.csv"))
             out.writerEntry(eventsCsv(publicEvents(events, summary.startedAtMs, endMs, deviceId)))
 
+            out.putNextEntry(ZipEntry("labels.json"))
+            out.writerEntry(com.noop.ui.ExerciseLibraryStore.from(context).labelsExport(id))
+
             for (segment in imuSegments) {
                 out.putNextEntry(ZipEntry("imu/${segment.name}"))
                 out.write(segment.data)

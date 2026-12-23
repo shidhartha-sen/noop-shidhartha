@@ -4,6 +4,7 @@ import android.content.Context
 import com.noop.analytics.ExerciseCatalog
 import com.noop.analytics.ExerciseLibrary
 import com.noop.analytics.ExerciseMatcher
+import com.noop.analytics.WorkoutLabels
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -11,13 +12,17 @@ import java.io.File
 
 /**
  * The on-device file behind [ExerciseLibrary]: every set the workout-motion detector finished, with its
- * fingerprint, named or waiting to be named, plus the bundled exercise catalog the names come from.
- * Experimental, behind the workout-motion toggle. Twin of Swift `ExerciseLibraryStore`.
+ * fingerprint, named or waiting to be named, plus the bundled exercise catalog the names come from, and
+ * the user's [WorkoutLabels] on recorded workouts. Experimental, behind the workout-motion toggle. Twin of Swift `ExerciseLibraryStore`.
  */
-class ExerciseLibraryStore private constructor(directory: File, catalogJson: String) {
+class ExerciseLibraryStore internal constructor(directory: File, catalogJson: String) {
     private val file = File(directory, "exercise-library.json")
     private val _entries = MutableStateFlow(if (file.isFile) ExerciseLibrary.decode(file.readText()) else emptyList())
     val entries: StateFlow<List<ExerciseLibrary.Entry>> = _entries.asStateFlow()
+    private val labelsFile = File(directory, "workout-labels.json")
+    private val _labels = MutableStateFlow(if (labelsFile.isFile) WorkoutLabels.decode(labelsFile.readText()) else emptyList())
+    /** What the user said happened in recorded workouts: missed sets and stretches that were not exercise. */
+    val labels: StateFlow<List<WorkoutLabels.Label>> = _labels.asStateFlow()
     val catalog: List<ExerciseCatalog.Entry> = ExerciseCatalog.parse(catalogJson)
     private val catalogById = catalog.associateBy { it.id }
 
@@ -53,10 +58,45 @@ class ExerciseLibraryStore private constructor(directory: File, catalogJson: Str
 
     fun remove(id: String) = commit(ExerciseLibrary.removing(id, _entries.value))
 
-    /** Drop every set from one raw-data session, when the workout it belonged to is deleted. */
-    fun removeSession(sessionId: String) = commit(_entries.value.filter { it.sessionId != sessionId })
+    /** Drop every set and label from one raw-data session, when the workout it belonged to is deleted. */
+    fun removeSession(sessionId: String) {
+        commit(_entries.value.filter { it.sessionId != sessionId })
+        commitLabels(WorkoutLabels.removingSession(sessionId, _labels.value))
+    }
+
+    /** One workout's labels, earliest first. */
+    fun labelsIn(sessionId: String): List<WorkoutLabels.Label> = WorkoutLabels.inSession(sessionId, _labels.value)
+
+    /** Label a stretch of a workout: an exercise with its reps, or [exerciseId] null for not an exercise.
+     *  Replaces whatever label it overlaps. A set the detector found that the new label covers takes its
+     *  answer: named for an exercise, or dropped from the waiting list when it was not an exercise. A set
+     *  already named keeps its name. */
+    fun label(sessionId: String, startMs: Long, endMs: Long, exerciseId: String?, reps: Int) {
+        val added = WorkoutLabels.Label(java.util.UUID.randomUUID().toString().uppercase(), sessionId, startMs, endMs,
+            exerciseId, reps, System.currentTimeMillis() / 1000)
+        commitLabels(WorkoutLabels.adding(added, _labels.value))
+        for (found in _entries.value.filter { it.sessionId == sessionId }) {
+            if (WorkoutLabels.covering(sessionId, found.startMs, found.endMs, _labels.value)?.id != added.id) continue
+            if (exerciseId != null) name(found.id, exerciseId) else if (found.exerciseId == null) remove(found.id)
+        }
+    }
+
+    fun removeLabel(id: String) = commitLabels(WorkoutLabels.removing(id, _labels.value))
+
+    /** The `labels.json` a workout's raw-data export carries. */
+    fun labelsExport(sessionId: String): String = WorkoutLabels.encode(labelsIn(sessionId))
 
     fun accuracy(): ExerciseMatcher.Accuracy = ExerciseMatcher.leaveOneOut(ExerciseLibrary.examples(_entries.value))
+
+    @Synchronized
+    private fun commitLabels(next: List<WorkoutLabels.Label>) {
+        _labels.value = next
+        val staged = File(labelsFile.parentFile, ".${labelsFile.name}.tmp")
+        runCatching {
+            staged.writeText(WorkoutLabels.encode(next))
+            if (!staged.renameTo(labelsFile)) { labelsFile.delete(); staged.renameTo(labelsFile) }
+        }
+    }
 
     @Synchronized
     private fun commit(next: List<ExerciseLibrary.Entry>) {
