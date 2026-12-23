@@ -91,9 +91,12 @@ jobs:
           # host app aborts at launch on the x64 VMs ("MTLLoader ... Target device architecture is nil",
           # no GPU), before any test executes.
           # fork-testing-build.yml / fork-release.yml still use the Apple-silicon labels.
+          # One architecture only: a generic simulator destination otherwise compiles everything twice,
+          # x86_64 and arm64, and on 2026-12-23 that load cost the x64 VM its connection mid-compile
+          # ("The hosted runner lost communication with the server"). x86_64 is the host's own.
           - scheme: NOOPiOS
             destination: 'generic/platform=iOS Simulator'
-            extra_args: ''
+            extra_args: 'ARCHS=x86_64 ONLY_ACTIVE_ARCH=NO'
             runner: macos-26-intel
     steps:
       - name: Checkout
