@@ -43,7 +43,8 @@ final class WorkoutMotionRecorder: ObservableObject {
         case movement
         /// A set is under way and the matcher is not sure what it is.
         case analyzing
-        /// A set is under way and the matcher is sure: the exercise's catalog id.
+        /// A set is under way and the personal matcher, or failing that the general model, is sure: the
+        /// exercise's catalog id.
         case likely(String)
         /// A set is under way and it cannot tell what it is: nothing is named yet, or it is still unsure
         /// after `unsureAfterReps` reps.
@@ -62,7 +63,7 @@ final class WorkoutMotionRecorder: ObservableObject {
 
     /// A set the detector found. `endMs` is nil while it is still going. Once it ends, `libraryId` is its
     /// entry in `ExerciseLibraryStore` (nil when it was too short to fingerprint) and `suggestion` the
-    /// matcher's best guess at the time.
+    /// matcher's best guess at the time. `modelGuess` is the general model's catalog id, when it is sure.
     struct TrackedSet: Equatable {
         let number: Int
         var reps: Int
@@ -70,7 +71,14 @@ final class WorkoutMotionRecorder: ObservableObject {
         var endMs: Int64?
         var libraryId: String?
         var suggestion: ExerciseMatcher.Match?
+        var modelGuess: String?
     }
+
+    /// The bundled general exercise model, read once; nil if the file is missing or unreadable, and then
+    /// only the personal matcher guesses.
+    static let exerciseNet: ExerciseNet? = Bundle.main.url(forResource: "ExerciseNet", withExtension: "bin")
+        .flatMap { try? Data(contentsOf: $0) }.flatMap(ExerciseNet.load)
+    private var tracker = WorkoutMotionRecorder.exerciseNet.map(ExerciseNet.Tracker.init(net:))
 
     private var detector = RepDetector()
     /// The last 10 minutes of 6-axis points, for fingerprinting a set when it ends.
@@ -155,7 +163,12 @@ final class WorkoutMotionRecorder: ObservableObject {
         if let columns = Whoop5RawImu.rawColumns(frame) {
             points.append(contentsOf: ExerciseMatcher.points(baseTs: Int64(ts), columns: columns))
             if points.count > Self.pointsKept { points.removeFirst(points.count - Self.pointsKept) }
+            tracker?.add(baseTs: Int64(ts), columns: columns)
             apply(detector.ingest(baseTs: Int64(ts), columns: columns))
+            if var set = currentSet, set.modelGuess != tracker?.guess?.suggestedId {
+                set.modelGuess = tracker?.guess?.suggestedId
+                currentSet = set
+            }
         }
         updatePhase(nowMs: Int64(ts) * 1_000 + 999)
     }
@@ -174,6 +187,8 @@ final class WorkoutMotionRecorder: ObservableObject {
         if let set = currentSet {
             if let guess = set.suggestion, guess.confident {
                 next = .likely(guess.exerciseId)
+            } else if let id = set.modelGuess {
+                next = .likely(id)
             } else if !library.hasNamedExercises || set.reps >= Self.unsureAfterReps {
                 next = .unknown
             } else {
@@ -196,6 +211,7 @@ final class WorkoutMotionRecorder: ObservableObject {
 
     private func resetTracking() {
         detector = RepDetector()
+        tracker = Self.exerciseNet.map(ExerciseNet.Tracker.init(net:))
         currentSet = nil
         finishedSets = []
         points = []
@@ -222,6 +238,7 @@ final class WorkoutMotionRecorder: ObservableObject {
             case .setStart:
                 currentSet = TrackedSet(number: event.set, reps: 0, startMs: event.atMs, endMs: nil)
                 repTimes = []
+                tracker?.startSet(atMs: event.atMs)
             case .rep:
                 currentSet?.reps = event.reps
                 repTimes.append(event.atMs)
@@ -230,6 +247,8 @@ final class WorkoutMotionRecorder: ObservableObject {
                 guard var set = currentSet else { continue }
                 set.reps = event.reps
                 set.endMs = event.atMs
+                tracker?.endSet()
+                set.modelGuess = tracker?.guess?.suggestedId
                 if let sessionId, let vector = ExerciseMatcher.fingerprint(points: points, repMs: repTimes) {
                     let entry = ExerciseLibrary.Entry(
                         id: UUID().uuidString, exerciseId: nil, createdAt: event.atMs / 1000, namedAt: nil,

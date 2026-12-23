@@ -3,6 +3,7 @@ package com.noop.ui
 import android.content.Context
 import com.noop.analytics.ExerciseLibrary
 import com.noop.analytics.ExerciseMatcher
+import com.noop.analytics.ExerciseNet
 import com.noop.analytics.RepDetector
 import com.noop.ble.WhoopBleClient
 import com.noop.protocol.Whoop5RawImu
@@ -44,6 +45,8 @@ object WorkoutMotionRecorder {
         val libraryId: String? = null,
         /** The matcher's best guess when it ended. */
         val suggestion: ExerciseMatcher.Match? = null,
+        /** The general model's catalog id, when it is sure. */
+        val modelGuess: String? = null,
     )
 
     private val _currentSet = MutableStateFlow<TrackedSet?>(null)
@@ -62,7 +65,8 @@ object WorkoutMotionRecorder {
         object Movement : Phase()
         /** A set is under way and the matcher is not sure what it is. */
         object Analyzing : Phase()
-        /** A set is under way and the matcher is sure: the exercise's catalog id. */
+        /** A set is under way and the personal matcher, or failing that the general model, is sure: the
+         *  exercise's catalog id. */
         data class Likely(val exerciseId: String) : Phase()
         /** A set is under way and it cannot tell what it is: nothing is named yet, or it is still unsure
          *  after [UNSURE_AFTER_REPS] reps. */
@@ -90,6 +94,18 @@ object WorkoutMotionRecorder {
     private val repTimes = ArrayList<Long>()
     private const val POINTS_KEPT = 10 * 60 * RepDetector.POINTS_PER_SECOND
     private var library: ExerciseLibraryStore? = null
+    /** The bundled general exercise model, read on first start; null if the asset is missing or
+     *  unreadable, and then only the personal matcher guesses. */
+    private var exerciseNet: ExerciseNet? = null
+    private var tracker: ExerciseNet.Tracker? = null
+
+    private fun loadNet(context: Context) {
+        if (exerciseNet == null) {
+            exerciseNet = runCatching { context.assets.open("exercise_net.bin").use { it.readBytes() } }
+                .getOrNull()?.let { ExerciseNet.load(it) }
+        }
+        if (tracker == null) tracker = exerciseNet?.let { ExerciseNet.Tracker(it) }
+    }
 
     fun isEnabled(context: Context): Boolean = NoopPrefs.of(context).getBoolean(ENABLED_KEY, false)
 
@@ -115,6 +131,7 @@ object WorkoutMotionRecorder {
         library = ExerciseLibraryStore.from(context)
         _envelope.value = emptyList()
         resetTracking()
+        loadNet(context)
         _sessionId.value = id
     }
 
@@ -125,6 +142,7 @@ object WorkoutMotionRecorder {
         if (!bonded) return
         val id = _sessionId.value ?: ownActiveSession(context)?.also { _sessionId.value = it } ?: return
         if (library == null) library = ExerciseLibraryStore.from(context)
+        loadNet(context)
         ble.startGroundTruthImuCapture(id)
     }
 
@@ -161,7 +179,11 @@ object WorkoutMotionRecorder {
         val columns = Whoop5RawImu.rawColumns(frame) ?: return
         points.addAll(ExerciseMatcher.points(ts, columns))
         if (points.size > POINTS_KEPT) points.subList(0, points.size - POINTS_KEPT).clear()
+        tracker?.add(ts, columns)
         apply(detector.ingest(ts, columns))
+        val live = _currentSet.value
+        val modelGuess = tracker?.guess?.suggestedId
+        if (live != null && live.modelGuess != modelGuess) _currentSet.value = live.copy(modelGuess = modelGuess)
         updatePhase(ts * 1_000L + 999L)
     }
 
@@ -185,6 +207,7 @@ object WorkoutMotionRecorder {
         _phase.value = when {
             set != null -> when {
                 guess != null && guess.confident -> Phase.Likely(guess.exerciseId)
+                set.modelGuess != null -> Phase.Likely(set.modelGuess)
                 store == null || !store.hasNamedExercises || set.reps >= UNSURE_AFTER_REPS -> Phase.Unknown
                 else -> Phase.Analyzing
             }
@@ -199,6 +222,7 @@ object WorkoutMotionRecorder {
 
     private fun resetTracking() {
         detector = RepDetector()
+        tracker = exerciseNet?.let { ExerciseNet.Tracker(it) }
         _currentSet.value = null
         _finishedSets.value = emptyList()
         points.clear()
@@ -216,6 +240,7 @@ object WorkoutMotionRecorder {
                 RepDetector.Kind.SET_START -> {
                     _currentSet.value = TrackedSet(event.set, 0, event.atMs, null)
                     repTimes.clear()
+                    tracker?.startSet(event.atMs)
                 }
                 RepDetector.Kind.REP -> {
                     _currentSet.value = _currentSet.value?.copy(reps = event.reps)
@@ -224,7 +249,8 @@ object WorkoutMotionRecorder {
                 }
                 RepDetector.Kind.SET_END -> {
                     var set = _currentSet.value ?: continue
-                    set = set.copy(reps = event.reps, endMs = event.atMs)
+                    tracker?.endSet()
+                    set = set.copy(reps = event.reps, endMs = event.atMs, modelGuess = tracker?.guess?.suggestedId)
                     val sessionId = _sessionId.value
                     val store = library
                     val vector = ExerciseMatcher.fingerprint(points, repTimes)
