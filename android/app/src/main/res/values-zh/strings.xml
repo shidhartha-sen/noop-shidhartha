@@ -3119,4 +3119,24 @@
     <string name="workout_motion_settings_blurb">在训练期间记录手环的动作，这是识别动作和计数的第一步。</string>
     <string name="workout_motion_toggle">记录训练动作</string>
     <string name="workout_motion_toggle_detail">训练进行时显示实时动作图，并将记录保存在此设备上。记录期间手环耗电更多。记录会出现在测试中心的“5/MG 原始数据采集器”中，可在那里导出或删除。</string>
+    <string name="label_recorded_workouts">已记录的训练</string>
+    <string name="label_recorded_empty">你记录的训练会显示在这里。打开一个即可补上漏掉的组，或划掉不是锻炼的组。</string>
+    <string name="label_title">标注训练</string>
+    <string name="label_strip_hint">轻点一段动作即可选中，或拖动选择任意一段。</string>
+    <string name="label_strip_description">训练动作</string>
+    <string name="label_found_header">识别出的组</string>
+    <string name="label_found_empty">此训练中未识别出任何组。</string>
+    <string name="label_mine_header">你的标注</string>
+    <string name="label_mine_empty">尚未标注任何内容。</string>
+    <string name="label_nothing_selected">未选择</string>
+    <string name="label_clear">清除</string>
+    <string name="label_as_exercise">标注为锻炼</string>
+    <string name="label_not_exercise">不是锻炼</string>
+    <string name="label_no_name">尚未命名</string>
+    <string name="label_exercise">锻炼</string>
+    <string name="label_choose">选择</string>
+    <string name="label_save">保存</string>
+    <string name="label_delete">删除标注</string>
+    <string name="label_fewer_reps">减少次数</string>
+    <string name="label_more_reps">增加次数</string>
 </resources>

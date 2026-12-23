@@ -3165,4 +3165,24 @@
     <string name="workout_motion_settings_blurb">Zeichnet die Bewegung deines Bands während eines Trainings auf, der erste Schritt dazu, Übungen zu erkennen und Wiederholungen zu zählen.</string>
     <string name="workout_motion_toggle">Trainingsbewegung aufzeichnen</string>
     <string name="workout_motion_toggle_detail">Zeigt während eines Trainings eine Live-Bewegungskurve und speichert die Aufzeichnung auf diesem Gerät. Verbraucht während der Aufzeichnung mehr Akku des Bands. Aufzeichnungen findest du im Testzentrum unter 5/MG-Rohdaten-Collector, wo du sie exportieren oder löschen kannst.</string>
+    <string name="label_recorded_workouts">Aufgezeichnete Trainings</string>
+    <string name="label_recorded_empty">Trainings, die du aufzeichnest, erscheinen hier. Öffne eines, um einen verpassten Satz hinzuzufügen oder einen zu streichen, der keine Übung war.</string>
+    <string name="label_title">Training beschriften</string>
+    <string name="label_strip_hint">Tippe auf einen Bewegungsabschnitt, um ihn auszuwählen, oder ziehe über einen beliebigen Bereich.</string>
+    <string name="label_strip_description">Trainingsbewegung</string>
+    <string name="label_found_header">Erkannte Sätze</string>
+    <string name="label_found_empty">In diesem Training wurden keine Sätze erkannt.</string>
+    <string name="label_mine_header">Deine Beschriftungen</string>
+    <string name="label_mine_empty">Noch nichts beschriftet.</string>
+    <string name="label_nothing_selected">Nichts ausgewählt</string>
+    <string name="label_clear">Aufheben</string>
+    <string name="label_as_exercise">Als Übung beschriften</string>
+    <string name="label_not_exercise">Keine Übung</string>
+    <string name="label_no_name">Noch kein Name</string>
+    <string name="label_exercise">Übung</string>
+    <string name="label_choose">Auswählen</string>
+    <string name="label_save">Speichern</string>
+    <string name="label_delete">Beschriftung löschen</string>
+    <string name="label_fewer_reps">Weniger Wiederholungen</string>
+    <string name="label_more_reps">Mehr Wiederholungen</string>
 </resources>

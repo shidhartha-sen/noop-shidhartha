@@ -3144,4 +3144,24 @@
     <string name="workout_motion_settings_blurb">Grava o movimento da tua pulseira durante um treino, o primeiro passo para reconhecer exercícios e contar repetições.</string>
     <string name="workout_motion_toggle">Gravar o movimento do treino</string>
     <string name="workout_motion_toggle_detail">Mostra um gráfico de movimento em tempo real durante o treino e guarda a gravação neste dispositivo. Gasta mais bateria da pulseira durante a gravação. As gravações aparecem no Centro de testes, em Recolha de dados em bruto 5/MG, onde as podes exportar ou apagar.</string>
+    <string name="label_recorded_workouts">Treinos gravados</string>
+    <string name="label_recorded_empty">Os treinos que gravas aparecem aqui. Abre um para adicionar uma série que falhou ou riscar uma que não foi exercício.</string>
+    <string name="label_title">Etiquetar treino</string>
+    <string name="label_strip_hint">Toca num trecho de movimento para o selecionar, ou arrasta sobre qualquer trecho.</string>
+    <string name="label_strip_description">Movimento do treino</string>
+    <string name="label_found_header">Séries detetadas</string>
+    <string name="label_found_empty">Não detetou séries neste treino.</string>
+    <string name="label_mine_header">As tuas etiquetas</string>
+    <string name="label_mine_empty">Ainda nada etiquetado.</string>
+    <string name="label_nothing_selected">Nada selecionado</string>
+    <string name="label_clear">Limpar</string>
+    <string name="label_as_exercise">Etiquetar como exercício</string>
+    <string name="label_not_exercise">Não é exercício</string>
+    <string name="label_no_name">Ainda sem nome</string>
+    <string name="label_exercise">Exercício</string>
+    <string name="label_choose">Escolher</string>
+    <string name="label_save">Guardar</string>
+    <string name="label_delete">Apagar etiqueta</string>
+    <string name="label_fewer_reps">Menos repetições</string>
+    <string name="label_more_reps">Mais repetições</string>
 </resources>

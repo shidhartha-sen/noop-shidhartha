@@ -3120,4 +3120,24 @@
     <string name="workout_motion_settings_blurb">Registra il movimento della fascia durante un allenamento, il primo passo per riconoscere gli esercizi e contare le ripetizioni.</string>
     <string name="workout_motion_toggle">Registra il movimento dell\'allenamento</string>
     <string name="workout_motion_toggle_detail">Mostra un grafico del movimento in tempo reale durante l\'allenamento e salva la registrazione su questo dispositivo. Consuma più batteria della fascia durante la registrazione. Le registrazioni compaiono in Centro test, sotto Raccoglitore dati grezzi 5/MG, dove puoi esportarle o eliminarle.</string>
+    <string name="label_recorded_workouts">Allenamenti registrati</string>
+    <string name="label_recorded_empty">Gli allenamenti che registri compaiono qui. Aprine uno per aggiungere una serie mancata o eliminare una che non era esercizio.</string>
+    <string name="label_title">Etichetta allenamento</string>
+    <string name="label_strip_hint">Tocca un tratto di movimento per selezionarlo, o trascina su qualsiasi tratto.</string>
+    <string name="label_strip_description">Movimento dell’allenamento</string>
+    <string name="label_found_header">Serie trovate</string>
+    <string name="label_found_empty">Nessuna serie trovata in questo allenamento.</string>
+    <string name="label_mine_header">Le tue etichette</string>
+    <string name="label_mine_empty">Ancora nessuna etichetta.</string>
+    <string name="label_nothing_selected">Nessuna selezione</string>
+    <string name="label_clear">Annulla selezione</string>
+    <string name="label_as_exercise">Etichetta come esercizio</string>
+    <string name="label_not_exercise">Non è un esercizio</string>
+    <string name="label_no_name">Ancora senza nome</string>
+    <string name="label_exercise">Esercizio</string>
+    <string name="label_choose">Scegli</string>
+    <string name="label_save">Salva</string>
+    <string name="label_delete">Elimina etichetta</string>
+    <string name="label_fewer_reps">Meno ripetizioni</string>
+    <string name="label_more_reps">Più ripetizioni</string>
 </resources>

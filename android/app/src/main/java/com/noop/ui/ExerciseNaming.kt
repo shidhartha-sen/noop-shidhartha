@@ -53,9 +53,10 @@ import java.util.Locale
 // with the matcher's best guesses on top. Picking one asks for a confirmation first, because every named
 // set teaches the matcher, and a wrong name teaches it wrong. Twin of Swift `ExerciseNaming.swift`.
 
-/** Pick the exercise a detected set was. [entryId] is its [ExerciseLibraryStore] entry. */
+/** Pick the exercise a detected set was. [entryId] is its [ExerciseLibraryStore] entry. With [onChoose]
+ *  set the pick is handed back instead, for labelling a stretch the detector never made a set of. */
 @Composable
-fun ExercisePickerDialog(entryId: String, onDismiss: () -> Unit) {
+fun ExercisePickerDialog(entryId: String?, onDismiss: () -> Unit, onChoose: ((String) -> Unit)? = null) {
     val context = LocalContext.current
     val library = remember { ExerciseLibraryStore.from(context) }
     val entries by library.entries.collectAsState()
@@ -78,7 +79,7 @@ fun ExercisePickerDialog(entryId: String, onDismiss: () -> Unit) {
                         style = NoopType.headline, color = Palette.textPrimary,
                         modifier = Modifier.weight(1f),
                     )
-                    if (entry?.exerciseId != null) {
+                    if (entryId != null && entry?.exerciseId != null) {
                         TextButton(onClick = { library.name(entryId, null); onDismiss() }) {
                             Text(stringResource(R.string.exercise_clear_name), style = NoopType.body, color = Palette.statusCritical)
                         }
@@ -132,7 +133,7 @@ fun ExercisePickerDialog(entryId: String, onDismiss: () -> Unit) {
             text = { Text(stringResource(R.string.exercise_confirm_body), style = NoopType.subhead, color = Palette.textSecondary) },
             confirmButton = {
                 TextButton(onClick = {
-                    library.name(entryId, pick.id)
+                    if (onChoose != null) onChoose(pick.id) else if (entryId != null) library.name(entryId, pick.id)
                     chosen = null
                     onDismiss()
                 }) { Text(stringResource(R.string.exercise_confirm_action), style = NoopType.body, color = Palette.accent) }
@@ -194,6 +195,12 @@ fun ExerciseLibraryDialog(onDismiss: () -> Unit) {
     val entries by library.entries.collectAsState()
     var naming by remember { mutableStateOf<String?>(null) }
     var openExercise by remember { mutableStateOf<String?>(null) }
+    var openWorkout by remember { mutableStateOf<com.noop.testcentre.GroundTruthCollector.SessionSummary?>(null) }
+    val recorded = remember {
+        com.noop.testcentre.GroundTruthCollector.from(context).sessions()
+            .filter { !it.active && it.endedAtMs != null && it.comment.startsWith(WorkoutMotionRecorder.COMMENT_PREFIX) }
+            .sortedByDescending { it.startedAtMs }
+    }
 
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         Surface(modifier = Modifier.fillMaxSize(), color = Palette.surfaceBase) {
@@ -270,6 +277,7 @@ fun ExerciseLibraryDialog(onDismiss: () -> Unit) {
                                 HorizontalDivider(color = Palette.hairline, modifier = Modifier.padding(start = Metrics.screenPadding))
                             }
                         }
+                        recordedWorkoutsSection(recorded) { openWorkout = it }
                     }
                 }
             }
@@ -277,6 +285,7 @@ fun ExerciseLibraryDialog(onDismiss: () -> Unit) {
     }
 
     naming?.let { id -> ExercisePickerDialog(entryId = id, onDismiss = { naming = null }) }
+    openWorkout?.let { session -> WorkoutLabelDialog(session = session, onDismiss = { openWorkout = null }) }
 }
 
 /** One kept set: when it was and how many reps, with a delete button. */
