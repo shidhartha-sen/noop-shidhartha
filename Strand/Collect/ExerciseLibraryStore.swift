@@ -82,11 +82,22 @@ final class ExerciseLibraryStore: ObservableObject {
 
     /// Label a stretch of a workout: an exercise with its reps, or `exerciseId` nil for not an exercise.
     /// Replaces whatever label it overlaps.
+    /// A set the detector found that the new label covers takes its answer: named for an exercise, or
+    /// dropped from the waiting list when it was not an exercise. A set already named keeps its name.
     func label(sessionId: String, startMs: Int64, endMs: Int64, exerciseId: String?, reps: Int) {
-        commitLabels(WorkoutLabels.adding(
-            .init(id: UUID().uuidString, sessionId: sessionId, startMs: startMs, endMs: endMs,
-                  exerciseId: exerciseId, reps: reps, createdAt: Int64(Date().timeIntervalSince1970)),
-            to: labels))
+        let added = WorkoutLabels.Label(id: UUID().uuidString, sessionId: sessionId, startMs: startMs, endMs: endMs,
+                                        exerciseId: exerciseId, reps: reps,
+                                        createdAt: Int64(Date().timeIntervalSince1970))
+        commitLabels(WorkoutLabels.adding(added, to: labels))
+        for found in entries where found.sessionId == sessionId {
+            guard WorkoutLabels.covering(sessionId: sessionId, startMs: found.startMs, endMs: found.endMs,
+                                         in: labels)?.id == added.id else { continue }
+            if let exerciseId {
+                name(found.id, as: exerciseId)
+            } else if found.exerciseId == nil {
+                remove(found.id)
+            }
+        }
     }
 
     func removeLabel(_ id: String) { commitLabels(WorkoutLabels.removing(id, from: labels)) }
