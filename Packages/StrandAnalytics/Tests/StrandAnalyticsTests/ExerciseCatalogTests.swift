@@ -33,14 +33,14 @@ final class ExerciseCatalogTests: XCTestCase {
     }
 
     static let expected = """
-count 766
-[] 766: burpees,pullups,3-4-sit-up,ab-crunch-machine,ab-roller
+count 774
+[] 774: burpees,pullups,3-4-sit-up,ab-crunch-machine,ab-roller
 [push up] 21: push-up-to-side-plank,push-up-wide,push-ups-close-triceps-position,push-ups-with-feet-elevated,push-ups-with-feet-on-an-exercise-ball
 [curl] 69: alternate-hammer-curl,alternate-incline-dumbbell-curl,ball-leg-curl,barbell-curl,barbell-curls-lying-against-an-incline
 [Bench Press] 21: bench-press-powerlifting,bench-press-with-bands,bench-press-with-chains,barbell-bench-press-medium-grip,barbell-guillotine-bench-press
-[squat] 55: squat-jerk,squat-with-bands,squat-with-chains,squat-with-plate-movers,squats-with-bands
+[squat] 56: squat-jerk,squat-with-bands,squat-with-chains,squat-with-plate-movers,squats-with-bands
 [jumping] 2: jumping-jacks,rope-jumping
-[dumbbell row] 6: bent-over-two-dumbbell-row,bent-over-two-dumbbell-row-with-palms-in,dumbbell-incline-row,dumbbell-one-arm-upright-row,one-arm-dumbbell-row
+[dumbbell row] 7: bent-over-two-dumbbell-row,bent-over-two-dumbbell-row-with-palms-in,dumbbell-deadlift-row,dumbbell-incline-row,dumbbell-one-arm-upright-row
 [zzz] 0: 
 [Pull-Up] 8: pullups,band-assisted-pull-up,rocky-pull-ups-pulldowns,scapular-pull-up,seated-two-arm-palms-up-low-pulley-wrist-curl
 """

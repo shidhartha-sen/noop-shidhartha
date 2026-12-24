@@ -121,13 +121,13 @@ final class ExerciseNetTests: XCTestCase {
         XCTAssertEqual(net.labels.count, 38)
         XCTAssertEqual(net.window, 250)
         XCTAssertEqual(net.hop, 125)
-        XCTAssertEqual(net.labels.filter { $0.catalogId != nil }.count, 29)
+        XCTAssertEqual(net.labels.filter { $0.catalogId != nil }.count, 37)
         XCTAssertTrue(net.labels.contains { $0.name == ExerciseNet.restLabel && $0.catalogId == nil })
         let g = try XCTUnwrap(Self.track(net, seconds: 8).guess)
         XCTAssertEqual(g.windows, 2)
         XCTAssertEqual(g.classIndex, 28)
         XCTAssertEqual(g.label.name, "Side plank")
         XCTAssertEqual(g.probability, 0.8997304718553049, accuracy: 1e-9)
-        XCTAssertNil(g.suggestedId)   // no catalog entry for it
+        XCTAssertEqual(g.suggestedId, "side-plank")
     }
 }

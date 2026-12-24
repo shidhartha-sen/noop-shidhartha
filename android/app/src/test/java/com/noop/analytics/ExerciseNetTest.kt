@@ -124,14 +124,14 @@ class ExerciseNetTest {
         assertEquals(38, net.labels.size)
         assertEquals(250, net.window)
         assertEquals(125, net.hop)
-        assertEquals(29, net.labels.count { it.catalogId != null })
+        assertEquals(37, net.labels.count { it.catalogId != null })
         assertTrue(net.labels.any { it.name == ExerciseNet.REST_LABEL && it.catalogId == null })
         val g = get(track(net, 8).guess)
         assertEquals(2, g.windows)
         assertEquals(28, g.classIndex)
         assertEquals("Side plank", g.label.name)
         assertEquals(0.8997304718553049, g.probability, 1e-9)
-        assertNull(g.suggestedId)
+        assertEquals("side-plank", g.suggestedId)
     }
 
     /** Android and Apple ship the same model file. */
