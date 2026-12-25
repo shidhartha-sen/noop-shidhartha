@@ -113,12 +113,12 @@ private fun CoachModelCard(vm: CoachViewModel) {
     val availableModels by vm.availableModels.collectAsStateWithLifecycle()
     val refreshingModels by vm.refreshingModels.collectAsStateWithLifecycle()
 
-    NoopCard(padding = 14.dp, tint = Palette.chargeColor) {
+    NoopCard(padding = Metrics.cardPadding, tint = Palette.chargeColor) {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     uiString(R.string.l10n_coach_screen_provider_displayname_model_8b39f761, provider.displayName, model),
-                    style = NoopType.subhead, color = Palette.textPrimary,
+                    style = NoopType.headline, color = Palette.textPrimary,
                     modifier = Modifier.weight(1f),
                 )
                 RefreshModelsButton(
@@ -157,10 +157,10 @@ private fun CoachModelCard(vm: CoachViewModel) {
 private fun CoachConsentCard(vm: CoachViewModel) {
     val context = LocalContext.current
     val consent by vm.consent.collectAsStateWithLifecycle()
-    NoopCard(padding = 14.dp, tint = Palette.chargeColor) {
+    NoopCard(padding = Metrics.cardPadding, tint = Palette.chargeColor) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(uiString(R.string.l10n_coach_screen_let_the_coach_use_my_data_405d1188), style = NoopType.subhead, color = Palette.textPrimary)
+            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Metrics.labelGap)) {
+                Text(uiString(R.string.l10n_coach_screen_let_the_coach_use_my_data_405d1188), style = NoopType.headline, color = Palette.textPrimary)
                 Text(
                     if (consent) uiString(R.string.coach_consent_on)
                     else uiString(R.string.coach_consent_off),
@@ -188,11 +188,11 @@ private fun MorningBriefCard(vm: CoachViewModel) {
     val generating by vm.briefGenerating.collectAsStateWithLifecycle()
     val status by vm.briefStatus.collectAsStateWithLifecycle()
 
-    NoopCard(padding = 14.dp, tint = Palette.chargeColor) {
-        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    NoopCard(padding = Metrics.cardPadding, tint = Palette.chargeColor) {
+        Column(verticalArrangement = Arrangement.spacedBy(Metrics.gap)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    Text(stringResource(R.string.coach_morning_brief), style = NoopType.subhead, color = Palette.textPrimary)
+                Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Metrics.labelGap)) {
+                    Text(stringResource(R.string.coach_morning_brief), style = NoopType.headline, color = Palette.textPrimary)
                     Text(
                         if (enabled)
                             stringResource(R.string.coach_morning_brief_desc)
@@ -207,7 +207,7 @@ private fun MorningBriefCard(vm: CoachViewModel) {
             }
             if (enabled) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(stringResource(R.string.coach_morning_brief_time), style = NoopType.subhead, color = Palette.textPrimary, modifier = Modifier.weight(1f))
+                    Text(stringResource(R.string.coach_morning_brief_time), style = NoopType.headline, color = Palette.textPrimary, modifier = Modifier.weight(1f))
                     TimeChip(
                         minutes = minutes,
                         accessibilityLabel = "Morning brief time",
@@ -249,7 +249,7 @@ private fun CoachInstructions(vm: CoachViewModel) {
     // green, which the plain (non --ci) run does not check.
     val collapseLabel = uiString(R.string.l10n_coach_settings_screen_collapse_coach_instructions_0933974a)
     val editLabel = uiString(R.string.l10n_coach_settings_screen_edit_coach_instructions_63a38c3a)
-    NoopCard(padding = 14.dp, tint = Palette.chargeColor) {
+    NoopCard(padding = Metrics.cardPadding, tint = Palette.chargeColor) {
         Column(verticalArrangement = Arrangement.spacedBy(if (expanded) 10.dp else 0.dp)) {
             Row(
                 modifier = Modifier
@@ -263,8 +263,8 @@ private fun CoachInstructions(vm: CoachViewModel) {
                     },
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    Text(uiString(R.string.l10n_coach_screen_coach_instructions_28a07975), style = NoopType.subhead, color = Palette.textPrimary)
+                Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Metrics.labelGap)) {
+                    Text(uiString(R.string.l10n_coach_screen_coach_instructions_28a07975), style = NoopType.headline, color = Palette.textPrimary)
                     Text(
                         if (hasCustom) uiString(R.string.l10n_coach_settings_screen_customised_your_edited_instructions_frame_every_reply_bab91200)
                         else uiString(R.string.l10n_coach_settings_screen_edit_how_the_coach_thinks_and_talks_takes_5104835d),

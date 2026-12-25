@@ -8,10 +8,7 @@ import SwiftUI
 // and a hub row read as one list. These are the shared pieces; the screen decides which rows exist and
 // where each one goes. Mirrors the Android `SettingsHubGroup` / `SettingsHubRow` in SettingsComponents.kt.
 //
-// Measured from the reference card (2026-12-19): a 30 pt tile 16 pt in from the card edge, text 16 pt
-// after it, a 17 pt semibold title over a 15 pt secondary line, an 80 pt row with a description and a
-// 66 pt row without, and a hairline that runs 12 pt in from BOTH card edges rather than starting under
-// the text.
+// Group related actions inside one control surface with inset dividers.
 
 public extension NoopMetrics {
     /// Side of the filled icon tile on a Settings hub row.
@@ -19,7 +16,7 @@ public extension NoopMetrics {
     /// Corner radius of that tile: a rounded square, not a circle.
     static let settingsTileRadius: CGFloat = 7
     /// Minimum row height, so a row with no description still reads as a full row.
-    static let settingsRowMinHeight: CGFloat = 66
+    static let settingsRowMinHeight: CGFloat = rowMinHeight
     /// Inset of the hairline between rows, from each card edge.
     static let settingsDividerInset: CGFloat = space3
 }
@@ -70,9 +67,9 @@ public struct SettingsHubRowLabel: View {
     }
 
     public var body: some View {
-        HStack(spacing: NoopMetrics.space4) {
+        HStack(spacing: NoopMetrics.gap) {
             SettingsTileIcon(systemImage: systemImage, tint: tint)
-            VStack(alignment: .leading, spacing: NoopMetrics.space1) {
+            VStack(alignment: .leading, spacing: NoopMetrics.labelGap) {
                 Text(title)
                     .font(StrandFont.headline)
                     .foregroundStyle(StrandPalette.textPrimary)
@@ -90,9 +87,7 @@ public struct SettingsHubRowLabel: View {
                 .foregroundStyle(StrandPalette.textTertiary)
                 .accessibilityHidden(true)
         }
-        .padding(.vertical, NoopMetrics.space4)
-        .frame(minHeight: NoopMetrics.settingsRowMinHeight)
-        .padding(.horizontal, NoopMetrics.space4)
+        .noopRowInsets()
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.isButton)
@@ -111,10 +106,7 @@ public struct SettingsHubGroup<Content: View>: View {
         VStack(spacing: 0) {
             content()
         }
-        .background(
-            RoundedRectangle(cornerRadius: NoopMetrics.cardRadius, style: .continuous)
-                .fill(StrandPalette.cardFlat)
-        )
+        .noopControlSurface()
         .clipShape(RoundedRectangle(cornerRadius: NoopMetrics.cardRadius, style: .continuous))
     }
 }
