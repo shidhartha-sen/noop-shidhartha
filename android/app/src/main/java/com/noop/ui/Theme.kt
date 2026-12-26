@@ -247,14 +247,6 @@ object Palette {
     /** Gauge-tip / sparkline-head core — white on dark, deep ink on light. */
     val tipCore get() = active.tipCore
 
-    /** The drawn fitness band on the live workout screen: black strap, glossy sensor face, the edge that keeps
-     *  both visible on a dark canvas, and the violet status light. Scheme-invariant. Twin of Swift
-     *  `StrandPalette.band*`. */
-    val bandStrap = Color(0xFF1C1D22)
-    val bandFace = Color(0xFF0A0A0D)
-    val bandEdge = Color(0xFF43444C)
-    val bandLight = Color(0xFFB8A6FF)
-
     // MARK: - Sampling helpers (mirror StrandPalette.sample / recoveryColor)
 
     /** Linear-interpolate two colors in sRGB space (matches StrandPalette.interpolate). */

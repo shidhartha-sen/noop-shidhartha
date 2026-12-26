@@ -374,14 +374,6 @@ public enum StrandPalette {
     /// 150° titanium ramp for tiles / avatars / icon plates.
     public static let titaniumGradient = Gradient(colors: [titaniumTop, titaniumMid, titaniumLow, titaniumDeep])
 
-    /// The drawn fitness band on the live workout screen: a black strap, the glossy sensor face, the edge
-    /// that keeps both visible on a dark canvas, and the violet status light. Scheme-invariant, since the
-    /// band is black in either theme. Twin of Android `Palette.band*`.
-    public static let bandStrap     = Color(hex: "#1C1D22")
-    public static let bandFace      = Color(hex: "#0A0A0D")
-    public static let bandEdge      = Color(hex: "#43444C")
-    public static let bandLight     = Color(hex: "#B8A6FF")
-
     // MARK: - Sampling helpers
 
     /// Sample the recovery gradient (bronze → champagne) at a recovery score 0...100.

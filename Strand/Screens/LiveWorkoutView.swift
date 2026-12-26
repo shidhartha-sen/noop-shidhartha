@@ -617,7 +617,7 @@ private struct DistancePaceRowIfPresent: View {
 
 /// While workout motion records, the live screen's hero and nearly all of it: the rep count of the set in
 /// progress, huge, over a faded line of the strap's motion, with the exercise's name under it. Tapping the
-/// name changes it. Before a set starts, a drawing of a strap stands in for the count. Shows `fallback`,
+/// name changes it. Before a set starts, a picture of a band stands in for the count. Shows `fallback`,
 /// the usual time and heart-rate stack, when nothing is recording. Twin of Android's `WorkoutMotionHero`.
 private struct WorkoutMotionHeroOr: View {
     @ObservedObject var recorder: WorkoutMotionRecorder
@@ -663,8 +663,11 @@ private struct WorkoutMotionHeroOr: View {
                     .buttonStyle(.plain)
                     .lineLimit(1).minimumScaleFactor(0.7)
                 } else {
-                    StrapGlyph()
-                        .frame(height: 150)
+                    // A picture of a band stands in for the count until a set is detected.
+                    Image("WorkoutBand")
+                        .resizable()
+                        .scaledToFit()
+                        .frame(height: 180)
                         .padding(.vertical, NoopMetrics.space2)
                         .accessibilityHidden(true)
                     Group {
@@ -697,37 +700,6 @@ private struct HiddenWhileMotionRecording: View {
 
     var body: some View {
         if !recorder.isRecording { content }
-    }
-}
-
-/// A drawing of a black fitness band at a three-quarter angle: the loop of the strap behind, the glossy
-/// sensor on its front and a violet status light. Stands in for the rep count before a set starts. Drawn,
-/// not an image file. Twin of Android's `StrapGlyph`.
-private struct StrapGlyph: View {
-    var body: some View {
-        Canvas { context, size in
-            let w = size.width, h = size.height
-            // The strap's loop, a thick ring, with a hairline edge so it reads on a dark canvas too.
-            let loopRect = CGRect(x: w * 0.30, y: h * 0.06, width: w * 0.56, height: h * 0.88)
-            let band = w * 0.16
-            context.stroke(Path(ellipseIn: loopRect), with: .color(StrandPalette.bandEdge), lineWidth: band + 2)
-            context.stroke(Path(ellipseIn: loopRect), with: .color(StrandPalette.bandStrap), lineWidth: band)
-            // The sensor: a tall rounded slab over the front of the loop, lit from the top left.
-            let face = CGRect(x: w * 0.12, y: h * 0.18, width: w * 0.38, height: h * 0.64)
-            let slab = Path(roundedRect: face, cornerRadius: w * 0.09, style: .continuous)
-            context.fill(slab, with: .linearGradient(
-                Gradient(colors: [StrandPalette.bandEdge, StrandPalette.bandFace, StrandPalette.bandFace]),
-                startPoint: CGPoint(x: face.minX, y: face.minY), endPoint: CGPoint(x: face.maxX, y: face.maxY)))
-            context.stroke(slab, with: .color(StrandPalette.bandEdge), lineWidth: 1.5)
-            // The status light, with a soft glow.
-            let light = CGRect(x: w * 0.24, y: h * 0.70, width: w * 0.14, height: h * 0.022)
-            var glow = context
-            glow.addFilter(.blur(radius: h * 0.02))
-            glow.fill(Path(roundedRect: light.insetBy(dx: -2, dy: -2), cornerRadius: h * 0.02),
-                      with: .color(StrandPalette.bandLight.opacity(0.7)))
-            context.fill(Path(roundedRect: light, cornerRadius: h * 0.011), with: .color(StrandPalette.bandLight))
-        }
-        .aspectRatio(0.8, contentMode: .fit)
     }
 }
 
