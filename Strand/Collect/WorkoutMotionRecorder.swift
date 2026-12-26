@@ -63,7 +63,8 @@ final class WorkoutMotionRecorder: ObservableObject {
 
     /// A set the detector found. `endMs` is nil while it is still going. Once it ends, `libraryId` is its
     /// entry in `ExerciseLibraryStore` (nil when it was too short to fingerprint) and `suggestion` the
-    /// matcher's best guess at the time. `modelGuess` is the general model's catalog id, when it is sure.
+    /// matcher's best guess at the time. `modelGuess` is the general model's catalog id, when it is sure,
+    /// and `chosenId` the name the user picked while the set was under way.
     struct TrackedSet: Equatable {
         let number: Int
         var reps: Int
@@ -72,6 +73,15 @@ final class WorkoutMotionRecorder: ObservableObject {
         var libraryId: String?
         var suggestion: ExerciseMatcher.Match?
         var modelGuess: String?
+        var chosenId: String?
+
+        /// What the set is called while it runs, and what it is saved as when it ends: the user's pick,
+        /// then the personal matcher when it is sure, then the general model. Nil when none of them knows.
+        var exerciseId: String? {
+            if let chosenId { return chosenId }
+            if let suggestion, suggestion.confident { return suggestion.exerciseId }
+            return modelGuess
+        }
     }
 
     /// The bundled general exercise model, read once; nil if the file is missing or unreadable, and then
@@ -173,6 +183,14 @@ final class WorkoutMotionRecorder: ObservableObject {
         updatePhase(nowMs: Int64(ts) * 1_000 + 999)
     }
 
+    /// Name the set in progress, for when the user taps its name. It is saved under this name when it ends.
+    func nameCurrentSet(_ exerciseId: String) {
+        guard var set = currentSet else { return }
+        set.chosenId = exerciseId
+        currentSet = set
+        updatePhase(nowMs: lastSetEndMs ?? set.startMs)
+    }
+
     /// Throw away the set in progress, for when the user says it was not a set. Nothing of it is kept.
     func discardCurrentSet() {
         guard currentSet != nil else { return }
@@ -185,11 +203,9 @@ final class WorkoutMotionRecorder: ObservableObject {
     private func updatePhase(nowMs: Int64) {
         let next: Phase
         if let set = currentSet {
-            if let guess = set.suggestion, guess.confident {
-                next = .likely(guess.exerciseId)
-            } else if let id = set.modelGuess {
+            if let id = set.exerciseId {
                 next = .likely(id)
-            } else if !library.hasNamedExercises || set.reps >= Self.unsureAfterReps {
+            } else if (!library.hasNamedExercises && tracker == nil) || set.reps >= Self.unsureAfterReps {
                 next = .unknown
             } else {
                 next = .analyzing
@@ -250,11 +266,15 @@ final class WorkoutMotionRecorder: ObservableObject {
                 tracker?.endSet()
                 set.modelGuess = tracker?.guess?.suggestedId
                 if let sessionId, let vector = ExerciseMatcher.fingerprint(points: points, repMs: repTimes) {
+                    set.suggestion = library.match(vector)
+                    // Saved under what it was called on screen, so a set that showed a name keeps it. The
+                    // user can still rename it by tapping the set.
+                    let name = set.exerciseId
                     let entry = ExerciseLibrary.Entry(
-                        id: UUID().uuidString, exerciseId: nil, createdAt: event.atMs / 1000, namedAt: nil,
+                        id: UUID().uuidString, exerciseId: name, createdAt: event.atMs / 1000,
+                        namedAt: name == nil ? nil : event.atMs / 1000,
                         sessionId: sessionId, startMs: set.startMs, endMs: event.atMs, reps: event.reps,
                         vector: vector)
-                    set.suggestion = library.match(vector)
                     library.add(entry)
                     set.libraryId = entry.id
                 }

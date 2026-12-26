@@ -47,7 +47,14 @@ object WorkoutMotionRecorder {
         val suggestion: ExerciseMatcher.Match? = null,
         /** The general model's catalog id, when it is sure. */
         val modelGuess: String? = null,
-    )
+        /** The name the user picked while the set was under way. */
+        val chosenId: String? = null,
+    ) {
+        /** What the set is called while it runs, and what it is saved as when it ends: the user's pick, then
+         *  the personal matcher when it is sure, then the general model. Twin of Swift `TrackedSet.exerciseId`. */
+        val exerciseId: String?
+            get() = chosenId ?: suggestion?.takeIf { it.confident }?.exerciseId ?: modelGuess
+    }
 
     private val _currentSet = MutableStateFlow<TrackedSet?>(null)
     /** The set in progress, as [RepDetector] reports it: reps tick up the moment each one completes. */
@@ -187,6 +194,14 @@ object WorkoutMotionRecorder {
         updatePhase(ts * 1_000L + 999L)
     }
 
+    /** Name the set in progress, for when the user taps its name. It is saved under this name when it ends. */
+    @Synchronized
+    fun nameCurrentSet(exerciseId: String) {
+        val set = _currentSet.value ?: return
+        _currentSet.value = set.copy(chosenId = exerciseId)
+        updatePhase(lastSetEndMs ?: set.startMs)
+    }
+
     /** Throw away the set in progress, for when the user says it was not a set. Nothing of it is kept. */
     @Synchronized
     fun discardCurrentSet() {
@@ -201,14 +216,14 @@ object WorkoutMotionRecorder {
         val set = _currentSet.value
         val last = _finishedSets.value.lastOrNull()
         val end = lastSetEndMs
-        val guess = set?.suggestion
+        val named = set?.exerciseId
         val store = library
         val lastId = last?.libraryId
         _phase.value = when {
             set != null -> when {
-                guess != null && guess.confident -> Phase.Likely(guess.exerciseId)
-                set.modelGuess != null -> Phase.Likely(set.modelGuess)
-                store == null || !store.hasNamedExercises || set.reps >= UNSURE_AFTER_REPS -> Phase.Unknown
+                named != null -> Phase.Likely(named)
+                store == null || (!store.hasNamedExercises && tracker == null) || set.reps >= UNSURE_AFTER_REPS ->
+                    Phase.Unknown
                 else -> Phase.Analyzing
             }
             _envelope.value.isEmpty() -> Phase.Waiting
@@ -255,12 +270,17 @@ object WorkoutMotionRecorder {
                     val store = library
                     val vector = ExerciseMatcher.fingerprint(points, repTimes)
                     if (sessionId != null && store != null && vector != null) {
+                        set = set.copy(suggestion = store.match(vector))
+                        // Saved under what it was called on screen, so a set that showed a name keeps it. The
+                        // user can still rename it by tapping the set.
+                        val name = set.exerciseId
                         val entry = ExerciseLibrary.Entry(
-                            id = java.util.UUID.randomUUID().toString(), exerciseId = null,
-                            createdAt = event.atMs / 1000, namedAt = null, sessionId = sessionId,
+                            id = java.util.UUID.randomUUID().toString(), exerciseId = name,
+                            createdAt = event.atMs / 1000, namedAt = if (name == null) null else event.atMs / 1000,
+                            sessionId = sessionId,
                             startMs = set.startMs, endMs = event.atMs, reps = event.reps, vector = vector,
                         )
-                        set = set.copy(suggestion = store.match(vector), libraryId = entry.id)
+                        set = set.copy(libraryId = entry.id)
                         store.add(entry)
                     }
                     _finishedSets.value = _finishedSets.value + set

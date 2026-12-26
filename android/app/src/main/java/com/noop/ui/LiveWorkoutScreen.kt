@@ -4,6 +4,14 @@ import androidx.compose.foundation.clickable
 import com.noop.R
 import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.Canvas
+import androidx.compose.ui.res.painterResource
+import androidx.compose.foundation.Image
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.draw.alpha
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -191,9 +199,12 @@ fun LiveWorkoutScreen(vm: AppViewModel, onClose: () -> Unit) {
                 }
             }
 
+            // Re-arms the strap's raw stream after a reconnect while workout motion records. Draws nothing.
+            WorkoutMotionResume(vm)
             if (motionSession != null) {
-                // Workout motion: the rep count of the set in progress is the hero, heart rate one line under it.
-                WorkoutMotionHero(bpm = bpm)
+                // Workout motion: the page is the rep count of the set in progress and little else. Effort,
+                // the zone rail and the stats grid step aside until the recording stops.
+                WorkoutMotionHero()
             } else {
             // Centered TIME hero — the elapsed clock, promoted out of the header into the glanceable stack.
             Column(
@@ -213,7 +224,6 @@ fun LiveWorkoutScreen(vm: AppViewModel, onClose: () -> Unit) {
 
             // Centered live-HR hero — tinted to the current zone; the zone label sits on the zone rail below.
             HeroHeartRate(bpm = bpm, zone = zone)
-            }
 
             // The accumulating Effort — same liveStrain source and 0–21 / 0–100 scale, rendered as a centered
             // free metric to sit alongside TIME and HEART RATE. Keeps the "of N" scale the iOS redesign dropped.
@@ -231,9 +241,7 @@ fun LiveWorkoutScreen(vm: AppViewModel, onClose: () -> Unit) {
                 StatTile(modifier = Modifier.weight(1f), label = uiString(R.string.l10n_live_workout_screen_effort_8c974bc6), value = UnitFormatter.effortDisplay(w.liveStrain, effortScale),
                     accent = Palette.strainColor(w.liveStrain))
             }
-
-            // Experimental workout motion (stage 1): renders nothing unless a recording is running.
-            WorkoutMotionCard(vm)
+            }
 
             // Live GPS distance + average pace for distance sports (#1195). The values are already computed
             // and published on every accepted fix (mirrored from GpsSession into ActiveWorkout) — this only
@@ -483,52 +491,94 @@ private fun zoneName(zone: Int): String = when (zone) {
 }
 
 /**
- * While workout motion records, the live screen's hero: the rep count of the set in progress, huge, with
- * heart rate as one line under it. With no set under way it shows how to start. Twin of the Swift
+ * While workout motion records, the live screen's hero and nearly all of it: the rep count of the set in
+ * progress, huge, over a faded line of the strap's motion, with the exercise's name under it. Tapping the
+ * name changes it. Before a set starts, a picture of a band stands in for the count. Twin of the Swift
  * `WorkoutMotionHeroOr`.
  */
 @Composable
-private fun WorkoutMotionHero(bpm: Int?) {
+private fun WorkoutMotionHero() {
+    val context = LocalContext.current
     val currentSet by WorkoutMotionRecorder.currentSet.collectAsStateWithLifecycle()
     val finishedSets by WorkoutMotionRecorder.finishedSets.collectAsStateWithLifecycle()
-    WorkoutMotionHeroContent(currentSet, finishedSets.size, bpm)
+    val envelope by WorkoutMotionRecorder.envelope.collectAsStateWithLifecycle()
+    val library = remember { ExerciseLibraryStore.from(context) }
+    var naming by remember { mutableStateOf(false) }
+    if (naming) {
+        ExercisePickerDialog(entryId = null, onDismiss = { naming = false },
+            onChoose = { WorkoutMotionRecorder.nameCurrentSet(it); naming = false })
+    }
+    WorkoutMotionHeroContent(
+        currentSet = currentSet,
+        finishedCount = finishedSets.size,
+        envelope = envelope,
+        exerciseName = currentSet?.exerciseId?.let { library.nameOf(it) },
+        onName = { naming = true },
+    )
 }
 
 /** The hero's layout, from plain values so it can be drawn without a recording. */
 @Composable
-internal fun WorkoutMotionHeroContent(currentSet: WorkoutMotionRecorder.TrackedSet?, finishedCount: Int, bpm: Int?) {
+internal fun WorkoutMotionHeroContent(
+    currentSet: WorkoutMotionRecorder.TrackedSet?,
+    finishedCount: Int,
+    envelope: List<Double>,
+    exerciseName: String?,
+    onName: () -> Unit,
+) {
     Column(
-        modifier = Modifier.fillMaxWidth().padding(vertical = Metrics.space16),
+        modifier = Modifier.fillMaxWidth().padding(vertical = Metrics.space24),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(Metrics.space8),
     ) {
         val set = currentSet
         if (set != null) {
             Overline(stringResource(R.string.workout_motion_set_number, set.number), color = Palette.textSecondary)
-            Text(set.reps.toString(), style = NoopType.number(120f, FontWeight.Bold), color = Palette.textPrimary)
-            Overline(stringResource(R.string.workout_motion_reps), color = Palette.textSecondary)
+            Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxWidth()) {
+                if (envelope.size > 1) {
+                    MotionLine(envelope, Modifier.fillMaxWidth().height(96.dp).alpha(0.22f))
+                }
+                Text(set.reps.toString(), style = NoopType.number(140f, FontWeight.Bold), color = Palette.textPrimary)
+            }
+            Text(
+                exerciseName ?: stringResource(R.string.exercise_tap_to_name),
+                style = NoopType.title2,
+                color = if (exerciseName != null) Palette.accent else Palette.textSecondary,
+                maxLines = 1, overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.clip(RoundedCornerShape(Metrics.cornerSm)).clickable(onClick = onName)
+                    .padding(horizontal = Metrics.space8, vertical = Metrics.space4),
+            )
         } else {
-            Text("0", style = NoopType.number(120f, FontWeight.Bold), color = Palette.textTertiary,
-                modifier = Modifier.clearAndSetSemantics { })
+            // A picture of a band stands in for the count until a set is detected. Twin of the Swift hero.
+            Image(painterResource(R.drawable.workout_band), contentDescription = null,
+                modifier = Modifier.height(180.dp).padding(vertical = Metrics.space8))
             Text(
                 if (finishedCount == 0) stringResource(R.string.workout_motion_start_moving)
                 else stringResource(R.string.workout_motion_ready_for_set, finishedCount + 1),
                 style = NoopType.title2, color = Palette.textPrimary,
             )
-            Text(
-                stringResource(R.string.workout_motion_auto_hint),
-                style = NoopType.subhead, color = Palette.textSecondary, textAlign = TextAlign.Center,
-            )
         }
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(Metrics.space4),
-            modifier = Modifier.padding(top = Metrics.space16).semantics(mergeDescendants = true) { },
-        ) {
-            Text(bpm?.toString() ?: "—", style = NoopType.number(28f), color = Palette.textPrimary)
-            Icon(Icons.Filled.Favorite, contentDescription = null, tint = Palette.metricRose,
-                modifier = Modifier.size(Metrics.iconSmall))
+    }
+}
+
+/** The motion envelope as one line, newest point at the right edge. The vertical scale has a floor of
+ *  0.5 g so a still strap draws a flat line instead of magnified noise. Twin of Swift `WorkoutMotionGraph`. */
+@Composable
+private fun MotionLine(envelope: List<Double>, modifier: Modifier) {
+    val line = Palette.accent
+    Canvas(modifier = modifier.clearAndSetSemantics { }) {
+        val capacity = WorkoutMotionRecorder.WINDOW_POINTS
+        if (envelope.size < 2) return@Canvas
+        val top = maxOf(0.5, envelope.maxOrNull() ?: 0.0)
+        val step = size.width / (capacity - 1)
+        val start = (capacity - envelope.size) * step
+        val path = Path()
+        envelope.forEachIndexed { index, value ->
+            val x = start + index * step
+            val y = size.height * (1f - (minOf(value, top) / top).toFloat())
+            if (index == 0) path.moveTo(x, y) else path.lineTo(x, y)
         }
+        drawPath(path, color = line, style = Stroke(width = 2.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
     }
 }
 
@@ -547,23 +597,26 @@ private fun WorkoutStatusPill(modifier: Modifier = Modifier) {
     val finishedSets by WorkoutMotionRecorder.finishedSets.collectAsStateWithLifecycle()
     val library = remember { ExerciseLibraryStore.from(context) }
     if (sessionId == null) return
-    val likely = (phase as? WorkoutMotionRecorder.Phase.Likely)?.let { library.nameOf(it.exerciseId) }
     var labelling by remember { mutableStateOf<String?>(null) }
     labelling?.let { id -> ExercisePickerDialog(entryId = id, onDismiss = { labelling = null }) }
     WorkoutStatusPillContent(
-        phase = phase, likelyName = likely, firstSet = finishedSets.isEmpty(), setUnderWay = currentSet != null,
+        phase = phase, setNumber = currentSet?.number ?: (finishedSets.size + 1),
+        lastSetEntryId = finishedSets.lastOrNull()?.libraryId,
+        firstSet = finishedSets.isEmpty(), setUnderWay = currentSet != null,
         onDiscard = { WorkoutMotionRecorder.discardCurrentSet() },
         onLabel = { labelling = it },
         modifier = modifier,
     )
 }
 
-/** The pill's layout, from plain values so it can be drawn without a recording. [likelyName] is the
- *  display name for a [WorkoutMotionRecorder.Phase.Likely]. */
+/** The pill's layout, from plain values so it can be drawn without a recording. [setNumber] is the set a
+ *  [WorkoutMotionRecorder.Phase.Likely] names, whose exercise is on the hero instead, and [lastSetEntryId]
+ *  the saved set a tap renames while [WorkoutMotionRecorder.Phase.SetDone] shows. */
 @Composable
 internal fun WorkoutStatusPillContent(
     phase: WorkoutMotionRecorder.Phase,
-    likelyName: String?,
+    setNumber: Int,
+    lastSetEntryId: String?,
     firstSet: Boolean,
     setUnderWay: Boolean,
     onDiscard: () -> Unit,
@@ -571,6 +624,13 @@ internal fun WorkoutStatusPillContent(
     modifier: Modifier = Modifier,
 ) {
     val p = phase
+    // A tap names the set: the one waiting for its label, or the one that just ended, to change what it was
+    // saved as. Twin of Swift `WorkoutStatusPillIfRecording.entryToName`.
+    val tapTarget = when (p) {
+        is WorkoutMotionRecorder.Phase.Unlabelled -> p.entryId
+        is WorkoutMotionRecorder.Phase.SetDone -> lastSetEntryId
+        else -> null
+    }
     val working = p is WorkoutMotionRecorder.Phase.Movement || p is WorkoutMotionRecorder.Phase.Analyzing ||
         p is WorkoutMotionRecorder.Phase.Likely
     val tint = when (p) {
@@ -597,7 +657,7 @@ internal fun WorkoutStatusPillContent(
         )
         is WorkoutMotionRecorder.Phase.Movement -> stringResource(R.string.workout_motion_movement)
         is WorkoutMotionRecorder.Phase.Analyzing -> stringResource(R.string.workout_motion_analyzing)
-        is WorkoutMotionRecorder.Phase.Likely -> stringResource(R.string.workout_motion_likely, likelyName ?: p.exerciseId)
+        is WorkoutMotionRecorder.Phase.Likely -> stringResource(R.string.workout_motion_set_number, setNumber)
         is WorkoutMotionRecorder.Phase.SetDone -> stringResource(R.string.workout_motion_set_done, p.number)
         is WorkoutMotionRecorder.Phase.Unknown, is WorkoutMotionRecorder.Phase.Unlabelled ->
             stringResource(R.string.workout_motion_not_detected)
@@ -628,9 +688,7 @@ internal fun WorkoutStatusPillContent(
             .clip(shape)
             .background(Palette.surfaceRaised)
             .border(1.5.dp, if (working) Palette.accent.copy(alpha = pulse) else Palette.hairline, shape)
-            .clickable(enabled = p is WorkoutMotionRecorder.Phase.Unlabelled) {
-                (p as? WorkoutMotionRecorder.Phase.Unlabelled)?.let { onLabel(it.entryId) }
-            }
+            .clickable(enabled = tapTarget != null) { tapTarget?.let(onLabel) }
             .padding(Metrics.space8),
     ) {
         Box(
@@ -656,107 +714,13 @@ internal fun WorkoutStatusPillContent(
     }
 }
 
-/**
- * The sets this workout has finished, with the last 10 seconds of `Whoop5RawImu.motionEnvelope` above
- * them. Renders nothing unless a motion recording is running. Also re-arms the strap's raw stream after a
- * reconnect. Twin of the Swift `WorkoutMotionCardIfRecording`.
- */
+/** Re-arms the strap's raw stream after a reconnect while workout motion records. Draws nothing. Twin of the
+ *  Swift `WorkoutMotionResume`. */
 @Composable
-private fun WorkoutMotionCard(vm: AppViewModel) {
+private fun WorkoutMotionResume(vm: AppViewModel) {
     val context = LocalContext.current
-    val sessionId by WorkoutMotionRecorder.sessionId.collectAsStateWithLifecycle()
-    val envelope by WorkoutMotionRecorder.envelope.collectAsStateWithLifecycle()
-    val finishedSets by WorkoutMotionRecorder.finishedSets.collectAsStateWithLifecycle()
     val live by vm.live.collectAsStateWithLifecycle()
     LaunchedEffect(live.bonded) {
         WorkoutMotionRecorder.resumeIfNeeded(context.applicationContext, vm.ble, live.bonded)
-    }
-    if (sessionId == null) return
-    NoopCard {
-        Column(verticalArrangement = Arrangement.spacedBy(Metrics.space8)) {
-            Overline(stringResource(R.string.workout_motion_title), color = Palette.textSecondary)
-            if (envelope.isNotEmpty()) {
-                val line = Palette.accent
-                Canvas(modifier = Modifier.fillMaxWidth().height(48.dp).clearAndSetSemantics { }) {
-                    val capacity = WorkoutMotionRecorder.WINDOW_POINTS
-                    if (envelope.size < 2) return@Canvas
-                    // Floor of 0.5 g so a still strap draws a flat line instead of magnified noise.
-                    val top = maxOf(0.5, envelope.maxOrNull() ?: 0.0)
-                    val step = size.width / (capacity - 1)
-                    val start = (capacity - envelope.size) * step
-                    val path = Path()
-                    envelope.forEachIndexed { index, value ->
-                        val x = start + index * step
-                        val y = size.height * (1f - (minOf(value, top) / top).toFloat())
-                        if (index == 0) path.moveTo(x, y) else path.lineTo(x, y)
-                    }
-                    drawPath(path, color = line,
-                        style = Stroke(width = 2.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
-                }
-            }
-            if (finishedSets.isEmpty()) {
-                Text(
-                    stringResource(R.string.workout_motion_caption),
-                    style = NoopType.footnote, color = Palette.textTertiary,
-                )
-            } else {
-                WorkoutFinishedSets(finishedSets)
-            }
-        }
-    }
-}
-
-/** The sets this workout has finished, as a small table: set number, reps and how long the set took.
- *  Twin of the Swift `WorkoutFinishedSets`. */
-@Composable
-private fun WorkoutFinishedSets(sets: List<WorkoutMotionRecorder.TrackedSet>) {
-    val digits = NoopType.subhead.copy(fontFeatureSettings = "tnum")
-    val context = LocalContext.current
-    val library = remember { ExerciseLibraryStore.from(context) }
-    val entries by library.entries.collectAsStateWithLifecycle()
-    var naming by remember { mutableStateOf<String?>(null) }
-    naming?.let { id -> ExercisePickerDialog(entryId = id, onDismiss = { naming = null }) }
-    Column(verticalArrangement = Arrangement.spacedBy(Metrics.space8)) {
-        Row(modifier = Modifier.fillMaxWidth()) {
-            Overline(stringResource(R.string.workout_motion_set_header), color = Palette.textTertiary,
-                modifier = Modifier.weight(1f))
-            Box(Modifier.width(56.dp), contentAlignment = Alignment.CenterEnd) {
-                Overline(stringResource(R.string.workout_motion_reps), color = Palette.textTertiary)
-            }
-            Box(Modifier.width(56.dp), contentAlignment = Alignment.CenterEnd) {
-                Overline(stringResource(R.string.workout_motion_time), color = Palette.textTertiary)
-            }
-        }
-        sets.forEach { set ->
-            val seconds = maxOf(0L, ((set.endMs ?: set.startMs) - set.startMs) / 1000L)
-            val libraryId = set.libraryId
-            Row(
-                modifier = Modifier.fillMaxWidth()
-                    .clickable(enabled = libraryId != null) { naming = libraryId }
-                    .semantics(mergeDescendants = true) { },
-            ) {
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(stringResource(R.string.workout_motion_set_number, set.number),
-                        style = digits, color = Palette.textPrimary)
-                    if (libraryId != null) {
-                        val named = entries.firstOrNull { it.id == libraryId }?.exerciseId
-                        val guess = set.suggestion
-                        when {
-                            named != null -> Text(library.nameOf(named), style = NoopType.footnote, color = Palette.accent)
-                            guess != null && guess.confident -> Text(
-                                stringResource(R.string.exercise_looks_like, library.nameOf(guess.exerciseId)),
-                                style = NoopType.footnote, color = Palette.textSecondary,
-                            )
-                            else -> Text(stringResource(R.string.exercise_tap_to_name), style = NoopType.footnote, color = Palette.textSecondary)
-                        }
-                    }
-                }
-                Text(set.reps.toString(), style = digits, color = Palette.textPrimary,
-                    modifier = Modifier.width(56.dp), textAlign = TextAlign.End)
-                Text(elapsedClock(seconds),
-                    style = digits, color = Palette.textSecondary,
-                    modifier = Modifier.width(56.dp), textAlign = TextAlign.End)
-            }
-        }
     }
 }
