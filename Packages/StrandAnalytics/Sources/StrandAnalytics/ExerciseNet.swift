@@ -9,8 +9,8 @@
 //
 // SHIP STATUS: a default-off Experimental guess. On people the model never saw, in the study's own data,
 // it names the right exercise for about 8 in 10 five-second windows. On a WHOOP strap it has been checked
-// only on a handful of one user's recordings. It suggests a name; it never names a set by itself and must
-// not feed any score.
+// only on a handful of one user's recordings. A set is saved under its guess, which the user can
+// change with a tap; it must not feed any score.
 //
 // The weights ship as a file (`ExerciseNet.bin`) that this type parses. Layout: the 8 ASCII bytes
 // "NOOPXNET", a little-endian UInt32 header length, a UTF-8 JSON header (window, classes, conv shapes),

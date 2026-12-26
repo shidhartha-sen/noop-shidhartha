@@ -12,7 +12,7 @@ import org.json.JSONObject
  * orientation, because the study's armband and a WHOOP strap do not share axes.
  *
  * SHIP STATUS: a default-off Experimental guess, about 8 in 10 five-second windows right on people the
- * model never saw. It suggests a name; it never names a set by itself and must not feed any score.
+ * model never saw. A set is saved under its guess, which the user can change with a tap; it must not feed any score.
  *
  * File layout, read by [load]: "NOOPXNET", a little-endian UInt32 header length, a UTF-8 JSON header, then
  * little-endian Float32 weights: each conv's [out][in][kernel] weights and [out] biases (batch norm
