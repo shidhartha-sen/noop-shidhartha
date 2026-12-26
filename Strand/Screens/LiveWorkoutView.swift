@@ -700,21 +700,32 @@ private struct HiddenWhileMotionRecording: View {
     }
 }
 
-/// A plain drawing of a fitness band, seen from the side: the loop of the strap, the sensor on its front
-/// and a status light. Stands in for the rep count before a set starts. Drawn, not an image file.
+/// A drawing of a black fitness band at a three-quarter angle: the loop of the strap behind, the glossy
+/// sensor on its front and a violet status light. Stands in for the rep count before a set starts. Drawn,
+/// not an image file. Twin of Android's `StrapGlyph`.
 private struct StrapGlyph: View {
     var body: some View {
         Canvas { context, size in
             let w = size.width, h = size.height
-            let loop = Path(ellipseIn: CGRect(x: w * 0.34, y: h * 0.07, width: w * 0.5, height: h * 0.86))
-            context.stroke(loop, with: .color(StrandPalette.textTertiary.opacity(0.45)), lineWidth: w * 0.12)
-            let sensor = Path(roundedRect: CGRect(x: w * 0.16, y: h * 0.2, width: w * 0.34, height: h * 0.6),
-                              cornerRadius: w * 0.08, style: .continuous)
-            context.fill(sensor, with: .color(StrandPalette.surfaceRaised))
-            context.stroke(sensor, with: .color(StrandPalette.hairlineStrong), lineWidth: 1.5)
-            let light = Path(roundedRect: CGRect(x: w * 0.27, y: h * 0.68, width: w * 0.12, height: h * 0.025),
-                             cornerRadius: h * 0.0125)
-            context.fill(light, with: .color(StrandPalette.accent))
+            // The strap's loop, a thick ring, with a hairline edge so it reads on a dark canvas too.
+            let loopRect = CGRect(x: w * 0.30, y: h * 0.06, width: w * 0.56, height: h * 0.88)
+            let band = w * 0.16
+            context.stroke(Path(ellipseIn: loopRect), with: .color(StrandPalette.bandEdge), lineWidth: band + 2)
+            context.stroke(Path(ellipseIn: loopRect), with: .color(StrandPalette.bandStrap), lineWidth: band)
+            // The sensor: a tall rounded slab over the front of the loop, lit from the top left.
+            let face = CGRect(x: w * 0.12, y: h * 0.18, width: w * 0.38, height: h * 0.64)
+            let slab = Path(roundedRect: face, cornerRadius: w * 0.09, style: .continuous)
+            context.fill(slab, with: .linearGradient(
+                Gradient(colors: [StrandPalette.bandEdge, StrandPalette.bandFace, StrandPalette.bandFace]),
+                startPoint: CGPoint(x: face.minX, y: face.minY), endPoint: CGPoint(x: face.maxX, y: face.maxY)))
+            context.stroke(slab, with: .color(StrandPalette.bandEdge), lineWidth: 1.5)
+            // The status light, with a soft glow.
+            let light = CGRect(x: w * 0.24, y: h * 0.70, width: w * 0.14, height: h * 0.022)
+            var glow = context
+            glow.addFilter(.blur(radius: h * 0.02))
+            glow.fill(Path(roundedRect: light.insetBy(dx: -2, dy: -2), cornerRadius: h * 0.02),
+                      with: .color(StrandPalette.bandLight.opacity(0.7)))
+            context.fill(Path(roundedRect: light, cornerRadius: h * 0.011), with: .color(StrandPalette.bandLight))
         }
         .aspectRatio(0.8, contentMode: .fit)
     }

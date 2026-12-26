@@ -4,6 +4,7 @@ import androidx.compose.foundation.clickable
 import com.noop.R
 import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.Canvas
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.CornerRadius
@@ -577,26 +578,38 @@ private fun MotionLine(envelope: List<Double>, modifier: Modifier) {
     }
 }
 
-/** A plain drawing of a fitness band, seen from the side: the loop of the strap, the sensor on its front and
- *  a status light. Stands in for the rep count before a set starts. Twin of Swift `StrapGlyph`. */
+/** A drawing of a black fitness band at a three-quarter angle: the loop of the strap behind, the glossy sensor
+ *  on its front and a violet status light. Stands in for the rep count before a set starts. Twin of Swift
+ *  `StrapGlyph`. */
 @Composable
 private fun StrapGlyph(modifier: Modifier) {
-    val loopColor = Palette.textTertiary.copy(alpha = 0.45f)
-    val sensorFill = Palette.surfaceRaised
-    val sensorEdge = Palette.hairlineStrong
-    val light = Palette.accent
     Canvas(modifier = modifier.clearAndSetSemantics { }) {
         val w = size.width
         val h = size.height
-        val stroke = w * 0.12f
-        drawOval(loopColor, topLeft = Offset(w * 0.34f, h * 0.07f), size = Size(w * 0.5f, h * 0.86f),
-            style = Stroke(width = stroke))
-        val corner = CornerRadius(w * 0.08f, w * 0.08f)
-        drawRoundRect(sensorFill, topLeft = Offset(w * 0.16f, h * 0.2f), size = Size(w * 0.34f, h * 0.6f), cornerRadius = corner)
-        drawRoundRect(sensorEdge, topLeft = Offset(w * 0.16f, h * 0.2f), size = Size(w * 0.34f, h * 0.6f),
-            cornerRadius = corner, style = Stroke(width = 1.5.dp.toPx()))
-        drawRoundRect(light, topLeft = Offset(w * 0.27f, h * 0.68f), size = Size(w * 0.12f, h * 0.025f),
-            cornerRadius = CornerRadius(h * 0.0125f, h * 0.0125f))
+        val band = w * 0.16f
+        val loopTopLeft = Offset(w * 0.30f, h * 0.06f)
+        val loopSize = Size(w * 0.56f, h * 0.88f)
+        drawOval(Palette.bandEdge, topLeft = loopTopLeft, size = loopSize, style = Stroke(width = band + 2.dp.toPx()))
+        drawOval(Palette.bandStrap, topLeft = loopTopLeft, size = loopSize, style = Stroke(width = band))
+        val faceTopLeft = Offset(w * 0.12f, h * 0.18f)
+        val faceSize = Size(w * 0.38f, h * 0.64f)
+        val corner = CornerRadius(w * 0.09f, w * 0.09f)
+        drawRoundRect(
+            Brush.linearGradient(
+                0f to Palette.bandEdge, 0.5f to Palette.bandFace, 1f to Palette.bandFace,
+                start = faceTopLeft, end = Offset(faceTopLeft.x + faceSize.width, faceTopLeft.y + faceSize.height),
+            ),
+            topLeft = faceTopLeft, size = faceSize, cornerRadius = corner,
+        )
+        drawRoundRect(Palette.bandEdge, topLeft = faceTopLeft, size = faceSize, cornerRadius = corner,
+            style = Stroke(width = 1.5.dp.toPx()))
+        val lightTopLeft = Offset(w * 0.24f, h * 0.70f)
+        val lightSize = Size(w * 0.14f, h * 0.022f)
+        drawRoundRect(Palette.bandLight.copy(alpha = 0.25f), topLeft = lightTopLeft - Offset(4.dp.toPx(), 4.dp.toPx()),
+            size = Size(lightSize.width + 8.dp.toPx(), lightSize.height + 8.dp.toPx()),
+            cornerRadius = CornerRadius(h * 0.03f, h * 0.03f))
+        drawRoundRect(Palette.bandLight, topLeft = lightTopLeft, size = lightSize,
+            cornerRadius = CornerRadius(h * 0.011f, h * 0.011f))
     }
 }
 
