@@ -416,7 +416,7 @@ struct SettingsView: View {
                                              @ViewBuilder content: () -> Content) -> some View {
         let sections = content()
         return ScreenScaffold(title: title) {
-            VStack(alignment: .leading, spacing: NoopMetrics.sectionSpacing + NoopMetrics.space4) {
+            VStack(alignment: .leading, spacing: NoopMetrics.sectionSpacing) {
                 sections
             }
             .environment(\.settingsSectionHeaderHidden, !showsSectionHeaders)
@@ -2957,16 +2957,12 @@ private struct SettingsSection<Content: View>: View {
                     .padding(.horizontal, NoopMetrics.space4)
                     .accessibilityAddTraits(.isHeader)
             }
-            VStack(alignment: .leading, spacing: NoopMetrics.space3) {
+            VStack(alignment: .leading, spacing: NoopMetrics.gap) {
                 content()
             }
-            .padding(.horizontal, NoopMetrics.space4)
-            .padding(.vertical, NoopMetrics.space2)
+            .padding(NoopMetrics.cardPadding)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(
-                RoundedRectangle(cornerRadius: NoopMetrics.cardRadius, style: .continuous)
-                    .fill(StrandPalette.cardFlat)
-            )
+            .noopControlSurface()
             Text(blurb)
                 .font(StrandFont.footnote)
                 .foregroundStyle(StrandPalette.textSecondary)
@@ -3545,7 +3541,7 @@ private struct FormRow<Control: View>: View {
     @ViewBuilder var control: () -> Control
 
     var body: some View {
-        HStack(alignment: .center, spacing: NoopMetrics.space4) {
+        HStack(alignment: .center, spacing: NoopMetrics.gap) {
             Text(label)
                 .font(StrandFont.headline)
                 .foregroundStyle(StrandPalette.textPrimary)
@@ -3554,8 +3550,8 @@ private struct FormRow<Control: View>: View {
                 .layoutPriority(1)
         }
         // The hub row's height, so a control row and a hub row read as one list.
-        .frame(minHeight: NoopMetrics.settingsRowMinHeight)
         .padding(.vertical, NoopMetrics.space2)
+        .frame(minHeight: NoopMetrics.settingsRowMinHeight)
     }
 }
 

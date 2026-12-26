@@ -20,5 +20,5 @@ Strand/Screens/WorkoutDetailView.swift card-shadow 1
 Strand/Screens/WorkoutsView.swift card-shadow 1
 android/app/src/main/java/com/noop/ui/AppRoot.kt android-font-size 1
 android/app/src/main/java/com/noop/ui/Components.kt android-font-size 2
-android/app/src/main/java/com/noop/ui/JournalScreen.kt android-font-size 7
+android/app/src/main/java/com/noop/ui/JournalScreen.kt android-font-size 3
 android/app/src/main/java/com/noop/ui/TodayScreen.kt android-font-size 1

@@ -79,11 +79,11 @@ struct CoachSettingsView: View {
     /// belongs to and is never sent anywhere else, so switching provider here would leave a key that
     /// cannot be used and a screen that cannot fix it. Kotlin twin: `CoachModelCard`.
     private var modelBar: some View {
-        NoopCard(padding: 14, tint: StrandPalette.chargeColor) {
+        NoopCard(padding: NoopMetrics.cardPadding, tint: StrandPalette.chargeColor) {
             VStack(alignment: .leading, spacing: 8) {
                 HStack {
                     Text("\(coach.provider.displayName) · \(coach.model)")
-                        .font(StrandFont.subhead).foregroundStyle(StrandPalette.textPrimary)
+                        .font(StrandFont.headline).foregroundStyle(StrandPalette.textPrimary)
                     Spacer(minLength: 8)
                     Button {
                         Task { await coach.refreshModels() }
@@ -140,15 +140,15 @@ struct CoachSettingsView: View {
     /// Replace the stored API key: the same icon-title-explanation row as the cards above, with the
     /// field and the button under it.
     private var apiKeyCard: some View {
-        NoopCard(padding: 14, tint: StrandPalette.chargeColor) {
+        NoopCard(padding: NoopMetrics.cardPadding, tint: StrandPalette.chargeColor) {
             VStack(alignment: .leading, spacing: 12) {
                 HStack(spacing: 10) {
                     Image(systemName: "key")
                         .foregroundStyle(StrandPalette.textTertiary)
                         .accessibilityHidden(true)
-                    VStack(alignment: .leading, spacing: 1) {
+                    VStack(alignment: .leading, spacing: NoopMetrics.labelGap) {
                         Text("API key")
-                            .font(StrandFont.subhead).foregroundStyle(StrandPalette.textPrimary)
+                            .font(StrandFont.headline).foregroundStyle(StrandPalette.textPrimary)
                         Text("Replace the key this coach uses.")
                             .font(StrandFont.footnote).foregroundStyle(StrandPalette.textTertiary)
                             .fixedSize(horizontal: false, vertical: true)
@@ -182,12 +182,12 @@ struct CoachSettingsView: View {
         Button {
             confirmDisconnect = true
         } label: {
-            NoopCard(padding: 14, tint: StrandPalette.chargeColor) {
+            NoopCard(padding: NoopMetrics.cardPadding, tint: StrandPalette.chargeColor) {
                 HStack(spacing: 10) {
                     Image(systemName: "rectangle.portrait.and.arrow.right")
                         .foregroundStyle(StrandPalette.statusCritical)
                         .accessibilityHidden(true)
-                    VStack(alignment: .leading, spacing: 1) {
+                    VStack(alignment: .leading, spacing: NoopMetrics.labelGap) {
                         Text(disconnectTitle)
                             .font(StrandFont.subhead).foregroundStyle(StrandPalette.statusCritical)
                         Text(disconnectDetail)
@@ -221,14 +221,14 @@ struct CoachSettingsView: View {
     /// Explicit, revocable permission for the coach to read & send the user's data. Off by default.
     /// A frosted Charge-tinted card so it reads as part of the green Coach world, not a flat panel.
     private var consentBar: some View {
-        NoopCard(padding: 14, tint: StrandPalette.chargeColor) {
+        NoopCard(padding: NoopMetrics.cardPadding, tint: StrandPalette.chargeColor) {
             HStack(spacing: 10) {
                 Image(systemName: coach.dataConsent ? "lock.open.fill" : "lock.fill")
                     .foregroundStyle(coach.dataConsent ? StrandPalette.accent : StrandPalette.textTertiary)
                     .accessibilityHidden(true)
-                VStack(alignment: .leading, spacing: 1) {
+                VStack(alignment: .leading, spacing: NoopMetrics.labelGap) {
                     Text("Let the coach use my data")
-                        .font(StrandFont.subhead).foregroundStyle(StrandPalette.textPrimary)
+                        .font(StrandFont.headline).foregroundStyle(StrandPalette.textPrimary)
                     // The ON line NAMES what a session carries rather than saying "workouts" and
                     // leaving the reader to guess how much that is: the sport, how long, how far and how
                     // hard, per session. This toggle is the only place someone is asked to agree to it.
@@ -250,14 +250,14 @@ struct CoachSettingsView: View {
     /// The v5 second opt-in: include a SUMMARY of the new on-device signals (strongest n-of-1 patterns +
     /// Lab Book markers). Summary-only, never raw readings, so the no-raw-egress posture holds.
     private var onDeviceSignalsBar: some View {
-        NoopCard(padding: 14, tint: StrandPalette.chargeColor) {
+        NoopCard(padding: NoopMetrics.cardPadding, tint: StrandPalette.chargeColor) {
             HStack(spacing: 10) {
                 Image(systemName: coach.includeOnDeviceSignals ? "checklist.checked" : "checklist")
                     .foregroundStyle(coach.includeOnDeviceSignals ? StrandPalette.accent : StrandPalette.textTertiary)
                     .accessibilityHidden(true)
-                VStack(alignment: .leading, spacing: 1) {
+                VStack(alignment: .leading, spacing: NoopMetrics.labelGap) {
                     Text("Also share my patterns & Lab Book")
-                        .font(StrandFont.subhead).foregroundStyle(StrandPalette.textPrimary)
+                        .font(StrandFont.headline).foregroundStyle(StrandPalette.textPrimary)
                     Text(coach.includeOnDeviceSignals
                          ? "On: a short summary of your strongest patterns and logged health numbers is added. Summaries only, never raw readings."
                          : "Off: only your core metrics are shared, not your patterns or Lab Book.")
@@ -275,14 +275,14 @@ struct CoachSettingsView: View {
     /// K11: Third opt-in — send a chart image alongside the text when using Gemini's multimodal
     /// API. Only shown when the provider is Gemini. OFF by default.
     private var multimodalChartBar: some View {
-        NoopCard(padding: 14, tint: StrandPalette.chargeColor) {
+        NoopCard(padding: NoopMetrics.cardPadding, tint: StrandPalette.chargeColor) {
             HStack(spacing: 10) {
                 Image(systemName: coach.multimodalChartEnabled ? "photo.badge.checkmark" : "photo")
                     .foregroundStyle(coach.multimodalChartEnabled ? StrandPalette.accent : StrandPalette.textTertiary)
                     .accessibilityHidden(true)
-                VStack(alignment: .leading, spacing: 1) {
+                VStack(alignment: .leading, spacing: NoopMetrics.labelGap) {
                     Text("Send chart image to Gemini")
-                        .font(StrandFont.subhead).foregroundStyle(StrandPalette.textPrimary)
+                        .font(StrandFont.headline).foregroundStyle(StrandPalette.textPrimary)
                     Text(coach.multimodalChartEnabled
                          ? "On: a chart snapshot of your trends is sent with each question. Gemini can analyze the visual."
                          : "Off: only text is sent. Enable to let Gemini see your charts.")
@@ -301,7 +301,7 @@ struct CoachSettingsView: View {
     /// reveals a TextEditor bound to the engine (edits persist to UserDefaults and take effect on the
     /// next message) plus a Reset-to-default control.
     private var systemPromptBar: some View {
-        NoopCard(padding: 14, tint: StrandPalette.chargeColor) {
+        NoopCard(padding: NoopMetrics.cardPadding, tint: StrandPalette.chargeColor) {
             VStack(alignment: .leading, spacing: promptExpanded ? 10 : 0) {
                 Button {
                     withAnimation(StrandMotion.fade) {
@@ -313,9 +313,9 @@ struct CoachSettingsView: View {
                         Image(systemName: "text.alignleft")
                             .foregroundStyle(coach.hasCustomSystemPrompt ? StrandPalette.accent : StrandPalette.textTertiary)
                             .accessibilityHidden(true)
-                        VStack(alignment: .leading, spacing: 1) {
+                        VStack(alignment: .leading, spacing: NoopMetrics.labelGap) {
                             Text("Coach instructions")
-                                .font(StrandFont.subhead).foregroundStyle(StrandPalette.textPrimary)
+                                .font(StrandFont.headline).foregroundStyle(StrandPalette.textPrimary)
                             Text(coach.hasCustomSystemPrompt
                                  ? "Customised. Your edited instructions frame every reply."
                                  : "Edit how the coach thinks and talks. Takes effect on your next message.")
@@ -370,14 +370,14 @@ struct CoachSettingsView: View {
     /// K5: the scheduled morning-brief notification settings — enable toggle, time-of-day picker, and an
     /// explicit "Generate now" button. Mirrors the `ScheduledDebugExport` settings row shape (TestCentreView).
     private var morningBriefBar: some View {
-        NoopCard(padding: 14, tint: StrandPalette.chargeColor) {
+        NoopCard(padding: NoopMetrics.cardPadding, tint: StrandPalette.chargeColor) {
             VStack(alignment: .leading, spacing: 10) {
                 HStack(spacing: 10) {
                     Image(systemName: briefEnabled ? "sunrise.fill" : "sunrise")
                         .foregroundStyle(briefEnabled ? StrandPalette.accent : StrandPalette.textTertiary)
                         .accessibilityHidden(true)
-                    VStack(alignment: .leading, spacing: 1) {
-                        Text("Morning brief").font(StrandFont.subhead).foregroundStyle(StrandPalette.textPrimary)
+                    VStack(alignment: .leading, spacing: NoopMetrics.labelGap) {
+                        Text("Morning brief").font(StrandFont.headline).foregroundStyle(StrandPalette.textPrimary)
                         Text(briefEnabled
                              ? "A local notification with today's readiness + training plan, generated on-device each morning."
                              : "Off: nothing is generated or sent on a schedule.")
@@ -401,7 +401,7 @@ struct CoachSettingsView: View {
                 if briefEnabled {
                     Divider().overlay(StrandPalette.hairline)
                     HStack {
-                        Text("Time").font(StrandFont.subhead).foregroundStyle(StrandPalette.textPrimary)
+                        Text("Time").font(StrandFont.headline).foregroundStyle(StrandPalette.textPrimary)
                         Spacer()
                         DatePicker("", selection: briefTimeBinding, displayedComponents: .hourAndMinute)
                             .labelsHidden()
