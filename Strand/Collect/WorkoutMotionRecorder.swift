@@ -261,6 +261,9 @@ final class WorkoutMotionRecorder: ObservableObject {
                 repsAdded = true
             case .setEnd:
                 guard var set = currentSet else { continue }
+                // The name on screen as the set ended. The end-of-set guesses below look at the whole set
+                // and can come out less sure, but a set that showed a name is saved under it.
+                let shown = set.exerciseId
                 set.reps = event.reps
                 set.endMs = event.atMs
                 tracker?.endSet()
@@ -269,7 +272,8 @@ final class WorkoutMotionRecorder: ObservableObject {
                     set.suggestion = library.match(vector)
                     // Saved under what it was called on screen, so a set that showed a name keeps it. The
                     // user can still rename it by tapping the set.
-                    let name = set.exerciseId
+                    let name = shown ?? set.exerciseId
+                    set.chosenId = name
                     let entry = ExerciseLibrary.Entry(
                         id: UUID().uuidString, exerciseId: name, createdAt: event.atMs / 1000,
                         namedAt: name == nil ? nil : event.atMs / 1000,
