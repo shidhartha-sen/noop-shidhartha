@@ -64,6 +64,8 @@ struct LiveWorkoutView: View {
                             zoneSection
                             statsGrid
                         }))),
+                    // The sets finished so far and what each was, under the rep count, for a scroll down.
+                    AnyView(WorkoutSetsListIfRecording(recorder: .shared)),
                     // Live GPS distance + pace (#1195) — a self-gating leaf owning its own recorder
                     // observation, so a GPS fix re-renders only this card. Renders nothing until the first
                     // accepted fix, so non-GPS / denied sessions leave the stack unchanged.
@@ -879,6 +881,131 @@ private struct WorkoutMotionResume: View {
             .onChangeCompat(of: live.bonded) { bonded in
                 recorder.resumeIfNeeded(ble: model.ble, bonded: bonded)
             }
+    }
+}
+
+/// While workout motion records, the sets finished so far in a card: each set's exercise, reps and time.
+/// Tapping a set renames it. Renders nothing until the first set ends. Twin of Android's
+/// `WorkoutSetsList`.
+private struct WorkoutSetsListIfRecording: View {
+    @ObservedObject var recorder: WorkoutMotionRecorder
+    @ObservedObject private var library = ExerciseLibraryStore.shared
+
+    var body: some View {
+        if recorder.isRecording, !recorder.finishedSets.isEmpty {
+            NoopCard(padding: NoopMetrics.cardInnerPadding) {
+                WorkoutFinishedSets(sets: recorder.finishedSets, library: library)
+            }
+        }
+    }
+}
+
+/// The sets this workout has finished, grouped by exercise: back-to-back sets of one exercise share a
+/// block under its name, and each row is that exercise's set number, reps, time and a done check. Tapping
+/// the name renames every set in the block; tapping a row renames that set. Twin of Android's
+/// `WorkoutFinishedSets`.
+private struct WorkoutFinishedSets: View {
+    let sets: [WorkoutMotionRecorder.TrackedSet]
+    @ObservedObject var library: ExerciseLibraryStore
+    @State private var naming: [String]?
+
+    private struct Block: Identifiable {
+        let id: Int
+        let exerciseId: String?
+        var sets: [WorkoutMotionRecorder.TrackedSet]
+    }
+
+    /// What a set is saved as: its library entry, which a rename changes, or the live name when the set
+    /// was too short to save.
+    private func savedName(_ set: WorkoutMotionRecorder.TrackedSet) -> String? {
+        if let id = set.libraryId { return library.entry(id)?.exerciseId }
+        return set.exerciseId
+    }
+
+    private var blocks: [Block] {
+        var out: [Block] = []
+        for set in sets {
+            let name = savedName(set)
+            if let last = out.indices.last, out[last].exerciseId == name, name != nil {
+                out[last].sets.append(set)
+            } else {
+                out.append(Block(id: set.number, exerciseId: name, sets: [set]))
+            }
+        }
+        return out
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: NoopMetrics.sectionSpacing) {
+            ForEach(blocks) { block in
+                blockView(block)
+            }
+        }
+        .sheet(isPresented: Binding(get: { naming != nil }, set: { if !$0 { naming = nil } })) {
+            if let ids = naming {
+                if ids.count == 1 {
+                    ExercisePickerSheet(entryId: ids[0], library: library)
+                } else {
+                    ExercisePickerSheet(entryId: nil, library: library) { exerciseId in
+                        for id in ids { library.name(id, as: exerciseId) }
+                    }
+                }
+            }
+        }
+    }
+
+    @ViewBuilder private func blockView(_ block: Block) -> some View {
+        let ids = block.sets.compactMap(\.libraryId)
+        VStack(alignment: .leading, spacing: NoopMetrics.space2) {
+            Button { naming = ids } label: {
+                Group {
+                    if let id = block.exerciseId {
+                        Text(verbatim: library.name(of: id)).foregroundStyle(StrandPalette.accent)
+                    } else {
+                        Text("Tap to name").foregroundStyle(StrandPalette.textSecondary)
+                    }
+                }
+                .font(StrandFont.headline)
+                .lineLimit(1)
+            }
+            .buttonStyle(.plain)
+            .disabled(ids.isEmpty)
+            HStack {
+                Text("SET").frame(width: 40, alignment: .leading)
+                Spacer()
+                Text("REPS").frame(width: 56, alignment: .trailing)
+                Text("TIME").frame(width: 56, alignment: .trailing)
+                Color.clear.frame(width: 28, height: 1)
+            }
+            .font(StrandFont.overline).tracking(StrandFont.overlineTracking)
+            .foregroundStyle(StrandPalette.textTertiary)
+            ForEach(Array(block.sets.enumerated()), id: \.element.number) { index, set in
+                let seconds = max(0, Int(((set.endMs ?? set.startMs) - set.startMs) / 1000))
+                Button { if let id = set.libraryId { naming = [id] } } label: {
+                    HStack {
+                        Text(verbatim: "\(index + 1)").frame(width: 40, alignment: .leading)
+                            .foregroundStyle(StrandPalette.textPrimary)
+                        Spacer()
+                        Text(verbatim: "\(set.reps)").frame(width: 56, alignment: .trailing)
+                            .foregroundStyle(StrandPalette.textPrimary)
+                        Text(ActiveWorkoutClock.clock(seconds)).frame(width: 56, alignment: .trailing)
+                            .foregroundStyle(StrandPalette.textSecondary)
+                        Image(systemName: "checkmark.circle.fill")
+                            .foregroundStyle(StrandPalette.statusPositive)
+                            .frame(width: 28, alignment: .trailing)
+                    }
+                    .font(StrandFont.subhead).monospacedDigit()
+                    .padding(.vertical, NoopMetrics.space2)
+                    .padding(.horizontal, NoopMetrics.space2)
+                    .background(StrandPalette.statusPositive.opacity(0.10),
+                                in: RoundedRectangle(cornerRadius: NoopMetrics.chipRadius, style: .continuous))
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .disabled(set.libraryId == nil)
+                .accessibilityElement(children: .combine)
+            }
+        }
     }
 }
 

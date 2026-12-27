@@ -264,6 +264,9 @@ object WorkoutMotionRecorder {
                 }
                 RepDetector.Kind.SET_END -> {
                     var set = _currentSet.value ?: continue
+                    // The name on screen as the set ended. The end-of-set guesses below look at the whole set
+                    // and can come out less sure, but a set that showed a name is saved under it.
+                    val shown = set.exerciseId
                     tracker?.endSet()
                     set = set.copy(reps = event.reps, endMs = event.atMs, modelGuess = tracker?.guess?.suggestedId)
                     val sessionId = _sessionId.value
@@ -273,7 +276,8 @@ object WorkoutMotionRecorder {
                         set = set.copy(suggestion = store.match(vector))
                         // Saved under what it was called on screen, so a set that showed a name keeps it. The
                         // user can still rename it by tapping the set.
-                        val name = set.exerciseId
+                        val name = shown ?: set.exerciseId
+                        set = set.copy(chosenId = name)
                         val entry = ExerciseLibrary.Entry(
                             id = java.util.UUID.randomUUID().toString(), exerciseId = name,
                             createdAt = event.atMs / 1000, namedAt = if (name == null) null else event.atMs / 1000,

@@ -243,6 +243,9 @@ fun LiveWorkoutScreen(vm: AppViewModel, onClose: () -> Unit) {
             }
             }
 
+            // The sets finished so far and what each was, under the rep count, for a scroll down.
+            WorkoutSetsList()
+
             // Live GPS distance + average pace for distance sports (#1195). The values are already computed
             // and published on every accepted fix (mirrored from GpsSession into ActiveWorkout) — this only
             // surfaces them live, where before they appeared solely in the post-workout detail. Hidden until
@@ -722,5 +725,97 @@ private fun WorkoutMotionResume(vm: AppViewModel) {
     val live by vm.live.collectAsStateWithLifecycle()
     LaunchedEffect(live.bonded) {
         WorkoutMotionRecorder.resumeIfNeeded(context.applicationContext, vm.ble, live.bonded)
+    }
+}
+
+/** While workout motion records, the sets finished so far in a card: each set's exercise, reps and time.
+ *  Tapping a set renames it. Renders nothing until the first set ends. Twin of the Swift
+ *  `WorkoutSetsListIfRecording`. */
+@Composable
+private fun WorkoutSetsList() {
+    val sessionId by WorkoutMotionRecorder.sessionId.collectAsStateWithLifecycle()
+    val finishedSets by WorkoutMotionRecorder.finishedSets.collectAsStateWithLifecycle()
+    if (sessionId == null || finishedSets.isEmpty()) return
+    NoopCard { WorkoutFinishedSets(finishedSets) }
+}
+
+/** The sets this workout has finished, grouped by exercise: back-to-back sets of one exercise share a block
+ *  under its name, and each row is that exercise's set number, reps, time and a done check. Tapping the name
+ *  renames every set in the block; tapping a row renames that set. Twin of the Swift `WorkoutFinishedSets`. */
+@Composable
+private fun WorkoutFinishedSets(sets: List<WorkoutMotionRecorder.TrackedSet>) {
+    val digits = NoopType.subhead.copy(fontFeatureSettings = "tnum")
+    val context = LocalContext.current
+    val library = remember { ExerciseLibraryStore.from(context) }
+    val entries by library.entries.collectAsStateWithLifecycle()
+    var naming by remember { mutableStateOf<List<String>?>(null) }
+    naming?.let { ids ->
+        if (ids.size == 1) {
+            ExercisePickerDialog(entryId = ids[0], onDismiss = { naming = null })
+        } else {
+            ExercisePickerDialog(entryId = null, onDismiss = { naming = null }, onChoose = { exerciseId ->
+                ids.forEach { library.name(it, exerciseId) }
+                naming = null
+            })
+        }
+    }
+    // What a set is saved as: its library entry, which a rename changes, or the live name when the set was
+    // too short to save.
+    fun savedName(set: WorkoutMotionRecorder.TrackedSet): String? =
+        if (set.libraryId != null) entries.firstOrNull { it.id == set.libraryId }?.exerciseId else set.exerciseId
+    val blocks = mutableListOf<Pair<String?, MutableList<WorkoutMotionRecorder.TrackedSet>>>()
+    sets.forEach { set ->
+        val name = savedName(set)
+        val last = blocks.lastOrNull()
+        if (last != null && name != null && last.first == name) last.second.add(set) else blocks.add(name to mutableListOf(set))
+    }
+    val done = Palette.statusPositive
+    Column(verticalArrangement = Arrangement.spacedBy(Metrics.space16)) {
+        blocks.forEach { (exerciseId, blockSets) ->
+            val ids = blockSets.mapNotNull { it.libraryId }
+            Column(verticalArrangement = Arrangement.spacedBy(Metrics.space4)) {
+                Text(
+                    exerciseId?.let { library.nameOf(it) } ?: stringResource(R.string.exercise_tap_to_name),
+                    style = NoopType.headline,
+                    color = if (exerciseId != null) Palette.accent else Palette.textSecondary,
+                    maxLines = 1, overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.clickable(enabled = ids.isNotEmpty()) { naming = ids },
+                )
+                Row(modifier = Modifier.fillMaxWidth()) {
+                    Overline(stringResource(R.string.workout_motion_set_header), color = Palette.textTertiary,
+                        modifier = Modifier.weight(1f))
+                    Box(Modifier.width(56.dp), contentAlignment = Alignment.CenterEnd) {
+                        Overline(stringResource(R.string.workout_motion_reps), color = Palette.textTertiary)
+                    }
+                    Box(Modifier.width(56.dp), contentAlignment = Alignment.CenterEnd) {
+                        Overline(stringResource(R.string.workout_motion_time), color = Palette.textTertiary)
+                    }
+                    Spacer(Modifier.width(28.dp))
+                }
+                blockSets.forEachIndexed { index, set ->
+                    val seconds = maxOf(0L, ((set.endMs ?: set.startMs) - set.startMs) / 1000L)
+                    val libraryId = set.libraryId
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier.fillMaxWidth()
+                            .clip(RoundedCornerShape(Metrics.cornerSm))
+                            .background(done.copy(alpha = 0.10f))
+                            .clickable(enabled = libraryId != null) { naming = listOfNotNull(libraryId) }
+                            .padding(horizontal = Metrics.space8, vertical = Metrics.space8)
+                            .semantics(mergeDescendants = true) { },
+                    ) {
+                        Text((index + 1).toString(), style = digits, color = Palette.textPrimary, modifier = Modifier.weight(1f))
+                        Text(set.reps.toString(), style = digits, color = Palette.textPrimary,
+                            modifier = Modifier.width(56.dp), textAlign = TextAlign.End)
+                        Text(elapsedClock(seconds), style = digits, color = Palette.textSecondary,
+                            modifier = Modifier.width(56.dp), textAlign = TextAlign.End)
+                        Box(Modifier.width(28.dp), contentAlignment = Alignment.CenterEnd) {
+                            Icon(Icons.Filled.CheckCircle, contentDescription = null, tint = done,
+                                modifier = Modifier.size(Metrics.iconSmall))
+                        }
+                    }
+                }
+            }
+        }
     }
 }
