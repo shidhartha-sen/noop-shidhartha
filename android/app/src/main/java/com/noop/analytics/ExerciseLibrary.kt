@@ -6,8 +6,9 @@ import org.json.JSONObject
 /**
  * The user's own sets, named and not yet named, that [ExerciseMatcher] learns from. A set is kept under the
  * app's guess when it had one, but only a name the user gave becomes an example. Each exercise keeps
- * at most [ExerciseMatcher.EXAMPLES_PER_EXERCISE] examples (most recently named win) and at most
- * [PENDING_LIMIT] sets the user has not named, so the library levels off at a few megabytes. Only fingerprints
+ * at most [ExerciseMatcher.EXAMPLES_PER_EXERCISE] fingerprints (most recently named win) and at most
+ * [PENDING_LIMIT] for sets the user has not named. A set past those limits loses its fingerprint and keeps its
+ * name, reps and times, so a workout's exercise log never loses a set. Only fingerprints
  * and set times are kept; the raw motion stays in the raw-data session. Twin of Swift `ExerciseLibrary`;
  * both read and write the same JSON.
  */
@@ -23,12 +24,14 @@ object ExerciseLibrary {
         val startMs: Long,
         val endMs: Long,
         val reps: Int,
+        /** The set's fingerprint. Empty once newer sets have used up the limit, and then it teaches nothing. */
         val vector: DoubleArray,
     ) {
         /** Whether the user named it, so it can teach the matcher. Twin of Swift `Entry.isUserNamed`. */
         val isUserNamed: Boolean get() = exerciseId != null && namedAt != null
     }
 
+    /** Fingerprints kept for sets the user has not named. The oldest go first. */
     const val PENDING_LIMIT = 200
 
     /** Add a newly detected set, keeping any name it came with. Twin of Swift `ExerciseLibrary.adding`. */
@@ -44,7 +47,7 @@ object ExerciseLibrary {
 
     /** The sets the user named, as matcher examples. Twin of Swift `ExerciseLibrary.examples`. */
     fun examples(entries: List<Entry>): List<ExerciseMatcher.Example> =
-        entries.filter { it.isUserNamed }.mapNotNull { e -> e.exerciseId?.let { ExerciseMatcher.Example(it, e.vector) } }
+        entries.filter { it.isUserNamed && it.vector.isNotEmpty() }.mapNotNull { e -> e.exerciseId?.let { ExerciseMatcher.Example(it, e.vector) } }
 
     /** Exercise ids by when last named, most recent first. Twin of Swift `ExerciseLibrary.recentExerciseIds`. */
     fun recentExerciseIds(entries: List<Entry>): List<String> {
@@ -59,10 +62,15 @@ object ExerciseLibrary {
         return latest.entries.sortedWith(compareByDescending<Map.Entry<String, Long>> { it.value }.thenBy { it.key }).map { it.key }
     }
 
-    /** Keep the newest per exercise and the newest the user has not named, in original order. Twin of Swift `ExerciseLibrary.capped`. */
+    /** The sets that overlap a workout's window, earliest first. Twin of Swift `ExerciseLibrary.during`. */
+    fun during(startMs: Long, endMs: Long, entries: List<Entry>): List<Entry> =
+        entries.filter { it.startMs < endMs && it.endMs > startMs }.sortedWith(compareBy<Entry> { it.startMs }.thenBy { it.id })
+
+    /** Every set in original order, with fingerprints only on the newest per exercise and the newest the user has
+     *  not named. Twin of Swift `ExerciseLibrary.capped`. */
     fun capped(entries: List<Entry>): List<Entry> {
         val groups = LinkedHashMap<String, MutableList<Entry>>()
-        for (e in entries) groups.getOrPut(if (e.isUserNamed) e.exerciseId ?: "" else "") { ArrayList() }.add(e)
+        for (e in entries) if (e.vector.isNotEmpty()) groups.getOrPut(if (e.isUserNamed) e.exerciseId ?: "" else "") { ArrayList() }.add(e)
         val keep = HashSet<String>()
         for ((key, group) in groups) {
             val limit = if (key.isEmpty()) PENDING_LIMIT else ExerciseMatcher.EXAMPLES_PER_EXERCISE
@@ -73,7 +81,7 @@ object ExerciseLibrary {
             }
             for (e in newest.take(limit)) keep.add(e.id)
         }
-        return entries.filter { it.id in keep }
+        return entries.map { if (it.vector.isEmpty() || it.id in keep) it else it.copy(vector = DoubleArray(0)) }
     }
 
     /** Read the library file; missing or damaged is empty. Twin of Swift `ExerciseLibrary.decode`. */

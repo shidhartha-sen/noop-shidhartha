@@ -3128,6 +3128,7 @@
     <string name="workout_motion_caption">Sets and reps are counted live from your strap\'s motion.</string>
     <string name="workout_motion_waiting_set">Waiting for your first set</string>
     <string name="workout_motion_set_number">Set %1$d</string>
+    <string name="workout_exercises_title">Exercises</string>
     <string name="workout_motion_set_header">Set</string>
     <string name="workout_motion_reps">Reps</string>
     <string name="workout_motion_time">Time</string>

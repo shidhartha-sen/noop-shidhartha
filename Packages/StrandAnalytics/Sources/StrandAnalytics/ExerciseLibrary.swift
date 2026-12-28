@@ -3,9 +3,10 @@
 // Every set the workout-motion detector finishes is kept here with its fingerprint, under the app's guess
 // when it had one. When the user names it, it becomes an example for that exercise; a guess never does, so
 // the app does not learn from its own answers. Each exercise keeps at most
-// `ExerciseMatcher.examplesPerExercise` examples (the most recently named win) and at most
-// `pendingLimit` sets the user has not named, so the library levels off at a few megabytes however long it is
-// used. Only fingerprints and set times are kept here; the raw motion stays in the raw-data session the
+// `ExerciseMatcher.examplesPerExercise` fingerprints (the most recently named win) and at most
+// `pendingLimit` for sets the user has not named. A set past those limits loses its fingerprint and keeps
+// its name, reps and times, a few hundred bytes, so a workout's exercise log never loses a set.
+// Only fingerprints and set times are kept here; the raw motion stays in the raw-data session the
 // set came from, where the user can export or delete it.
 //
 // Twin of Kotlin `com.noop.analytics.ExerciseLibrary`; both read and write the same JSON.
@@ -28,7 +29,8 @@ public enum ExerciseLibrary {
         public let startMs: Int64
         public let endMs: Int64
         public let reps: Int
-        public let vector: [Double]
+        /// The set's fingerprint. Empty once newer sets have used up the limit, and then it teaches nothing.
+        public var vector: [Double]
 
         public init(id: String, exerciseId: String?, createdAt: Int64, namedAt: Int64?, sessionId: String,
                     startMs: Int64, endMs: Int64, reps: Int, vector: [Double]) {
@@ -41,7 +43,7 @@ public enum ExerciseLibrary {
         public var isUserNamed: Bool { exerciseId != nil && namedAt != nil }
     }
 
-    /// Sets kept that the user has not named, guessed or not. The oldest go first.
+    /// Fingerprints kept for sets the user has not named, guessed or not. The oldest go first.
     public static let pendingLimit = 200
 
     /// Add a newly detected set, keeping any name it came with. Twin of Kotlin `ExerciseLibrary.adding`.
@@ -69,7 +71,7 @@ public enum ExerciseLibrary {
 
     /// The sets the user named, as matcher examples. Twin of Kotlin `ExerciseLibrary.examples`.
     public static func examples(_ entries: [Entry]) -> [ExerciseMatcher.Example] {
-        entries.filter(\.isUserNamed).compactMap { e in
+        entries.filter { $0.isUserNamed && !$0.vector.isEmpty }.compactMap { e in
             e.exerciseId.map { ExerciseMatcher.Example(exerciseId: $0, vector: e.vector) }
         }
     }
@@ -86,11 +88,17 @@ public enum ExerciseLibrary {
         return latest.sorted { $0.value != $1.value ? $0.value > $1.value : $0.key < $1.key }.map(\.key)
     }
 
-    /// Keep the newest `examplesPerExercise` per exercise and the newest `pendingLimit` sets the user
-    /// has not named, in their original order. Twin of Kotlin `ExerciseLibrary.capped`.
+    /// The sets that overlap a workout's window, earliest first. Twin of Kotlin `ExerciseLibrary.during`.
+    public static func during(startMs: Int64, endMs: Int64, in entries: [Entry]) -> [Entry] {
+        entries.filter { $0.startMs < endMs && $0.endMs > startMs }
+            .sorted { $0.startMs != $1.startMs ? $0.startMs < $1.startMs : $0.id < $1.id }
+    }
+
+    /// Every set in its original order, with fingerprints only on the newest `examplesPerExercise` per
+    /// exercise and the newest `pendingLimit` sets the user has not named. Twin of Kotlin `ExerciseLibrary.capped`.
     public static func capped(_ entries: [Entry]) -> [Entry] {
         var groups: [String: [Entry]] = [:]
-        for e in entries { groups[e.isUserNamed ? e.exerciseId ?? "" : "", default: []].append(e) }
+        for e in entries where !e.vector.isEmpty { groups[e.isUserNamed ? e.exerciseId ?? "" : "", default: []].append(e) }
         var keep = Set<String>()
         for (key, group) in groups {
             let limit = key.isEmpty ? pendingLimit : ExerciseMatcher.examplesPerExercise
@@ -100,7 +108,12 @@ public enum ExerciseLibrary {
             }
             for e in newest.prefix(limit) { keep.insert(e.id) }
         }
-        return entries.filter { keep.contains($0.id) }
+        return entries.map { e in
+            guard !e.vector.isEmpty, !keep.contains(e.id) else { return e }
+            var bare = e
+            bare.vector = []
+            return bare
+        }
     }
 
     /// Read the library file; a missing or damaged file is an empty library.

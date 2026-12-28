@@ -1625,6 +1625,9 @@ internal fun WorkoutDetailSheet(vm: AppViewModel, row: WorkoutRow, onDismiss: ()
                 }
             }
 
+            // The sets workout motion recorded during this session, below the heart-rate graph.
+            WorkoutExerciseLog(row.startTs, row.endTs)
+
             // HR-zone split — imported percentages when present, else derived from strap HR (#410).
             zoneMinutes?.let { z ->
                 val total = z.sum()
@@ -2397,7 +2400,7 @@ private fun workoutFieldColors() = OutlinedTextFieldDefaults.colors(
 // MARK: - Dividers
 
 @Composable
-private fun CardDivider() {
+internal fun CardDivider() {
     Box(modifier = Modifier.fillMaxWidth().height(1.dp).background(Palette.hairline))
 }
 

@@ -10,22 +10,26 @@ class ExerciseLibraryTest {
     private fun entry(id: String, at: Long) = ExerciseLibrary.Entry(id, null, at, null, "s1", at * 1000,
         at * 1000 + 30_000, 10, doubleArrayOf(0.5, -0.25, 1e-5))
 
+    /** The sets that still have a fingerprint. */
+    private fun whole(lib: List<ExerciseLibrary.Entry>) = lib.filter { it.vector.isNotEmpty() }
+
     @Test fun editsMatchSwiftOracle() {
         val lines = ArrayList<String>()
         var lib = emptyList<ExerciseLibrary.Entry>()
         for (i in 0 until 210) lib = ExerciseLibrary.adding(entry("p%03d".format(i), 1000L + i), lib)
-        lines += "pending ${lib.size} first ${lib.first().id}"
+        lines += "pending ${whole(lib).size} first ${whole(lib).first().id}"
         for (i in 0 until 105) lib = ExerciseLibrary.naming("p%03d".format(100 + i), "barbell-curl", 5000L + i, lib)
         lib = ExerciseLibrary.naming("p010", "pushups", 9000, lib)
         lib = ExerciseLibrary.naming("p011", "squat", 8000, lib)
         lib = ExerciseLibrary.naming("p012", "pushups", 7000, lib)
-        val named = lib.filter { it.exerciseId == "barbell-curl" }
+        val named = whole(lib).filter { it.exerciseId == "barbell-curl" }
         lines += "curl ${named.size} oldest ${named.minOf { it.id }}"
-        lines += "total ${lib.size} examples ${ExerciseLibrary.examples(lib).size}"
+        lines += "total ${whole(lib).size} examples ${ExerciseLibrary.examples(lib).size}"
         lines += "recent " + ExerciseLibrary.recentExerciseIds(lib).joinToString(",")
         lib = ExerciseLibrary.naming("p010", null, 9100, lib)
         lib = ExerciseLibrary.removing("p011", lib)
-        lines += "after " + ExerciseLibrary.recentExerciseIds(lib).joinToString(",") + " total ${lib.size}"
+        lines += "after " + ExerciseLibrary.recentExerciseIds(lib).joinToString(",") + " total ${whole(lib).size}"
+        assertEquals("only the removed set is gone", 209, lib.size)
         assertEquals(EXPECTED, lines.joinToString("\n"))
     }
 
@@ -45,8 +49,27 @@ class ExerciseLibraryTest {
         for (i in 0 until 210) {
             lib = ExerciseLibrary.adding(entry("g%03d".format(i), 1000L + i).copy(exerciseId = "squat"), lib)
         }
-        assertEquals(201, lib.size)
+        assertEquals(211, lib.size)
+        assertEquals(201, whole(lib).size)
         assertEquals(1, ExerciseLibrary.examples(lib).size)
+    }
+
+    @Test fun aSetPastTheLimitKeepsItsPlaceInTheLog() {
+        var lib = emptyList<ExerciseLibrary.Entry>()
+        for (i in 0 until 201) lib = ExerciseLibrary.adding(entry("p%03d".format(i), 1000L + i), lib)
+        assertTrue(lib[0].vector.isEmpty())
+        assertEquals(10, lib[0].reps)
+        val again = ExerciseLibrary.decode(ExerciseLibrary.encode(lib))
+        assertEquals(lib.map { it.id to it.vector.size }, again.map { it.id to it.vector.size })
+        lib = ExerciseLibrary.naming("p000", "squat", 5000, lib)
+        assertEquals("squat", lib[0].exerciseId)
+        assertTrue(ExerciseLibrary.examples(lib).isEmpty())
+    }
+
+    @Test fun duringTakesOnlyTheWorkoutsSetsEarliestFirst() {
+        // Each set lasts 30 seconds from its start.
+        val lib = listOf(entry("late", 200), entry("early", 100), entry("before", 60), entry("after", 300), entry("edge", 80))
+        assertEquals(listOf("edge", "early", "late"), ExerciseLibrary.during(90_000, 300_000, lib).map { it.id })
     }
 
     @Test fun readsWhatSwiftWrites() {

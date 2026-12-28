@@ -3091,6 +3091,7 @@
     <string name="workout_motion_caption">As séries e repetições são contadas em direto a partir do movimento da tua pulseira.</string>
     <string name="workout_motion_waiting_set">À espera da tua primeira série</string>
     <string name="workout_motion_set_number">Série %1$d</string>
+    <string name="workout_exercises_title">Exercícios</string>
     <string name="workout_motion_set_header">Série</string>
     <string name="workout_motion_reps">Repetições</string>
     <string name="workout_motion_time">Tempo</string>

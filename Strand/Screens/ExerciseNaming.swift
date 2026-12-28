@@ -97,7 +97,7 @@ struct ExercisePickerSheet: View {
 
     /// The matcher's three closest exercises for this set.
     private var suggested: [ExerciseCatalog.Entry] {
-        guard let vector = entry?.vector else { return [] }
+        guard let vector = entry?.vector, !vector.isEmpty else { return [] }
         let examples = ExerciseLibrary.examples(library.entries.filter { $0.id != entryId })
         let ids = ExerciseMatcher.ranked(vector, library: examples).prefix(3).map(\.exerciseId)
         return ids.compactMap { id in library.catalog.first { $0.id == id } }

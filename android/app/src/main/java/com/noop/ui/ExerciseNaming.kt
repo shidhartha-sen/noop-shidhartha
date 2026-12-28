@@ -95,7 +95,7 @@ fun ExercisePickerDialog(entryId: String?, onDismiss: () -> Unit, onChoose: ((St
                 )
                 LazyColumn(modifier = Modifier.fillMaxSize()) {
                     if (query.isBlank()) {
-                        val guesses = entry?.let { e ->
+                        val guesses = entry?.takeIf { it.vector.isNotEmpty() }?.let { e ->
                             val examples = ExerciseLibrary.examples(entries.filter { it.id != entryId })
                             ExerciseMatcher.ranked(e.vector, examples).take(3).mapNotNull { r -> library.catalog.firstOrNull { it.id == r.exerciseId } }
                         } ?: emptyList()
@@ -244,7 +244,7 @@ fun ExerciseLibraryDialog(onDismiss: () -> Unit) {
                                 }
                             }
                         }
-                        val pending = entries.filter { it.exerciseId == null }.sortedByDescending { it.createdAt }
+                        val pending = entries.filter { it.exerciseId == null && it.vector.isNotEmpty() }.sortedByDescending { it.createdAt }
                         item(key = "pending-header") {
                             Overline(stringResource(R.string.exercise_library_pending), color = Palette.textSecondary,
                                 modifier = Modifier.padding(start = Metrics.screenPadding, top = Metrics.sectionGap, bottom = Metrics.space4))

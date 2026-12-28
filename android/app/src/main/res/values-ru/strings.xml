@@ -2996,6 +2996,7 @@
     <string name="workout_motion_caption">Подходы и повторения считаются в реальном времени по движению браслета.</string>
     <string name="workout_motion_waiting_set">Ожидание первого подхода</string>
     <string name="workout_motion_set_number">Подход %1$d</string>
+    <string name="workout_exercises_title">Упражнения</string>
     <string name="workout_motion_set_header">Подход</string>
     <string name="workout_motion_reps">Повт.</string>
     <string name="workout_motion_time">Время</string>

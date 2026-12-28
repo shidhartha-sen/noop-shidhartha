@@ -3112,6 +3112,7 @@
     <string name="workout_motion_caption">Sätze und Wiederholungen werden live aus der Bewegung deines Bands gezählt.</string>
     <string name="workout_motion_waiting_set">Warte auf deinen ersten Satz</string>
     <string name="workout_motion_set_number">Satz %1$d</string>
+    <string name="workout_exercises_title">Übungen</string>
     <string name="workout_motion_set_header">Satz</string>
     <string name="workout_motion_reps">Wdh.</string>
     <string name="workout_motion_time">Zeit</string>
