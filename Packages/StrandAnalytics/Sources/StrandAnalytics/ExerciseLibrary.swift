@@ -1,9 +1,10 @@
 // ExerciseLibrary.swift — the user's own sets, named and not yet named, that `ExerciseMatcher` learns from.
 //
-// Every set the workout-motion detector finishes is kept here with its fingerprint, first unnamed. When
-// the user names it, it becomes an example for that exercise. Each exercise keeps at most
+// Every set the workout-motion detector finishes is kept here with its fingerprint, under the app's guess
+// when it had one. When the user names it, it becomes an example for that exercise; a guess never does, so
+// the app does not learn from its own answers. Each exercise keeps at most
 // `ExerciseMatcher.examplesPerExercise` examples (the most recently named win) and at most
-// `pendingLimit` sets wait to be named, so the library levels off at a few megabytes however long it is
+// `pendingLimit` sets the user has not named, so the library levels off at a few megabytes however long it is
 // used. Only fingerprints and set times are kept here; the raw motion stays in the raw-data session the
 // set came from, where the user can export or delete it.
 //
@@ -16,11 +17,11 @@ public enum ExerciseLibrary {
     /// One detected set.
     public struct Entry: Codable, Equatable {
         public let id: String
-        /// Catalog id once named, nil while waiting.
+        /// Catalog id: the user's name, or the app's guess while `namedAt` is nil. Nil when neither.
         public var exerciseId: String?
         /// Unix seconds the set ended.
         public let createdAt: Int64
-        /// Unix seconds it was named, nil while waiting.
+        /// Unix seconds the user named it, nil until then.
         public var namedAt: Int64?
         /// The raw-data session holding this set's motion.
         public let sessionId: String
@@ -35,18 +36,18 @@ public enum ExerciseLibrary {
             self.sessionId = sessionId; self.startMs = startMs; self.endMs = endMs
             self.reps = reps; self.vector = vector
         }
+
+        /// Whether the user named it, so it can teach the matcher. Twin of Kotlin `Entry.isUserNamed`.
+        public var isUserNamed: Bool { exerciseId != nil && namedAt != nil }
     }
 
-    /// Unnamed sets kept waiting. The oldest go first.
+    /// Sets kept that the user has not named, guessed or not. The oldest go first.
     public static let pendingLimit = 200
 
-    /// Add a newly detected set, unnamed. Twin of Kotlin `ExerciseLibrary.adding`.
+    /// Add a newly detected set, keeping any name it came with. Twin of Kotlin `ExerciseLibrary.adding`.
     public static func adding(_ entry: Entry, to entries: [Entry]) -> [Entry] {
         var out = entries.filter { $0.id != entry.id }
-        var fresh = entry
-        fresh.exerciseId = nil
-        fresh.namedAt = nil
-        out.append(fresh)
+        out.append(entry)
         return capped(out)
     }
 
@@ -66,9 +67,11 @@ public enum ExerciseLibrary {
         entries.filter { $0.id != id }
     }
 
-    /// The named sets as matcher examples. Twin of Kotlin `ExerciseLibrary.examples`.
+    /// The sets the user named, as matcher examples. Twin of Kotlin `ExerciseLibrary.examples`.
     public static func examples(_ entries: [Entry]) -> [ExerciseMatcher.Example] {
-        entries.compactMap { e in e.exerciseId.map { ExerciseMatcher.Example(exerciseId: $0, vector: e.vector) } }
+        entries.filter(\.isUserNamed).compactMap { e in
+            e.exerciseId.map { ExerciseMatcher.Example(exerciseId: $0, vector: e.vector) }
+        }
     }
 
     /// Exercise ids by when the user last named one, most recent first, each once.
@@ -83,11 +86,11 @@ public enum ExerciseLibrary {
         return latest.sorted { $0.value != $1.value ? $0.value > $1.value : $0.key < $1.key }.map(\.key)
     }
 
-    /// Keep the newest `examplesPerExercise` per exercise and the newest `pendingLimit` unnamed sets,
-    /// in their original order. Twin of Kotlin `ExerciseLibrary.capped`.
+    /// Keep the newest `examplesPerExercise` per exercise and the newest `pendingLimit` sets the user
+    /// has not named, in their original order. Twin of Kotlin `ExerciseLibrary.capped`.
     public static func capped(_ entries: [Entry]) -> [Entry] {
         var groups: [String: [Entry]] = [:]
-        for e in entries { groups[e.exerciseId ?? "", default: []].append(e) }
+        for e in entries { groups[e.isUserNamed ? e.exerciseId ?? "" : "", default: []].append(e) }
         var keep = Set<String>()
         for (key, group) in groups {
             let limit = key.isEmpty ? pendingLimit : ExerciseMatcher.examplesPerExercise

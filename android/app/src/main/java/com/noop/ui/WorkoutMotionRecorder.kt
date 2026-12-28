@@ -276,6 +276,7 @@ object WorkoutMotionRecorder {
                     // The last name on screen. The end-of-set guesses below look at the whole set and can come
                     // out less sure, but a set that showed a name is saved under it.
                     val shown = set.exerciseId
+                    val userPicked = set.chosenId != null
                     tracker?.endSet()
                     set = set.copy(reps = event.reps, endMs = event.atMs, modelGuess = tracker?.guess?.suggestedId)
                     val sessionId = _sessionId.value
@@ -284,12 +285,12 @@ object WorkoutMotionRecorder {
                     if (sessionId != null && store != null && vector != null) {
                         set = set.copy(suggestion = store.match(vector))
                         // Saved under what it was called on screen, so a set that showed a name keeps it. The
-                        // user can still rename it by tapping the set.
+                        // user can still rename it by tapping the set. Only their own pick counts as naming it.
                         val name = shown ?: set.exerciseId
                         set = set.copy(chosenId = name)
                         val entry = ExerciseLibrary.Entry(
                             id = java.util.UUID.randomUUID().toString(), exerciseId = name,
-                            createdAt = event.atMs / 1000, namedAt = if (name == null) null else event.atMs / 1000,
+                            createdAt = event.atMs / 1000, namedAt = if (userPicked) event.atMs / 1000 else null,
                             sessionId = sessionId,
                             startMs = set.startMs, endMs = event.atMs, reps = event.reps, vector = vector,
                         )

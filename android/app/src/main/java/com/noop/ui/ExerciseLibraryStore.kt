@@ -31,8 +31,8 @@ class ExerciseLibraryStore internal constructor(directory: File, catalogJson: St
 
     fun entry(id: String): ExerciseLibrary.Entry? = _entries.value.firstOrNull { it.id == id }
 
-    /** Whether any set has been named, so there is something to recognise a new set by. */
-    val hasNamedExercises: Boolean get() = _entries.value.any { it.exerciseId != null }
+    /** Whether the user has named any set, so there is something to recognise a new set by. */
+    val hasNamedExercises: Boolean get() = _entries.value.any { it.isUserNamed }
 
     fun pending(): List<ExerciseLibrary.Entry> = _entries.value.filter { it.exerciseId == null }
 
@@ -69,7 +69,7 @@ class ExerciseLibraryStore internal constructor(directory: File, catalogJson: St
 
     /** Label a stretch of a workout: an exercise with its reps, or [exerciseId] null for not an exercise.
      *  Replaces whatever label it overlaps. A set the detector found that the new label covers takes its
-     *  answer: named for an exercise, or dropped from the waiting list when it was not an exercise. A set
+     *  answer: named for an exercise, or dropped when it was not an exercise. A set the user
      *  already named keeps its name. */
     fun label(sessionId: String, startMs: Long, endMs: Long, exerciseId: String?, reps: Int) {
         val added = WorkoutLabels.Label(java.util.UUID.randomUUID().toString().uppercase(), sessionId, startMs, endMs,
@@ -77,7 +77,7 @@ class ExerciseLibraryStore internal constructor(directory: File, catalogJson: St
         commitLabels(WorkoutLabels.adding(added, _labels.value))
         for (found in _entries.value.filter { it.sessionId == sessionId }) {
             if (WorkoutLabels.covering(sessionId, found.startMs, found.endMs, _labels.value)?.id != added.id) continue
-            if (exerciseId != null) name(found.id, exerciseId) else if (found.exerciseId == null) remove(found.id)
+            if (exerciseId != null) name(found.id, exerciseId) else if (!found.isUserNamed) remove(found.id)
         }
     }
 

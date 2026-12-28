@@ -43,8 +43,8 @@ final class ExerciseLibraryStore: ObservableObject {
     func entry(_ id: String) -> ExerciseLibrary.Entry? { entries.first { $0.id == id } }
 
     var pending: [ExerciseLibrary.Entry] { entries.filter { $0.exerciseId == nil } }
-    /// Whether any set has been named, so there is something to recognise a new set by.
-    var hasNamedExercises: Bool { entries.contains { $0.exerciseId != nil } }
+    /// Whether the user has named any set, so there is something to recognise a new set by.
+    var hasNamedExercises: Bool { entries.contains(where: \.isUserNamed) }
 
     /// Best guess for a fingerprint from the sets named so far.
     func match(_ vector: [Double]) -> ExerciseMatcher.Match? {
@@ -83,7 +83,7 @@ final class ExerciseLibraryStore: ObservableObject {
     /// Label a stretch of a workout: an exercise with its reps, or `exerciseId` nil for not an exercise.
     /// Replaces whatever label it overlaps.
     /// A set the detector found that the new label covers takes its answer: named for an exercise, or
-    /// dropped from the waiting list when it was not an exercise. A set already named keeps its name.
+    /// dropped when it was not an exercise. A set the user already named keeps its name.
     func label(sessionId: String, startMs: Int64, endMs: Int64, exerciseId: String?, reps: Int) {
         let added = WorkoutLabels.Label(id: UUID().uuidString, sessionId: sessionId, startMs: startMs, endMs: endMs,
                                         exerciseId: exerciseId, reps: reps,
@@ -94,7 +94,7 @@ final class ExerciseLibraryStore: ObservableObject {
                                          in: labels)?.id == added.id else { continue }
             if let exerciseId {
                 name(found.id, as: exerciseId)
-            } else if found.exerciseId == nil {
+            } else if !found.isUserNamed {
                 remove(found.id)
             }
         }
