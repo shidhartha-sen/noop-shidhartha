@@ -316,8 +316,8 @@ internal fun metricDetailStatus(key: String, readings: List<VitalReading>, day: 
 internal fun MetricDetailHeader(number: String?, unit: String?, dateLine: String?, status: MetricDetailStatus?) {
     val noData = uiString(R.string.metric_detail_no_data)
     Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
-        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Metrics.space2)) {
-            Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(Metrics.space4)) {
+        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Metrics.labelGap)) {
+            Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(Metrics.unitGap)) {
                 Text(
                     number ?: noData,
                     style = NoopType.number(if (number == null) 32f else 42f),
@@ -325,14 +325,14 @@ internal fun MetricDetailHeader(number: String?, unit: String?, dateLine: String
                     maxLines = 1,
                 )
                 if (number != null && !unit.isNullOrBlank()) {
-                    Text(unit, style = NoopType.headline, color = Palette.textPrimary,
+                    Text(unit, style = NoopType.subhead, color = Palette.textSecondary,
                         modifier = Modifier.padding(bottom = Metrics.space6))
                 }
             }
             Text(dateLine ?: noData, style = NoopType.subhead.copy(fontWeight = FontWeight.Medium), color = Palette.textSecondary)
         }
         if (status != null) {
-            Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(Metrics.space2)) {
+            Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(Metrics.labelGap)) {
                 Text(status.top, style = NoopType.headline, color = status.tint, textAlign = TextAlign.End)
                 status.bottom?.let {
                     Text(it, style = NoopType.subhead.copy(fontWeight = FontWeight.Medium), color = Palette.textSecondary)
@@ -636,14 +636,14 @@ internal class MetricGuide(@StringRes val whatIs: Int, val tips: List<Tip>, val 
 @Composable
 internal fun MetricGuideSections(title: String, guide: MetricGuide, accent: Color) {
     val hairline = @Composable { Box(Modifier.fillMaxWidth().height(Metrics.divider).background(Palette.hairline)) }
-    Column(verticalArrangement = Arrangement.spacedBy(Metrics.space24)) {
+    Column(verticalArrangement = Arrangement.spacedBy(Metrics.sectionGap)) {
         hairline()
         Column(verticalArrangement = Arrangement.spacedBy(Metrics.space16)) {
             Overline(uiString(R.string.metric_guide_how_to_improve), modifier = Modifier.semantics { heading() })
             guide.tips.forEach { tip ->
                 Row(horizontalArrangement = Arrangement.spacedBy(Metrics.space16), verticalAlignment = Alignment.Top) {
                     Icon(tip.icon, contentDescription = null, tint = accent, modifier = Modifier.size(24.dp))
-                    Column(verticalArrangement = Arrangement.spacedBy(Metrics.space2)) {
+                    Column(verticalArrangement = Arrangement.spacedBy(Metrics.labelGap)) {
                         Text(uiString(tip.title), style = NoopType.headline, color = Palette.textPrimary)
                         Text(uiString(tip.body), style = NoopType.subhead, color = Palette.textSecondary)
                     }

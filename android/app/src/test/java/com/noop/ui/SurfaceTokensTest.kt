@@ -2,6 +2,7 @@ package com.noop.ui
 
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
@@ -11,6 +12,18 @@ import org.junit.Test
  * values are byte-identical to NoopVisualStyle on Apple. Twin of StrandDesignTests/SurfaceTokensTests.swift.
  */
 class SurfaceTokensTest {
+
+    @Test fun readingHierarchy() {
+        assertEquals(64.dp, Metrics.rowMinHeight)
+        assertEquals(12.dp, Metrics.rowPadding)
+        assertEquals(Metrics.rowMinHeight, SettingsRowMetrics.rowMinHeight)
+        assertEquals(12.dp, Metrics.gap)
+        assertEquals(14.dp, Metrics.statPadding)
+        assertEquals(4.dp, Metrics.labelGap)
+        assertEquals(4.dp, Metrics.unitGap)
+        assertEquals(0.45f.sp, NoopType.overline.letterSpacing)
+        assertEquals(34.sp, NoopType.statValue.fontSize)
+    }
 
     @Test fun darkSurfaces() {
         assertEquals(Color(0xFF1F2023), DarkTokens.surfaceBase)
