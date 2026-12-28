@@ -31,6 +31,30 @@ final class ExerciseLibraryTests: XCTestCase {
         XCTAssertEqual(lines.joined(separator: "\n"), Self.expected)
     }
 
+    func testAGuessedNameIsKeptButTeachesNothing() {
+        var guess = entry("g", 1000)
+        guess.exerciseId = "squat"
+        var lib = ExerciseLibrary.adding(guess, to: [])
+        XCTAssertEqual(lib.first?.exerciseId, "squat")
+        XCTAssertEqual(ExerciseLibrary.decode(ExerciseLibrary.encode(lib)), lib)
+        XCTAssertTrue(ExerciseLibrary.examples(lib).isEmpty)
+        XCTAssertTrue(ExerciseLibrary.recentExerciseIds(lib).isEmpty)
+
+        lib = ExerciseLibrary.naming("g", as: "squat", at: 1100, in: lib)
+        XCTAssertEqual(ExerciseLibrary.examples(lib).map(\.exerciseId), ["squat"])
+    }
+
+    func testGuessesNeverPushOutSetsTheUserNamed() {
+        var lib = ExerciseLibrary.naming("mine", as: "squat", at: 1, in: ExerciseLibrary.adding(entry("mine", 1), to: []))
+        for i in 0..<210 {
+            var guess = entry(String(format: "g%03d", i), Int64(1000 + i))
+            guess.exerciseId = "squat"
+            lib = ExerciseLibrary.adding(guess, to: lib)
+        }
+        XCTAssertEqual(lib.count, 201)
+        XCTAssertEqual(ExerciseLibrary.examples(lib).count, 1)
+    }
+
     func testReadsWhatAndroidWrites() {
         let read = ExerciseLibrary.decode(Data(Self.androidFile.utf8))
         XCTAssertEqual(read, [.init(id: "a", exerciseId: "pushups", createdAt: 10, namedAt: 11, sessionId: "s",

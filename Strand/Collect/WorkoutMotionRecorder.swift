@@ -277,6 +277,7 @@ final class WorkoutMotionRecorder: ObservableObject {
                 // The last name on screen. The end-of-set guesses below look at the whole set and can come
                 // out less sure, but a set that showed a name is saved under it.
                 let shown = set.exerciseId
+                let userPicked = set.chosenId != nil
                 set.reps = event.reps
                 set.endMs = event.atMs
                 tracker?.endSet()
@@ -284,12 +285,12 @@ final class WorkoutMotionRecorder: ObservableObject {
                 if let sessionId, let vector = ExerciseMatcher.fingerprint(points: points, repMs: repTimes) {
                     set.suggestion = library.match(vector)
                     // Saved under what it was called on screen, so a set that showed a name keeps it. The
-                    // user can still rename it by tapping the set.
+                    // user can still rename it by tapping the set. Only their own pick counts as naming it.
                     let name = shown ?? set.exerciseId
                     set.chosenId = name
                     let entry = ExerciseLibrary.Entry(
                         id: UUID().uuidString, exerciseId: name, createdAt: event.atMs / 1000,
-                        namedAt: name == nil ? nil : event.atMs / 1000,
+                        namedAt: userPicked ? event.atMs / 1000 : nil,
                         sessionId: sessionId, startMs: set.startMs, endMs: event.atMs, reps: event.reps,
                         vector: vector)
                     library.add(entry)

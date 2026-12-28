@@ -29,6 +29,26 @@ class ExerciseLibraryTest {
         assertEquals(EXPECTED, lines.joinToString("\n"))
     }
 
+    @Test fun aGuessedNameIsKeptButTeachesNothing() {
+        var lib = ExerciseLibrary.adding(entry("g", 1000).copy(exerciseId = "squat"), emptyList())
+        assertEquals("squat", lib.single().exerciseId)
+        assertEquals("squat", ExerciseLibrary.decode(ExerciseLibrary.encode(lib)).single().exerciseId)
+        assertTrue(ExerciseLibrary.examples(lib).isEmpty())
+        assertTrue(ExerciseLibrary.recentExerciseIds(lib).isEmpty())
+
+        lib = ExerciseLibrary.naming("g", "squat", 1100, lib)
+        assertEquals(listOf("squat"), ExerciseLibrary.examples(lib).map { it.exerciseId })
+    }
+
+    @Test fun guessesNeverPushOutSetsTheUserNamed() {
+        var lib = ExerciseLibrary.naming("mine", "squat", 1, ExerciseLibrary.adding(entry("mine", 1), emptyList()))
+        for (i in 0 until 210) {
+            lib = ExerciseLibrary.adding(entry("g%03d".format(i), 1000L + i).copy(exerciseId = "squat"), lib)
+        }
+        assertEquals(201, lib.size)
+        assertEquals(1, ExerciseLibrary.examples(lib).size)
+    }
+
     @Test fun readsWhatSwiftWrites() {
         val read = ExerciseLibrary.decode(SWIFT_FILE).single()
         assertEquals("a", read.id)
