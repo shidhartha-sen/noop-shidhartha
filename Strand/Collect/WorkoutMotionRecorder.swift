@@ -74,13 +74,26 @@ final class WorkoutMotionRecorder: ObservableObject {
         var suggestion: ExerciseMatcher.Match?
         var modelGuess: String?
         var chosenId: String?
+        /// The last name the screen showed for this set. A guess fades while the wrist rests before the set
+        /// is called over, and the name must not fade with it.
+        var shownId: String?
 
         /// What the set is called while it runs, and what it is saved as when it ends: the user's pick,
-        /// then the personal matcher when it is sure, then the general model. Nil when none of them knows.
+        /// then the personal matcher when it is sure, then the general model, then the last name shown.
+        /// Nil only when no name was ever shown.
         var exerciseId: String? {
             if let chosenId { return chosenId }
             if let suggestion, suggestion.confident { return suggestion.exerciseId }
-            return modelGuess
+            return modelGuess ?? shownId
+        }
+
+        /// Take the general model's latest guess, keeping the last name shown when it is no longer sure.
+        /// Twin of Kotlin `TrackedSet.withGuess`.
+        func withGuess(_ guess: String?) -> TrackedSet {
+            var next = self
+            next.modelGuess = guess
+            next.shownId = next.exerciseId
+            return next
         }
     }
 
@@ -175,9 +188,9 @@ final class WorkoutMotionRecorder: ObservableObject {
             if points.count > Self.pointsKept { points.removeFirst(points.count - Self.pointsKept) }
             tracker?.add(baseTs: Int64(ts), columns: columns)
             apply(detector.ingest(baseTs: Int64(ts), columns: columns))
-            if var set = currentSet, set.modelGuess != tracker?.guess?.suggestedId {
-                set.modelGuess = tracker?.guess?.suggestedId
-                currentSet = set
+            if let set = currentSet {
+                let next = set.withGuess(tracker?.guess?.suggestedId)
+                if next != set { currentSet = next }
             }
         }
         updatePhase(nowMs: Int64(ts) * 1_000 + 999)
@@ -261,8 +274,8 @@ final class WorkoutMotionRecorder: ObservableObject {
                 repsAdded = true
             case .setEnd:
                 guard var set = currentSet else { continue }
-                // The name on screen as the set ended. The end-of-set guesses below look at the whole set
-                // and can come out less sure, but a set that showed a name is saved under it.
+                // The last name on screen. The end-of-set guesses below look at the whole set and can come
+                // out less sure, but a set that showed a name is saved under it.
                 let shown = set.exerciseId
                 set.reps = event.reps
                 set.endMs = event.atMs
