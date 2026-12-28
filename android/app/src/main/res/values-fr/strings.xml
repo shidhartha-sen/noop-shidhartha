@@ -3098,6 +3098,7 @@
     <string name="workout_motion_caption">Les séries et répétitions sont comptées en direct à partir du mouvement de ton bracelet.</string>
     <string name="workout_motion_waiting_set">En attente de ta première série</string>
     <string name="workout_motion_set_number">Série %1$d</string>
+    <string name="workout_exercises_title">Exercices</string>
     <string name="workout_motion_set_header">Série</string>
     <string name="workout_motion_reps">Rép.</string>
     <string name="workout_motion_time">Temps</string>

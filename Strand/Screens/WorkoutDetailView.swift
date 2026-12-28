@@ -32,6 +32,7 @@ struct WorkoutDetailView: View {
 
     @EnvironmentObject private var repo: Repository
     @StateObject private var profile = ProfileStore()
+    @ObservedObject private var library = ExerciseLibraryStore.shared
     @Environment(\.dismiss) private var dismiss
 
     @AppStorage(UnitPrefs.systemKey) private var unitSystemRaw = UnitSystem.metric.rawValue
@@ -87,6 +88,7 @@ struct WorkoutDetailView: View {
             statStrip
             routeCard
             hrCurveCard
+            exerciseLog
             zonesCard
             heartRateRecoveryCard
             if let strain = row.strain {
@@ -100,6 +102,17 @@ struct WorkoutDetailView: View {
             }
         }
         .task { await load() }
+    }
+
+    // MARK: - Exercise log
+
+    /// The sets workout motion recorded over this session's window. Nothing when it recorded none.
+    @ViewBuilder private var exerciseLog: some View {
+        let sets = ExerciseLibrary.during(startMs: Int64(row.startTs) * 1_000, endMs: Int64(row.endTs) * 1_000,
+                                          in: library.entries)
+        if !sets.isEmpty {
+            WorkoutExerciseLog(entries: sets, library: library)
+        }
     }
 
     // MARK: - Load

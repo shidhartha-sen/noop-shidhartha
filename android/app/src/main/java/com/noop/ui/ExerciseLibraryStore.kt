@@ -34,7 +34,8 @@ class ExerciseLibraryStore internal constructor(directory: File, catalogJson: St
     /** Whether the user has named any set, so there is something to recognise a new set by. */
     val hasNamedExercises: Boolean get() = _entries.value.any { it.isUserNamed }
 
-    fun pending(): List<ExerciseLibrary.Entry> = _entries.value.filter { it.exerciseId == null }
+    /** Unnamed sets still worth naming here. One past the fingerprint limit is named from its workout. */
+    fun pending(): List<ExerciseLibrary.Entry> = _entries.value.filter { it.exerciseId == null && it.vector.isNotEmpty() }
 
     /** Best guess for a fingerprint from the sets named so far. */
     fun match(vector: DoubleArray): ExerciseMatcher.Match? =

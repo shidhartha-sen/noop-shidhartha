@@ -900,6 +900,25 @@ private struct WorkoutSetsListIfRecording: View {
     }
 }
 
+/// A finished workout's exercise log for its detail screen: the sets recorded while it ran, laid out as on
+/// the live screen, each still tappable to rename. Twin of Android's `WorkoutExerciseLog`.
+struct WorkoutExerciseLog: View {
+    let entries: [ExerciseLibrary.Entry]
+    let library: ExerciseLibraryStore
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: NoopMetrics.gap) {
+            SectionHeader("Exercises")
+            NoopCard(padding: NoopMetrics.cardInnerPadding) {
+                WorkoutFinishedSets(sets: entries.enumerated().map { index, entry in
+                    WorkoutMotionRecorder.TrackedSet(number: index + 1, reps: entry.reps, startMs: entry.startMs,
+                                                     endMs: entry.endMs, libraryId: entry.id)
+                }, library: library)
+            }
+        }
+    }
+}
+
 /// The sets this workout has finished, grouped by exercise: back-to-back sets of one exercise share a
 /// block under its name, and each row is that exercise's set number, reps, time and a done check. Tapping
 /// the name renames every set in the block; tapping a row renames that set. Twin of Android's

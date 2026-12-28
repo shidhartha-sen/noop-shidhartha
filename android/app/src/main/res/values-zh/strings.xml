@@ -3068,6 +3068,7 @@
     <string name="workout_motion_caption">根据手环的动作实时计算组数和次数。</string>
     <string name="workout_motion_waiting_set">等待你的第一组</string>
     <string name="workout_motion_set_number">第 %1$d 组</string>
+    <string name="workout_exercises_title">动作</string>
     <string name="workout_motion_set_header">组</string>
     <string name="workout_motion_reps">次数</string>
     <string name="workout_motion_time">时间</string>

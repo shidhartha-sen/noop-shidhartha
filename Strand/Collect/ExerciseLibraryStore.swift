@@ -42,7 +42,8 @@ final class ExerciseLibraryStore: ObservableObject {
 
     func entry(_ id: String) -> ExerciseLibrary.Entry? { entries.first { $0.id == id } }
 
-    var pending: [ExerciseLibrary.Entry] { entries.filter { $0.exerciseId == nil } }
+    /// Unnamed sets still worth naming here. One past the fingerprint limit is named from its workout.
+    var pending: [ExerciseLibrary.Entry] { entries.filter { $0.exerciseId == nil && !$0.vector.isEmpty } }
     /// Whether the user has named any set, so there is something to recognise a new set by.
     var hasNamedExercises: Bool { entries.contains(where: \.isUserNamed) }
 

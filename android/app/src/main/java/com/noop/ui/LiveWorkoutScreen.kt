@@ -78,6 +78,7 @@ import androidx.compose.material.icons.filled.Verified
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.ui.graphics.vector.ImageVector
+import com.noop.analytics.ExerciseLibrary
 import com.noop.analytics.HrZones
 import com.noop.ble.StandardHrSource
 import kotlinx.coroutines.delay
@@ -737,6 +738,25 @@ private fun WorkoutSetsList() {
     val finishedSets by WorkoutMotionRecorder.finishedSets.collectAsStateWithLifecycle()
     if (sessionId == null || finishedSets.isEmpty()) return
     NoopCard { WorkoutFinishedSets(finishedSets) }
+}
+
+/** A finished workout's exercise log for its detail sheet: the sets recorded while it ran, laid out as on the
+ *  live screen, each still tappable to rename. Renders nothing when there are none. Twin of the Swift
+ *  `WorkoutExerciseLog`. */
+@Composable
+internal fun WorkoutExerciseLog(startTs: Long, endTs: Long) {
+    val context = LocalContext.current
+    val library = remember { ExerciseLibraryStore.from(context) }
+    val entries by library.entries.collectAsStateWithLifecycle()
+    val sets = remember(entries, startTs, endTs) {
+        ExerciseLibrary.during(startTs * 1000, endTs * 1000, entries).mapIndexed { index, e ->
+            WorkoutMotionRecorder.TrackedSet(index + 1, e.reps, e.startMs, e.endMs, libraryId = e.id)
+        }
+    }
+    if (sets.isEmpty()) return
+    CardDivider()
+    Overline(stringResource(R.string.workout_exercises_title))
+    WorkoutFinishedSets(sets)
 }
 
 /** The sets this workout has finished, grouped by exercise: back-to-back sets of one exercise share a block
