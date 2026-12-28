@@ -49,11 +49,22 @@ object WorkoutMotionRecorder {
         val modelGuess: String? = null,
         /** The name the user picked while the set was under way. */
         val chosenId: String? = null,
+        /** The last name the screen showed for this set. A guess fades while the wrist rests before the set
+         *  is called over, and the name must not fade with it. */
+        val shownId: String? = null,
     ) {
         /** What the set is called while it runs, and what it is saved as when it ends: the user's pick, then
-         *  the personal matcher when it is sure, then the general model. Twin of Swift `TrackedSet.exerciseId`. */
+         *  the personal matcher when it is sure, then the general model, then the last name shown. Null only
+         *  when no name was ever shown. Twin of Swift `TrackedSet.exerciseId`. */
         val exerciseId: String?
-            get() = chosenId ?: suggestion?.takeIf { it.confident }?.exerciseId ?: modelGuess
+            get() = chosenId ?: suggestion?.takeIf { it.confident }?.exerciseId ?: modelGuess ?: shownId
+
+        /** Take the general model's latest guess, keeping the last name shown when it is no longer sure.
+         *  Twin of Swift `TrackedSet.withGuess`. */
+        fun withGuess(guess: String?): TrackedSet {
+            val next = copy(modelGuess = guess)
+            return next.copy(shownId = next.exerciseId)
+        }
     }
 
     private val _currentSet = MutableStateFlow<TrackedSet?>(null)
@@ -188,9 +199,7 @@ object WorkoutMotionRecorder {
         if (points.size > POINTS_KEPT) points.subList(0, points.size - POINTS_KEPT).clear()
         tracker?.add(ts, columns)
         apply(detector.ingest(ts, columns))
-        val live = _currentSet.value
-        val modelGuess = tracker?.guess?.suggestedId
-        if (live != null && live.modelGuess != modelGuess) _currentSet.value = live.copy(modelGuess = modelGuess)
+        _currentSet.value = _currentSet.value?.withGuess(tracker?.guess?.suggestedId)
         updatePhase(ts * 1_000L + 999L)
     }
 
@@ -264,8 +273,8 @@ object WorkoutMotionRecorder {
                 }
                 RepDetector.Kind.SET_END -> {
                     var set = _currentSet.value ?: continue
-                    // The name on screen as the set ended. The end-of-set guesses below look at the whole set
-                    // and can come out less sure, but a set that showed a name is saved under it.
+                    // The last name on screen. The end-of-set guesses below look at the whole set and can come
+                    // out less sure, but a set that showed a name is saved under it.
                     val shown = set.exerciseId
                     tracker?.endSet()
                     set = set.copy(reps = event.reps, endMs = event.atMs, modelGuess = tracker?.guess?.suggestedId)
