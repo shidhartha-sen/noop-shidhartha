@@ -1482,9 +1482,10 @@ fun TodayScreen(
                         }
                     }
                 }
-                Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.Center) {
-                    LiquidWordmark()
-                }
+                // 2026-12-29: the "N O O P" wordmark that sat between the two controls is gone (iOS
+                // parity, where it was removed from LiquidTodayView too). The weighted spacer keeps the
+                // scan control leading and Customize trailing.
+                Spacer(modifier = Modifier.weight(1f))
                 CustomizeDisc(onClick = { showLayoutEditor = true })
             }
             // The reply to a tap that went nowhere. Wording comes from the BLE layer, the same text
@@ -2885,73 +2886,6 @@ private fun LiquidBatteryRing(batteryPct: Double?, isRing: Boolean, onClick: () 
     }
 }
 
-// MARK: - NOOP wordmark (iOS LiquidWordmark parity — centred, with a tap easter egg)
-//
-// The subtle "N O O P" wordmark that sits on the sky between the header and the hero. Built as a row of
-// letters (not one tracked string, which adds a trailing gap after the last glyph and pushes the word
-// off-centre), so it sits DEAD centre, white @ ~50% opacity. A tap plays one of several random one-shot
-// animations — wiggle / shake / flip / spin / bounce / jelly squash. Mirrors iOS LiquidWordmark.
-
-@Composable
-private fun LiquidWordmark() {
-    val reduced = rememberReduceMotion()
-    var rot by remember { mutableStateOf(0f) }        // z-rotation (wiggle / spin)
-    var scaleX by remember { mutableStateOf(1f) }     // horizontal scale (jelly squash)
-    var scaleY by remember { mutableStateOf(1f) }     // vertical scale (bounce / jelly)
-    var dx by remember { mutableStateOf(0f) }         // horizontal offset (shake)
-    var egg by remember { mutableIntStateOf(0) }      // which egg to play (drives the LaunchedEffect)
-
-    val view = LocalView.current
-    val animRot by animateFloatAsState(rot, tween(durationMillis = if (reduced) 0 else 520), label = uiString(R.string.l10n_today_screen_wordmark_rot_21de874b))
-    val animScaleX by animateFloatAsState(scaleX, tween(durationMillis = if (reduced) 0 else 380), label = uiString(R.string.l10n_today_screen_wordmark_sx_68fa7b60))
-    val animScaleY by animateFloatAsState(scaleY, tween(durationMillis = if (reduced) 0 else 380), label = uiString(R.string.l10n_today_screen_wordmark_sy_7b8bd743))
-    val animDx by animateFloatAsState(dx, tween(durationMillis = if (reduced) 0 else 420), label = uiString(R.string.l10n_today_screen_wordmark_dx_d428284f))
-
-    // On each tap, kick a value to an extreme then settle it back so the animateFloatAsState eases through
-    // to rest — a natural wobble without hand-authored keyframes. Six variants, chosen at random per tap.
-    LaunchedEffect(egg) {
-        if (egg == 0) return@LaunchedEffect
-        when ((0..5).random()) {
-            0 -> { rot = -12f; kotlinx.coroutines.delay(90); rot = 0f }            // wiggle
-            1 -> { dx = -12f; kotlinx.coroutines.delay(90); dx = 0f }              // shake
-            2 -> { rot += 360f }                                                    // spin
-            3 -> { scaleX = 1.28f; scaleY = 1.28f; kotlinx.coroutines.delay(90); scaleX = 1f; scaleY = 1f } // bounce
-            4 -> { scaleX = 1.35f; scaleY = 0.7f; kotlinx.coroutines.delay(90); scaleX = 1f; scaleY = 1f }  // jelly
-            else -> { rot += 360f }                                                 // flip (spin twin)
-        }
-    }
-
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable(
-                interactionSource = remember { MutableInteractionSource() },
-                indication = null,
-            ) {
-                egg += 1
-                view.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
-            }
-            .graphicsLayer {
-                rotationZ = animRot
-                this.scaleX = animScaleX
-                this.scaleY = animScaleY
-                translationX = animDx
-            }
-            .clearAndSetSemantics {}, // decorative wordmark — invisible to TalkBack
-        horizontalArrangement = Arrangement.spacedBy(14.dp, Alignment.CenterHorizontally),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        "NOOP".forEach { ch ->
-            Text(
-                ch.toString(),
-                style = NoopType.number(16f, weight = FontWeight.Bold)
-                    .copy(shadow = Shadow(color = Color.Black.copy(alpha = 0.25f), offset = Offset(0f, 1f), blurRadius = 6f)),
-                color = Color.White.copy(alpha = 0.5f),
-            )
-        }
-    }
-}
-
 /// Vital-detail keys the hero rings open (#1995).
 ///
 /// These are the keys `VitalDetailScreen`'s `when` accepts, NOT the metricSeries keys. Rest is the
@@ -2961,6 +2895,9 @@ private fun LiquidWordmark() {
 internal const val HERO_CHARGE_METRIC_KEY = "recovery"
 internal const val HERO_EFFORT_METRIC_KEY = "strain"
 internal const val HERO_REST_METRIC_KEY = "rest"
+
+// The largest a hero ring grows (twin of iOS HeroScoreCell.maximumDiameter).
+private val HeroRingMaxDiameter = 168.dp
 
 // MARK: - Score hero row, three Charge / Effort / Rest score rings
 //
@@ -3041,25 +2978,27 @@ private fun ScoreHeroRow(
         BoxWithConstraints(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = Metrics.gap, vertical = Metrics.space16),
+                // 2026-12-29: vertical only. The rings size to the row below, so the Effort ring's leading
+                // edge and the Rest ring's trailing edge sit on the same edges as the cards under them.
+                .padding(vertical = Metrics.space16),
         ) {
             // iOS parity (TodayView.scoreHeroRow): three EQUAL rings in EFFORT · CHARGE · REST order (Recovery in the middle), no
             // enlarged centre, filling the width as one balanced row. Ring stroke 0.10 (WHOOP weight).
-            val ringGap = 14.dp
+            val ringGap = 12.dp
             // #1502: ONE width for all three columns. Charge and Effort used to size to their own label
             // rows while Rest alone was pinned to `ring` (its box anchors the source badge), so the three
             // columns came out different widths — read as "the rings aren't the same size" — and Rest's
             // label had the least room of the three despite REST being the shortest word, which is why it
             // was the one ellipsising to "R…". Three of these plus two gaps is exactly maxWidth.
-            val col = (maxWidth - ringGap * 2) / 3
-            // The 90.dp floor can exceed `col` once the hero is under ~298.dp wide — a small phone, a
-            // split-screen pane, a foldable's cover display. Unbounded, that overflowed the column; bounded,
-            // the ring simply shrinks with its column instead of spilling out of it.
-            // 2026-11-28 reference look: the floating gauges grew about 22% (was / 3.1f in [90, 112]).
-            val ring = ((maxWidth - ringGap * 2) / 2.7f).coerceIn(110.dp, 136.dp).coerceAtMost(col)
+            // 2026-12-29: the ring IS the column. Three rings plus two gaps fill the row exactly, so the
+            // outer rings reach the card edges, capped so a tablet does not get dinner-plate rings. Past
+            // the cap the columns stop growing and SpaceBetween widens the gaps instead, keeping the outer
+            // edges aligned. Twin of iOS HeroScoreCell.diameter(forRowWidth:) (12pt gap, 168pt cap).
+            val col = ((maxWidth - ringGap * 2) / 3).coerceIn(0.dp, HeroRingMaxDiameter)
+            val ring = col
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(ringGap, Alignment.CenterHorizontally),
+                horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.Top,
             ) {
                 // CHARGE, recovery 0–100, as a GlowRing with the value counting up in the centre. Honest
