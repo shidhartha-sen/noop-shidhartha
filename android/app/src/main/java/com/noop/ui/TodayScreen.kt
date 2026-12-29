@@ -1432,7 +1432,6 @@ fun TodayScreen(
                 // something already connected.
                 onRescan = if (liveSnap.connected) null else requestScan,
                 onPickDay = { offset -> selectedDayOffset = offset },
-                onOpenSettings = onOpenSettings,
                 onOpenDevices = onOpenDevices,
             )
             // WORDMARK (iOS LiquidWordmark parity): a subtle centred "N O O P" @ ~50% opacity, with a
@@ -2554,7 +2553,6 @@ private fun LiquidTodayHeader(
     scanning: Boolean = false,
     onRescan: (() -> Unit)? = null,
     onPickDay: (Int) -> Unit,
-    onOpenSettings: () -> Unit,
     onOpenDevices: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -2653,20 +2651,8 @@ private fun LiquidTodayHeader(
                 scanning = scanning, onRescan = onRescan,
             )
             // (a) Profile avatar (the photo set in Settings, or the NOOP loop mark) → Settings. Mirrors iOS.
-            Box(
-                modifier = Modifier
-                    .size(HeaderClusterControl)
-                    .clip(CircleShape)
-                    .clickable(
-                        interactionSource = remember { MutableInteractionSource() },
-                        indication = null,
-                        onClick = onOpenSettings,
-                    )
-                    .semantics { contentDescription = uiString(R.string.l10n_today_screen_profile_and_settings_9b3d12f2) },
-                contentAlignment = Alignment.Center,
-            ) {
-                ProfileAvatar(size = HeaderClusterControl)
-            }
+            // 2026-12-29: the profile button (the NOOP loop mark until a photo is set) is gone from the
+            // header, matching iOS. Settings stays reachable from More.
             // (b) Quick actions moved off the header to the bottom bar's round "+" (AppRoot GlassBottomBar).
             // (c) Active-device battery ring showing the % (iOS LiquidBatteryButton). Tap → Devices.
             // Not drawn when the active device is neither the strap nor a ring with a charge of its own to
