@@ -169,6 +169,9 @@ struct LiquidTodayView: View {
     /// Measured width of the trailing header-control cluster, feeding the day title's fade mask. Seeded
     /// with the design-system default so the first frame is not laid out against a reserve of zero.
     @State private var headerControlsWidth = NoopMetrics.headerControlReserveWidth
+    /// The hero row's measured width, which sizes the three gauges so the outer two reach the edges
+    /// the cards below use. Zero until the first layout pass reports it.
+    @State private var heroRowWidth: CGFloat = 0
 
     /// Mock Vitality purple (#9b7bff) has no exact StrandPalette token in this theme.
     private let liquidPurple = Color(.sRGB, red: 0x9b / 255, green: 0x7b / 255, blue: 0xff / 255, opacity: 1)
@@ -604,25 +607,8 @@ struct LiquidTodayView: View {
                 // which is the push-left behaviour rather than a separate approximation of it.
                 .headerTrailingControlFadeMask(reserving: headerControlsWidth)
                 HStack(spacing: headerClusterSpacing) {
-                    // Profile pic (the one set in Settings) → opens Settings, matching the classic Today.
-                    Button { showSettings = true } label: {
-                        Color.clear.frame(
-                            width: NoopMetrics.compactControlSize,
-                            height: NoopMetrics.compactControlSize
-                        )
-                    }
-                    .nativeLiquidGlassHeaderButton()
-                    .overlay {
-                        GeometryReader { proxy in
-                            let diameter = min(proxy.size.width, proxy.size.height)
-                            ProfileAvatarView(imageData: profile.avatarImageData, size: diameter)
-                                .frame(width: diameter, height: diameter)
-                                .position(x: proxy.size.width / 2, y: proxy.size.height / 2)
-                        }
-                        .allowsHitTesting(false)
-                    }
-                    .nativeLiquidGlassPhotoFinish()
-                    .accessibilityLabel("Profile and settings")
+                    // 2026-12-29: the profile button (the NOOP loop mark until a photo is set) is gone from
+                    // the header. Settings stays one tap away in the More tab.
                     // On iOS 26 quick actions live in the tab bar's round "+" instead (RootTabView).
                     if showsHeaderAddButton { LiquidAddButton() }
                     LiquidBatteryButton()
@@ -654,14 +640,6 @@ struct LiquidTodayView: View {
                 guard measured > 0, abs(measured - headerControlsWidth) > 0.5 else { return }
                 headerControlsWidth = measured
             }
-            // Subtle NOOP wordmark in the sky between header and hero. Perfectly centred (a letter row has
-            // no trailing tracking gap the way `Text(...).tracking()` does), with a tap easter egg.
-            // #today-layout: the hero + Start-session row moved OUT of the scene into the reorderable
-            // section block below. The wordmark's bottom pad (10) + the section VStack's 12 spacing keeps
-            // the default hero-under-wordmark gap at the original 22.
-            LiquidWordmark()
-                .padding(.top, 30)
-                .padding(.bottom, 10)
         }
     }
 
@@ -701,7 +679,8 @@ struct LiquidTodayView: View {
     }
 
     private var heroCard: some View {
-        HStack(alignment: .top, spacing: 4) {
+        let ringDiameter = HeroScoreCell.diameter(forRowWidth: heroRowWidth)
+        return HStack(alignment: .top, spacing: 0) {
             // #45: the hero Effort must honour the user's Effort scale like every other Effort read-out.
             // Show the value on the chosen scale (0–100 or WHOOP 0–21) with the matching vessel max, and
             // one decimal on the compressed 0–21 axis to match the app-wide `effortDisplay` convention
@@ -712,7 +691,9 @@ struct LiquidTodayView: View {
                           onGuide: { guideSection = .effort },
                           maxValue: effortScale == .whoop ? 21 : 100,
                           decimals: effortScale == .whoop ? 1 : 0,
-                          detailRoute: .metric(HeroRingMetric.effort))
+                          detailRoute: .metric(HeroRingMetric.effort),
+                          diameter: ringDiameter)
+            Spacer(minLength: HeroScoreCell.minimumGap)
             // #543 carry: an unscored today shows the last scored night's REAL Charge (labelled as prior by
             // the state pill) rather than an empty vessel, matching the classic Today, the widget/watch/Live
             // Activity (`Repository.widgetAnchor`) and Android. Effort deliberately does NOT carry — it is
@@ -720,17 +701,20 @@ struct LiquidTodayView: View {
             HeroScoreCell(label: String(localized: "Charge"), score: chargeDisplay.pct,
                           tint: chargeDisplay.pct.map { StrandPalette.recoveryColor($0) } ?? StrandPalette.chargeColor,
                           animated: dataLoaded, onGuide: { guideSection = .charge },
-                          detailRoute: .metric(HeroRingMetric.charge))
+                          detailRoute: .metric(HeroRingMetric.charge),
+                          diameter: ringDiameter)
+            Spacer(minLength: HeroScoreCell.minimumGap)
             HeroScoreCell(label: String(localized: "Rest"), score: restScore, tint: StrandPalette.restColor,
                           animated: dataLoaded, onGuide: { guideSection = .rest },
-                          detailRoute: .metric(HeroRingMetric.rest))
+                          detailRoute: .metric(HeroRingMetric.rest),
+                          diameter: ringDiameter)
                 .overlay(alignment: .top) {
                     if let sourceLabel = heroSourceLabel {
                         SourceBadge("\(sourceLabel)", tint: StrandPalette.textSecondary)
                             // Match the badge's trailing edge to the Rest vessel; it sits in the row's top inset
                             // above the gauge (the hero floats on the canvas, so there is no card border to straddle).
                             .fixedSize()
-                            .frame(width: HeroScoreCell.vesselDiameter, alignment: .trailing)
+                            .frame(width: ringDiameter, alignment: .trailing)
                             .offset(y: -(NoopMetrics.space2 + NoopMetrics.sourceBadgeHeight / 2))
                             .allowsHitTesting(false)
                             .accessibilityLabel(Text("Source: \(sourceLabel)"))
@@ -743,7 +727,19 @@ struct LiquidTodayView: View {
         // lifting the gauges 4pt closer to the title. 2026-11-30: space2, another 4pt lift.
         .padding(.top, NoopMetrics.space2 + NoopMetrics.sourceBadgeHeight)
         .padding(.bottom, NoopMetrics.space4)
-        .padding(.horizontal, NoopMetrics.space3)
+        // 2026-12-29: no horizontal inset. The gauges size to the row (see `HeroScoreCell.diameter`), so
+        // the Effort gauge's leading edge and the Rest gauge's trailing edge sit on the same edges as the
+        // cards below, rather than floating inside them.
+        .frame(maxWidth: .infinity)
+        .background(
+            GeometryReader { proxy in
+                Color.clear.preference(key: HeroRowWidthKey.self, value: proxy.size.width)
+            }
+        )
+        .onPreferenceChange(HeroRowWidthKey.self) { measured in
+            guard measured > 0, abs(measured - heroRowWidth) > 0.5 else { return }
+            heroRowWidth = measured
+        }
         // One haptic stream while the three numbers roll. Keyed on the STORED scores (not the live Effort)
         // so a live strain update mid-workout never buzzes. Twin of Android ScoreHeroRow's LaunchedEffect.
         .rollHaptics(trigger: "\(chargeDisplay.pct ?? -1)|\(displayDay?.strain ?? -1)|\(restScore ?? -1)",
@@ -2177,74 +2173,27 @@ private struct PullOffsetKey: PreferenceKey {
     static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) { value = nextValue() }
 }
 
-// MARK: - NOOP wordmark (centred, with a tap easter egg)
-
-/// The subtle NOOP wordmark. Built as a row of letters (not `Text(...).tracking()`, which adds a
-/// trailing gap after the last glyph and pushes the word off-centre), so it sits DEAD centre. Tap it
-/// for a little easter egg: it plays one of several random one-shot animations — wiggle, shake, flip,
-/// spin, bounce, or a jelly squash — with a light haptic.
-private struct LiquidWordmark: View {
-    @State private var rot = 0.0      // z-rotation (wiggle / spin)
-    @State private var scaleX = 1.0   // horizontal scale (jelly squash)
-    @State private var scaleY = 1.0   // vertical scale (bounce / jelly)
-    @State private var dx = 0.0       // horizontal offset (shake)
-    @State private var flip = 0.0     // y-axis 3D flip
-    @State private var token = 0      // drives the tap haptic
-
-    var body: some View {
-        HStack(spacing: 14) {
-            ForEach(Array("NOOP".enumerated()), id: \.offset) { _, ch in
-                Text(String(ch))
-                    .font(StrandFont.rounded(16, weight: .bold))
-                    .foregroundStyle(StrandPalette.textTertiary)
-            }
-        }
-        .shadow(color: .black.opacity(0.25), radius: 6, y: 1)
-        .rotationEffect(.degrees(rot))
-        .scaleEffect(x: scaleX, y: scaleY)
-        .offset(x: dx)
-        .rotation3DEffect(.degrees(flip), axis: (x: 0, y: 1, z: 0), perspective: 0.5)
-        .contentShape(Rectangle())
-        .onTapGesture { playRandomEgg() }
-        .liquidTapHaptic(trigger: token)
-        .frame(maxWidth: .infinity)
-        .accessibilityHidden(true)
-    }
-
-    /// The easter egg: one of several one-shot animations at random. The oscillating ones (wiggle/shake/
-    /// squash) kick the value to an extreme then let an under-damped spring settle it back through zero,
-    /// which reads as a natural wobble without hand-authored keyframes.
-    private func playRandomEgg() {
-        token &+= 1
-        switch Int.random(in: 0..<6) {
-        case 0: // wiggle
-            rot = -14
-            withAnimation(.spring(response: 0.5, dampingFraction: 0.28)) { rot = 0 }
-        case 1: // shake
-            dx = -12
-            withAnimation(.spring(response: 0.45, dampingFraction: 0.26)) { dx = 0 }
-        case 2: // flip
-            withAnimation(.easeInOut(duration: 0.6)) { flip += 360 }
-        case 3: // spin
-            withAnimation(.easeInOut(duration: 0.55)) { rot += 360 }
-        case 4: // bounce
-            scaleX = 1.28; scaleY = 1.28
-            withAnimation(.spring(response: 0.5, dampingFraction: 0.42)) { scaleX = 1; scaleY = 1 }
-        default: // jelly (squash + stretch)
-            scaleX = 1.35; scaleY = 0.7
-            withAnimation(.spring(response: 0.5, dampingFraction: 0.3)) { scaleX = 1; scaleY = 1 }
-        }
-    }
-}
-
 // MARK: - Hero score cell (count-up number over a filling vessel, tap-to-splash)
 
 /// One of the three hero scores (Charge / Effort / Rest). The vessel fills from empty and the number
 /// COUNTS UP to the value when data lands; tapping the gauge itself splashes (the number is
 /// hit-transparent so the tap reaches the vessel). The label row taps through to the scoring guide.
 private struct HeroScoreCell: View {
-    // 2026-11-28 reference look: the floating gauges grew from 96 to 118 (about 23%).
-    static let vesselDiameter: CGFloat = 118
+    // 2026-11-28 reference look: the floating gauges grew from 96 to 118 (about 23%). 118 is now only the
+    // size used before the row has been measured.
+    static let defaultDiameter: CGFloat = 118
+    /// The smallest gap left between two gauges.
+    static let minimumGap: CGFloat = NoopMetrics.space3
+    /// The largest a gauge grows, so a wide iPad or Mac window does not get dinner-plate rings. Past this
+    /// the gauges stop growing and the gaps widen instead, so the outer edges still line up.
+    static let maximumDiameter: CGFloat = 168
+
+    /// The gauge size for a hero row `rowWidth` wide: three gauges plus two minimum gaps fill the row
+    /// exactly, capped at `maximumDiameter`. Twin of Android `ScoreHeroRow`'s `ring`.
+    static func diameter(forRowWidth rowWidth: CGFloat) -> CGFloat {
+        guard rowWidth > 0 else { return defaultDiameter }
+        return max(0, min(maximumDiameter, (rowWidth - 2 * minimumGap) / 3))
+    }
 
     let label: String
     let score: Double?            // on whatever scale the caller passes (nil = no data yet)
@@ -2264,6 +2213,8 @@ private struct HeroScoreCell: View {
     /// the same place, so the whole score column is one target; it opens the scoring guide only when
     /// there is no detail route.
     var detailRoute: TabRoute? = nil
+    /// The gauge's diameter, from `diameter(forRowWidth:)`. The column is exactly this wide.
+    var diameter: CGFloat = HeroScoreCell.defaultDiameter
 
     /// The gauge, linked when there is somewhere to go.
     ///
@@ -2274,7 +2225,7 @@ private struct HeroScoreCell: View {
         let gauge = LiquidScoreGauge(
             score: score,
             tint: tint,
-            diameter: Self.vesselDiameter,
+            diameter: diameter,
             animated: animated,
             maxValue: maxValue,
             decimals: decimals,
@@ -2331,7 +2282,15 @@ private struct HeroScoreCell: View {
                     .accessibilityLabel(Text("\(label), \(spokenScore). See how it is scored."))
             }
         }
-        .frame(maxWidth: .infinity)
+        .frame(width: diameter)
+    }
+}
+
+/// Carries the hero row's measured width to `HeroScoreCell.diameter(forRowWidth:)`.
+private struct HeroRowWidthKey: PreferenceKey {
+    static let defaultValue: CGFloat = 0
+    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) {
+        value = max(value, nextValue())
     }
 }
 
