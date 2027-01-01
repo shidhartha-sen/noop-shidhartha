@@ -1,11 +1,8 @@
 package com.noop.ui
 
 import android.text.format.DateFormat
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -20,11 +17,11 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.automirrored.filled.DirectionsRun
 import androidx.compose.material.icons.automirrored.filled.DirectionsWalk
 import androidx.compose.material.icons.automirrored.filled.EventNote
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Bedtime
 import androidx.compose.material.icons.filled.Close
@@ -55,12 +52,10 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -74,7 +69,6 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.format.TextStyle
 import java.util.Locale
-import kotlin.math.abs
 import kotlin.math.roundToInt
 
 /**
@@ -233,108 +227,52 @@ private fun CircleGlyph(icon: ImageVector, description: String, modifier: Modifi
 
 // MARK: - Week strip
 
-@Composable
-private fun WeekStrip(selectedDay: String, today: String, activeDays: Set<String>, onSelect: (String) -> Unit) {
-    val pills = FitnessDayStrip.days(selectedDay, today, activeDays) ?: return
-    val locale = Locale.getDefault()
-    Column(verticalArrangement = Arrangement.spacedBy(Metrics.space8)) {
-        Row(Modifier.fillMaxWidth()) {
-            pills.forEach { day ->
-                Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
-                    if (day.isSelected) {
-                        Icon(Icons.Filled.ArrowDropDown, contentDescription = null, tint = Palette.effortColor, modifier = Modifier.size(Metrics.iconSmall))
-                    } else {
-                        Box(Modifier.width(1.5.dp).height(Metrics.space8).background(Palette.hairlineStrong))
-                    }
-                }
-            }
-        }
-        Box(Modifier.fillMaxWidth()) {
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(Metrics.space8),
-                modifier = Modifier.fillMaxWidth().pointerInput(selectedDay) {
-                    var total = 0f
-                    detectHorizontalDragGestures(
-                        onDragStart = { total = 0f },
-                        onDragEnd = {
-                            if (abs(total) > 48f) {
-                                FitnessDayStrip.shift(selectedDay, if (total < 0) 7 else -7)?.let(onSelect)
-                            }
-                        },
-                    ) { _, amount -> total += amount }
-                },
-            ) {
-                pills.forEach { day ->
-                    val date = LocalDate.parse(day.key)
-                    val letter = date.dayOfWeek.getDisplayName(TextStyle.NARROW, locale)
-                    val spoken = date.format(DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, "EEEEMMMMd"), locale))
-                    val a11y = if (day.isActive) uiString(R.string.fitness_day_active, spoken) else uiString(R.string.fitness_day_rest, spoken)
-                    DayPill(day, letter, Modifier.weight(1f).semantics {
-                        contentDescription = a11y
-                        selected = day.isSelected
-                    }) { onSelect(day.key) }
-                }
-            }
-            if (selectedDay != today) {
-                val backLabel = uiString(R.string.fitness_back_to_today)
-                Box(
-                    contentAlignment = Alignment.Center,
-                    modifier = Modifier
-                        .align(Alignment.CenterStart)
-                        .size(Metrics.iconButton + Metrics.space4)
-                        .clip(CircleShape)
-                        .background(Palette.surfaceRaised)
-                        .clickable { onSelect(today) }
-                        .semantics { contentDescription = backLabel },
-                ) {
-                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = null, tint = Palette.textPrimary, modifier = Modifier.size(Metrics.iconSmall))
-                }
-            }
-        }
-    }
-}
+/** How far back the strip reaches, and how many days past today it shows (faded). Twins of the iOS values. */
+private const val STRIP_DAYS_BACK = 179
+private const val STRIP_DAYS_AHEAD = 3
 
 @Composable
-private fun DayPill(day: FitnessDayStrip.Day, letter: String, modifier: Modifier, onClick: () -> Unit) {
-    val shape = RoundedCornerShape(Metrics.cornerPill)
-    Column(
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(Metrics.space4),
-        modifier = modifier
-            .clip(shape)
-            .background(if (day.isSelected) Palette.surfaceRaised else Palette.cardFlat)
-            .border(BorderStroke(1.dp, if (day.isSelected) Palette.hairlineStrong else Palette.cardFlat), shape)
-            .clickable(onClick = onClick)
-            .padding(vertical = Metrics.space8),
-    ) {
-        Text(letter, style = NoopType.caption, color = Palette.textTertiary)
-        Text(
-            day.dayOfMonth.toString(),
-            style = NoopType.bodyNumber,
-            color = if (day.isFuture) Palette.textTertiary else Palette.textPrimary,
+private fun WeekStrip(selectedDay: String, today: String, activeDays: Set<String>, onSelect: (String) -> Unit) {
+    // `days(centeredOn, radius)` with the centre set back by half the span gives today-179 … today+3.
+    val radius = (STRIP_DAYS_BACK + STRIP_DAYS_AHEAD) / 2
+    val center = FitnessDayStrip.shift(today, STRIP_DAYS_AHEAD - radius) ?: today
+    val pills = FitnessDayStrip.days(center, today, activeDays, radius) ?: return
+    val locale = Locale.getDefault()
+    val days = pills.map { day ->
+        val date = LocalDate.parse(day.key)
+        val spoken = date.format(DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, "EEEEMMMMd"), locale))
+        DayScrollerDay(
+            key = day.key,
+            letter = date.dayOfWeek.getDisplayName(TextStyle.NARROW, locale),
+            dayOfMonth = day.dayOfMonth,
+            mark = if (day.isActive) DayScrollerDay.Mark.ACTIVE else DayScrollerDay.Mark.REST,
+            dimmed = day.isFuture,
+            accessibilityLabel = if (day.isActive) uiString(R.string.fitness_day_active, spoken) else uiString(R.string.fitness_day_rest, spoken),
         )
-        val dashed = Palette.hairlineStrong
-        Box(
-            contentAlignment = Alignment.Center,
-            modifier = Modifier
-                .size(28.dp)
-                .then(
-                    if (day.isActive) Modifier.clip(CircleShape).background(Palette.effortColor.copy(alpha = 0.18f))
-                    else Modifier.drawBehind {
-                        drawCircle(
-                            color = dashed,
-                            radius = size.minDimension / 2 - 1f,
-                            style = Stroke(width = 1.5f, pathEffect = PathEffect.dashPathEffect(floatArrayOf(5f, 5f))),
-                        )
-                    },
-                ),
-        ) {
-            Icon(
-                if (day.isActive) Icons.AutoMirrored.Filled.DirectionsRun else Icons.Filled.Bedtime,
-                contentDescription = null,
-                tint = if (day.isActive) Palette.effortColor else Palette.textTertiary,
-                modifier = Modifier.size(Metrics.iconTiny + Metrics.space2),
-            )
+    }
+    // Today sits at the right end of the strip, so "back to today" points right from the past and left
+    // from the few future days, on the side today is on.
+    val ahead = (FitnessDayStrip.distance(today, selectedDay) ?: 0) > 0
+    Box(Modifier.fillMaxWidth()) {
+        DayScroller(days = days, selectedKey = selectedDay, onSelect = onSelect)
+        if (selectedDay != today) {
+            val backLabel = uiString(R.string.fitness_back_to_today)
+            Box(
+                contentAlignment = Alignment.Center,
+                modifier = Modifier
+                    .align(if (ahead) Alignment.BottomStart else Alignment.BottomEnd)
+                    .padding(bottom = Metrics.space18)
+                    .size(Metrics.iconButton)
+                    .clip(CircleShape)
+                    .background(Palette.surfaceRaised)
+                    .clickable { onSelect(today) }
+                    .semantics { contentDescription = backLabel },
+            ) {
+                Icon(
+                    if (ahead) Icons.AutoMirrored.Filled.ArrowBack else Icons.AutoMirrored.Filled.ArrowForward,
+                    contentDescription = null, tint = Palette.textPrimary, modifier = Modifier.size(Metrics.iconSmall),
+                )
+            }
         }
     }
 }

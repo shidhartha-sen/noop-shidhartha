@@ -1,8 +1,8 @@
 import SwiftUI
 import StrandDesign
 
-/// The Journal page: one day's journal at a time, laid out like a daily checklist. A week strip on
-/// top marks the days that have entries and picks the day; under it, every journal item is a card
+/// The Journal page: one day's journal at a time, laid out like a daily checklist. A scrolling day
+/// strip on top (`DayScroller`, shared with Fitness) marks the days that have entries and picks the day; under it, every journal item is a card
 /// with a three-way answer (No · unanswered · Yes) or, for a number, its value and an arrow to set
 /// it; "Copy entries from yesterday" fills the day's yes/no answers from the day before.
 ///
@@ -22,7 +22,7 @@ struct JournalView: View {
     @State private var dayOffset = 0
     @State private var answers: [String: Bool] = [:]
     @State private var numeric: [String: Double] = [:]
-    /// Days in the shown week that carry at least one native entry (the strip's check marks).
+    /// Days in the answerable window that carry at least one native entry (the strip's check marks).
     @State private var loggedDays: Set<String> = []
     @State private var importedQuestions: [String] = []
     @State private var editing = false
@@ -55,18 +55,6 @@ struct JournalView: View {
     }
 
     private func dayKey(_ offset: Int) -> String { Repository.localDayKey(date(forOffset: offset)) }
-
-    private func offset(for date: Date) -> Int {
-        calendar.dateComponents([.day], from: calendar.startOfDay(for: date),
-                                to: calendar.startOfDay(for: Date())).day ?? 0
-    }
-
-    /// The seven days of the selected day's week, starting on the locale's first weekday.
-    private var weekDays: [Date] {
-        let selected = date(forOffset: dayOffset)
-        let start = calendar.dateInterval(of: .weekOfYear, for: selected)?.start ?? selected
-        return (0..<7).compactMap { calendar.date(byAdding: .day, value: $0, to: start) }
-    }
 
     var body: some View {
         ScreenScaffold(title: "Journal",
@@ -172,82 +160,35 @@ struct JournalView: View {
             .frame(width: NoopMetrics.compactControlSize, height: NoopMetrics.compactControlSize)
     }
 
-    // MARK: - Week strip
+    // MARK: - Day strip
+
+    /// The answerable window as scroller pills, oldest (6 days ago) first, ending on tomorrow.
+    private var stripDays: [DayScroller.Day] {
+        Self.allowedOffsets.reversed().map { off in
+            let day = date(forOffset: off)
+            let key = Repository.localDayKey(day)
+            let logged = loggedDays.contains(key)
+            let spoken = day.formatted(date: .complete, time: .omitted)
+            return DayScroller.Day(id: key,
+                                   letter: day.formatted(.dateTime.weekday(.narrow)),
+                                   dayOfMonth: calendar.component(.day, from: day),
+                                   mark: logged ? .logged : .open,
+                                   accessibilityLabel: spoken)
+        }
+    }
+
+    /// The selected day as a day key, for the scroller.
+    private var selectedKey: Binding<String> {
+        Binding(get: { dayKey(dayOffset) },
+                set: { key in
+                    if let off = Self.allowedOffsets.first(where: { dayKey($0) == key }), off != dayOffset {
+                        dayOffset = off
+                    }
+                })
+    }
 
     private var weekStrip: some View {
-        let days = weekDays
-        return VStack(spacing: NoopMetrics.space2) {
-            HStack(spacing: 0) {
-                weekArrow(back: true, days: days)
-                ForEach(days, id: \.self) { day in
-                    dayColumn(day)
-                }
-                weekArrow(back: false, days: days)
-            }
-        }
-    }
-
-    /// A chevron to the previous or next week, shown only when that week holds an answerable day.
-    @ViewBuilder private func weekArrow(back: Bool, days: [Date]) -> some View {
-        let edge = back ? days.first : days.last
-        let target = edge.flatMap { calendar.date(byAdding: .day, value: back ? -1 : 1, to: $0) }
-        let targetOffset = target.map(offset(for:))
-        let enabled = targetOffset.map { Self.allowedOffsets.contains($0) } ?? false
-        Button {
-            if let targetOffset, enabled { dayOffset = targetOffset }
-        } label: {
-            Image(systemName: back ? "chevron.left" : "chevron.right")
-                .font(.system(size: 13, weight: .semibold))
-                .foregroundStyle(enabled ? StrandPalette.textSecondary : StrandPalette.textTertiary.opacity(0.3))
-                .frame(width: 22, height: 64)
-                .contentShape(Rectangle())
-        }
-        .tapButtonStyle(.plain)
-        .disabled(!enabled)
-        .accessibilityLabel(back ? "Previous week" : "Next week")
-    }
-
-    private func dayColumn(_ day: Date) -> some View {
-        let off = offset(for: day)
-        let allowed = Self.allowedOffsets.contains(off)
-        let selected = off == dayOffset
-        let logged = loggedDays.contains(Repository.localDayKey(day))
-        return Button {
-            if allowed { dayOffset = off }
-        } label: {
-            VStack(spacing: NoopMetrics.space2) {
-                Text(day.formatted(.dateTime.weekday(.abbreviated)))
-                    .font(StrandFont.caption)
-                    .foregroundStyle(StrandPalette.textTertiary)
-                Text(day.formatted(.dateTime.day()))
-                    .font(StrandFont.subhead.weight(.semibold))
-                    .foregroundStyle(selected ? StrandPalette.accent : StrandPalette.textPrimary)
-                ZStack {
-                    if logged {
-                        Circle().fill(StrandPalette.accent)
-                        Image(systemName: "checkmark")
-                            .font(.system(size: 12, weight: .bold))
-                            .foregroundStyle(StrandPalette.surfaceBase)
-                    } else {
-                        Circle().strokeBorder(StrandPalette.hairline, lineWidth: 1.5)
-                    }
-                }
-                .frame(width: 26, height: 26)
-            }
-            .padding(.vertical, NoopMetrics.space2)
-            .frame(maxWidth: .infinity)
-            .background {
-                if selected {
-                    RoundedRectangle(cornerRadius: NoopMetrics.cardRadius, style: .continuous)
-                        .fill(StrandPalette.surfaceInset)
-                }
-            }
-            .opacity(allowed ? 1 : 0.4)
-            .contentShape(Rectangle())
-        }
-        .tapButtonStyle(.plain)
-        .disabled(!allowed)
-        .accessibilityAddTraits(selected ? .isSelected : [])
+        DayScroller(days: stripDays, selection: selectedKey)
     }
 
     // MARK: - Entries
@@ -637,11 +578,8 @@ struct JournalView: View {
         let key = dayKey(dayOffset)
         answers = await repo.nativeJournalAnswers(day: key)
         numeric = await repo.nativeJournalNumeric(day: key)
-        let week = weekDays
-        if let first = week.first, let last = week.last {
-            loggedDays = await repo.nativeJournalDays(from: Repository.localDayKey(first),
-                                                      to: Repository.localDayKey(last))
-        }
+        loggedDays = await repo.nativeJournalDays(from: dayKey(Self.allowedOffsets.upperBound),
+                                                  to: dayKey(Self.allowedOffsets.lowerBound))
         if importedQuestions.isEmpty {
             let imported = await repo.importedJournalEntries()
             importedQuestions = NSOrderedSet(array: imported.map(\.question)).array as? [String] ?? []

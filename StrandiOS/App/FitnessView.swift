@@ -148,97 +148,42 @@ struct FitnessView: View {
         Set(rows.map { Repository.localDayKey(Date(timeIntervalSince1970: TimeInterval($0.startTs))) })
     }
 
+    /// How far back the strip reaches, and how many days past today it shows (faded).
+    private static let stripDaysBack = 179
+    private static let stripDaysAhead = 3
+
     private var weekStrip: some View {
-        let days = FitnessDayStrip.days(centeredOn: selectedDay, today: today, activeDays: activeDays) ?? []
+        // `days(centeredOn:radius:)` with the centre set back by half the span gives today-179 … today+3.
+        let radius = (Self.stripDaysBack + Self.stripDaysAhead) / 2
+        let center = FitnessDayStrip.shift(today, by: Self.stripDaysAhead - radius) ?? today
+        let pills = FitnessDayStrip.days(centeredOn: center, today: today, activeDays: activeDays,
+                                         radius: radius) ?? []
         let symbols = Calendar.current.veryShortWeekdaySymbols
-        return VStack(spacing: NoopMetrics.space2) {
-            // The marker over the selected pill.
-            HStack(spacing: 0) {
-                ForEach(days, id: \.key) { day in
-                    Group {
-                        if day.isSelected {
-                            Image(systemName: "arrowtriangle.down.fill")
-                                .font(StrandFont.caption.weight(.bold))
-                                .foregroundStyle(StrandPalette.effortColor)
-                        } else {
-                            Capsule().fill(StrandPalette.hairlineStrong).frame(width: 1.5, height: 8)
-                        }
-                    }
-                    .frame(maxWidth: .infinity)
-                }
-            }
-            .accessibilityHidden(true)
-            HStack(spacing: NoopMetrics.space2) {
-                ForEach(days, id: \.key) { day in
-                    Button {
-                        StrandHaptic.selection.play()
-                        withAnimation(.easeInOut(duration: 0.2)) { selectedDay = day.key }
-                    } label: {
-                        dayPill(day, letter: symbols[day.weekday])
-                    }
-                    .tapButtonStyle(.plain)
-                    .accessibilityLabel(accessibleDay(day))
-                    .accessibilityAddTraits(day.isSelected ? .isSelected : [])
-                }
-            }
-            .overlay(alignment: .leading) {
+        let days = pills.map { day in
+            DayScroller.Day(id: day.key, letter: symbols[day.weekday], dayOfMonth: day.dayOfMonth,
+                            mark: day.isActive ? .active : .rest, dimmed: day.isFuture,
+                            accessibilityLabel: accessibleDay(day))
+        }
+        // Today sits at the right end of the strip, so "back to today" points right from the past and
+        // left from the few future days, on the side today is on.
+        let ahead = (FitnessDayStrip.distance(from: today, to: selectedDay) ?? 0) > 0
+        return DayScroller(days: days, selection: $selectedDay)
+            .overlay(alignment: ahead ? .bottomLeading : .bottomTrailing) {
                 if selectedDay != today {
                     Button {
-                        withAnimation(.easeInOut(duration: 0.2)) { selectedDay = today }
+                        withAnimation(.easeInOut(duration: 0.25)) { selectedDay = today }
                     } label: {
-                        Image(systemName: "arrow.left")
-                            .font(.system(size: 17, weight: .semibold))
+                        Image(systemName: ahead ? "arrow.left" : "arrow.right")
+                            .font(StrandFont.subhead.weight(.semibold))
                             .foregroundStyle(StrandPalette.textPrimary)
-                            .frame(width: 40, height: 40)
+                            .frame(width: NoopMetrics.compactControlSize, height: NoopMetrics.compactControlSize)
                             .background(StrandPalette.surfaceRaised, in: Circle())
                     }
                     .tapButtonStyle(.plain)
+                    .padding(.bottom, NoopMetrics.space5)
                     .accessibilityLabel("Back to today")
                 }
             }
-            .gesture(DragGesture(minimumDistance: 24).onEnded { value in
-                guard abs(value.translation.width) > abs(value.translation.height) else { return }
-                let step = value.translation.width < 0 ? 7 : -7
-                if let next = FitnessDayStrip.shift(selectedDay, by: step) {
-                    withAnimation(.easeInOut(duration: 0.2)) { selectedDay = next }
-                }
-            })
-        }
-    }
-
-    private func dayPill(_ day: FitnessDayStrip.Day, letter: String) -> some View {
-        VStack(spacing: NoopMetrics.space1) {
-            Text(letter)
-                .font(StrandFont.caption)
-                .foregroundStyle(StrandPalette.textTertiary)
-            Text("\(day.dayOfMonth)")
-                .font(StrandFont.bodyNumber)
-                .foregroundStyle(day.isFuture ? StrandPalette.textTertiary : StrandPalette.textPrimary)
-            ZStack {
-                if day.isActive {
-                    Circle().fill(StrandPalette.effortColor.opacity(0.18))
-                    Image(systemName: "figure.run")
-                        .font(StrandFont.footnote.weight(.semibold))
-                        .foregroundStyle(StrandPalette.effortColor)
-                } else {
-                    Circle().strokeBorder(StrandPalette.hairlineStrong,
-                                          style: StrokeStyle(lineWidth: 1, dash: [2.5, 2.5]))
-                    Image(systemName: "zzz")
-                        .font(StrandFont.caption.weight(.semibold))
-                        .foregroundStyle(StrandPalette.textTertiary)
-                }
-            }
-            .frame(width: 28, height: 28)
-        }
-        .padding(.vertical, NoopMetrics.space2)
-        .frame(maxWidth: .infinity)
-        .background(
-            Capsule().fill(day.isSelected ? StrandPalette.surfaceRaised : StrandPalette.cardFlat)
-        )
-        .overlay(
-            Capsule().strokeBorder(day.isSelected ? StrandPalette.hairlineStrong : .clear, lineWidth: 1)
-        )
-        .opacity(day.isFuture ? 0.6 : 1)
     }
 
     private func accessibleDay(_ day: FitnessDayStrip.Day) -> String {
@@ -616,10 +561,11 @@ struct FitnessView: View {
         return String(localized: "\(m)m")
     }
 
-    /// Workouts reach back far enough to cover the selected day's strip, never less than a month.
+    /// Workouts reach back over the whole strip, so every pill's run/rest mark is real before the strip
+    /// is scrolled to it.
     private func neededDays() -> Int {
         let back = -(FitnessDayStrip.distance(from: today, to: selectedDay) ?? 0)
-        return max(31, back + 8)
+        return max(Self.stripDaysBack + 1, back + 1)
     }
 
     private func loadIfNeeded() async {

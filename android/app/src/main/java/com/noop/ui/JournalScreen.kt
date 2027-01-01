@@ -1,5 +1,6 @@
 package com.noop.ui
 
+import android.text.format.DateFormat
 import com.noop.R
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.AnimationVector1D
@@ -31,7 +32,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -43,8 +43,6 @@ import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.ChevronLeft
-import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Remove
@@ -77,12 +75,10 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.noop.data.JournalEntry
 import kotlinx.coroutines.launch
-import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.time.format.TextStyle
 import java.time.temporal.ChronoUnit
-import java.time.temporal.WeekFields
 import java.util.Locale
 
 /**
@@ -125,7 +121,6 @@ fun JournalScreen(vm: AppViewModel, onOpenInsights: (() -> Unit)? = null) {
 
     val today = LocalDate.now()
     val selectedDate = today.minusDays(dayOffset)
-    val weekDays = remember(selectedDate) { journalWeekDays(selectedDate) }
 
     LaunchedEffect(seq, dayOffset) {
         val native = vm.repo.journal(JOURNAL_DEVICE_ID, "0000-01-01", "9999-12-31")
@@ -133,8 +128,8 @@ fun JournalScreen(vm: AppViewModel, onOpenInsights: (() -> Unit)? = null) {
         answers = native.filter { it.day == key }.associate { it.question to it.answeredYes }
         numeric = native.filter { it.day == key && it.numericValue != null }
             .associate { it.question to it.numericValue!! }
-        val weekKeys = weekDays.map { it.toString() }.toSet()
-        loggedDays = native.map { it.day }.filter { it in weekKeys }.toSet()
+        val windowKeys = (-1L..JOURNAL_BACKFILL_DAYS.toLong()).map { today.minusDays(it).toString() }.toSet()
+        loggedDays = native.map { it.day }.filter { it in windowKeys }.toSet()
         if (importedQuestions.isEmpty()) {
             importedQuestions = vm.repo.journal("my-whoop", "0000-01-01", "9999-12-31")
                 .map { it.question }.distinct()
@@ -209,8 +204,7 @@ fun JournalScreen(vm: AppViewModel, onOpenInsights: (() -> Unit)? = null) {
                     onAdd = { addingTo = it },
                 )
             } else {
-                JournalWeekStrip(
-                    days = weekDays,
+                JournalDayStrip(
                     today = today,
                     selectedOffset = dayOffset,
                     loggedDays = loggedDays,
@@ -293,84 +287,30 @@ fun JournalScreen(vm: AppViewModel, onOpenInsights: (() -> Unit)? = null) {
     }
 }
 
-/** The seven days of [selected]'s week, starting on the locale's first weekday. */
-internal fun journalWeekDays(selected: LocalDate, locale: Locale = Locale.getDefault()): List<LocalDate> {
-    val first: DayOfWeek = WeekFields.of(locale).firstDayOfWeek
-    val back = (selected.dayOfWeek.value - first.value + 7) % 7
-    val start = selected.minusDays(back.toLong())
-    return (0L until 7L).map { start.plusDays(it) }
-}
-
+/** The answerable window (tomorrow back to [JOURNAL_BACKFILL_DAYS] days ago) as scroller pills, oldest first. */
 @Composable
-private fun JournalWeekStrip(
-    days: List<LocalDate>,
+private fun JournalDayStrip(
     today: LocalDate,
     selectedOffset: Long,
     loggedDays: Set<String>,
     onSelect: (Long) -> Unit,
 ) {
-    fun offsetOf(d: LocalDate) = ChronoUnit.DAYS.between(d, today)
-    fun allowed(off: Long) = off in -1L..JOURNAL_BACKFILL_DAYS.toLong()
-
-    Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        val prevOff = offsetOf(days.first().minusDays(1))
-        val nextOff = offsetOf(days.last().plusDays(1))
-        JournalWeekArrow(Icons.Filled.ChevronLeft, uiString(R.string.journal_previous_week), enabled = allowed(prevOff)) { onSelect(prevOff) }
-        days.forEach { day ->
-            val off = offsetOf(day)
-            val ok = allowed(off)
-            val selected = off == selectedOffset
-            val logged = day.toString() in loggedDays
-            Column(
-                modifier = Modifier
-                    .weight(1f)
-                    .clip(RoundedCornerShape(Metrics.cardRadius))
-                    .background(if (selected) Palette.surfaceInset else Color.Transparent)
-                    .clickable(enabled = ok) { onSelect(off) }
-                    .semantics { this.selected = selected }
-                    .padding(vertical = 8.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(Metrics.space8),
-            ) {
-                val alpha = if (ok) 1f else 0.4f
-                Text(day.dayOfWeek.getDisplayName(TextStyle.SHORT, Locale.getDefault()),
-                    style = NoopType.caption, color = Palette.textTertiary.copy(alpha = Palette.textTertiary.alpha * alpha))
-                Text(day.dayOfMonth.toString(),
-                    style = NoopType.subhead.copy(fontWeight = FontWeight.SemiBold),
-                    color = (if (selected) Palette.accent else Palette.textPrimary).let { it.copy(alpha = it.alpha * alpha) })
-                Box(
-                    modifier = Modifier
-                        .size(26.dp)
-                        .clip(CircleShape)
-                        .background(if (logged) Palette.accent else Color.Transparent)
-                        .border(1.5.dp, if (logged) Palette.accent else Palette.hairline, CircleShape),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    if (logged) {
-                        Icon(Icons.Filled.Check, contentDescription = null, tint = Palette.surfaceBase,
-                            modifier = Modifier.size(14.dp))
-                    }
-                }
-            }
-        }
-        JournalWeekArrow(Icons.Filled.ChevronRight, uiString(R.string.journal_next_week), enabled = allowed(nextOff)) { onSelect(nextOff) }
+    val locale = Locale.getDefault()
+    val days = (JOURNAL_BACKFILL_DAYS.toLong() downTo -1L).map { off ->
+        val day = today.minusDays(off)
+        DayScrollerDay(
+            key = day.toString(),
+            letter = day.dayOfWeek.getDisplayName(TextStyle.NARROW, locale),
+            dayOfMonth = day.dayOfMonth,
+            mark = if (day.toString() in loggedDays) DayScrollerDay.Mark.LOGGED else DayScrollerDay.Mark.OPEN,
+            accessibilityLabel = day.format(DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, "EEEEMMMMd"), locale)),
+        )
     }
-}
-
-@Composable
-private fun JournalWeekArrow(icon: ImageVector, label: String, enabled: Boolean, onClick: () -> Unit) {
-    Box(
-        modifier = Modifier
-            .width(22.dp)
-            .heightIn(min = 64.dp)
-            .clickable(enabled = enabled, onClick = onClick)
-            .semantics { contentDescription = label },
-        contentAlignment = Alignment.Center,
-    ) {
-        Icon(icon, contentDescription = null,
-            tint = if (enabled) Palette.textSecondary else Palette.textTertiary.copy(alpha = 0.3f),
-            modifier = Modifier.size(18.dp))
-    }
+    DayScroller(
+        days = days,
+        selectedKey = today.minusDays(selectedOffset).toString(),
+        onSelect = { key -> onSelect(ChronoUnit.DAYS.between(LocalDate.parse(key), today)) },
+    )
 }
 
 @Composable
