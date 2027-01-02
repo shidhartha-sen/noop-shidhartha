@@ -25,6 +25,8 @@ object HapticPrefs {
     const val INTERVALS = "haptics.intervals"
     const val LIVE_SESSION = "haptics.liveSession"
     const val WORKOUT = "haptics.workout"
+    /** A lifting session's cues: the confirmation of a strap double-tap, and the end of a rest. */
+    const val LIFT_REST = "haptics.liftRest"
     /** App-wide tap feedback: a light haptic for every tap in the app (MainActivity.dispatchTouchEvent).
      *  Same key and default-on as the Apple `StrandHaptic.tapFeedbackKey`. */
     const val TAPS = "haptics.taps"

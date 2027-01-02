@@ -50,6 +50,49 @@ public enum FitnessStyle {
                             Color(light: "#90D2CC", dark: "#5E9695")]
     static let tealDeep = Color(hex: "#54BABA")
 
+    // The lifting screens.
+    public static let sheet = Color(light: "#F8F7FC", dark: "#1F2023")
+    public static let sheetCool = Color(light: "#DEE9F3", dark: "#1C2733")
+    public static let sheetWarm = Color(light: "#F9E3D6", dark: "#33241D")
+    public static let sheetGold = Color(light: "#FBEBDB", dark: "#2E271D")
+    /// The page under white cards on a white sheet. Dark keeps the sheet's own colour, or the cards would vanish.
+    public static let sheetPlain = Color(light: "#FFFFFF", dark: "#1F2023")
+    public static let cardEdge = Color(light: "#20204012", dark: "#FFFFFF14")
+    public static let cardBack = Color(light: "#FFFFFF99", dark: "#33353C99")
+    public static let glass = Color(light: "#FFFFFF73", dark: "#33353CB3")
+    public static let inputFill = Color(light: "#F5F5F6", dark: "#34363D")
+    public static let solid = Color(light: "#212325", dark: "#F2F2F5")
+    public static let onSolid = Color(light: "#FFFFFF", dark: "#17181B")
+    public static let doneFill = Color(light: "#DDEEE5", dark: "#26382F")
+    public static let doneText = Color(hex: "#7CC492")
+    public static let finishFill = Color(light: "#F5DED6", dark: "#46302A")
+    public static let finishText = Color(hex: "#E0744A")
+    public static let superset = Color(hex: "#5E97DB")
+    public static let warmup = Color(hex: "#F5A742")
+    public static let danger = Color(hex: "#E5533D")
+    /// The tile behind an exercise picture stays light in dark mode: the pictures are drawn for a light page.
+    public static let pictureFill = Color(light: "#FFFFFF", dark: "#E9EAEE")
+    public static let lift = Color(light: "#20304026", dark: "#00000000")
+    public static let dialTrack = Color(light: "#EAEAEC", dark: "#3F4149")
+    public static let ringTrack = Color(light: "#F0F0F2", dark: "#3F4149")
+    public static let confetti = ["#F7B5C4", "#BFD3F7", "#F9DC9C", "#BDE5CF", "#D5C3F2", "#F9C6A5"].map { Color(hex: $0) }
+
+    /// Blue at 1, yellow in the middle, orange and then red at 10.
+    public static func effortColor(_ effort: Double) -> Color {
+        let stops: [(at: Double, rgb: [Double])] = [
+            (1, [157, 180, 247]), (3, [245, 220, 140]), (5, [251, 192, 105]), (6, [250, 165, 102]),
+            (8, [245, 128, 90]), (10, [229, 83, 61]),
+        ]
+        let next = max(1, stops.firstIndex { $0.at >= effort } ?? stops.count - 1)
+        let a = stops[next - 1], b = stops[next]
+        let t = min(1, max(0, (effort - a.at) / (b.at - a.at)))
+        let mix = (0..<3).map { (a.rgb[$0] + (b.rgb[$0] - a.rgb[$0]) * t) / 255 }
+        return Color(red: mix[0], green: mix[1], blue: mix[2])
+    }
+
+    /// The grey line under a name, and the labels beside numbers.
+    public static let detail = StrandFont.number(14, weight: .medium)
+
     public static let cardRadius: CGFloat = 16
     public static let cardPadding: CGFloat = 15
     public static let pagePadding: CGFloat = 20
@@ -85,6 +128,14 @@ public extension View {
             .shadow(color: Color(light: "#2030401A", dark: "#00000000"), radius: 0.8)
             .contentShape(shape)
     }
+
+    /// The soft lift the lifting screens' cards and floating buttons share. Nothing in dark.
+    func fitnessLift(radius: CGFloat, y: CGFloat) -> some View {
+        shadow(color: FitnessStyle.lift, radius: radius, y: y)
+    }
+
+    /// The colour a number throws around itself on the effort dial.
+    func fitnessGlow(_ color: Color) -> some View { shadow(color: color.opacity(0.55), radius: 17) }
 
     /// A small control's surface: a bordered white square (the header's "+"), or a plain grey disc.
     func fitnessControl(outlined: Bool) -> some View {

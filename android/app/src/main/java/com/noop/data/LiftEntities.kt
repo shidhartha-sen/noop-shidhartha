@@ -11,7 +11,7 @@ import androidx.room.PrimaryKey
  * Five `deviceId`-keyed tables holding saved programs and the sessions run from them. `SchemaOracleTest`
  * compares Room's KSP-exported schema against the same `schema_oracle.json` the GRDB suite checks, so a
  * column, order, affinity, nullability, default, key or index that drifts from Apple's fails this build.
- * The session itself is `com.noop.lift`, and the screens are `LiftScreens.kt` and `LiftSessionScreen.kt`.
+ * The session itself is `com.noop.lift`, and the screens hang off `LiftHost.kt`.
  *
  * FIELD ORDER IS THE CONTRACT. Room emits columns in declaration order, so each class below follows
  * its GRDB `create(table:)` exactly; a reordering here is a real schema divergence even though every

@@ -42,6 +42,7 @@ import com.noop.data.CycleTrackingStore
 import com.noop.data.HrSample
 import com.noop.data.WhoopRepository
 import com.noop.data.WorkoutRow
+import com.noop.lift.LiftLogModel
 import com.noop.ingest.ActivityFileImporter
 import com.noop.ingest.HealthConnectImporter
 import com.noop.ble.WhoopBleClient
@@ -3105,6 +3106,24 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
      *  or on a 5/MG (cmd 122 isn't confirmed on its 0x13 path). Used by the Breathe session teardown. */
     fun stopHaptics() = ble.stopHaptics()
 
+    /** The lifting screens and the running session. It outlives every screen, and a restart of the app. */
+    val lift: LiftLogModel by lazy {
+        val prefs = NoopPrefs.of(appContext)
+        LiftLogModel(
+            repository, viewModelScope, { deviceId },
+            buzz = { buzz(it, HapticPrefs.LIFT_REST) },
+            store = { text -> prefs.edit().putString(LIFT_SESSION_KEY, text).apply() },
+            log = { ble.externalLog(it) },
+            saveWorkout = { saveManualWorkout(it) },
+            deleteWorkout = { deleteWorkout(it) },
+        ).also { it.session.resumeSaved(prefs.getString(LIFT_SESSION_KEY, null)) }
+    }
+
+    /** What the user's body uses at rest, for a workout's active energy. */
+    fun liftRestingKcalPerSecond(): Double = currentProfile().let {
+        Calories.restingKcalPerS(Calories.resolveCoeffs(it.sex), it.weightKg, it.heightCm, it.age)
+    }
+
     // --- Double-tap action (parity since 4.2.8). Persisted via NoopPrefs; dispatched from the init
     // LiveState collector on a fresh DOUBLE_TAP event. Port of macOS BehaviorStore.doubleTapAction +
     // AppModel.handleDoubleTap / runMacAction (Apple-applicable subset only). ---
@@ -3132,6 +3151,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         if (ev == lastDispatchedEvent) return       // not a fresh event since we last looked
         lastDispatchedEvent = ev
         if (ev == null || !ev.startsWith("DOUBLE_TAP")) return
+        // A running lifting session takes the tap: the user's own action would fire in the middle of a set.
+        if (lift.session.advance(fromStrap = true)) return
         val action = _doubleTapAction.value
         if (action == DoubleTapAction.NONE) return
         ble.externalLog("Double-tap -> ${action.label}")
@@ -3238,6 +3259,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     private companion object {
+        const val LIFT_SESSION_KEY = "noop.lift.session"
         /** Grace before the first scoring pass, letting the first BLE offload land. */
         const val FIRST_OFFLOAD_GRACE_MS = 6_000L
         /**

@@ -951,6 +951,12 @@ fun AppRoot(viewModel: AppViewModel = viewModel()) {
                     BottomBarStyleStore.barHeight = with(density) { it.height.toDp() }
                 },
         )
+
+        LiftHost(
+            viewModel, barHeight,
+            onOpenDevices = { nav.navigateTopLevel(Destination.Devices.route) },
+            onOpenHistory = { nav.navigate(Destination.Workouts.route) },
+        )
     }
 }
 

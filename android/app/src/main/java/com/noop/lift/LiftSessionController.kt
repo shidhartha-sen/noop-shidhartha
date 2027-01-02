@@ -208,6 +208,13 @@ class LiftSessionController(
     /** Turn an exercise's rest timer off or on. */
     fun setRestTimer(on: Boolean, exercise: Int) = edit { it.setRestTimer(on, exercise) }
 
+    /** File an exercise under other muscles, from here on and for the sets already done in this session. */
+    fun setMuscles(exercise: String, primary: LiftMuscle?, secondary: List<LiftMuscle>) = edit { running ->
+        running.copy(plan = running.plan.map {
+            if (it.exercise == exercise) it.copy(primaryMuscle = primary, secondaryMuscles = secondary) else it
+        })
+    }
+
     fun undo() = edit { it.undo() }
 
     fun finish() = edit { it.finish(now()) }

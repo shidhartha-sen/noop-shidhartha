@@ -14,6 +14,8 @@ import WhoopStore
 // re-parsing an untouched pound value into kilograms would otherwise nudge it by a rounding error.
 
 struct LiftSessionEditSheet: View {
+    private static let setColumnWidth: CGFloat = 34
+
     let session: LiftSessionRow
     let sets: [LiftSetRow]
     /// Called after the changes are written, so the session screen can reload.
@@ -111,7 +113,7 @@ struct LiftSessionEditSheet: View {
                     .foregroundStyle(StrandPalette.textPrimary)
                 HStack(spacing: 8) {
                     Text("Set").strandOverline()
-                        .frame(width: LiftSessionView.setColumnWidth, alignment: .center)
+                        .frame(width: Self.setColumnWidth, alignment: .center)
                     Text(weightHeading).strandOverline().frame(maxWidth: .infinity, alignment: .leading)
                     Text("Reps").strandOverline().frame(maxWidth: .infinity, alignment: .leading)
                     Text("RPE").strandOverline().frame(maxWidth: .infinity, alignment: .leading)
@@ -135,7 +137,7 @@ struct LiftSessionEditSheet: View {
                 Text(warmup ? String(localized: "W") : "\(position + 1)")
                     .font(StrandFont.captionNumber)
                     .foregroundStyle(warmup ? StrandPalette.metricAmber : StrandPalette.textSecondary)
-                    .frame(width: LiftSessionView.setColumnWidth, alignment: .center)
+                    .frame(width: Self.setColumnWidth, alignment: .center)
                     .contentShape(Rectangle())
             }
             .tapButtonStyle(.plain)

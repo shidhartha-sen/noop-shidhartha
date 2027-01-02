@@ -64,7 +64,7 @@ final class LiftSessionController: ObservableObject {
     /// Numbers typed into a set BEFORE it was performed, held exactly the way a warm-up mark is.
     ///
     /// Reported from a real session: "when I type something during an active set to other sets it
-    /// refreshes to the empty". It did — `LiftSessionView.write` could only edit a set that already
+    /// refreshes to the empty". It did — the session sheet could only edit a set that already
     /// had a record, so every keystroke into a pending row was silently discarded, and the field only
     /// LOOKED like it had taken until focus left and the draft was dropped.
     ///
@@ -88,7 +88,7 @@ final class LiftSessionController: ObservableObject {
     /// the middle layer of `LiftSessionEngine.carry(for:lastSession:)`.
     ///
     /// It lives here rather than in the sheet because the minimised bar and the Lock Screen show a
-    /// set's numbers too, and they must be the grey numbers the sheet shows. `LiftSessionView` loads it
+    /// set's numbers too, and they must be the grey numbers the sheet shows. `LiftLogModel` loads it
     /// and hands it over; until it does (a session resumed straight into the bar after a relaunch, say)
     /// the grey numbers fall through to the program's target, which is the layer below.
     @Published private var lastSession: [String: [Int: LiftSetCarry]] = [:]
@@ -513,6 +513,12 @@ final class LiftSessionController: ObservableObject {
         persist()
     }
 
+    /// File an exercise under other muscles, from here on and for the sets already done in this session.
+    func setMuscles(_ exercise: String, primary: LiftMuscle?, secondary: [LiftMuscle]) {
+        engine?.setMuscles(exercise, primary: primary, secondary: secondary)
+        persist()
+    }
+
     /// Add one set to an exercise — the unplanned fifth set. Returns whether anything changed, which
     /// is what tells the caller whether the program behind the session needs rewriting.
     @discardableResult
@@ -646,7 +652,7 @@ final class LiftSessionController: ObservableObject {
     }
 
     /// Whether any of `sets` was performed. When none was (no set done, and the rest discarded), there
-    /// is nothing to file: `LiftSessionView.save` writes no session, no sets and no workout, and the
+    /// is nothing to file: `LiftLogModel.finish` writes no session, no sets and no workout, and the
     /// finish sheet says so before Save.
     static func anyPerformed(_ sets: [FinishedSet]) -> Bool {
         sets.contains { LiftMetrics.isPerformed(reps: $0.reps) }
@@ -768,7 +774,7 @@ final class LiftSessionController: ObservableObject {
         return lines
     }
 
-    /// The program's lines after this session — what `LiftSessionView.save` writes.
+    /// The program's lines after this session — what `LiftLogModel.finish` writes.
     ///
     /// Every line already in the program takes its heaviest done set (`applyingHeaviestSets`, always), or
     /// each of its sets when it plans them one by one (`applyingDoneSets`).
@@ -819,7 +825,7 @@ final class LiftSessionController: ObservableObject {
     // tab shell, the session sheet, the bar, the Lift Log hub — so all of them were redrawn every second, on
     // screen or not. iOS killed NOOP four times in one gym session for background CPU (Utku's crash reports,
     // 21 Sep 2026: over 80% for 60 s, busy redrawing SwiftUI views), and every kill cost a Lock Screen banner
-    // and the log before it. The clocks on screen tick by themselves, and only while shown (`LiftRunningClock`).
+    // and the log before it. The clocks on screen tick by themselves, and only while shown (`LiftClock`).
 
     /// Re-arm the rest's timers when the rest changed — a new rest, a rest undone or cut short, no rest.
     private func scheduleRestTimers() {

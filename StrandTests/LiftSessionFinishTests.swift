@@ -56,7 +56,7 @@ final class LiftSessionFinishTests: XCTestCase {
         XCTAssertTrue(saved.allSatisfy { $0.endTs != nil })
     }
 
-    /// With no set done and the rest discarded, no set counts: the precondition `LiftSessionView.save`
+    /// With no set done and the rest discarded, no set counts: the precondition `LiftLogModel.finish`
     /// guards on, so an hour that recorded nothing never reads back as a workout with strain.
     func testNothingDoneAndTheRestDiscardedLeavesNothingToFile() {
         let c = controller()

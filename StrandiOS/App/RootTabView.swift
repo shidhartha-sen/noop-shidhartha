@@ -354,7 +354,7 @@ struct RootTabView: View {
         // and because swiping the sheet away must minimise the session, not end it.
         .safeAreaInset(edge: .bottom, spacing: 0) {
             if liftSession.isActive {
-                LiftSessionBar()
+                LiftMinimizedBar()
                     .padding(.horizontal, 14)
                     // Clear the floating tab bar with the same constant every screen uses, or the
                     // session bar sits on top of the tab labels.
@@ -366,9 +366,7 @@ struct RootTabView: View {
         // A session left running by a previous launch is back before this view exists
         // (`LiftSessionController.resumeSaved`, from `StrandiOSApp.init`), as the BAR — not as a sheet
         // thrown in the user's face; they open it when they want it.
-        .sheet(isPresented: $liftSession.isPresented) {
-            LiftSessionView { }
-        }
+        .liftHost()
     }
 
     /// Mandatory launch gates defer an external action. Once the shell is available, an explicit Home

@@ -597,7 +597,7 @@ public enum Calories {
         public var totalKcal: Double { restingKcal + activeKcal }
     }
 
-    struct Coeffs {
+    public struct Coeffs {
         let restingAlpha: Double
         let restingWeight: Double
         let restingHeight: Double  // applied to height in METRES
@@ -654,7 +654,7 @@ public enum Calories {
     static let dayMaxObservedSpanS: Double = 86_400.0
     static let workoutDivisor = 251.04  // 60 s/min × 4.184 kJ/kcal
 
-    static func resolveCoeffs(_ sex: String) -> Coeffs {
+    public static func resolveCoeffs(_ sex: String) -> Coeffs {
         switch sex.lowercased() {
         case "male": return male
         case "female": return female
@@ -663,7 +663,7 @@ public enum Calories {
         }
     }
 
-    static func restingKcalPerS(_ c: Coeffs, weightKg: Double, heightCm: Double, age: Double) -> Double {
+    public static func restingKcalPerS(_ c: Coeffs, weightKg: Double, heightCm: Double, age: Double) -> Double {
         let heightM = heightCm / 100.0
         let bmr = c.restingAlpha + c.restingWeight * weightKg + c.restingHeight * heightM - c.restingAge * age
         return max(0.0, bmr) / 86_400.0

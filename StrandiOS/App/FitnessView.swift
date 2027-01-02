@@ -16,6 +16,7 @@ struct FitnessView: View {
     @EnvironmentObject private var intelligence: IntelligenceEngine
     @EnvironmentObject private var profile: ProfileStore
     @EnvironmentObject private var liftSession: LiftSessionController
+    @EnvironmentObject private var lift: LiftLogModel
 
     @AppStorage(UnitPrefs.systemKey) private var unitSystemRaw = UnitSystem.metric.rawValue
     /// Comma-joined tokens, per device. The keys and tokens are shared with Android.
@@ -33,7 +34,6 @@ struct FitnessView: View {
     @State private var showStartSport = false
     @State private var showCardioPicker = false
     @State private var manualSheet = false
-    @State private var editingProgram: FitnessProgramTarget?
     @State private var importingProgram = false
     @State private var sheet: FitnessSheet?
 
@@ -64,7 +64,7 @@ struct FitnessView: View {
                 editButton
             }
         }
-        .task(id: "\(repo.refreshSeq)-\(liftSession.savedSessions)") { await load() }
+        .task(id: "\(repo.refreshSeq)-\(liftSession.savedSessions)-\(lift.revision)") { await load() }
         .background { FitnessWorkoutLauncher(showStartSport: $showStartSport, showCardioPicker: $showCardioPicker) }
         .sheet(isPresented: $manualSheet) {
             ManualWorkoutSheet(editing: nil) { row, replacing in
@@ -75,9 +75,6 @@ struct FitnessView: View {
                     await load()
                 }
             }
-        }
-        .sheet(item: $editingProgram) { target in
-            LiftProgramEditorSheet(program: target.program) { await load() }
         }
         .sheet(isPresented: $importingProgram) {
             LiftProgramImportSheet { await load() }
@@ -97,7 +94,7 @@ struct FitnessView: View {
     @ViewBuilder private func sheetContent(_ which: FitnessSheet) -> some View {
         switch which {
         case .settings: SettingsView()
-        case .liftLog: LiftLogView()
+        case .liftLog: LiftLogView().liftHost(nested: true)
         case .pins: FitnessPinsView(templates: templates, pinned: pins) { templatePins = $0.joined(separator: ",") }
         case .sections: FitnessSectionsView(hidden: $hiddenSections)
         case .load:
@@ -112,8 +109,9 @@ struct FitnessView: View {
         Menu {
             Button { showStartSport = true } label: { Label("Start workout", systemImage: "figure.strengthtraining.traditional") }
             Button { manualSheet = true } label: { Label("Log activity", systemImage: "figure.walk") }
+            Button { lift.open(.templates) } label: { Label("Workout Templates", systemImage: "list.bullet.rectangle") }
             Section("Create routine") {
-                programButtons
+                Button { importingProgram = true } label: { Label("Import", systemImage: "tablecells") }
                 Button { showCardioPicker = true } label: { Label("Cardio routine", systemImage: "figure.run") }
             }
             Section {
@@ -124,12 +122,6 @@ struct FitnessView: View {
             Image(systemName: "plus").fitnessControl(outlined: true)
         }
         .accessibilityLabel("Add")
-    }
-
-    /// The Lift Log's two ways to make a program.
-    @ViewBuilder private var programButtons: some View {
-        Button { editingProgram = FitnessProgramTarget(program: nil) } label: { Label("New program", systemImage: "plus") }
-        Button { importingProgram = true } label: { Label("Import", systemImage: "tablecells") }
     }
 
     // MARK: - Shared pieces
@@ -634,19 +626,21 @@ struct FitnessView: View {
                 Image(systemName: "ellipsis").fitnessControl(outlined: false)
             }
             .accessibilityLabel("More")
-            Menu { programButtons } label: {
-                Image(systemName: "plus").fitnessControl(outlined: false)
-            }
-            .accessibilityLabel("Add routine")
+            Button { lift.open(.edit(nil)) } label: { Image(systemName: "plus").fitnessControl(outlined: false) }
+                .tapButtonStyle(.plain)
+                .accessibilityLabel("Add new workout")
         }
         if templates.isEmpty {
-            VStack(alignment: .leading, spacing: NoopMetrics.space1) {
-                Text("No workout templates yet")
-                    .font(StrandFont.subhead.weight(.semibold))
-                    .foregroundStyle(FitnessStyle.textPrimary)
-                waiting(String(localized: "Once a routine is added, it will show up here."))
+            Button { lift.open(.edit(nil)) } label: {
+                VStack(alignment: .leading, spacing: NoopMetrics.space1) {
+                    Text("No workout templates yet")
+                        .font(StrandFont.subhead.weight(.semibold))
+                        .foregroundStyle(FitnessStyle.textPrimary)
+                    waiting(String(localized: "Tap to make one."))
+                }
+                .fitnessCard()
             }
-            .fitnessCard()
+            .tapButtonStyle(.plain)
         } else {
             let ids = FitnessOverview.visibleTemplates(templates.map(\.id), pinned: pins)
             let shown = ids.compactMap { id in templates.first { $0.id == id } }
@@ -655,7 +649,7 @@ struct FitnessView: View {
                       spacing: FitnessStyle.cardGap) {
                 ForEach(shown) { templateTile($0) }
                 if more > 0 {
-                    Button { sheet = .liftLog } label: {
+                    Button { lift.open(.templates) } label: {
                         Text("See \(more) more")
                             .font(StrandFont.subhead.weight(.medium))
                             .foregroundStyle(FitnessStyle.textSecondary)
@@ -669,12 +663,7 @@ struct FitnessView: View {
     }
 
     private func templateTile(_ template: FitnessTemplate) -> some View {
-        Menu {
-            Button { Task { await liftSession.start(program: template.program, repo: repo) } } label: {
-                Label(liftSession.isActive ? LocalizedStringKey("Running") : LocalizedStringKey("Start"), systemImage: "play.fill")
-            }
-            Button { editingProgram = FitnessProgramTarget(program: template.program) } label: { Label("Edit", systemImage: "pencil") }
-        } label: {
+        Button { lift.open(.ready(template.id)) } label: {
             VStack(alignment: .leading, spacing: 2) {
                 Text(verbatim: template.program.name)
                     .font(StrandFont.subhead.weight(.semibold))
@@ -695,6 +684,7 @@ struct FitnessView: View {
             .frame(minHeight: FitnessStyle.tileHeight - FitnessStyle.cardPadding * 2, alignment: .top)
             .fitnessCard()
         }
+        .tapButtonStyle(.plain)
     }
 
     private var editButton: some View {
@@ -1018,11 +1008,6 @@ private struct FitnessWorkoutLauncher: View {
         if model.activeWorkout == nil { model.startWorkout(sport: sport) }
         showLiveWorkout = true
     }
-}
-
-private struct FitnessProgramTarget: Identifiable {
-    let program: LiftProgramRow?
-    var id: String { program?.id ?? "new" }
 }
 
 #endif

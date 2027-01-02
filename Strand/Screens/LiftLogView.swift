@@ -23,11 +23,10 @@ struct LiftLogView: View {
     @State private var programs: [LiftProgramRow] = []
     @State private var loaded = false
 
-    /// The program being created or edited (nil = the editor is closed).
-    @State private var editing: ProgramEditTarget?
     @State private var importing = false
     /// The live session, owned at the app root so it survives this screen going away.
     @EnvironmentObject private var session: LiftSessionController
+    @EnvironmentObject private var lift: LiftLogModel
     /// Recent finished sessions, newest first.
     @State private var history: [LiftSessionRow] = []
     /// This week's fractional sets per muscle.
@@ -53,12 +52,7 @@ struct LiftLogView: View {
         }
         // Also on a saved session: the session sheet lives above this screen and cannot tell it
         // directly, and a save does not always bump `refreshSeq`.
-        .task(id: "\(repo.refreshSeq)-\(session.savedSessions)") { await load() }
-        .sheet(item: $editing) { target in
-            LiftProgramEditorSheet(program: target.program) {
-                await load()
-            }
-        }
+        .task(id: "\(repo.refreshSeq)-\(session.savedSessions)-\(lift.revision)") { await load() }
         .sheet(isPresented: $importing) {
             LiftProgramImportSheet { await load() }
         }
@@ -116,7 +110,7 @@ struct LiftLogView: View {
 
             HStack(spacing: NoopMetrics.rowSpacing) {
                 Button {
-                    editing = ProgramEditTarget(id: "new", program: nil)
+                    lift.open(.edit(nil))
                 } label: {
                     Label("New program", systemImage: "plus")
                 }
@@ -152,7 +146,7 @@ struct LiftLogView: View {
         NoopCard {
             HStack(spacing: NoopMetrics.gap) {
                 Button {
-                    editing = ProgramEditTarget(id: program.id, program: program)
+                    lift.open(.edit(program.id))
                 } label: {
                     VStack(alignment: .leading, spacing: 3) {
                         Text(program.name)
@@ -173,18 +167,12 @@ struct LiftLogView: View {
                 }
                 .tapButtonStyle(.plain)
 
-                Button(session.isActive ? "Running" : "Start") { Task { await start(program) } }
+                Button(session.isActive ? "Running" : "Start") { lift.open(.ready(program.id)) }
                     .tapButtonStyle(.noopPrimary)
                     .frame(maxWidth: 110)
                     .accessibilityLabel("Start this program")
             }
         }
-    }
-
-    // MARK: - Start a session
-
-    private func start(_ program: LiftProgramRow) async {
-        await session.start(program: program, repo: repo)
     }
 
     // MARK: - This week, per muscle
@@ -349,51 +337,4 @@ struct LiftLogView: View {
 private struct SessionDetailTarget: Identifiable {
     let id: String
     let session: LiftSessionRow
-}
-
-
-/// Identifies what the editor sheet is editing. A wrapper rather than a retroactive `Identifiable`
-/// on `LiftProgramRow`, so the store's row types stay free of app-layer conformances — and so
-/// "new program" has an identity of its own to present on.
-private struct ProgramEditTarget: Identifiable {
-    let id: String
-    let program: LiftProgramRow?
-}
-
-extension LiftSessionController {
-    /// Flatten a program into the plan the session runs, and start it. The plan is SNAPSHOT at start:
-    /// editing or deleting the program mid-session cannot change what is being tapped through. Shared by
-    /// the Lift Log and the Fitness tab's routines, so both start a program the same way.
-    func start(program: LiftProgramRow, repo: Repository) async {
-        guard let store = await repo.storeHandle() else { return }
-        let items = (try? await store.liftProgramItems(programId: program.id)) ?? []
-        guard !items.isEmpty else { return }
-        let vocabulary = (try? await store.liftExercises(deviceId: repo.deviceId)) ?? []
-
-        let plan = items.map { item -> LiftPlanItem in
-            // The classification comes from the exercise vocabulary, which is the one place that owns
-            // it — the program line deliberately stores no muscle of its own to drift from.
-            let known = vocabulary.first { $0.name == item.exercise }
-            return LiftPlanItem(exercise: item.exercise,
-                                primaryMuscle: known?.primaryMuscle,
-                                secondaryMuscles: known?.secondaryMuscles ?? [],
-                                targetSets: item.targetSets,
-                                restSec: item.restSec,
-                                targetRepsLow: item.targetRepsLow,
-                                targetRepsHigh: item.targetRepsHigh,
-                                targetRpe: item.targetRpe,
-                                targetWeightKg: item.targetWeightKg,
-                                note: item.note,
-                                // Carried so a set added or dropped mid-session can be written back
-                                // onto the line it came from, and be there next time.
-                                programItemId: item.id)
-        }
-        // Refuse to start a second session over a running one: two live sessions would both claim
-        // the strap gesture and both write the in-flight snapshot.
-        guard !isActive else {
-            isPresented = true
-            return
-        }
-        start(plan: plan, programId: program.id, programName: program.name)
-    }
 }

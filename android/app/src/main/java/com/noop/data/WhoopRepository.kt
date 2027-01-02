@@ -1909,6 +1909,11 @@ class WhoopRepository(
 
     suspend fun liftExercises(): List<LiftExerciseRow> = dao.liftExercises()
 
+    /** Stop offering an exercise. Sets already logged under its name keep it. */
+    suspend fun forgetLiftExercise(name: String) {
+        dao.liftExercises().filter { it.name == name }.forEach { dao.deleteLiftExercise(it.id) }
+    }
+
     /**
      * Remember an exercise by name: one already known keeps its id and any muscle the new row leaves out.
      * False when the vocabulary is full and the name is new, so the caller can say so.

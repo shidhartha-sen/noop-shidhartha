@@ -103,6 +103,27 @@ internal object FitnessStyle {
     )
     val tealDeep = Color(0xFF54BABA)
 
+    // The lifting screens.
+    val sheet get() = pick(0xFFF8F7FC, Palette.surfaceBase)
+    val sheetCool get() = pick(0xFFDEE9F3, Color(0xFF1C2733))
+    val sheetWarm get() = pick(0xFFF9E3D6, Color(0xFF33241D))
+    val sheetGold get() = pick(0xFFFBEBDB, Color(0xFF2E271D))
+    /** The page under white cards on a white sheet. Dark keeps the sheet's own colour, or the cards would vanish. */
+    val sheetPlain: Color get() = if (Palette.isLight) Color.White else sheet
+    val cardEdge: Color get() = if (Palette.isLight) Color(0x12202040) else Color(0x14FFFFFF)
+    val cardBack get() = pick(0x99FFFFFF, Palette.cardFlat.copy(alpha = 0.6f))
+    val glass: Color get() = if (Palette.isLight) Color(0x73FFFFFF) else Palette.cardFlat.copy(alpha = 0.7f)
+    val inputFill get() = pick(0xFFF5F5F6, Color(0xFF34363D))
+    val solid get() = pick(0xFF212325, Color(0xFFF2F2F5))
+    val onSolid get() = pick(0xFFFFFFFF, Color(0xFF17181B))
+    val doneFill get() = pick(0xFFDDEEE5, Color(0xFF26382F))
+    val doneText = Color(0xFF7CC492)
+    val finishFill get() = pick(0xFFF5DED6, Color(0xFF46302A))
+    val finishText = Color(0xFFE0744A)
+    val superset = Color(0xFF5E97DB)
+    val warmup = Color(0xFFF5A742)
+    val danger = Color(0xFFE5533D)
+
     val cardRadius = 16.dp
     val cardPadding = 15.dp
     val pagePadding = 20.dp

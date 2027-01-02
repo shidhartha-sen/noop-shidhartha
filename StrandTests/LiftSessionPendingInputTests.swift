@@ -6,7 +6,7 @@ import WhoopStore
 ///
 /// Reported from a real session, 11 Sep 2026: *"you can't edit the numbers of other sets while in an
 /// active set — when I type something during an active set to other sets it refreshes to the empty."*
-/// It did. `LiftSessionView.write` could only edit a set that already had a RECORD, so a keystroke
+/// It did. The session sheet could only edit a set that already had a RECORD, so a keystroke
 /// into a pending row went nowhere; the draft made the field look like it had taken until focus left.
 ///
 /// The engine rule underneath is not the bug and does not move: typing must never append a set, or a

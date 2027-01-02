@@ -36,6 +36,8 @@ struct StrandiOSApp: App {
     /// swiping the workout sheet away must not stop the clock, silence the strap or drop the
     /// double-tap handler. See `LiftSessionController`.
     @StateObject private var liftSession: LiftSessionController
+    /// Which lifting pages are open, the saved templates, and filing a finished session.
+    @StateObject private var lift: LiftLogModel
     @Environment(\.scenePhase) private var scenePhase
     /// Appearance preference (System/Light/Dark). Default follows the OS; the Settings picker writes it.
     @AppStorage(AppearanceMode.storageKey) private var appearanceRaw = AppearanceMode.system.rawValue
@@ -112,6 +114,21 @@ struct StrandiOSApp: App {
                 model?.live.append(log: AppModel.stamped(line))
             })
         _liftSession = StateObject(wrappedValue: liftSession)
+        _lift = StateObject(wrappedValue: LiftLogModel(
+            session: liftSession,
+            store: { [weak model] in await model?.repo.storeHandle() },
+            deviceId: { [weak model] in model?.repo.deviceId ?? "" },
+            saveWorkout: { [weak model] row in
+                guard let model else { return }
+                await model.repo.saveManualWorkout(row)
+                // Strain and energy come from the strap's heart rate for that window, scored in the background so
+                // the summary is not held up; it fills them in when they land.
+                Task {
+                    await model.intelligence.analyzeRecent()
+                    await model.repo.refresh()
+                }
+            },
+            deleteWorkout: { [weak model] row in await model?.repo.deleteWorkout(row) }))
         let liftActivity = LiftLiveActivityController(log: { [weak model] line in
             model?.live.append(log: AppModel.stamped(line))
         })
@@ -234,6 +251,7 @@ struct StrandiOSApp: App {
                 .environmentObject(router)
                 .environmentObject(UpdateStore.shared)
                 .environmentObject(liftSession)
+                .environmentObject(lift)
                 // v5 L3: the shared stress check-in nudge surface, so the Breathe screen's passive
                 // card observes the SAME instance the central detector (AppModel.evaluateStress) posts to.
                 .environment(\.stressNudgeCenter, model.stressNudgeCenter)
@@ -440,7 +458,8 @@ struct StrandiOSApp: App {
                 bpm: model.live.connected ? (model.bpm ?? model.live.heartRate) : nil,
                 next: p.next,
                 stageStartedAt: p.stageStartedAt,
-                restEndsAt: p.restEndsAt),
+                restEndsAt: p.restEndsAt,
+                pausedSeconds: p.pausedClock),
             alert: alert)
         // One line per strap step into NOOP's strap log: whether the Lock Screen was asked to light.
         if let lightUp { model.live.append(log: AppModel.stamped(lightUp.logLine)) }

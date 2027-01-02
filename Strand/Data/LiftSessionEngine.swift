@@ -592,6 +592,14 @@ struct LiftSessionEngine: Equatable {
         stage = .resting(slot, endsAt: stageStartedAt + restSec(after: slot))
     }
 
+    /// File an exercise under other muscles, wherever the plan has it.
+    mutating func setMuscles(_ exercise: String, primary: LiftMuscle?, secondary: [LiftMuscle]) {
+        for i in plan.indices where plan[i].exercise == exercise {
+            plan[i].primaryMuscle = primary
+            plan[i].secondaryMuscles = secondary
+        }
+    }
+
     /// Make a line a superset with the one after it, or end that.
     mutating func setLinkedToNext(_ linked: Bool, exercise index: Int) {
         guard index >= 0, index + 1 < plan.count else { return }

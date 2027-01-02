@@ -32,6 +32,7 @@ import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.automirrored.filled.DirectionsRun
 import androidx.compose.material.icons.automirrored.filled.DirectionsWalk
 import androidx.compose.material.icons.automirrored.filled.EventNote
+import androidx.compose.material.icons.automirrored.filled.ListAlt
 import androidx.compose.material.icons.automirrored.filled.TrendingUp
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ArrowDownward
@@ -92,6 +93,7 @@ import com.noop.data.DailyMetric
 import com.noop.data.LiftMuscle
 import com.noop.data.WhoopRepository
 import com.noop.data.WorkoutRow
+import com.noop.lift.LiftLogModel
 import java.time.DayOfWeek
 import java.time.Instant
 import java.time.LocalDate
@@ -111,9 +113,6 @@ import kotlin.math.roundToInt
  * "+" opens the surfaces that already start or log a workout, so this tab adds no second way to record
  * anything. Every figure comes from [FitnessOverview], byte-identical to the Swift twin, and a card with
  * nothing to show says what it is waiting for.
- *
- * Strength: Android has the lift-log schema but no program editor or session runner yet (see
- * `LiftEntities.kt`), so those cards fill only from a restored backup.
  */
 @Composable
 fun FitnessScreen(
@@ -136,7 +135,7 @@ fun FitnessScreen(
             .sortedBy { it.startTs }
     }
     val cardio by produceState(FitnessCardio(), recent) { value = loadCardio(vm, recent) }
-    val log by produceState<WhoopRepository.StrengthLog?>(null, today, rows) {
+    val log by produceState<WhoopRepository.StrengthLog?>(null, today, rows, vm.lift.revision) {
         val end = System.currentTimeMillis() / 1000
         val from = LocalDate.parse(today).minusDays(FitnessOverview.WINDOW_DAYS - 1L)
             .atStartOfDay(ZoneId.systemDefault()).toEpochSecond()
@@ -146,6 +145,7 @@ fun FitnessScreen(
     FitnessPage(
         data = remember(rows, days, cardio, log, today) { FitnessData.build(today, rows, days, cardio, log) },
         onStart = { showStart = true },
+        onLift = vm.lift::open,
         onLog = { showManual = true },
         onOpenHistory = onOpenHistory,
         onOpenCoupled = onOpenCoupled,
@@ -275,6 +275,7 @@ internal enum class FitnessSection(val key: String, @StringRes val title: Int) {
 internal fun FitnessPage(
     data: FitnessData,
     onStart: () -> Unit,
+    onLift: (LiftLogModel.Screen) -> Unit,
     onLog: () -> Unit,
     onOpenHistory: () -> Unit,
     onOpenCoupled: () -> Unit,
@@ -293,7 +294,7 @@ internal fun FitnessPage(
         horizontalPadding = FitnessStyle.pagePadding,
         topBackground = { PageBackground() },
         fullBleedBackground = true,
-        trailing = { AddButton(onStart, onLog, onOpenHistory, onOpenSettings) },
+        trailing = { AddButton(onStart, onLift, onLog, onOpenHistory, onOpenSettings) },
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(FitnessStyle.cardGap)) {
             CalendarCard(data, onOpenHistory)
@@ -318,8 +319,9 @@ internal fun FitnessPage(
             if (FitnessSection.TEMPLATES.key !in hidden) {
                 SectionTitle(uiString(R.string.fitness_templates)) {
                     FitnessControl(Icons.Filled.MoreHoriz, uiString(R.string.fitness_edit_pins), outlined = false) { editingPins = true }
+                    FitnessControl(Icons.Filled.Add, uiString(R.string.lift_add_workout), outlined = false) { onLift(LiftLogModel.Screen.Edit(null)) }
                 }
-                TemplateGrid(data.templates, pins) { editingPins = true }
+                TemplateGrid(data.templates, pins, onLift) { onLift(LiftLogModel.Screen.Templates) }
             }
             HorizontalDivider(color = FitnessStyle.divider, modifier = Modifier.padding(vertical = Metrics.space24))
             EditButton(uiString(R.string.fitness_edit)) { editing = true }
@@ -368,12 +370,13 @@ private fun PageBackground() {
 }
 
 @Composable
-private fun AddButton(onStart: () -> Unit, onLog: () -> Unit, onOpenHistory: () -> Unit, onOpenSettings: () -> Unit) {
+private fun AddButton(onStart: () -> Unit, onLift: (LiftLogModel.Screen) -> Unit, onLog: () -> Unit, onOpenHistory: () -> Unit, onOpenSettings: () -> Unit) {
     var menu by remember { mutableStateOf(false) }
     Box(Modifier.padding(top = Metrics.space14)) {
         FitnessControl(Icons.Filled.Add, uiString(R.string.fitness_add), outlined = true) { menu = true }
         DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
             MenuRow(Icons.Filled.FitnessCenter, uiString(R.string.fitness_start_workout)) { menu = false; onStart() }
+            MenuRow(Icons.AutoMirrored.Filled.ListAlt, uiString(R.string.fitness_templates)) { menu = false; onLift(LiftLogModel.Screen.Templates) }
             MenuRow(Icons.AutoMirrored.Filled.DirectionsWalk, uiString(R.string.fitness_log_activity)) { menu = false; onLog() }
             HorizontalDivider(color = FitnessStyle.divider)
             MenuRow(Icons.AutoMirrored.Filled.EventNote, uiString(R.string.fitness_history)) { menu = false; onOpenHistory() }
@@ -395,6 +398,7 @@ private fun MenuRow(icon: ImageVector, label: String, onClick: () -> Unit) {
 private fun SectionTitle(title: String, trailing: @Composable () -> Unit = {}) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(Metrics.space8),
         modifier = Modifier.fillMaxWidth().padding(top = FitnessStyle.sectionGap - FitnessStyle.cardGap, bottom = Metrics.space4),
     ) {
         Text(title, style = NoopType.headline, color = FitnessStyle.textPrimary, modifier = Modifier.weight(1f).semantics { heading() })
@@ -717,7 +721,6 @@ private fun WheelCard(regions: List<FitnessOverview.RegionStat>) {
         RegionWheel(FitnessOverview.ringLevels(values), labels)
         if (regions.all { it.sets == 0.0 }) {
             Waiting(uiString(R.string.fitness_strength_empty))
-            Waiting(uiString(R.string.fitness_strength_android))
         }
     }
 }
@@ -751,11 +754,11 @@ private fun ProgressionCard(rows: List<FitnessOverview.Progression>) {
 // MARK: - Templates
 
 @Composable
-private fun TemplateGrid(templates: List<FitnessTemplate>, pins: List<String>, onSeeAll: () -> Unit) {
+private fun TemplateGrid(templates: List<FitnessTemplate>, pins: List<String>, onLift: (LiftLogModel.Screen) -> Unit, onSeeAll: () -> Unit) {
     if (templates.isEmpty()) {
-        FitnessCard(Modifier.fillMaxWidth()) {
+        FitnessCard(Modifier.fillMaxWidth(), onClick = { onLift(LiftLogModel.Screen.Edit(null)) }) {
             Text(uiString(R.string.fitness_no_templates), style = NoopType.subhead.copy(fontWeight = FontWeight.SemiBold), color = FitnessStyle.textPrimary)
-            Waiting(uiString(R.string.fitness_no_templates_android), Modifier.padding(top = Metrics.space4))
+            Waiting(uiString(R.string.fitness_no_templates_body), Modifier.padding(top = Metrics.space4))
         }
         return
     }
@@ -768,7 +771,7 @@ private fun TemplateGrid(templates: List<FitnessTemplate>, pins: List<String>, o
         Row(horizontalArrangement = Arrangement.spacedBy(FitnessStyle.cardGap), modifier = Modifier.height(IntrinsicSize.Max)) {
             pair.forEach { template ->
                 val tile = Modifier.weight(1f).fillMaxHeight()
-                if (template != null) TemplateTile(template, tile) else MoreTile(more, tile, onSeeAll)
+                if (template != null) TemplateTile(template, tile) { onLift(LiftLogModel.Screen.Ready(template.id)) } else MoreTile(more, tile, onSeeAll)
             }
             if (pair.size == 1) Spacer(Modifier.weight(1f))
         }
@@ -781,9 +784,9 @@ private fun templateLine(summary: FitnessOverview.TemplateSummary): String =
         uiPlural(R.plurals.fitness_sets_count, summary.sets, summary.sets.toString())
 
 @Composable
-private fun TemplateTile(template: FitnessTemplate, modifier: Modifier) {
+private fun TemplateTile(template: FitnessTemplate, modifier: Modifier, onClick: () -> Unit) {
     val units = UnitPrefs.system(LocalContext.current)
-    FitnessCard(modifier.heightIn(min = 119.dp).semantics(mergeDescendants = true) {}) {
+    FitnessCard(modifier.heightIn(min = 119.dp).semantics(mergeDescendants = true) {}, onClick = onClick) {
         Text(template.name, style = NoopType.subhead.copy(fontWeight = FontWeight.SemiBold), color = FitnessStyle.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
         Text(templateLine(template.summary), style = NoopType.footnote, color = FitnessStyle.textTertiary, maxLines = 1, overflow = TextOverflow.Ellipsis)
         Spacer(Modifier.weight(1f).heightIn(min = Metrics.space12))
@@ -832,11 +835,11 @@ private fun EditButton(label: String, onClick: () -> Unit) {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun FitnessSheet(title: String? = null, onDismiss: () -> Unit, content: @Composable ColumnScope.() -> Unit) {
+internal fun FitnessSheet(title: String? = null, onDismiss: () -> Unit, color: Color = FitnessStyle.page, content: @Composable ColumnScope.() -> Unit) {
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-        containerColor = FitnessStyle.page,
+        containerColor = color,
     ) {
         Column(
             verticalArrangement = Arrangement.spacedBy(Metrics.space8),
@@ -910,7 +913,7 @@ private fun PinRow(template: FitnessTemplate, icon: ImageVector, label: String, 
 
 // MARK: - Helpers
 
-private fun formatDay(date: LocalDate, skeleton: String): String {
+internal fun formatDay(date: LocalDate, skeleton: String): String {
     val locale = Locale.getDefault()
     return date.format(DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, skeleton), locale))
 }
