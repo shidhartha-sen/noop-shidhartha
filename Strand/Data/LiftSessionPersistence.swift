@@ -35,6 +35,10 @@ enum LiftSessionPersistence {
         /// as absent and the session resumes with nothing pending, which is exactly right.
         var pendingValues: [PendingValue]?
         var pendingWarmups: [SlotBox]?
+        /// A running pause's start, and the seconds of the pauses before it. Absent for a session never
+        /// paused, and from a snapshot written before sessions could be.
+        var pausedAt: Int?
+        var pausedSec: Int?
 
         struct PendingValue: Codable, Equatable {
             var exerciseIndex: Int
@@ -67,6 +71,10 @@ enum LiftSessionPersistence {
             /// True for a line added during the session. Absent from a snapshot written before lines
             /// could be added, which decodes to nil: a line from the program.
             var addedInSession: Bool?
+            /// `LiftSetPlan` text, and whether the line is a superset with the next one. Both written only
+            /// when there is something to say, so a plain line encodes as before.
+            var setPlan: String?
+            var linkedToNext: Bool?
         }
 
         /// The stage as a flat, forward-compatible record rather than an encoded enum: a persisted
@@ -156,7 +164,9 @@ enum LiftSessionPersistence {
                                   note: $0.note,
                                   programItemId: $0.programItemId,
                                   // Written only when true, so a session nobody added to encodes as before.
-                                  addedInSession: $0.addedInSession ? true : nil)
+                                  addedInSession: $0.addedInSession ? true : nil,
+                                  setPlan: LiftSetPlan.encode($0.setPlan),
+                                  linkedToNext: $0.linkedToNext ? true : nil)
             },
             stage: box(engine.stage),
             sets: engine.sets.map {
@@ -176,7 +186,9 @@ enum LiftSessionPersistence {
                 },
             pendingWarmups: pendingWarmups
                 .sorted { ($0.exerciseIndex, $0.setIndex) < ($1.exerciseIndex, $1.setIndex) }
-                .map { Snapshot.SlotBox(exerciseIndex: $0.exerciseIndex, setIndex: $0.setIndex) })
+                .map { Snapshot.SlotBox(exerciseIndex: $0.exerciseIndex, setIndex: $0.setIndex) },
+            pausedAt: engine.pausedAt,
+            pausedSec: engine.pausedSec > 0 ? engine.pausedSec : nil)
     }
 
     /// The numbers typed in advance, back as the controller holds them.
@@ -210,7 +222,9 @@ enum LiftSessionPersistence {
                          targetWeightKg: $0.targetWeightKg,
                          note: $0.note,
                          programItemId: $0.programItemId,
-                         addedInSession: $0.addedInSession ?? false)
+                         addedInSession: $0.addedInSession ?? false,
+                         setPlan: LiftSetPlan.decode($0.setPlan),
+                         linkedToNext: $0.linkedToNext ?? false)
         }
         let sets = s.sets.map {
             LiftRecordedSet(exerciseIndex: $0.exerciseIndex, setIndex: $0.setIndex,
@@ -219,7 +233,8 @@ enum LiftSessionPersistence {
                             restSec: $0.restSec)
         }
         return LiftSessionEngine(restoring: plan, startTs: s.startSec,
-                                 stage: unbox(s.stage), sets: sets, stageStartedAt: s.stageStartedAt)
+                                 stage: unbox(s.stage), sets: sets, stageStartedAt: s.stageStartedAt,
+                                 pausedAt: s.pausedAt, pausedSec: max(0, s.pausedSec ?? 0))
     }
 
     private static func box(_ stage: LiftSessionEngine.Stage) -> Snapshot.StageBox {

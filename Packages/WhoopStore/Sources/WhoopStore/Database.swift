@@ -1161,6 +1161,14 @@ extension WhoopStore {
             try db.execute(sql: "ALTER TABLE coachMessage ADD COLUMN conversationId TEXT")
             try db.execute(sql: "UPDATE coachMessage SET conversationId = 'legacy' WHERE conversationId IS NULL")
         }
+        // Workout templates plan each set on its own, and can run an exercise back to back with the next
+        // one. `setPlan` is `LiftSetPlan` text, NULL for a line that plans nothing per set; the superset
+        // flag is 0 for every existing line, so no saved template changes. Both are appended (ALTER).
+        // Room twin: WhoopDatabase.MIGRATION_43_44, the same two statements.
+        migrator.registerMigration("v50-lift-set-plan") { db in
+            try db.execute(sql: "ALTER TABLE liftProgramItem ADD COLUMN setPlan TEXT")
+            try db.execute(sql: "ALTER TABLE liftProgramItem ADD COLUMN linkedToNext INTEGER NOT NULL DEFAULT 0")
+        }
         return migrator
     }
 }

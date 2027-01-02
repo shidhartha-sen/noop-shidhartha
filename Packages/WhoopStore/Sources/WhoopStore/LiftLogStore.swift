@@ -136,6 +136,10 @@ public struct LiftProgramItemRow: Equatable, Codable, Sendable {
     public var restSec: Int?
     /// The user's own technique cue, stored and shown back verbatim.
     public var note: String?
+    /// One entry per planned set, in order. Empty for a line whose sets all share the targets above.
+    public var setPlan: [LiftSetTarget]
+    /// Done back to back with the next line: a superset.
+    public var linkedToNext: Bool
 
     public init(
         id: String,
@@ -149,7 +153,9 @@ public struct LiftProgramItemRow: Equatable, Codable, Sendable {
         targetRpe: Double?,
         targetWeightKg: Double?,
         restSec: Int?,
-        note: String?
+        note: String?,
+        setPlan: [LiftSetTarget] = [],
+        linkedToNext: Bool = false
     ) {
         self.id = id
         self.deviceId = deviceId
@@ -163,6 +169,8 @@ public struct LiftProgramItemRow: Equatable, Codable, Sendable {
         self.targetWeightKg = targetWeightKg
         self.restSec = restSec
         self.note = note
+        self.setPlan = setPlan
+        self.linkedToNext = linkedToNext
     }
 
     static func decode(_ row: Row) -> LiftProgramItemRow {
@@ -178,7 +186,9 @@ public struct LiftProgramItemRow: Equatable, Codable, Sendable {
             targetRpe: row["targetRpe"],
             targetWeightKg: row["targetWeightKg"],
             restSec: row["restSec"],
-            note: row["note"]
+            note: row["note"],
+            setPlan: LiftSetPlan.decode(row["setPlan"]),
+            linkedToNext: row["linkedToNext"]
         )
     }
 }
@@ -510,12 +520,13 @@ extension WhoopStore {
                 try db.execute(sql: """
                     INSERT INTO liftProgramItem
                         (id, deviceId, programId, ord, exercise, targetSets,
-                         targetRepsLow, targetRepsHigh, targetRpe, targetWeightKg, restSec, note)
-                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                         targetRepsLow, targetRepsHigh, targetRpe, targetWeightKg, restSec, note,
+                         setPlan, linkedToNext)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                     """, arguments: [
                         r.id, r.deviceId, r.programId, r.ord, r.exercise, r.targetSets,
                         r.targetRepsLow, r.targetRepsHigh, r.targetRpe, r.targetWeightKg,
-                        r.restSec, r.note,
+                        r.restSec, r.note, LiftSetPlan.encode(r.setPlan), r.linkedToNext,
                     ])
                 n += db.changesCount
             }

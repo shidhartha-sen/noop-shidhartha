@@ -133,6 +133,11 @@ final class LiftSessionController: ObservableObject {
         engine = LiftSessionEngine(plan: plan, startTs: stamp)
         self.programId = programId
         self.programName = programName
+        // Sets the template plans as warm-ups are marked as such before they are done, like one marked by hand.
+        pendingWarmups = Set(plan.indices.flatMap { index in
+            plan[index].setPlan.indices.filter { plan[index].setPlan[$0].isWarmup }
+                .map { LiftSlot(exerciseIndex: index, setIndex: $0 + 1) }
+        })
         warnedFor = nil
         isPresented = true
         claimStrap()
@@ -221,6 +226,11 @@ final class LiftSessionController: ObservableObject {
     func advance(fromStrap: Bool = false) {
         guard let current = engine else { return }
         let stamp = Int(Date().timeIntervalSince1970)
+        guard !current.isPaused else {
+            // No buzz either: nothing happened, and the phone says why.
+            if fromStrap { log("Lift Log: that double-tap was not acted on — the session is paused") }
+            return
+        }
         if fromStrap {
             if let last = lastStrapStepAt,
                Self.isKnock(secondsSinceLastStep: stamp - last, stage: current.stage, now: stamp) {
@@ -287,10 +297,20 @@ final class LiftSessionController: ObservableObject {
         var stageStartedAt: Date
         /// When the running rest is due to end. Nil while working.
         var restEndsAt: Date?
+        /// What the clock stands at while the session is paused. Nil while it runs.
+        var pausedClock: Int? = nil
     }
 
     func presentation(system: UnitSystem) -> Presentation? {
         guard let engine, !engine.isFinished else { return nil }
+        guard engine.isPaused else { return runningPresentation(engine, system: system) }
+        var shown = runningPresentation(engine, system: system)
+        shown.status = String(localized: "Paused")
+        shown.pausedClock = engine.restRemaining(now: Self.unixNow) ?? engine.stageElapsed(now: Self.unixNow)
+        return shown
+    }
+
+    private func runningPresentation(_ engine: LiftSessionEngine, system: UnitSystem) -> Presentation {
         let started = Date(timeIntervalSince1970: TimeInterval(engine.stageStartedAt))
         let next = Self.nextLine(engine)
 
@@ -417,13 +437,79 @@ final class LiftSessionController: ObservableObject {
 
     /// Begin a specific set — the out-of-order path, for when a machine is occupied.
     func start(_ slot: LiftSlot, fromStrap: Bool = false) {
-        guard engine != nil else { return }
+        guard let running = engine, !running.isPaused else { return }
         if fromStrap { buzz(LiftSessionController.advanceConfirmBuzzes) }
         let stamp = Int(Date().timeIntervalSince1970)
         engine?.start(slot, now: stamp)
         // Starting a slot drops any record it had, so its warm-up mark reverts to pending — which is
         // where it already lives.
         warnedFor = nil
+        persist()
+    }
+
+    // MARK: - Pausing, order and rests
+
+    /// Pause the session, or go on with a paused one. Every clock stops, and no rest warning fires meanwhile.
+    func togglePause() {
+        guard let running = engine, !running.isFinished else { return }
+        if running.isPaused {
+            let oldEnd = restEnd(of: running)
+            var resumed = running
+            resumed.resume(now: Self.unixNow)
+            // The same rest, ending later: one already warned about is not warned about twice.
+            if let oldEnd, warnedFor == oldEnd { warnedFor = restEnd(of: resumed) }
+            engine = resumed
+        } else {
+            engine?.pause(now: Self.unixNow)
+        }
+        persist()
+    }
+
+    private func restEnd(of engine: LiftSessionEngine?) -> Int? {
+        guard case .resting(_, let endsAt) = engine?.stage else { return nil }
+        return endsAt
+    }
+
+    /// Move an exercise to another place in the session. What was typed or marked in advance goes with it.
+    func moveExercise(from: Int, to: Int) {
+        guard let moved = engine?.moveExercise(from: from, to: to) else { return }
+        followPendingInput(moved)
+    }
+
+    /// Take an exercise out of the session: one no set of which was started.
+    @discardableResult
+    func removeExercise(_ index: Int) -> Bool {
+        guard let moved = engine?.removeExercise(index) else { return false }
+        followPendingInput(moved)
+        return true
+    }
+
+    private func followPendingInput(_ moved: [Int: Int]) {
+        func follow(_ slot: LiftSlot) -> LiftSlot? {
+            moved[slot.exerciseIndex].map { LiftSlot(exerciseIndex: $0, setIndex: slot.setIndex) }
+        }
+        pendingWarmups = Set(pendingWarmups.compactMap(follow))
+        pendingValues = Dictionary(uniqueKeysWithValues: pendingValues.compactMap { slot, values in
+            follow(slot).map { ($0, values) }
+        })
+        persist()
+    }
+
+    /// Make an exercise a superset with the one after it, or end that.
+    func setLinkedToNext(_ linked: Bool, exercise index: Int) {
+        engine?.setLinkedToNext(linked, exercise: index)
+        persist()
+    }
+
+    /// Plan the rest after one set, in seconds.
+    func setRest(_ seconds: Int, after slot: LiftSlot) {
+        engine?.setRest(seconds, after: slot)
+        persist()
+    }
+
+    /// Turn an exercise's rest timer off or on.
+    func setRestTimer(_ on: Bool, forExercise index: Int) {
+        engine?.setRestTimer(on, forExercise: index)
         persist()
     }
 
@@ -626,16 +712,75 @@ final class LiftSessionController: ObservableObject {
         return (a.reps ?? -1) > (b.reps ?? -1)
     }
 
+    /// What the template would plan for each set of each line if it kept this session as it stands: a done
+    /// set's numbers, and for the others what the sheet shows. By line position.
+    var setTargets: [[LiftSetTarget]] {
+        guard let engine else { return [] }
+        return engine.plan.indices.map { index in
+            engine.slots(forExercise: index).map { slot in
+                let typed = pendingValues[slot], shown = values(of: slot)
+                return LiftSetTarget(weightKg: typed?.weightKg ?? shown.weightKg, reps: typed?.reps ?? shown.reps,
+                                     restSec: engine.plan[index].plannedRest(set: slot.setIndex),
+                                     isWarmup: isWarmup(slot))
+            }
+        }
+    }
+
+    /// A line planned set by set takes each done set's own numbers, always, as `applyingHeaviestSets` does
+    /// for a line with one plan for all of them.
+    static func applyingDoneSets(_ sets: [FinishedSet], plan: [LiftPlanItem],
+                                 to items: [LiftProgramItemRow]) -> [LiftProgramItemRow] {
+        items.map { row in
+            guard !row.setPlan.isEmpty else { return row }
+            var edited = row
+            for set in sets where set.startTs != nil && LiftMetrics.isPerformed(reps: set.reps) {
+                let index = set.slot.setIndex - 1
+                guard plan.indices.contains(set.slot.exerciseIndex),
+                      plan[set.slot.exerciseIndex].programItemId == row.id,
+                      edited.setPlan.indices.contains(index) else { continue }
+                if let weight = set.weightKg { edited.setPlan[index].weightKg = weight }
+                if let reps = set.reps { edited.setPlan[index].reps = reps }
+            }
+            return edited
+        }
+    }
+
+    /// The lines with the session's own shape: each set's plan, the rests, the supersets and the order. Lines
+    /// the session did not run (taken out of it, or added to the template since) keep their place when the
+    /// order did not change, and follow the others when it did.
+    static func applyingShape(of plan: [LiftPlanItem], targets: [[LiftSetTarget]],
+                              to items: [LiftProgramItemRow]) -> [LiftProgramItemRow] {
+        var position: [String: Int] = [:]
+        for (index, line) in plan.enumerated() { if let id = line.programItemId { position[id] = index } }
+        var lines = items.map { row -> LiftProgramItemRow in
+            guard let index = position[row.id], targets.indices.contains(index) else { return row }
+            var edited = row
+            edited.restSec = plan[index].restSec
+            edited.linkedToNext = plan[index].linkedToNext
+            return edited.planning(targets[index])
+        }
+        let ran = lines.compactMap { position[$0.id] }
+        if ran != ran.sorted() {
+            let known = lines.filter { position[$0.id] != nil }.sorted { position[$0.id]! < position[$1.id]! }
+            lines = known + lines.filter { position[$0.id] == nil }
+            for i in lines.indices { lines[i].ord = i }
+        }
+        return lines
+    }
+
     /// The program's lines after this session — what `LiftSessionView.save` writes.
     ///
-    /// Every line already in the program takes its heaviest done set (`applyingHeaviestSets`, always).
+    /// Every line already in the program takes its heaviest done set (`applyingHeaviestSets`, always), or
+    /// each of its sets when it plans them one by one (`applyingDoneSets`).
+    /// `targets` (`setTargets`) carries the rest of what "Update template" keeps (`applyingShape`).
     /// With `keepingChanges` — the answer to the finish sheet's program question — changed set counts
     /// move too (`applying`), and each exercise added during the session becomes a new line at the end,
     /// in the order added: the session's set count for it, its heaviest done set's weight and reps, else
     /// 0 kg × 0 reps, and nothing else (Utku, 21 Sep 2026: the rest is set later in the program editor).
     static func programAfterSession(_ sets: [FinishedSet], plan: [LiftPlanItem],
                                     program items: [LiftProgramItemRow], keepingChanges: Bool,
-                                    programId: String, deviceId: String) -> [LiftProgramItemRow] {
+                                    programId: String, deviceId: String,
+                                    targets: [[LiftSetTarget]] = []) -> [LiftProgramItemRow] {
         var lines = items
         if keepingChanges {
             lines = applying(setCountChanges(plan: plan, program: items), to: lines)
@@ -649,7 +794,8 @@ final class LiftSessionController: ObservableObject {
                     restSec: nil, note: nil))
             }
         }
-        return applyingHeaviestSets(sets, plan: plan, to: lines)
+        let done = applyingDoneSets(sets, plan: plan, to: applyingHeaviestSets(sets, plan: plan, to: lines))
+        return keepingChanges ? applyingShape(of: plan, targets: targets, to: done) : done
     }
 
     /// The program's lines with `changes` applied. Only `targetSets` moves.
@@ -677,7 +823,7 @@ final class LiftSessionController: ObservableObject {
 
     /// Re-arm the rest's timers when the rest changed — a new rest, a rest undone or cut short, no rest.
     private func scheduleRestTimers() {
-        let endsAt: Int? = { if case .resting(_, let end) = engine?.stage { return end }; return nil }()
+        let endsAt = engine?.isPaused == true ? nil : restEnd(of: engine)
         guard endsAt != scheduledRestEnd else { return }
         scheduledRestEnd = endsAt
         restTimers.forEach { $0.cancel() }
@@ -710,7 +856,7 @@ final class LiftSessionController: ObservableObject {
     }
 
     private func fireRestWarningIfDue() {
-        guard let engine, case .resting(_, let endsAt) = engine.stage else { return }
+        guard let engine, !engine.isPaused, case .resting(_, let endsAt) = engine.stage else { return }
         guard warnedFor != endsAt else { return }
         guard endsAt - Self.unixNow <= LiftSessionController.restWarningLeadSec else { return }
         warnedFor = endsAt

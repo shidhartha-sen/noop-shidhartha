@@ -48,6 +48,11 @@ struct LiftPlanItem: Equatable {
     /// Added while the session ran (`LiftSessionEngine.addExercise`), so the program has no line for it
     /// yet; finishing offers to add one.
     var addedInSession: Bool
+    /// What the template plans for each set on its own, by position. Empty, or shorter than the line, where
+    /// a set simply follows the targets above.
+    var setPlan: [LiftSetTarget]
+    /// Done back to back with the line after it: a superset.
+    var linkedToNext: Bool
 
     /// Rest used when a program line does not specify one. Two minutes sits in the middle of the
     /// range the hypertrophy literature uses for compound work, and is only a starting value: what
@@ -65,11 +70,13 @@ struct LiftPlanItem: Equatable {
          targetWeightKg: Double? = nil,
          note: String? = nil,
          programItemId: String? = nil,
-         addedInSession: Bool = false) {
+         addedInSession: Bool = false,
+         setPlan: [LiftSetTarget] = [],
+         linkedToNext: Bool = false) {
         self.exercise = exercise
         self.primaryMuscle = primaryMuscle
         self.secondaryMuscles = secondaryMuscles
-        self.targetSets = max(1, targetSets ?? 1)
+        self.targetSets = max(1, targetSets ?? max(1, setPlan.count))
         self.restSec = max(0, restSec ?? LiftPlanItem.defaultRestSec)
         self.targetRepsLow = targetRepsLow
         self.targetRepsHigh = targetRepsHigh
@@ -78,6 +85,57 @@ struct LiftPlanItem: Equatable {
         self.note = note
         self.programItemId = programItemId
         self.addedInSession = addedInSession
+        self.setPlan = setPlan
+        self.linkedToNext = linkedToNext
+    }
+
+    /// The template's own plan for one set (1-based). Nil where it has none.
+    func planned(set setIndex: Int) -> LiftSetTarget? {
+        setPlan.indices.contains(setIndex - 1) ? setPlan[setIndex - 1] : nil
+    }
+
+    /// The rest planned after one set: its own, else the line's. Zero is no rest timer.
+    func plannedRest(set setIndex: Int) -> Int { planned(set: setIndex)?.restSec ?? restSec }
+
+    /// Grow the per-set plan to cover the whole line, so a single set of it can be changed.
+    mutating func expandSetPlan() {
+        while setPlan.count < targetSets { setPlan.append(LiftSetTarget()) }
+    }
+}
+
+/// The order of a template's or a session's lines, and which of them are supersets. One set of rules for the
+/// template editor and the running session. `links[i]` says line `i` is done back to back with line `i + 1`.
+enum LiftPlanOrder {
+    /// The lines done back to back with `index`, itself included.
+    static func group(of index: Int, links: [Bool]) -> ClosedRange<Int> {
+        var low = index, high = index
+        while low > 0, links[low - 1] { low -= 1 }
+        while high + 1 < links.count, links[high] { high += 1 }
+        return low...high
+    }
+
+    /// The line positions after moving one line, as old positions in their new order.
+    static func moving(_ from: Int, to: Int, count: Int) -> [Int] {
+        var order = Array(0..<count)
+        order.insert(order.remove(at: from), at: to)
+        return order
+    }
+
+    /// Links after moving one line. It leaves the superset it was in, and joins one it is dropped inside.
+    static func links(_ links: [Bool], moving from: Int, to: Int) -> [Bool] {
+        var out = self.links(links, removing: from)
+        out.insert(to > 0 && out[to - 1], at: to)
+        out[out.count - 1] = false
+        return out
+    }
+
+    /// Links after taking one line out. What is left of its superset stays one.
+    static func links(_ links: [Bool], removing index: Int) -> [Bool] {
+        var out = links
+        if index > 0, !out[index] { out[index - 1] = false }
+        out.remove(at: index)
+        if !out.isEmpty { out[out.count - 1] = false }
+        return out
     }
 }
 
@@ -121,11 +179,9 @@ struct LiftSessionEngine: Equatable {
         case finished
     }
 
-    /// The lines being worked. MUTABLE in two ways only, both because a gym decides them as it goes:
-    /// how many sets a line holds — a fifth set on a line that planned four, or dropping the last one
-    /// when the tank is empty — and a line added at the end for an exercise the program does not have.
-    /// Nothing about a line already there changes mid-session, so the plan stays the snapshot it was at
-    /// start, plus whatever was added.
+    /// The lines being worked: the template as it was at start, plus what the lifter changed since. A gym
+    /// decides these as it goes — how many sets a line holds, how long a set is rested, the order of the
+    /// exercises, which are supersets, and an exercise the template does not have.
     private(set) var plan: [LiftPlanItem]
     /// When the session began (unix seconds).
     let startTs: Int
@@ -135,6 +191,10 @@ struct LiftSessionEngine: Equatable {
     private(set) var sets: [LiftRecordedSet]
     /// When the current stage began, so a set's duration is measurable.
     private(set) var stageStartedAt: Int
+    /// When the running pause began (unix seconds). Nil while the session runs.
+    private(set) var pausedAt: Int?
+    /// Seconds spent in pauses already over.
+    private(set) var pausedSec = 0
 
     /// Undo stack: whole-state snapshots rather than inverse operations. A gym is a bad place to be
     /// one tap ahead of yourself, and restoring a snapshot cannot get the arithmetic wrong the way a
@@ -166,12 +226,14 @@ struct LiftSessionEngine: Equatable {
     /// The undo history is deliberately NOT restored: it is a within-sitting convenience, and a
     /// stack that survives a relaunch invites reaching back past a save boundary.
     init(restoring plan: [LiftPlanItem], startTs: Int, stage: Stage,
-         sets: [LiftRecordedSet], stageStartedAt: Int) {
+         sets: [LiftRecordedSet], stageStartedAt: Int, pausedAt: Int? = nil, pausedSec: Int = 0) {
         self.plan = plan
         self.startTs = startTs
         self.stage = stage
         self.sets = sets
         self.stageStartedAt = stageStartedAt
+        self.pausedAt = pausedAt
+        self.pausedSec = pausedSec
     }
 
     // MARK: - The sheet
@@ -222,8 +284,40 @@ struct LiftSessionEngine: Equatable {
     /// Staying on the current exercise until it is finished is also simply what lifting is: you do
     /// your sets on the machine you are standing at. The skipped exercise is not forgotten — it is
     /// still pending, and it is what you get once the current one is done.
-    func slotAfter(_ slot: LiftSlot) -> LiftSlot? {
-        slots(forExercise: slot.exerciseIndex).first { !isCompleted($0) } ?? nextPendingSlot
+    ///
+    /// A superset is one exercise for this purpose: the session goes round its lines, one set of each.
+    func slotAfter(_ slot: LiftSlot) -> LiftSlot? { pendingSlot(after: slot, leavingOut: nil) }
+
+    private func pendingSlot(after slot: LiftSlot, leavingOut skipped: LiftSlot?) -> LiftSlot? {
+        func open(_ candidate: LiftSlot) -> Bool { !isCompleted(candidate) && candidate != skipped }
+        for index in round(after: slot.exerciseIndex) {
+            if let next = slots(forExercise: index).first(where: open) { return next }
+        }
+        return allSlots.first(where: open)
+    }
+
+    /// The superset a line is in — itself alone when it is in none.
+    func superset(of index: Int) -> ClosedRange<Int> {
+        LiftPlanOrder.group(of: index, links: plan.map(\.linkedToNext))
+    }
+
+    /// The lines of a superset in the order they come up after `index`, ending with `index` itself.
+    private func round(after index: Int) -> [Int] {
+        guard plan.indices.contains(index) else { return [] }
+        let group = superset(of: index)
+        return Array(group).filter { $0 > index } + Array(group).filter { $0 <= index }
+    }
+
+    /// The rest the session takes after a set. None while a later line of the same superset still has a
+    /// set to do: the whole round is done first, then rested from.
+    func restSec(after slot: LiftSlot) -> Int {
+        guard let item = planItem(for: slot) else { return LiftPlanItem.defaultRestSec }
+        let group = superset(of: slot.exerciseIndex)
+        let roundGoesOn = Array(group).contains { index in
+            index > slot.exerciseIndex
+                && slots(forExercise: index).contains { !isCompleted($0) }
+        }
+        return roundGoesOn ? 0 : item.plannedRest(set: slot.setIndex)
     }
 
     /// The set the session is heading to after the current one — what the minimised bar and the Lock
@@ -236,8 +330,7 @@ struct LiftSessionEngine: Equatable {
         case .warmup:
             return nextPendingSlot
         case .working(let slot), .resting(let slot, _):
-            return slots(forExercise: slot.exerciseIndex).first { !isCompleted($0) && $0 != slot }
-                ?? allSlots.first { !isCompleted($0) && $0 != slot }
+            return pendingSlot(after: slot, leavingOut: slot)
         case .finished:
             return nil
         }
@@ -260,8 +353,16 @@ struct LiftSessionEngine: Equatable {
     /// actually means: the user has not moved on yet.
     func restRemaining(now: Int) -> Int? {
         guard case .resting(_, let endsAt) = stage else { return nil }
-        return max(0, endsAt - now)
+        return max(0, endsAt - (pausedAt ?? now))
     }
+
+    var isPaused: Bool { pausedAt != nil }
+
+    /// Seconds the session has run, without its pauses.
+    func elapsed(now: Int) -> Int { max(0, (pausedAt ?? now) - startTs - pausedSec) }
+
+    /// Seconds in the current stage, without its pauses.
+    func stageElapsed(now: Int) -> Int { max(0, (pausedAt ?? now) - stageStartedAt) }
 
     /// The nearest earlier set of this exercise already performed in THIS session. Nil for the first
     /// set, or when nothing before it has been done yet.
@@ -284,6 +385,10 @@ struct LiftSessionEngine: Equatable {
     /// let 19 sets from a real session save with no numbers at all, and writing the grey numbers in at
     /// "set done" turned a suggestion into an entry the user then had to type over.
     ///
+    /// A template that plans THIS set on its own is followed as written: set 2's 45 kg is not replaced by what
+    /// set 1 was. Where it plans the same number for both sets, the two still move together, so a weight
+    /// corrected on set 1 corrects the ones planned like it.
+    ///
     /// RPE is NOT carried. Weight and reps are a plan, knowable in advance; RPE is how hard a set
     /// FELT, knowable only afterwards, and carrying one forward would invent the one figure nobody
     /// can guess for you. It would also silently corrupt the coverage the RPE card reports — every
@@ -292,12 +397,22 @@ struct LiftSessionEngine: Equatable {
     /// `lastSession` is this exercise's previous session by set number — the one layer the engine
     /// cannot know. The caller supplies it; a set number it lacks falls through to the target.
     func carry(for slot: LiftSlot, lastSession: [Int: LiftSetCarry]) -> LiftSetCarry {
-        let previous = previousSetInSession(for: slot).map { values(of: $0.slot, lastSession: lastSession) }
+        let earlier = previousSetInSession(for: slot)
+        let previous = earlier.map { values(of: $0.slot, lastSession: lastSession) }
         let last = lastSession[slot.setIndex]
         let item = planItem(for: slot)
+        let planned = item?.planned(set: slot.setIndex)
+        let plannedEarlier = earlier.flatMap { item?.planned(set: $0.setIndex) }
+
+        func pick<Value: Equatable>(_ own: Value?, _ earlierPlan: Value?, _ earlierValue: Value?,
+                                    _ lastValue: Value?, _ target: Value?) -> Value? {
+            guard let own else { return earlierValue ?? lastValue ?? target }
+            return own == earlierPlan ? earlierValue ?? own : own
+        }
         return LiftSetCarry(
-            weightKg: previous?.weightKg ?? last?.weightKg ?? item?.targetWeightKg,
-            reps: previous?.reps ?? last?.reps ?? item?.targetRepsLow)
+            weightKg: pick(planned?.weightKg, plannedEarlier?.weightKg, previous?.weightKg,
+                           last?.weightKg, item?.targetWeightKg),
+            reps: pick(planned?.reps, plannedEarlier?.reps, previous?.reps, last?.reps, item?.targetRepsLow))
     }
 
     /// What a slot counts as: each number typed into it, else its grey number.
@@ -322,15 +437,16 @@ struct LiftSessionEngine: Equatable {
     /// because nothing was finished. Starting an already-completed slot re-opens it for a redo,
     /// dropping its previous record so the set is not counted twice.
     mutating func start(_ slot: LiftSlot, now: Int) {
-        guard planItem(for: slot) != nil else { return }
+        guard planItem(for: slot) != nil, !isPaused else { return }
         pushHistory()
         sets.removeAll { $0.slot == slot }
         stage = .working(slot)
         stageStartedAt = now
     }
 
-    /// The big button. Context decides what it means.
+    /// The big button. Context decides what it means. Does nothing while the session is paused.
     mutating func advance(now: Int) {
+        guard !isPaused else { return }
         switch stage {
         case .warmup:
             guard let next = nextPendingSlot else { return }
@@ -343,8 +459,7 @@ struct LiftSessionEngine: Equatable {
                 exerciseIndex: slot.exerciseIndex, setIndex: slot.setIndex,
                 weightKg: nil, reps: nil, rpe: nil, isWarmup: false,
                 startTs: stageStartedAt, endTs: now, restSec: nil))
-            let rest = planItem(for: slot)?.restSec ?? LiftPlanItem.defaultRestSec
-            stage = .resting(slot, endsAt: now + rest)
+            stage = .resting(slot, endsAt: now + restSec(after: slot))
             stageStartedAt = now
 
         case .resting(let slot, _):
@@ -400,6 +515,11 @@ struct LiftSessionEngine: Equatable {
               plan[index].targetSets < LiftSessionEngine.maxSetsPerExercise else { return false }
         pushHistory()
         plan[index].targetSets += 1
+        // A line planned set by set plans the new one like the set before it, as working weight.
+        if var target = plan[index].setPlan.last, plan[index].setPlan.count == plan[index].targetSets - 1 {
+            target.isWarmup = false
+            plan[index].setPlan.append(target)
+        }
         return true
     }
 
@@ -423,6 +543,7 @@ struct LiftSessionEngine: Equatable {
         guard canRemoveSet(fromExercise: index) else { return false }
         pushHistory()
         plan[index].targetSets -= 1
+        plan[index].setPlan = Array(plan[index].setPlan.prefix(plan[index].targetSets))
         return true
     }
 
@@ -446,10 +567,116 @@ struct LiftSessionEngine: Equatable {
         return true
     }
 
+    // MARK: - Rests, supersets and order
+
+    /// Plan the rest after one set. A rest running after that very set ends by the new number.
+    mutating func setRest(_ seconds: Int, after slot: LiftSlot) {
+        guard planItem(for: slot) != nil, slot.setIndex <= plan[slot.exerciseIndex].targetSets else { return }
+        pushHistory()
+        plan[slot.exerciseIndex].expandSetPlan()
+        plan[slot.exerciseIndex].setPlan[slot.setIndex - 1].restSec = max(0, seconds)
+        followPlannedRest(ofExercise: slot.exerciseIndex)
+    }
+
+    /// Turn a line's rest timer off, or back on at the default rest.
+    mutating func setRestTimer(_ on: Bool, forExercise index: Int) {
+        guard plan.indices.contains(index) else { return }
+        pushHistory()
+        plan[index].restSec = on ? LiftPlanItem.defaultRestSec : 0
+        for i in plan[index].setPlan.indices { plan[index].setPlan[i].restSec = nil }
+        followPlannedRest(ofExercise: index)
+    }
+
+    private mutating func followPlannedRest(ofExercise index: Int) {
+        guard case .resting(let slot, _) = stage, slot.exerciseIndex == index, !allCompleted else { return }
+        stage = .resting(slot, endsAt: stageStartedAt + restSec(after: slot))
+    }
+
+    /// Make a line a superset with the one after it, or end that.
+    mutating func setLinkedToNext(_ linked: Bool, exercise index: Int) {
+        guard index >= 0, index + 1 < plan.count else { return }
+        pushHistory()
+        plan[index].linkedToNext = linked
+    }
+
+    /// Put a line somewhere else in the order, at any point in the session. Returns where each line went
+    /// (old position to new), for a caller holding slots of its own; nil when nothing moved.
+    @discardableResult
+    mutating func moveExercise(from: Int, to: Int) -> [Int: Int]? {
+        guard plan.indices.contains(from), plan.indices.contains(to), from != to else { return nil }
+        let links = LiftPlanOrder.links(plan.map(\.linkedToNext), moving: from, to: to)
+        return rearrange(LiftPlanOrder.moving(from, to: to, count: plan.count), links: links)
+    }
+
+    /// Whether a line can be taken out: no set of it is done or being done, and it is not the only one.
+    func canRemoveExercise(_ index: Int) -> Bool {
+        plan.indices.contains(index) && plan.count > 1 && currentSlot?.exerciseIndex != index
+            && !sets.contains { $0.exerciseIndex == index }
+    }
+
+    /// Take a line out of the session. Returns where the others went, as `moveExercise` does.
+    @discardableResult
+    mutating func removeExercise(_ index: Int) -> [Int: Int]? {
+        guard canRemoveExercise(index) else { return nil }
+        let links = LiftPlanOrder.links(plan.map(\.linkedToNext), removing: index)
+        return rearrange(plan.indices.filter { $0 != index }, links: links)
+    }
+
+    /// Every recorded set and the current stage follow their line to its new position. The undo steps
+    /// before this are dropped: they hold slots of the old order, which now name other exercises.
+    private mutating func rearrange(_ order: [Int], links: [Bool]) -> [Int: Int] {
+        let moved = Dictionary(uniqueKeysWithValues: order.enumerated().map { ($1, $0) })
+        func follow(_ slot: LiftSlot) -> LiftSlot {
+            LiftSlot(exerciseIndex: moved[slot.exerciseIndex] ?? slot.exerciseIndex, setIndex: slot.setIndex)
+        }
+        plan = zip(order, links).map { old, linked in
+            var line = plan[old]
+            line.linkedToNext = linked
+            return line
+        }
+        for i in sets.indices { sets[i].exerciseIndex = follow(sets[i].slot).exerciseIndex }
+        switch stage {
+        case .working(let slot): stage = .working(follow(slot))
+        case .resting(let slot, let endsAt): stage = .resting(follow(slot), endsAt: endsAt)
+        case .warmup, .finished: break
+        }
+        history = []
+        return moved
+    }
+
+    // MARK: - Pausing
+
+    /// Stop every clock of the session: its own, the running set's or rest's.
+    mutating func pause(now: Int) {
+        guard !isPaused, stage != .finished else { return }
+        pausedAt = now
+    }
+
+    /// Go on where the pause began. The running set's start and the running rest's start and end move by the
+    /// length of the pause, here and in every undo step, so no clock ever counts it.
+    mutating func resume(now: Int) {
+        guard let began = pausedAt else { return }
+        let length = max(0, now - began)
+        pausedAt = nil
+        pausedSec += length
+        stageStartedAt += length
+        stage = Self.shifted(stage, by: length)
+        for i in history.indices {
+            history[i].stageStartedAt += length
+            history[i].stage = Self.shifted(history[i].stage, by: length)
+        }
+    }
+
+    private static func shifted(_ stage: Stage, by seconds: Int) -> Stage {
+        guard case .resting(let slot, let endsAt) = stage else { return stage }
+        return .resting(slot, endsAt: endsAt + seconds)
+    }
+
     /// End the session. The rest that was running is closed out first, so its measured duration is
     /// not silently lost.
     mutating func finish(now: Int) {
         guard stage != .finished else { return }
+        resume(now: now)
         pushHistory()
         if case .resting(let slot, _) = stage,
            let i = sets.firstIndex(where: { $0.slot == slot }), sets[i].restSec == nil {

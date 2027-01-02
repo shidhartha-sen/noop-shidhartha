@@ -115,6 +115,11 @@ data class LiftProgramItemRow(
     val restSec: Int? = null,
     /** The user's own technique cue, stored and shown back verbatim. */
     val note: String? = null,
+    /** [LiftSetPlan] text, one entry per planned set. Null when every set shares the targets above. */
+    val setPlan: String? = null,
+    /** Done back to back with the next line: a superset. */
+    @ColumnInfo(defaultValue = "0")
+    val linkedToNext: Boolean = false,
 )
 
 /**
