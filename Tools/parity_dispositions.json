@@ -444,6 +444,46 @@
       "identity_sha256": "6aa52285ae46cf0ae75a690feee01765f9401825b6c9845c146163fdf5b2bb3e",
       "platform": "swift",
       "rationale": "A LOCAL binding inside the private v16 ECG decoder (#2847), not a static constant. The ledger's Swift rule treats any four-space `let` in a file-scope function as a candidate `static let`, which is how it finds file-scope constants without parsing, so a local in a top-level `private func` lands in the inventory. The Kotlin twin's equivalent is a local `val` in its own decodeWhoop5HistoricalV16, which the Kotlin rule never inventories because it matches `const val` only, and a Set-valued or object-valued local cannot be `const` in Kotlin at all. There is nothing to pair and nothing to change in either decoder."
+    },
+    {
+      "type": "platform_specific",
+      "kind": "add-unpaired-function",
+      "identity": "kotlin\u0000android/app/src/main/java/com/noop/data/WhoopDao.kt::liftPrograms/0#1",
+      "identity_sha256": "1b96b95f83159cfea2a227a6f88e7424b1ba881aa04ff2d1133e6cc291cd197f",
+      "platform": "kotlin",
+      "rationale": "Read-only Room @Query for the Fitness tab's strength cards. Swift reads the same rows through LiftLogStore.liftPrograms, which also scopes by device id; the ledger does not pair WhoopDao.kt with LiftLogStore.swift, and Android has no lift logging to write them yet."
+    },
+    {
+      "type": "platform_specific",
+      "kind": "add-unpaired-function",
+      "identity": "kotlin\u0000android/app/src/main/java/com/noop/data/WhoopDao.kt::liftProgramItems/0#1",
+      "identity_sha256": "be004c48ee6376154ba1585c4cf7a52d304b4539e2200116fac5846770edd594",
+      "platform": "kotlin",
+      "rationale": "Read-only Room @Query for the Fitness tab's strength cards. Swift reads the same rows through LiftLogStore.liftProgramItems, which also scopes by device id; the ledger does not pair WhoopDao.kt with LiftLogStore.swift, and Android has no lift logging to write them yet."
+    },
+    {
+      "type": "platform_specific",
+      "kind": "add-unpaired-function",
+      "identity": "kotlin\u0000android/app/src/main/java/com/noop/data/WhoopDao.kt::liftSessions/2#1",
+      "identity_sha256": "959f04024d98884fcef57690db490ce45112c9191c76f23b2ff73ae62551300f",
+      "platform": "kotlin",
+      "rationale": "Read-only Room @Query for the Fitness tab's strength cards. Swift reads the same rows through LiftLogStore.liftSessions, which also scopes by device id; the ledger does not pair WhoopDao.kt with LiftLogStore.swift, and Android has no lift logging to write them yet."
+    },
+    {
+      "type": "platform_specific",
+      "kind": "add-unpaired-function",
+      "identity": "kotlin\u0000android/app/src/main/java/com/noop/data/WhoopDao.kt::liftSets/2#1",
+      "identity_sha256": "a8e2d9ca117603f20712f501e0341ea3c40022ee657c9ed49340a146b844f41b",
+      "platform": "kotlin",
+      "rationale": "Read-only Room @Query for the Fitness tab's strength cards. Swift reads the same rows through LiftLogStore.liftSets, which also scopes by device id; the ledger does not pair WhoopDao.kt with LiftLogStore.swift, and Android has no lift logging to write them yet."
+    },
+    {
+      "type": "platform_specific",
+      "kind": "add-unpaired-function",
+      "identity": "kotlin\u0000android/app/src/main/java/com/noop/data/WhoopRepository.kt::strengthLog/2#1",
+      "identity_sha256": "cd71077875083f147c65a0bf7c8ec125b6047d382fdab1b59f0c01ca043818c7",
+      "platform": "kotlin",
+      "rationale": "Bundles the four read-only lift queries for the Android Fitness tab. iOS FitnessView reads them from LiftLogStore directly, so there is no Swift function to pair with."
     }
   ]
 }
