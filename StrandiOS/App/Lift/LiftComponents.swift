@@ -461,22 +461,50 @@ extension View {
 
     /// Selects a number the moment its box is tapped, and puts Done over the number pad, which has no return key.
     /// Once per page: every box on it is served.
-    func liftNumberEntry() -> some View {
-        onReceive(NotificationCenter.default.publisher(for: UITextField.textDidBeginEditingNotification)) { note in
-            guard let field = note.object as? UITextField,
-                  field.keyboardType == .decimalPad || field.keyboardType == .numberPad else { return }
-            DispatchQueue.main.async {
-                field.selectedTextRange = field.textRange(from: field.beginningOfDocument, to: field.endOfDocument)
-            }
-        }
-        .toolbar {
-            ToolbarItemGroup(placement: .keyboard) {
-                Spacer()
-                Button("Done") {
-                    UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
+    func liftNumberEntry() -> some View { modifier(LiftNumberEntry()) }
+}
+
+private struct LiftNumberEntry: ViewModifier {
+    @State private var typing = false
+
+    func body(content: Content) -> some View {
+        content
+            .onReceive(NotificationCenter.default.publisher(for: UITextField.textDidBeginEditingNotification)) { note in
+                guard let field = note.object as? UITextField, field.keyboardType == .decimalPad || field.keyboardType == .numberPad else {
+                    typing = false
+                    return
                 }
-                .font(StrandFont.body.weight(.semibold))
+                typing = true
+                DispatchQueue.main.async {
+                    field.selectedTextRange = field.textRange(from: field.beginningOfDocument, to: field.endOfDocument)
+                }
             }
+            .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillHideNotification)) { _ in typing = false }
+            // Drawn here instead of as a keyboard toolbar, which does not always show in a sheet.
+            .overlay(alignment: .bottomTrailing) {
+                if typing {
+                    Button {
+                        UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
+                    } label: {
+                        Text("Done")
+                            .font(StrandFont.subhead.weight(.semibold))
+                            .foregroundStyle(FitnessStyle.onSolid)
+                            .padding(.horizontal, FitnessStyle.pagePadding)
+                            .frame(height: 40)
+                            .liftSurface(Capsule(), fill: FitnessStyle.solid, edge: false)
+                    }
+                    .tapButtonStyle(.plain)
+                    .padding(NoopMetrics.space3)
+                }
+            }
+    }
+}
+
+extension View {
+    /// Floats `bar` at the page's foot and leaves it there, under the keyboard, while something is typed.
+    func liftFoot<Bar: View>(@ViewBuilder _ bar: () -> Bar) -> some View {
+        overlay {
+            bar().frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom).ignoresSafeArea(.keyboard)
         }
     }
 }

@@ -425,9 +425,9 @@ final class LiftLogStoreTests: XCTestCase {
 
     func testEveryMuscleHasARegionAndEveryRegionHasMuscles() {
         for region in LiftMuscle.Region.allCases {
-            XCTAssertFalse(LiftMuscle.inRegion(region).isEmpty, "\(region) has no muscles")
+            XCTAssertFalse(LiftMuscle.allCases.filter { $0.region == region }.isEmpty, "\(region) has no muscles")
         }
-        let regioned = LiftMuscle.Region.allCases.flatMap(LiftMuscle.inRegion)
+        let regioned = LiftMuscle.Region.allCases.flatMap { region in LiftMuscle.allCases.filter { $0.region == region } }
         XCTAssertEqual(Set(regioned), Set(LiftMuscle.allCases),
                        "every muscle must appear in exactly one region")
         XCTAssertEqual(regioned.count, LiftMuscle.allCases.count)

@@ -35,7 +35,8 @@ final class LiftLogModelTests: XCTestCase {
         return template
     }
 
-    func testAForgottenExerciseIsNoLongerOffered() async {
+    func testAForgottenExerciseIsNoLongerOffered() async throws {
+        let model = try await makeModel()
         _ = await model.remember(LiftKnownExercise(name: "Leg Press", primary: .quads))
         _ = await model.remember(LiftKnownExercise(name: "Hip Thrust", primary: .glutes))
         await model.forget(LiftKnownExercise(name: "Leg Press"))

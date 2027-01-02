@@ -81,11 +81,6 @@ public enum LiftMuscle: String, CaseIterable, Codable, Sendable {
     /// Cases in picker order: by region, in the order declared above.
     public static var ordered: [LiftMuscle] { allCases }
 
-    /// Cases in one region, in declaration order.
-    public static func inRegion(_ region: Region) -> [LiftMuscle] {
-        allCases.filter { $0.region == region }
-    }
-
     /// What one set contributes to this muscle's weekly count.
     ///
     /// The 2025 Sports Medicine dose-response meta-regression compared three ways of counting a set

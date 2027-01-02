@@ -40,7 +40,7 @@ object LiftSetPlan {
         if (text.isNullOrEmpty()) return emptyList()
         return text.split("|").map { entry ->
             val fields = entry.split(":")
-            fun number(i: Int): Int? = fields.getOrNull(i)?.toIntOrNull()?.takeIf { it in 0..MAX_GRAMS }
+            val number = { i: Int -> fields.getOrNull(i)?.toIntOrNull()?.takeIf { it in 0..MAX_GRAMS } }
             LiftSetTarget(number(0)?.let { it / 1000.0 }, number(1), number(2), number(3) == 1)
         }
     }
@@ -58,7 +58,7 @@ val LiftProgramItemRow.targets: List<LiftSetTarget>
 
 /**
  * The line planning exactly [sets]. Its own weight and reps become those of the heaviest working set, so
- * whatever reads only the line still reads the working weight.
+ * whatever reads only the line still reads the working weight. Twin of Swift `planning`.
  */
 fun LiftProgramItemRow.planning(sets: List<LiftSetTarget>): LiftProgramItemRow {
     val row = copy(setPlan = LiftSetPlan.encode(sets), targetSets = maxOf(1, sets.size))

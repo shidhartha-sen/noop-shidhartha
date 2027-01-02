@@ -146,7 +146,7 @@ struct LiftReadyView: View {
         .overlay(alignment: .topLeading) {
             LiftRoundButton(symbol: "xmark", label: "Close") { lift.back() }.padding(NoopMetrics.space4)
         }
-        .overlay(alignment: .bottom) { foot }
+        .liftFoot { foot }
         .liftPage(FitnessStyle.sheetPlain)
         .task(id: lift.revision) { await load() }
     }
@@ -274,7 +274,7 @@ struct LiftEditView: View {
         }
         .scrollDismissesKeyboard(.interactively)
         .overlay(alignment: .top) { bar }
-        .overlay(alignment: .bottom) { foot }
+        .liftFoot { foot }
         .liftPage(FitnessStyle.sheetPlain)
         .liftNumberEntry()
         .interactiveDismissDisabled(changed)

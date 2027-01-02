@@ -451,7 +451,7 @@
       "identity": "kotlin\u0000android/app/src/main/java/com/noop/data/WhoopDao.kt::liftPrograms/0#1",
       "identity_sha256": "1b96b95f83159cfea2a227a6f88e7424b1ba881aa04ff2d1133e6cc291cd197f",
       "platform": "kotlin",
-      "rationale": "Read-only Room @Query for the Fitness tab's strength cards. Swift reads the same rows through LiftLogStore.liftPrograms, which also scopes by device id; the ledger does not pair WhoopDao.kt with LiftLogStore.swift, and Android has no lift logging to write them yet."
+      "rationale": "Read-only Room @Query for the Fitness tab's strength cards. Swift reads the same rows through LiftLogStore.liftPrograms, which also scopes by device id; the ledger does not pair WhoopDao.kt with LiftLogStore.swift."
     },
     {
       "type": "platform_specific",
@@ -459,7 +459,7 @@
       "identity": "kotlin\u0000android/app/src/main/java/com/noop/data/WhoopDao.kt::liftProgramItems/0#1",
       "identity_sha256": "be004c48ee6376154ba1585c4cf7a52d304b4539e2200116fac5846770edd594",
       "platform": "kotlin",
-      "rationale": "Read-only Room @Query for the Fitness tab's strength cards. Swift reads the same rows through LiftLogStore.liftProgramItems, which also scopes by device id; the ledger does not pair WhoopDao.kt with LiftLogStore.swift, and Android has no lift logging to write them yet."
+      "rationale": "Read-only Room @Query for the Fitness tab's strength cards. Swift reads the same rows through LiftLogStore.liftProgramItems, which also scopes by device id; the ledger does not pair WhoopDao.kt with LiftLogStore.swift."
     },
     {
       "type": "platform_specific",
@@ -467,7 +467,7 @@
       "identity": "kotlin\u0000android/app/src/main/java/com/noop/data/WhoopDao.kt::liftSessions/2#1",
       "identity_sha256": "959f04024d98884fcef57690db490ce45112c9191c76f23b2ff73ae62551300f",
       "platform": "kotlin",
-      "rationale": "Read-only Room @Query for the Fitness tab's strength cards. Swift reads the same rows through LiftLogStore.liftSessions, which also scopes by device id; the ledger does not pair WhoopDao.kt with LiftLogStore.swift, and Android has no lift logging to write them yet."
+      "rationale": "Read-only Room @Query for the Fitness tab's strength cards. Swift reads the same rows through LiftLogStore.liftSessions, which also scopes by device id; the ledger does not pair WhoopDao.kt with LiftLogStore.swift."
     },
     {
       "type": "platform_specific",
@@ -475,7 +475,7 @@
       "identity": "kotlin\u0000android/app/src/main/java/com/noop/data/WhoopDao.kt::liftSets/2#1",
       "identity_sha256": "a8e2d9ca117603f20712f501e0341ea3c40022ee657c9ed49340a146b844f41b",
       "platform": "kotlin",
-      "rationale": "Read-only Room @Query for the Fitness tab's strength cards. Swift reads the same rows through LiftLogStore.liftSets, which also scopes by device id; the ledger does not pair WhoopDao.kt with LiftLogStore.swift, and Android has no lift logging to write them yet."
+      "rationale": "Read-only Room @Query for the Fitness tab's strength cards. Swift reads the same rows through LiftLogStore.liftSets, which also scopes by device id; the ledger does not pair WhoopDao.kt with LiftLogStore.swift."
     },
     {
       "type": "platform_specific",
@@ -484,6 +484,206 @@
       "identity_sha256": "cd71077875083f147c65a0bf7c8ec125b6047d382fdab1b59f0c01ca043818c7",
       "platform": "kotlin",
       "rationale": "Bundles the four read-only lift queries for the Android Fitness tab. iOS FitnessView reads them from LiftLogStore directly, so there is no Swift function to pair with."
+    },
+    {
+      "type": "platform_specific",
+      "kind": "add-unpaired-function",
+      "identity": "kotlin\u0000android/app/src/main/java/com/noop/data/WhoopDao.kt::deleteLiftExercise/1#1",
+      "identity_sha256": "102d53bfe7452b60b3f006eee802800542d5308138bf721cf7b5ec8139c3a041",
+      "platform": "kotlin",
+      "rationale": "Single-statement Room DAO method for the strength log. Swift runs the same SQL inline in LiftLogStore (deleteLiftExercise), so no Swift function stands for the statement alone; LiftStoreTest and LiftLogStoreTests cover the behaviour on each side."
+    },
+    {
+      "type": "platform_specific",
+      "kind": "add-unpaired-function",
+      "identity": "kotlin\u0000android/app/src/main/java/com/noop/data/WhoopDao.kt::deleteLiftProgramItems/1#1",
+      "identity_sha256": "8710b4c51c7618e9e84e60e9b92209943b92aa63facbec2560f0ca4d7ac422ee",
+      "platform": "kotlin",
+      "rationale": "Single-statement Room DAO method for the strength log. Swift runs the same SQL inline in LiftLogStore (replaceLiftProgramItems and deleteLiftProgram), so no Swift function stands for the statement alone; LiftStoreTest and LiftLogStoreTests cover the behaviour on each side."
+    },
+    {
+      "type": "platform_specific",
+      "kind": "add-unpaired-function",
+      "identity": "kotlin\u0000android/app/src/main/java/com/noop/data/WhoopDao.kt::deleteLiftProgramRow/1#1",
+      "identity_sha256": "0c48010d3eb59283c0fe60e3065e02ffb31c0a36bd82fd512ffca5f31253f77a",
+      "platform": "kotlin",
+      "rationale": "Single-statement Room DAO method for the strength log. Swift runs the same SQL inline in LiftLogStore (deleteLiftProgram), so no Swift function stands for the statement alone; LiftStoreTest and LiftLogStoreTests cover the behaviour on each side."
+    },
+    {
+      "type": "platform_specific",
+      "kind": "add-unpaired-function",
+      "identity": "kotlin\u0000android/app/src/main/java/com/noop/data/WhoopDao.kt::deleteLiftSessionRow/1#1",
+      "identity_sha256": "098d161e772b70d4e535b10cf4fde273138df513d5073a7eabfa6952d0147418",
+      "platform": "kotlin",
+      "rationale": "Single-statement Room DAO method for the strength log. Swift runs the same SQL inline in LiftLogStore (deleteLiftSession), so no Swift function stands for the statement alone; LiftStoreTest and LiftLogStoreTests cover the behaviour on each side."
+    },
+    {
+      "type": "platform_specific",
+      "kind": "add-unpaired-function",
+      "identity": "kotlin\u0000android/app/src/main/java/com/noop/data/WhoopDao.kt::deleteLiftSessionSets/1#1",
+      "identity_sha256": "38af110c55f9e57dbde55b05564cb23081b00022ad9db9edb733a31979787c07",
+      "platform": "kotlin",
+      "rationale": "Single-statement Room DAO method for the strength log. Swift runs the same SQL inline in LiftLogStore (deleteLiftSession), so no Swift function stands for the statement alone; LiftStoreTest and LiftLogStoreTests cover the behaviour on each side."
+    },
+    {
+      "type": "platform_specific",
+      "kind": "add-unpaired-function",
+      "identity": "kotlin\u0000android/app/src/main/java/com/noop/data/WhoopDao.kt::insertLiftProgramItems/1#1",
+      "identity_sha256": "e77d971941d3f35496c1a23fc805009f70fd749e51588564c7faf8933eb0cb26",
+      "platform": "kotlin",
+      "rationale": "Single-statement Room DAO method for the strength log. Swift runs the same SQL inline in LiftLogStore (replaceLiftProgramItems), so no Swift function stands for the statement alone; LiftStoreTest and LiftLogStoreTests cover the behaviour on each side."
+    },
+    {
+      "type": "platform_specific",
+      "kind": "add-unpaired-function",
+      "identity": "kotlin\u0000android/app/src/main/java/com/noop/data/WhoopDao.kt::lastLiftSets/2#1",
+      "identity_sha256": "c849af6e5d4f08255bd88fd3c9cd094ca3c73bb2890a35762f92bfeae95de115",
+      "platform": "kotlin",
+      "rationale": "Single-statement Room DAO method for the strength log. Swift runs the same SQL inline in LiftLogStore (lastLiftSets), so no Swift function stands for the statement alone; LiftStoreTest and LiftLogStoreTests cover the behaviour on each side."
+    },
+    {
+      "type": "platform_specific",
+      "kind": "add-unpaired-function",
+      "identity": "kotlin\u0000android/app/src/main/java/com/noop/data/WhoopDao.kt::liftExercises/0#1",
+      "identity_sha256": "261a18ccd98dbcf182a00edeae2991369332062e14cdf99f3f6ed2b03c6c6a56",
+      "platform": "kotlin",
+      "rationale": "Single-statement Room DAO method for the strength log. Swift runs the same SQL inline in LiftLogStore (liftExercises), so no Swift function stands for the statement alone; LiftStoreTest and LiftLogStoreTests cover the behaviour on each side."
+    },
+    {
+      "type": "platform_specific",
+      "kind": "add-unpaired-function",
+      "identity": "kotlin\u0000android/app/src/main/java/com/noop/data/WhoopDao.kt::upsertLiftExercise/1#1",
+      "identity_sha256": "87a5ca8a2c7236d525029f2197a836ae11d75a950f2255f7205c356e4927bb01",
+      "platform": "kotlin",
+      "rationale": "Single-statement Room DAO method for the strength log. Swift runs the same SQL inline in LiftLogStore (upsertLiftExercises), so no Swift function stands for the statement alone; LiftStoreTest and LiftLogStoreTests cover the behaviour on each side."
+    },
+    {
+      "type": "platform_specific",
+      "kind": "add-unpaired-function",
+      "identity": "kotlin\u0000android/app/src/main/java/com/noop/data/WhoopDao.kt::upsertLiftProgram/1#1",
+      "identity_sha256": "b4201b897c0a996023df64860999507fdf86fe719f62eddd3750d400c0fbc9c0",
+      "platform": "kotlin",
+      "rationale": "Single-statement Room DAO method for the strength log. Swift runs the same SQL inline in LiftLogStore (upsertLiftPrograms), so no Swift function stands for the statement alone; LiftStoreTest and LiftLogStoreTests cover the behaviour on each side."
+    },
+    {
+      "type": "platform_specific",
+      "kind": "add-unpaired-function",
+      "identity": "kotlin\u0000android/app/src/main/java/com/noop/data/WhoopDao.kt::upsertLiftSession/1#1",
+      "identity_sha256": "d2bacbf461cd657a2bafe909811004c10033e262778741c7b9708444de5f93fb",
+      "platform": "kotlin",
+      "rationale": "Single-statement Room DAO method for the strength log. Swift runs the same SQL inline in LiftLogStore (upsertLiftSessions), so no Swift function stands for the statement alone; LiftStoreTest and LiftLogStoreTests cover the behaviour on each side."
+    },
+    {
+      "type": "platform_specific",
+      "kind": "add-unpaired-function",
+      "identity": "kotlin\u0000android/app/src/main/java/com/noop/data/WhoopDao.kt::upsertLiftSets/1#1",
+      "identity_sha256": "ebd8d329948588a3c95e061d4b5bf253e1fda48391ec45f0063d3161d885e123",
+      "platform": "kotlin",
+      "rationale": "Single-statement Room DAO method for the strength log. Swift runs the same SQL inline in LiftLogStore (upsertLiftSets), so no Swift function stands for the statement alone; LiftStoreTest and LiftLogStoreTests cover the behaviour on each side."
+    },
+    {
+      "type": "platform_specific",
+      "kind": "add-unpaired-function",
+      "identity": "kotlin\u0000android/app/src/main/java/com/noop/data/WhoopRepository.kt::deleteLiftProgram/1#1",
+      "identity_sha256": "0fba93651e45624a9bd17f3083d153709f31738e79c58809ac58b404429c2faf",
+      "platform": "kotlin",
+      "rationale": "Strength-log storage in one Room transaction. Its Swift role twin is LiftLogStore.deleteLiftProgram; signatures differ (device id, labels, row batches), and the ledger does not pair WhoopRepository.kt with LiftLogStore.swift."
+    },
+    {
+      "type": "platform_specific",
+      "kind": "add-unpaired-function",
+      "identity": "kotlin\u0000android/app/src/main/java/com/noop/data/WhoopRepository.kt::deleteLiftSession/1#1",
+      "identity_sha256": "1033da3e9c702b3ef50e823fb1c6dddd0356a3261a0faf8a6dcddfb3808ee751",
+      "platform": "kotlin",
+      "rationale": "Strength-log storage in one Room transaction. Its Swift role twin is LiftLogStore.deleteLiftSession; signatures differ (device id, labels, row batches), and the ledger does not pair WhoopRepository.kt with LiftLogStore.swift."
+    },
+    {
+      "type": "platform_specific",
+      "kind": "add-unpaired-function",
+      "identity": "kotlin\u0000android/app/src/main/java/com/noop/data/WhoopRepository.kt::forgetLiftExercise/1#1",
+      "identity_sha256": "6f49ef6bb82ade4ca3a877fd4172ffcd4eb255824163a42759e8b23105f56e3f",
+      "platform": "kotlin",
+      "rationale": "Strength-log storage in one Room transaction. Its Swift role twin is LiftLogStore.deleteLiftExercise, called by LiftLogModel.forget, which finds the row by name as this does; signatures differ (device id, labels, row batches), and the ledger does not pair WhoopRepository.kt with LiftLogStore.swift."
+    },
+    {
+      "type": "platform_specific",
+      "kind": "add-unpaired-function",
+      "identity": "kotlin\u0000android/app/src/main/java/com/noop/data/WhoopRepository.kt::lastLiftSets/2#1",
+      "identity_sha256": "32be8431540cea9c668f0227210e92719c683b5de75a0607448a4b086c6605ad",
+      "platform": "kotlin",
+      "rationale": "Strength-log storage in one Room transaction. Its Swift role twin is LiftLogStore.lastLiftSets; signatures differ (device id, labels, row batches), and the ledger does not pair WhoopRepository.kt with LiftLogStore.swift."
+    },
+    {
+      "type": "platform_specific",
+      "kind": "add-unpaired-function",
+      "identity": "kotlin\u0000android/app/src/main/java/com/noop/data/WhoopRepository.kt::liftExercises/0#1",
+      "identity_sha256": "7129f83f258be3fa8d5100fbc6ee147387581f6ebdadc8c75f209bd174d68aa8",
+      "platform": "kotlin",
+      "rationale": "Strength-log storage in one Room transaction. Its Swift role twin is LiftLogStore.liftExercises; signatures differ (device id, labels, row batches), and the ledger does not pair WhoopRepository.kt with LiftLogStore.swift."
+    },
+    {
+      "type": "platform_specific",
+      "kind": "add-unpaired-function",
+      "identity": "kotlin\u0000android/app/src/main/java/com/noop/data/WhoopRepository.kt::rememberLiftExercise/1#1",
+      "identity_sha256": "17582112843f606c5fb3bf2cdb201dddeca028937e495c0f037259227328aa3d",
+      "platform": "kotlin",
+      "rationale": "Strength-log storage in one Room transaction. Its Swift role twin is LiftLogStore.upsertLiftExercises, with the same limit on remembered names; signatures differ (device id, labels, row batches), and the ledger does not pair WhoopRepository.kt with LiftLogStore.swift."
+    },
+    {
+      "type": "platform_specific",
+      "kind": "add-unpaired-function",
+      "identity": "kotlin\u0000android/app/src/main/java/com/noop/data/WhoopRepository.kt::replaceLiftProgramItems/2#1",
+      "identity_sha256": "8c1ece97fe4deb2390b0731718739c8148c62a2f5365025e06670a0b7482c494",
+      "platform": "kotlin",
+      "rationale": "Strength-log storage in one Room transaction. Its Swift role twin is LiftLogStore.replaceLiftProgramItems; signatures differ (device id, labels, row batches), and the ledger does not pair WhoopRepository.kt with LiftLogStore.swift."
+    },
+    {
+      "type": "platform_specific",
+      "kind": "add-unpaired-function",
+      "identity": "kotlin\u0000android/app/src/main/java/com/noop/data/WhoopRepository.kt::saveLiftProgram/2#1",
+      "identity_sha256": "a218807564aa39715af09182fdd0f9ceb04600e86a5314b4dadc6b925a433661",
+      "platform": "kotlin",
+      "rationale": "Strength-log storage in one Room transaction. Its Swift role twin is LiftLogStore.upsertLiftPrograms followed by replaceLiftProgramItems; signatures differ (device id, labels, row batches), and the ledger does not pair WhoopRepository.kt with LiftLogStore.swift."
+    },
+    {
+      "type": "platform_specific",
+      "kind": "add-unpaired-function",
+      "identity": "kotlin\u0000android/app/src/main/java/com/noop/data/WhoopRepository.kt::saveLiftSession/2#1",
+      "identity_sha256": "ef1285a0b19ad106ecd298d0c937d2bf85dbb0860ae82793a28c8774c5d6aba4",
+      "platform": "kotlin",
+      "rationale": "Strength-log storage in one Room transaction. Its Swift role twin is LiftLogStore.upsertLiftSessions followed by upsertLiftSets; signatures differ (device id, labels, row batches), and the ledger does not pair WhoopRepository.kt with LiftLogStore.swift."
+    },
+    {
+      "type": "platform_specific",
+      "kind": "add-unpaired-function",
+      "identity": "kotlin\u0000android/app/src/main/java/com/noop/data/WhoopDatabase.kt::migrate/1#42",
+      "identity_sha256": "d425fa1fa31afe6af0e50939396f252d547d73205d9cd4f67c5e9dffb4c445ef",
+      "platform": "kotlin",
+      "rationale": "Room Migration.migrate override of MIGRATION_43_44, which gives each template line a per-set plan and a superset link. GRDB registers each migration as a closure, so there is no Swift function to pair with; the two are paired by the migration identifiers pinned in schema_oracle.json and by the resulting liftProgramItem shape, which both suites compare against that oracle."
+    },
+    {
+      "type": "platform_specific",
+      "kind": "add-unpaired-property",
+      "identity": "swift\u0000Packages/WhoopStore/Sources/WhoopStore/LiftSetPlan.swift::targets@property#1",
+      "identity_sha256": "61e17bf0a42d47e9b245253b357fb38a496e7dc998a3a2b10e735ffdaa4130b0",
+      "platform": "swift",
+      "rationale": "The Kotlin twin is the extension property LiftProgramItemRow.targets in LiftSetPlan.kt, which the ledger's Kotlin rule does not inventory because its name carries a receiver. Both resolve a set's own plan, then the line's targets, and both suites test it."
+    },
+    {
+      "type": "platform_specific",
+      "kind": "add-unpaired-constant",
+      "identity": "swift\u0000Packages/StrandAnalytics/Sources/StrandAnalytics/ExerciseLook.swift::otherNames",
+      "identity_sha256": "0b1552655af880c5a77e1e64fce67ea64042a8a11d55f3ccd1f00a3dff6b049e",
+      "platform": "swift",
+      "rationale": "The Kotlin twin is ExerciseLook.otherNames, a collection, which cannot be `const val`, the only constant form the ledger's Kotlin rule inventories. ExerciseLookTests and ExerciseLookTest hold both to the same list."
+    },
+    {
+      "type": "platform_specific",
+      "kind": "add-unpaired-constant",
+      "identity": "swift\u0000Packages/StrandAnalytics/Sources/StrandAnalytics/ExerciseLook.swift::pictured",
+      "identity_sha256": "c7c6e966d430fa250fba907f7a763f596ce3babcebe8e1424f022acdad6f8469",
+      "platform": "swift",
+      "rationale": "The Kotlin twin is ExerciseLook.pictured, a collection, which cannot be `const val`, the only constant form the ledger's Kotlin rule inventories. ExerciseLookTests and ExerciseLookTest hold both to the same list."
     }
   ]
 }

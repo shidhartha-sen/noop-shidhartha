@@ -46,7 +46,7 @@ struct LiftSessionView: View {
                 }
                 .scrollDismissesKeyboard(.interactively)
             }
-            .overlay(alignment: .bottom) { LiftLiveBar(session: session, engine: engine, onFinish: actions.onFinish).ignoresSafeArea(.keyboard) }
+            .liftFoot { LiftLiveBar(session: session, engine: engine, onFinish: actions.onFinish) }
             .liftPage(glow: isWarm(engine) ? FitnessStyle.sheetWarm : FitnessStyle.sheetCool)
             .animation(.easeInOut(duration: 0.4), value: isWarm(engine))
             .liftNumberEntry()

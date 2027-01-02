@@ -44,7 +44,7 @@ public enum LiftSetPlan {
         guard let text, !text.isEmpty else { return [] }
         return text.split(separator: "|", omittingEmptySubsequences: false).map { entry in
             let fields = entry.split(separator: ":", omittingEmptySubsequences: false).map(String.init)
-            func number(_ i: Int) -> Int? {
+            let number = { (i: Int) -> Int? in
                 guard i < fields.count, let n = Int(fields[i]), n >= 0, n <= Int(maxGrams) else { return nil }
                 return n
             }
@@ -65,7 +65,7 @@ extension LiftProgramItemRow {
     }
 
     /// The line planning exactly `sets`. Its own weight and reps become those of the heaviest working set, so
-    /// whatever reads only the line still reads the working weight.
+    /// whatever reads only the line still reads the working weight. Twin of Kotlin `planning`.
     public func planning(_ sets: [LiftSetTarget]) -> LiftProgramItemRow {
         var row = self
         row.setPlan = sets
