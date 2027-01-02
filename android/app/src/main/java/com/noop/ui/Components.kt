@@ -1354,6 +1354,8 @@ fun ScreenScaffold(
     // gap above its first element — Compose forbids negative padding, so this is how iOS's
     // `.padding(top: -16)` tightening is expressed.
     topPadding: Dp = 28.dp,
+    // Left and right page margin. The standard 28dp, except on a screen with its own grid (Fitness).
+    horizontalPadding: Dp = 28.dp,
     leading: (@Composable () -> Unit)? = null,
     trailing: (@Composable () -> Unit)? = null,
     // Optional full-bleed view drawn behind the scroll content at the TOP of the screen (e.g. Today's
@@ -1396,8 +1398,8 @@ fun ScreenScaffold(
                 // backdrop paints behind and around the glass, while the scrolling content still stops
                 // clear of the bar. Zero when the overlay is off, so the slot layout is untouched.
                 .padding(
-                    start = 28.dp,
-                    end = 28.dp,
+                    start = horizontalPadding,
+                    end = horizontalPadding,
                     top = topPadding,
                     bottom = 28.dp + BottomBarStyleStore.barHeightForContent(),
                 ),

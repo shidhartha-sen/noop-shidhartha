@@ -2214,6 +2214,10 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         return if (minutes.any { it > 0.0 }) minutes else null
     }
 
+    /** The strength log between [from] and [to], for the Fitness tab. Null if the read fails. */
+    suspend fun strengthLog(from: Long, to: Long): WhoopRepository.StrengthLog? =
+        runCatching { repository.strengthLog(from, to) }.getOrNull()
+
     /** HRR for one workout (#516), derived from a narrow workout-end + post-workout HR read. The pure
      *  engine owns the intensity and coverage gates, so a disconnect after exercise returns null rather
      *  than an interpolated value. Mirrors macOS Repository.workoutHeartRateRecovery. */

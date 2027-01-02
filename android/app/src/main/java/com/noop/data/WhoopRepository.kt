@@ -1895,6 +1895,18 @@ class WhoopRepository(
     suspend fun workouts(deviceId: String, from: Long, to: Long, limit: Int = DEFAULT_LIMIT): List<WorkoutRow> =
         dao.workouts(deviceId, from, to, limit)
 
+    /** The strength log's rows, read only: see the note beside [WhoopDao.liftPrograms]. */
+    class StrengthLog(
+        val programs: List<LiftProgramRow>,
+        val items: List<LiftProgramItemRow>,
+        val sessions: List<LiftSessionRow>,
+        val sets: List<LiftSetEntity>,
+    )
+
+    /** Every live program, and the finished sessions that started in [from, to] (unix seconds). */
+    suspend fun strengthLog(from: Long, to: Long): StrengthLog =
+        StrengthLog(dao.liftPrograms(), dao.liftProgramItems(), dao.liftSessions(from, to), dao.liftSets(from, to))
+
     /** Scalar COUNT twin of [workouts] (exact total, no row limit) for count badges. */
     suspend fun workoutsCount(deviceId: String, from: Long, to: Long): Int =
         dao.workoutsCount(deviceId, from, to)

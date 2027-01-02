@@ -750,8 +750,8 @@ fun AppRoot(viewModel: AppViewModel = viewModel()) {
                 composable(Destination.Fitness.route) {
                     FitnessScreen(
                         vm = viewModel,
-                        onOpenCoach = { nav.navigateTopLevel(Destination.Coach.route) },
                         onOpenHistory = { nav.navigate(Destination.Workouts.route) },
+                        onOpenCoupled = { nav.navigate(Destination.CoupledView.route) },
                         onOpenSettings = { nav.navigate(Destination.Settings.route) },
                     )
                 }

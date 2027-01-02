@@ -167,7 +167,7 @@ struct RootTabView: View {
                 }
                 // Fitness takes tag 6, the next unused one, so every other tab keeps its tag and path.
                 Tab("Fitness", systemImage: "figure.run", value: 6) {
-                    tabRoot(FitnessView(openCoach: openCoach), path: $tabPaths[6], scrollSignal: scrollTop[6])
+                    tabRoot(FitnessView(), path: $tabPaths[6], scrollSignal: scrollTop[6])
                 }
                 Tab("More", systemImage: "ellipsis", value: 4) {
                     moreTabRoot(path: $tabPaths[4], scrollSignal: scrollTop[4])
@@ -188,7 +188,7 @@ struct RootTabView: View {
                     tabRoot(todayTabRoot, path: $tabPaths[0], scrollSignal: scrollTop[0])
                 }
                 Tab("Fitness", systemImage: "figure.run", value: 6) {
-                    tabRoot(FitnessView(openCoach: openCoach), path: $tabPaths[6], scrollSignal: scrollTop[6])
+                    tabRoot(FitnessView(), path: $tabPaths[6], scrollSignal: scrollTop[6])
                 }
                 if coachEnabled {
                     Tab("Coach", systemImage: "sparkles", value: 3) {
@@ -205,7 +205,7 @@ struct RootTabView: View {
             TabView(selection: tabSelection) {
                 tabRoot(todayTabRoot, path: $tabPaths[0], scrollSignal: scrollTop[0])
                     .tabItem { Label("Today", systemImage: "square.grid.2x2") }.tag(0)
-                tabRoot(FitnessView(openCoach: openCoach), path: $tabPaths[6], scrollSignal: scrollTop[6])
+                tabRoot(FitnessView(), path: $tabPaths[6], scrollSignal: scrollTop[6])
                     .tabItem { Label("Fitness", systemImage: "figure.run") }.tag(6)
                 if coachEnabled {
                     coachTabRoot

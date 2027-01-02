@@ -158,6 +158,12 @@ public enum FitnessDayStrip {
         return w < 0 ? w + 7 : w
     }
 
+    /// The day key of a `dayNumber`. Kotlin twin: `FitnessDayStrip.key`.
+    static func key(_ n: Int) -> String {
+        let (y, m, d) = civil(n)
+        return format(y, m, d)
+    }
+
     private static func format(_ y: Int, _ m: Int, _ d: Int) -> String {
         String(format: "%04d-%02d-%02d", y, m, d)
     }

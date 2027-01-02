@@ -250,6 +250,23 @@ internal const val PROMOTE_WHOOP4_HISTORY_SQL =
 @Dao
 interface WhoopDao : DeviceRegistryDao {
 
+    // MARK: - Strength log (read only)
+    //
+    // Android has no program editor or session runner yet, so these rows arrive only from a restored
+    // backup. The Fitness tab reads them; nothing here writes. Swift twins: `LiftLogStore`.
+
+    @Query("SELECT * FROM liftProgram WHERE archived = 0 ORDER BY updatedAt DESC")
+    suspend fun liftPrograms(): List<LiftProgramRow>
+
+    @Query("SELECT * FROM liftProgramItem ORDER BY programId, ord")
+    suspend fun liftProgramItems(): List<LiftProgramItemRow>
+
+    @Query("SELECT * FROM liftSession WHERE endTs IS NOT NULL AND startTs >= :fromTs AND startTs <= :toTs ORDER BY startTs")
+    suspend fun liftSessions(fromTs: Long, toTs: Long): List<LiftSessionRow>
+
+    @Query("SELECT * FROM liftSet WHERE sessionId IN (SELECT id FROM liftSession WHERE endTs IS NOT NULL AND startTs >= :fromTs AND startTs <= :toTs) ORDER BY sessionId, ord")
+    suspend fun liftSets(fromTs: Long, toTs: Long): List<LiftSetEntity>
+
     // MARK: - Device
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)

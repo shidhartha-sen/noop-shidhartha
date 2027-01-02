@@ -157,6 +157,12 @@ object FitnessDayStrip {
     /** 1970-01-01 was a Thursday (4). Swift twin: `FitnessDayStrip.weekdayOf`. */
     private fun weekdayOf(n: Int): Int = Math.floorMod(n + 4, 7)
 
+    /** The day key of a [dayNumber]. Swift twin: `FitnessDayStrip.key`. */
+    internal fun key(n: Int): String {
+        val (y, m, d) = civil(n)
+        return format(y, m, d)
+    }
+
     /** Swift twin: `FitnessDayStrip.format`. */
     private fun format(y: Int, m: Int, d: Int): String =
         String.format(java.util.Locale.US, "%04d-%02d-%02d", y, m, d)
