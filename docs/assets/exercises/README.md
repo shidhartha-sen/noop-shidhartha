@@ -19,7 +19,7 @@ this folder: resized copies for iOS and Android are made from these files.
 | --- | --- | --- | --- | --- |
 | 1 | Barbell bench press | `barbell-bench-press-medium-grip` | Chest | Done |
 | 2 | Barbell back squat | `barbell-squat` | Front of thighs | Done, master |
-| 3 | Barbell deadlift | `barbell-deadlift` | Glutes, back of thighs | To do |
+| 3 | Barbell deadlift | `barbell-deadlift` | Glutes, back of thighs | Done |
 | 4 | Leg press | `leg-press` | Front of thighs | To do |
 | 5 | Standing barbell shoulder press | `standing-military-press` | Shoulders | To do |
 | 6 | Lat pulldown | `wide-grip-lat-pulldown` | Lats | To do |
