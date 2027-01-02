@@ -23,9 +23,9 @@ this folder: resized copies for iOS and Android are made from these files.
 | 4 | Leg press | `leg-press` | Front of thighs, some back of thighs | Done |
 | 5 | Standing barbell shoulder press | `standing-military-press` | Shoulders | Done |
 | 6 | Lat pulldown | `wide-grip-lat-pulldown` | Lats | Done |
-| 7 | Bent-over barbell row | `bent-over-barbell-row` | Upper back | To do |
-| 8 | Dumbbell biceps curl | `dumbbell-bicep-curl` | Biceps | To do |
-| 9 | Cable triceps pushdown | `triceps-pushdown` | Triceps | To do |
-| 10 | Romanian deadlift | `romanian-deadlift` | Back of thighs | To do |
-| 11 | Pull-up | `pullups` | Lats | To do |
-| 12 | Plank | `plank` | Abs | To do |
+| 7 | Bent-over barbell row | `bent-over-barbell-row` | Upper back | Done |
+| 8 | Dumbbell biceps curl | `dumbbell-bicep-curl` | Biceps | Done |
+| 9 | Cable triceps pushdown | `triceps-pushdown-rope-attachment` | Triceps | Done |
+| 10 | Romanian deadlift | `romanian-deadlift` | Back of thighs | Done |
+| 11 | Pull-up | `pullups` | Lats | Done |
+| 12 | Plank | `plank` | Abs | Done |
