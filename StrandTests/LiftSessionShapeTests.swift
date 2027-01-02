@@ -4,6 +4,7 @@ import WhoopStore
 
 /// Supersets, a plan for each set, pausing, and changing the order of a running session.
 /// Same cases as Kotlin `LiftSessionShapeTest`.
+@MainActor
 final class LiftSessionShapeTests: XCTestCase {
     private func slot(_ e: Int, _ s: Int) -> LiftSlot { LiftSlot(exerciseIndex: e, setIndex: s) }
 

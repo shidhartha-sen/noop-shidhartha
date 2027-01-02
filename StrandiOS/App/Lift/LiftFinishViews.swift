@@ -377,7 +377,8 @@ private struct LiftTitleBottom: PreferenceKey {
 
 /// Paper falling once, then lying where it landed, faint. Held still when the system asks for less motion.
 private struct LiftConfetti: View {
-    @Environment(\.accessibilityReduceMotion) private var still
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @ObservedObject private var motion = NoopMotionState.shared
     @State private var begun = Date()
     @State private var landed = false
     private static let fall = 2.6
@@ -396,20 +397,13 @@ private struct LiftConfetti: View {
     }()
 
     var body: some View {
-        TimelineView(.animation(paused: landed || still)) { timeline in
-            let time = landed || still ? 1 : min(1, timeline.date.timeIntervalSince(begun) / Self.fall)
-            Canvas { context, size in
-                for (i, bit) in Self.bits.enumerated() {
-                    // Each bit starts above the sheet, falls at its own pace, and stays at its own height.
-                    let t = min(1, time * (1.2 + bit.pace))
-                    let rest = bit.height * bit.height * size.height
-                    let y = -20 + (rest + 20) * (1 - (1 - t) * (1 - t))
-                    let x = bit.x * size.width + sin((t * 2 + bit.sway) * 2 * .pi) * 10 * (1 - t)
-                    var turned = context
-                    turned.translateBy(x: x, y: y)
-                    turned.rotate(by: .degrees(bit.turn * 360 + 300 * (1 - t)))
-                    turned.fill(Path(CGRect(x: 0, y: 0, width: 4 + 6 * bit.size, height: 7 + 5 * bit.pace)),
-                                with: .color(FitnessStyle.confetti[i % FitnessStyle.confetti.count].opacity(1 - 0.6 * bit.height)))
+        Group {
+            // Once it has landed the clock is gone, not paused: a paused one keeps the screen redrawing.
+            if landed || motion.poseStill(reduceMotion) {
+                paper(1)
+            } else {
+                TimelineView(.animation) { timeline in
+                    paper(min(1, timeline.date.timeIntervalSince(begun) / Self.fall))
                 }
             }
         }
@@ -419,6 +413,23 @@ private struct LiftConfetti: View {
             begun = Date()
             try? await Task.sleep(nanoseconds: UInt64((Self.fall + 0.2) * 1_000_000_000))
             landed = true
+        }
+    }
+
+    private func paper(_ time: Double) -> some View {
+        Canvas { context, size in
+            for (i, bit) in Self.bits.enumerated() {
+                // Each bit starts above the sheet, falls at its own pace, and stays at its own height.
+                let t = min(1, time * (1.2 + bit.pace))
+                let rest = bit.height * bit.height * size.height
+                let y = -20 + (rest + 20) * (1 - (1 - t) * (1 - t))
+                let x = bit.x * size.width + sin((t * 2 + bit.sway) * 2 * .pi) * 10 * (1 - t)
+                var turned = context
+                turned.translateBy(x: x, y: y)
+                turned.rotate(by: .degrees(bit.turn * 360 + 300 * (1 - t)))
+                turned.fill(Path(CGRect(x: 0, y: 0, width: 4 + 6 * bit.size, height: 7 + 5 * bit.pace)),
+                            with: .color(FitnessStyle.confetti[i % FitnessStyle.confetti.count].opacity(1 - 0.6 * bit.height)))
+            }
         }
     }
 }
