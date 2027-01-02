@@ -250,10 +250,9 @@ internal const val PROMOTE_WHOOP4_HISTORY_SQL =
 @Dao
 interface WhoopDao : DeviceRegistryDao {
 
-    // MARK: - Strength log (read only)
+    // MARK: - Strength log
     //
-    // Android has no program editor or session runner yet, so these rows arrive only from a restored
-    // backup. The Fitness tab reads them; nothing here writes. Swift twins: `LiftLogStore`.
+    // Swift twins: `LiftLogStore`. What takes more than one statement is in `WhoopRepository`.
 
     @Query("SELECT * FROM liftProgram WHERE archived = 0 ORDER BY updatedAt DESC")
     suspend fun liftPrograms(): List<LiftProgramRow>
@@ -266,6 +265,48 @@ interface WhoopDao : DeviceRegistryDao {
 
     @Query("SELECT * FROM liftSet WHERE sessionId IN (SELECT id FROM liftSession WHERE endTs IS NOT NULL AND startTs >= :fromTs AND startTs <= :toTs) ORDER BY sessionId, ord")
     suspend fun liftSets(fromTs: Long, toTs: Long): List<LiftSetEntity>
+
+    @Query("SELECT * FROM liftExercise ORDER BY COALESCE(lastUsedTs, 0) DESC, name ASC")
+    suspend fun liftExercises(): List<LiftExerciseRow>
+
+    @Upsert
+    suspend fun upsertLiftExercise(row: LiftExerciseRow)
+
+    @Query("DELETE FROM liftExercise WHERE id = :id")
+    suspend fun deleteLiftExercise(id: String)
+
+    @Upsert
+    suspend fun upsertLiftProgram(row: LiftProgramRow)
+
+    @Query("DELETE FROM liftProgram WHERE id = :id")
+    suspend fun deleteLiftProgramRow(id: String)
+
+    @Query("DELETE FROM liftProgramItem WHERE programId = :programId")
+    suspend fun deleteLiftProgramItems(programId: String)
+
+    @Insert
+    suspend fun insertLiftProgramItems(rows: List<LiftProgramItemRow>)
+
+    @Upsert
+    suspend fun upsertLiftSession(row: LiftSessionRow)
+
+    @Query("DELETE FROM liftSession WHERE id = :id")
+    suspend fun deleteLiftSessionRow(id: String)
+
+    @Query("DELETE FROM liftSet WHERE sessionId = :sessionId")
+    suspend fun deleteLiftSessionSets(sessionId: String)
+
+    @Upsert
+    suspend fun upsertLiftSets(rows: List<LiftSetEntity>)
+
+    /** The sets of the last finished session before [before] in which [exercise] was done, in order. */
+    @Query(
+        "SELECT * FROM liftSet WHERE exercise = :exercise AND (reps IS NULL OR reps <> 0) AND sessionId = (" +
+            "SELECT s.sessionId FROM liftSet s JOIN liftSession sess ON sess.id = s.sessionId " +
+            "WHERE s.exercise = :exercise AND sess.startTs < :before AND (s.reps IS NULL OR s.reps <> 0) " +
+            "ORDER BY sess.startTs DESC LIMIT 1) ORDER BY ord",
+    )
+    suspend fun lastLiftSets(exercise: String, before: Long): List<LiftSetEntity>
 
     // MARK: - Device
 

@@ -45,3 +45,28 @@ object LiftSetPlan {
         }
     }
 }
+
+/** What this line plans for each of its sets: the set's own plan, else the line's targets. */
+val LiftProgramItemRow.targets: List<LiftSetTarget>
+    get() {
+        val own = LiftSetPlan.decode(setPlan)
+        return List(maxOf(1, targetSets ?: maxOf(1, own.size))) { index ->
+            val set = own.getOrNull(index) ?: LiftSetTarget()
+            LiftSetTarget(set.weightKg ?: targetWeightKg, set.reps ?: targetRepsLow, set.restSec ?: restSec, set.isWarmup)
+        }
+    }
+
+/**
+ * The line planning exactly [sets]. Its own weight and reps become those of the heaviest working set, so
+ * whatever reads only the line still reads the working weight.
+ */
+fun LiftProgramItemRow.planning(sets: List<LiftSetTarget>): LiftProgramItemRow {
+    val row = copy(setPlan = LiftSetPlan.encode(sets), targetSets = maxOf(1, sets.size))
+    val top = sets.filter { !it.isWarmup }.ifEmpty { sets }
+        .maxWithOrNull(compareBy({ it.weightKg ?: -1.0 }, { it.reps ?: -1 })) ?: return row
+    return row.copy(
+        targetWeightKg = top.weightKg,
+        targetRepsLow = top.reps,
+        targetRepsHigh = targetRepsHigh?.takeIf { it >= (top.reps ?: 0) },
+    )
+}

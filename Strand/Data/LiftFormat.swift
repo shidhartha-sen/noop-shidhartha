@@ -79,4 +79,23 @@ enum LiftFormat {
         guard seconds >= 60 else { return "\(seconds)s" }
         return String(format: "%d:%02d", seconds / 60, seconds % 60)
     }
+
+    /// A rest as the sheet writes it: "05:00". Twin of Kotlin `LiftFormat.rest`.
+    static func rest(_ seconds: Int) -> String {
+        String(format: "%02d:%02d", seconds / 60, seconds % 60)
+    }
+
+    /// The sheet's running clock: "00:04", and "1:02:09" past the hour. Twin of Kotlin `LiftFormat.clock`.
+    static func clock(_ seconds: Int) -> String {
+        let s = max(0, seconds)
+        return s < 3600 ? rest(s) : String(format: "%d:%02d:%02d", s / 3600, s / 60 % 60, s % 60)
+    }
+
+    /// A typed rest in seconds: "1:30", "130" (1:30, the keypad's way) or "45". Nil for anything else.
+    /// Twin of Kotlin `LiftFormat.restSeconds`.
+    static func restSeconds(_ text: String) -> Int? {
+        let digits = text.filter { $0 != ":" }.trimmingCharacters(in: .whitespaces)
+        guard (1...4).contains(digits.count), digits.allSatisfy(\.isNumber), let number = Int(digits) else { return nil }
+        return min(number / 100 * 60 + number % 100, 3600)
+    }
 }

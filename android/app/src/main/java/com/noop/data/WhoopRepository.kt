@@ -1895,7 +1895,7 @@ class WhoopRepository(
     suspend fun workouts(deviceId: String, from: Long, to: Long, limit: Int = DEFAULT_LIMIT): List<WorkoutRow> =
         dao.workouts(deviceId, from, to, limit)
 
-    /** The strength log's rows, read only: see the note beside [WhoopDao.liftPrograms]. */
+    /** The strength log's rows, as the Fitness tab reads them. */
     class StrengthLog(
         val programs: List<LiftProgramRow>,
         val items: List<LiftProgramItemRow>,
@@ -1906,6 +1906,63 @@ class WhoopRepository(
     /** Every live program, and the finished sessions that started in [from, to] (unix seconds). */
     suspend fun strengthLog(from: Long, to: Long): StrengthLog =
         StrengthLog(dao.liftPrograms(), dao.liftProgramItems(), dao.liftSessions(from, to), dao.liftSets(from, to))
+
+    suspend fun liftExercises(): List<LiftExerciseRow> = dao.liftExercises()
+
+    /**
+     * Remember an exercise by name: one already known keeps its id and any muscle the new row leaves out.
+     * False when the vocabulary is full and the name is new, so the caller can say so.
+     */
+    suspend fun rememberLiftExercise(row: LiftExerciseRow): Boolean {
+        val known = dao.liftExercises()
+        val old = known.firstOrNull { it.name == row.name }
+        if (old == null && known.size >= MAX_REMEMBERED_EXERCISES) return false
+        dao.upsertLiftExercise(
+            if (old == null) {
+                row
+            } else {
+                old.copy(
+                    primaryMuscle = row.primaryMuscle ?: old.primaryMuscle,
+                    secondaryMuscles = row.secondaryMuscles ?: old.secondaryMuscles,
+                    lastUsedTs = maxOf(row.lastUsedTs ?: 0, old.lastUsedTs ?: 0),
+                )
+            },
+        )
+        return true
+    }
+
+    /** Save a template and its lines together: a template never stands with half of them. */
+    suspend fun saveLiftProgram(program: LiftProgramRow, items: List<LiftProgramItemRow>) = transactor.run {
+        dao.upsertLiftProgram(program)
+        replaceLiftProgramItems(program.id, items)
+    }
+
+    /** Replace a template's lines wholesale. */
+    suspend fun replaceLiftProgramItems(programId: String, items: List<LiftProgramItemRow>) = transactor.run {
+        dao.deleteLiftProgramItems(programId)
+        dao.insertLiftProgramItems(items)
+    }
+
+    /** Delete a template and its lines. Sessions run from it keep their own copy of its name. */
+    suspend fun deleteLiftProgram(id: String) = transactor.run {
+        dao.deleteLiftProgramItems(id)
+        dao.deleteLiftProgramRow(id)
+    }
+
+    /** File a finished session with its sets: both or neither. */
+    suspend fun saveLiftSession(session: LiftSessionRow, sets: List<LiftSetEntity>) = transactor.run {
+        dao.upsertLiftSession(session)
+        dao.upsertLiftSets(sets)
+    }
+
+    suspend fun deleteLiftSession(id: String) = transactor.run {
+        dao.deleteLiftSessionSets(id)
+        dao.deleteLiftSessionRow(id)
+    }
+
+    /** What [exercise] was the last time it was done before [before]: every set of that session, in order. */
+    suspend fun lastLiftSets(exercise: String, before: Long = Long.MAX_VALUE): List<LiftSetEntity> =
+        dao.lastLiftSets(exercise, before)
 
     /** Scalar COUNT twin of [workouts] (exact total, no row limit) for count badges. */
     suspend fun workoutsCount(deviceId: String, from: Long, to: Long): Int =
@@ -2461,6 +2518,9 @@ class WhoopRepository(
     suspend fun latestBattery(deviceId: String): BatterySample? = dao.latestBattery(deviceId)
 
     companion object {
+        /** The most exercises remembered by name. Swift twin: `WhoopStore.maxRememberedExercises`. */
+        const val MAX_REMEMBERED_EXERCISES = 500
+
         /** A workout row is STRAP-NATIVE when NOOP recorded/scored it from a strap trace: a "manual"
          *  session or a detected bout (source "<id>-noop"). Everything else (Apple Health / Health Connect /
          *  WHOOP CSV / activity file) is IMPORTED and carries its own avg/max. Single source of truth for the

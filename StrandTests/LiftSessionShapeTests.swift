@@ -176,6 +176,62 @@ final class LiftSessionShapeTests: XCTestCase {
         XCTAssertEqual(out[1].targetSets, 1)
     }
 
+    // MARK: The same session on both platforms
+
+    /// Two thousand steps drawn from one generator, and one number for everything they left behind. Kotlin
+    /// `theSameStepsLeaveTheSameSessionOnBothPlatforms` takes the same steps and expects the same number.
+    func testTheSameStepsLeaveTheSameSessionOnBothPlatforms() {
+        var seed = 20270102
+        func draw(_ n: Int) -> Int { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return (seed >> 8) % n }
+        var hash = 2166136261
+        func mix(_ text: String) { for c in text.utf16 { hash = ((hash ^ Int(c)) * 16777619) & 0xffffffff } }
+        func fresh() -> LiftSessionEngine {
+            engine([line("A", sets: 3, linked: true, plan: [LiftSetTarget(weightKg: 40, reps: 8, restSec: 300),
+                                                            LiftSetTarget(weightKg: 45, reps: 8, restSec: 180),
+                                                            LiftSetTarget(weightKg: 45, reps: 6)]),
+                    line("B", linked: true), line("C", sets: 1, rest: 0),
+                    line("D", plan: [LiftSetTarget(weightKg: 20, reps: 10, restSec: 30, isWarmup: true)])])
+        }
+        var e = fresh()
+        var now = 1000
+        for _ in 0..<2000 {
+            now += draw(40)
+            let x = draw(e.plan.count)
+            let s = slot(x, 1 + draw(e.plan[x].targetSets))
+            switch draw(16) {
+            case 0...5: e.advance(now: now)
+            case 6: e.start(s, now: now)
+            case 7:
+                let weight = 20 + Double(draw(80))
+                let reps: Int? = draw(3) == 0 ? nil : draw(12)
+                e.updateSet(s, weightKg: weight, reps: reps, rpe: nil, isWarmup: false)
+            case 8: e.addSet(toExercise: x)
+            case 9: e.removeSet(fromExercise: x)
+            case 10: e.setRest(draw(300), after: s)
+            case 11: e.setLinkedToNext(draw(2) == 0, exercise: x)
+            case 12: e.moveExercise(from: x, to: draw(e.plan.count))
+            case 13: if e.isPaused { e.resume(now: now) } else { e.pause(now: now) }
+            case 14: e.undo()
+            default:
+                switch draw(12) {
+                case 0: e.removeExercise(x)
+                case 1: e = fresh(); now = 1000
+                default: break
+                }
+            }
+            let at = e.currentSlot, next = e.upcomingSlot
+            mix("\(at?.exerciseIndex ?? -1).\(at?.setIndex ?? -1)>\(next?.exerciseIndex ?? -1).\(next?.setIndex ?? -1)")
+            mix("|\(e.elapsed(now: now)),\(e.stageElapsed(now: now)),\(e.restRemaining(now: now) ?? -1)|")
+            for set in e.sets { mix("\(set.exerciseIndex).\(set.setIndex):\(set.endTs - set.startTs):\(set.restSec ?? -1);") }
+            for slot in e.allSlots {
+                let v = e.values(of: slot, lastSession: [:])
+                mix("\(v.weightKg.map { Int($0) } ?? -1)x\(v.reps ?? -1),")
+            }
+            mix(e.plan.map { $0.exercise + "\($0.targetSets)" + ($0.linkedToNext ? "+" : "-") + (LiftSetPlan.encode($0.setPlan) ?? "") }.joined())
+        }
+        XCTAssertEqual(hash, 3172097574)
+    }
+
     // MARK: The crash snapshot
 
     func testTheSnapshotKeepsThePlanTheLinksAndThePause() {

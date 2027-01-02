@@ -84,4 +84,11 @@ final class LiftFormatNumberTests: XCTestCase {
                            "\(typed) rendered as \(shown), which no longer reads back as \(value)")
         }
     }
+
+    /// The sheet's rest and clock. Same cases as Kotlin `LiftSessionControllerTest.formats`.
+    func testRestsAndClocks() {
+        XCTAssertEqual([300, 45].map(LiftFormat.rest), ["05:00", "00:45"])
+        XCTAssertEqual([4, 3599, 3729].map(LiftFormat.clock), ["00:04", "59:59", "1:02:09"])
+        XCTAssertEqual(["1:30", "130", "45", "500", "", "1x"].map(LiftFormat.restSeconds), [90, 90, 45, 300, nil, nil])
+    }
 }
