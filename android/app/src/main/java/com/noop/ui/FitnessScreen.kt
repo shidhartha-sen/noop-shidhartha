@@ -13,6 +13,8 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -20,6 +22,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -65,6 +68,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
@@ -285,7 +291,7 @@ internal fun FitnessPage(
         title = uiString(R.string.nav_fitness),
         subtitle = uiString(R.string.fitness_last_30_days),
         horizontalPadding = FitnessStyle.pagePadding,
-        topBackground = { Box(Modifier.fillMaxSize().background(FitnessStyle.page)) },
+        topBackground = { PageBackground() },
         fullBleedBackground = true,
         trailing = { AddButton(onStart, onLog, onOpenHistory, onOpenSettings) },
     ) {
@@ -346,6 +352,19 @@ internal fun FitnessPage(
             editingPins = false
         }
     }
+}
+
+/** The page colour, drawn up behind the status bar too: the scaffold's own canvas is a shade darker. */
+@Composable
+private fun PageBackground() {
+    val color = FitnessStyle.page
+    val bar = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
+    Box(
+        Modifier.fillMaxSize().drawBehind {
+            val up = bar.toPx()
+            drawRect(color, topLeft = Offset(0f, -up), size = Size(size.width, size.height + up))
+        },
+    )
 }
 
 @Composable
@@ -438,11 +457,12 @@ private fun ActivityCard(summary: FitnessOverview.ActivitySummary?, onClick: () 
         if (summary == null) return@FitnessCard
         val start = LocalDate.parse(summary.startKey)
         val end = LocalDate.parse(summary.endKey)
+        val range = formatDay(start, if (start.year == end.year) "dMMM" else "dMMMyyyy") + " – " + formatDay(end, "dMMMyyyy")
         Spacer(Modifier.height(Metrics.space8))
         Big(durationLabel(summary.totalS))
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
-                formatDay(start, if (start.year == end.year) "dMMM" else "dMMMyyyy") + " – " + formatDay(end, "dMMMyyyy"),
+                range,
                 style = NoopType.subhead,
                 color = FitnessStyle.textSecondary,
                 maxLines = 1,
@@ -696,10 +716,8 @@ private fun WheelCard(regions: List<FitnessOverview.RegionStat>) {
         }
         RegionWheel(FitnessOverview.ringLevels(values), labels)
         if (regions.all { it.sets == 0.0 }) {
-            Waiting(
-                uiString(R.string.fitness_strength_empty) + " " + uiString(R.string.fitness_strength_android),
-                Modifier.fillMaxWidth(),
-            )
+            Waiting(uiString(R.string.fitness_strength_empty))
+            Waiting(uiString(R.string.fitness_strength_android))
         }
     }
 }

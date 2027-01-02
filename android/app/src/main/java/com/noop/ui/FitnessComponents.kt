@@ -515,7 +515,7 @@ internal fun FlapNumber(digits: String, unit: String) {
     Row(
         verticalAlignment = Alignment.Bottom,
         horizontalArrangement = Arrangement.spacedBy(2.dp),
-        modifier = Modifier.semantics(mergeDescendants = true) { contentDescription = "$digits $unit" },
+        modifier = Modifier.semantics(mergeDescendants = true) { contentDescription = digits + " " + unit },
     ) {
         digits.forEach { digit ->
             val shape = RoundedCornerShape(5.dp)

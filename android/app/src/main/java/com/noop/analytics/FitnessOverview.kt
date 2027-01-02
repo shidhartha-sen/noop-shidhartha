@@ -40,15 +40,16 @@ object FitnessOverview {
             val first = FitnessDayStrip.daysFromCivil(year, month, 1)
             val length = FitnessDayStrip.daysInMonth(year, month)
             val lead = (((first + 4 - firstWeekday) % 7) + 7) % 7
-            val total = (lead + length + 6) / 7 * 7
-            val cells = (0 until total).map { i ->
-                val offset = i - lead
-                if (offset < 0 || offset >= length) {
-                    Cell("", DayMark.OUTSIDE, false)
-                } else {
-                    val n = first + offset
-                    val key = FitnessDayStrip.key(n)
-                    Cell(key, mark(counts[key] ?: 0, n > todayN), n == todayN)
+            // Each row is the seven-day strip centred on its fourth day.
+            val cells = (0 until (lead + length + 6) / 7).flatMap { week ->
+                val start = week * 7 - lead
+                val strip = FitnessDayStrip.days(FitnessDayStrip.key(first + start + 3), today, emptySet()).orEmpty()
+                strip.mapIndexed { i, day ->
+                    if (start + i < 0 || start + i >= length) {
+                        Cell("", DayMark.OUTSIDE, false)
+                    } else {
+                        Cell(day.key, mark(counts[day.key] ?: 0, day.isFuture), day.isToday)
+                    }
                 }
             }
             Month(year, month, cells)
@@ -93,39 +94,27 @@ object FitnessOverview {
         days: Int = WINDOW_DAYS,
     ): ActivitySummary? {
         if (days <= 0) return null
-        val todayN = FitnessDayStrip.dayNumber(today) ?: return null
-        val start = todayN - days + 1
-        val current = IntArray(days)
-        val previous = IntArray(days)
-        val active = sortedSetOf<Int>()
-        var hadPrevious = false
-        for (a in activities) {
-            val n = FitnessDayStrip.dayNumber(a.dayKey) ?: continue
-            val seconds = maxOf(0, a.durationS)
-            val i = n - start
-            if (i in 0 until days) {
-                current[i] += seconds
-                active += i
-            } else if (i in -days until 0) {
-                previous[i + days] += seconds
-                hadPrevious = true
-            }
-        }
-        val now = running(current)
-        val before = running(previous)
+        val startKey = FitnessDayStrip.shift(today, 1 - days) ?: return null
+        // Both windows day by day, oldest first.
+        val each = (0 until days * 2).mapNotNull { FitnessDayStrip.shift(today, it + 1 - days * 2) }
+            .map { FitnessDayStrip.summarize(activities, it) }
+        val current = each.takeLast(days)
+        val hadPrevious = each.take(days).any { !it.isEmpty }
+        val now = running(current.map { it.totalDurationS })
+        val before = running(each.take(days).map { it.totalDurationS })
         return ActivitySummary(
-            startKey = FitnessDayStrip.key(start),
+            startKey = startKey,
             endKey = today,
             totalS = now[days - 1],
             changeS = if (hadPrevious) now[days - 1] - before[days - 1] else null,
             cumulativeS = now,
             previousCumulativeS = if (hadPrevious) before else emptyList(),
-            activeDays = active.toList(),
+            activeDays = current.indices.filter { !current[it].isEmpty },
         )
     }
 
     /** Twin of Swift `FitnessOverview.running`. */
-    private fun running(values: IntArray): List<Int> {
+    private fun running(values: List<Int>): List<Int> {
         var sum = 0
         return values.map { sum += it; sum }
     }
@@ -274,7 +263,7 @@ object FitnessOverview {
         val credit = HashMap<BodyRegion, Double>()
         for (s in sets) {
             if (!isWorking(s)) continue
-            val main = s.primary?.let(::region)
+            val main = s.primary?.let { region(it) }
             if (main != null) {
                 val w = s.weightKg
                 val r = s.reps
@@ -282,7 +271,7 @@ object FitnessOverview {
                 sessions.getOrPut(main) { HashSet() } += s.sessionId
                 credit[main] = (credit[main] ?: 0.0) + LiftMuscle.directSetCredit
             }
-            for (helped in s.secondary.mapNotNull(::region).toSet()) {
+            for (helped in s.secondary.mapNotNull { region(it) }.toSet()) {
                 if (helped != main) credit[helped] = (credit[helped] ?: 0.0) + LiftMuscle.indirectSetCredit
             }
         }

@@ -43,13 +43,16 @@ public enum FitnessOverview {
             let first = FitnessDayStrip.daysFromCivil(year, month, 1)
             let length = FitnessDayStrip.daysInMonth(year, month)
             let lead = (((first + 4 - firstWeekday) % 7) + 7) % 7
-            let total = (lead + length + 6) / 7 * 7
-            let cells = (0..<total).map { i -> Cell in
-                let offset = i - lead
-                guard offset >= 0, offset < length else { return Cell(key: "", mark: .outside, isToday: false) }
-                let n = first + offset
-                let key = FitnessDayStrip.key(n)
-                return Cell(key: key, mark: mark(count: counts[key] ?? 0, isFuture: n > todayN), isToday: n == todayN)
+            // Each row is the seven-day strip centred on its fourth day.
+            let cells = (0..<(lead + length + 6) / 7).flatMap { week -> [Cell] in
+                let start = week * 7 - lead
+                let strip = FitnessDayStrip.days(centeredOn: FitnessDayStrip.key(first + start + 3), today: today,
+                                                 activeDays: []) ?? []
+                return strip.enumerated().map { i, day in
+                    guard start + i >= 0, start + i < length else { return Cell(key: "", mark: .outside, isToday: false) }
+                    return Cell(key: day.key, mark: mark(count: counts[day.key] ?? 0, isFuture: day.isFuture),
+                                isToday: day.isToday)
+                }
             }
             return Month(year: year, month: month, cells: cells)
         }
@@ -87,30 +90,18 @@ public enum FitnessOverview {
     /// Twin of Kotlin `FitnessOverview.activitySummary`.
     public static func activitySummary(_ activities: [FitnessDayStrip.Activity], today: String,
                                        days: Int = windowDays) -> ActivitySummary? {
-        guard days > 0, let todayN = FitnessDayStrip.dayNumber(today) else { return nil }
-        let start = todayN - days + 1
-        var current = [Int](repeating: 0, count: days)
-        var previous = [Int](repeating: 0, count: days)
-        var active = Set<Int>()
-        var hadPrevious = false
-        for a in activities {
-            guard let n = FitnessDayStrip.dayNumber(a.dayKey) else { continue }
-            let seconds = max(0, a.durationS)
-            let i = n - start
-            if i >= 0, i < days {
-                current[i] += seconds
-                active.insert(i)
-            } else if i >= -days, i < 0 {
-                previous[i + days] += seconds
-                hadPrevious = true
-            }
-        }
-        let now = running(current)
-        let before = running(previous)
-        return ActivitySummary(startKey: FitnessDayStrip.key(start), endKey: today, totalS: now[days - 1],
+        guard days > 0, let startKey = FitnessDayStrip.shift(today, by: 1 - days) else { return nil }
+        // Both windows day by day, oldest first.
+        let each = (0..<days * 2).compactMap { FitnessDayStrip.shift(today, by: $0 + 1 - days * 2) }
+            .map { FitnessDayStrip.summarize(activities, on: $0) }
+        let current = each.suffix(days)
+        let hadPrevious = each.prefix(days).contains { !$0.isEmpty }
+        let now = running(current.map(\.totalDurationS))
+        let before = running(each.prefix(days).map(\.totalDurationS))
+        return ActivitySummary(startKey: startKey, endKey: today, totalS: now[days - 1],
                                changeS: hadPrevious ? now[days - 1] - before[days - 1] : nil,
                                cumulativeS: now, previousCumulativeS: hadPrevious ? before : [],
-                               activeDays: active.sorted())
+                               activeDays: current.enumerated().filter { !$0.element.isEmpty }.map(\.offset))
     }
 
     /// Twin of Kotlin `FitnessOverview.running`.
@@ -338,7 +329,9 @@ public enum FitnessOverview {
         }
         var out: [(latest: Int, row: Progression)] = []
         for (exercise, found) in byExercise {
-            let sessions = found.values.sorted { $0.ts == $1.ts ? precedes($0.id, $1.id) : $0.ts < $1.ts }
+            let sessions = found.values.sorted {
+                $0.ts == $1.ts ? $0.id.utf16.lexicographicallyPrecedes($1.id.utf16) : $0.ts < $1.ts
+            }
             let weighted = sessions.compactMap(\.oneRepMax)
             let values = weighted.isEmpty ? sessions.filter { $0.reps > 0 }.map { Double($0.reps) } : weighted
             guard values.count >= 2 else { continue }
@@ -347,13 +340,11 @@ public enum FitnessOverview {
         out.sort {
             if $0.row.sessions != $1.row.sessions { return $0.row.sessions > $1.row.sessions }
             if $0.latest != $1.latest { return $0.latest > $1.latest }
-            return precedes($0.row.exercise, $1.row.exercise)
+            // UTF-16 order, which is what a Kotlin string comparison uses.
+            return $0.row.exercise.utf16.lexicographicallyPrecedes($1.row.exercise.utf16)
         }
         return out.prefix(max(0, limit)).map(\.row)
     }
-
-    /// UTF-16 order, which is what a Kotlin string comparison uses. Twin of Kotlin `FitnessOverview.precedes`.
-    private static func precedes(_ a: String, _ b: String) -> Bool { a.utf16.lexicographicallyPrecedes(b.utf16) }
 
     // MARK: - Templates
 
